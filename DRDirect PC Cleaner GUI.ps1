@@ -560,7 +560,6 @@ namespace DRDirect
 
 '@
 $script:DRLangData = @'
-Drive health checks are read-only and do not schedule repairs or restarts. The AMD rows only switch one AMD service off or back on, to stop a driver bug that wears out SSD and NVMe drives.	Les vérifications de santé des disques ne font que lire et ne programment ni réparation ni redémarrage. Les lignes AMD ne font que désactiver ou réactiver un service AMD, pour arrêter un bogue de pilote qui use les disques SSD et NVMe.
 Stop the AMD bug that wears out SSD and NVMe drives	Arrêter le bogue AMD qui use les disques SSD et NVMe
 Turn AMD External Events Utility back on	Réactiver AMD External Events Utility
 Some AMD Radeon graphics drivers have a bug: "AMD External Events Utility" (atieclxx.exe) keeps writing to the SSD or NVMe drive all day, even when the PC is idle, which wears the drive out faster. This switches that one AMD service off and stops it, and shows how much it really wrote on this PC. Only PCs with AMD Radeon graphics have it; on other PCs nothing is changed. While it is off, Radeon hotkeys (Alt+R), FreeSync and screen detection may not work. "Turn AMD External Events Utility back on" undoes it, for example once AMD driver 26.11.1 or newer (which fixes the bug) is installed.	Certains pilotes graphiques AMD Radeon ont un bogue : « AMD External Events Utility » (atieclxx.exe) écrit sans arrêt sur le disque SSD ou NVMe, même quand le PC ne fait rien, ce qui use le disque plus vite. Ceci désactive et arrête ce seul service AMD, et montre combien il a vraiment écrit sur ce PC. Seuls les PC avec une carte graphique AMD Radeon l’ont ; sur les autres PC, rien n’est changé. Tant qu’il est désactivé, les raccourcis Radeon (Alt+R), FreeSync et la détection des écrans peuvent ne pas fonctionner. « Réactiver AMD External Events Utility » l’annule, par exemple une fois le pilote AMD 26.11.1 ou plus récent (qui corrige le bogue) installé.
@@ -4823,7 +4822,7 @@ function Test-TaskInOrderedPreset {
             'security.full-scan', 'security.remove-exclusions', 'security.network-files', 'security.typing-privacy',
             'security.win11-extras', 'security.telemetry-off', 'security.compat-task-off', 'security.sweep')
         return (($advancedIds -contains $Task.Id) -or
-                ($Task.Category -eq 'Repair' -and $Task.Id -notin @('repair.network-reset','repair.font-cache','health.chkdsk','health.ram-test','cleanup.hibernate-off','cleanup.hibernate-on')) -or
+                ($Task.Category -eq 'Repair' -and $Task.Id -notin @('repair.network-reset','repair.font-cache','health.chkdsk','health.ram-test','cleanup.hibernate-off','cleanup.hibernate-on','health.amd-ssd-writes-off','health.amd-ssd-writes-on')) -or
                 ($advancedSecurityIds -contains $Task.Id))
     }
 
@@ -5778,7 +5777,7 @@ function Show-TaskCategory {
         'Cleanup' { 'Select cleanup items after reviewing the estimated impact. Passwords, bookmarks, personal documents, and active sessions remain protected unless cookie cleanup is explicitly selected.' }
         'Repair' { 'Windows repairs are separate from cleanup. Creating a restore point is recommended before repair operations.' }
         'Security' { 'Run Defender operations independently. Existing exclusions are never removed automatically.' }
-        'Health' { 'Drive health checks are read-only and do not schedule repairs or restarts. The AMD rows only switch one AMD service off or back on, to stop a driver bug that wears out SSD and NVMe drives.' }
+        'Health' { 'Drive health checks are read-only and do not schedule repairs or restarts.' }
         'Speed' { 'These checks only look at the PC and show what is using space or slowing it down. Nothing is changed or deleted.' }
         'Hibernate' { 'Hibernate saves your session to a file on C: so Windows can start fast. Turn it off to free several GB, or back on again. Pick one: they undo each other.' }
         'Memory' { 'The memory check only looks. The Windows memory test needs a restart that Windows asks about, and this app never restarts the PC by itself.' }
