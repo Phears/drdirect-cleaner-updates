@@ -5558,6 +5558,16 @@ function New-TaskRow {
     }
     $titlePanel.Children.Add($name) | Out-Null; $titlePanel.Children.Add($badge) | Out-Null
     $description = New-Object Windows.Controls.TextBlock -Property @{ Text=$Task.Description; Foreground='#667085'; TextWrapping='Wrap'; Margin='0,5,12,0'; MaxWidth=650 }
+    # The AMD SSD rows protect the drive itself, so their title and text are big enough to read at a glance.
+    if ([string]$Task.Id -like 'health.amd-ssd-writes-*') {
+        $name.FontSize = 22
+        $name.FontWeight = 'ExtraBold'
+        $description.FontSize = 16
+        $description.Foreground = '#344054'
+        $description.MaxWidth = 760
+        $border.BorderBrush = '#0057D9'
+        $border.BorderThickness = '3'
+    }
     $copy.Children.Add($titlePanel) | Out-Null; $copy.Children.Add($description) | Out-Null
 
     # At the bottom of a row that knows its state: green when its AI is active, dark red when it is off.

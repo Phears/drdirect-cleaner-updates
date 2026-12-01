@@ -1,7 +1,7 @@
 {
-  "version": "1.4.511",
-  "notes": "Fix Windows 10/11: option to stop the AMD Radeon driver bug that keeps writing to SSD and NVMe drives (AMD External Events Utility), and to turn it back on later.",
-  "published": "2026-11-30T20:10:41.2607079-05:00",
+  "version": "1.4.512",
+  "notes": "Fix Windows 10/11: the AMD SSD and NVMe protection rows are now in bigger, easier-to-read text.",
+  "published": "2026-11-30T20:18:34.6593859-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "AACB40E05E22AEEF396EA3DCD84B8B6FDE59316DF098241B297BEC15D6C63DCC",
-      "size": 1502000
+      "sha256": "28956907B4334546FA4CB5990CB53FEEAF32E78F50717028C2E0A358587F5C18",
+      "size": 1502435
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
