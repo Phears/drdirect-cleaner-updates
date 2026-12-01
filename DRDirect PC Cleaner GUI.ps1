@@ -560,6 +560,7 @@ namespace DRDirect
 
 '@
 $script:DRLangData = @'
+the AMD bug that wears out SSD and NVMe drives	le bogue AMD qui use les disques SSD et NVMe
 Stop the AMD bug that wears out SSD and NVMe drives	Arrêter le bogue AMD qui use les disques SSD et NVMe
 Turn AMD External Events Utility back on	Réactiver AMD External Events Utility
 Some AMD Radeon graphics drivers have a bug: "AMD External Events Utility" (atieclxx.exe) keeps writing to the SSD or NVMe drive all day, even when the PC is idle, which wears the drive out faster. This switches that one AMD service off and stops it, and shows how much it really wrote on this PC. Only PCs with AMD Radeon graphics have it; on other PCs nothing is changed. While it is off, Radeon hotkeys (Alt+R), FreeSync and screen detection may not work. "Turn AMD External Events Utility back on" undoes it, for example once AMD driver 26.11.1 or newer (which fixes the bug) is installed.	Certains pilotes graphiques AMD Radeon ont un bogue : « AMD External Events Utility » (atieclxx.exe) écrit sans arrêt sur le disque SSD ou NVMe, même quand le PC ne fait rien, ce qui use le disque plus vite. Ceci désactive et arrête ce seul service AMD, et montre combien il a vraiment écrit sur ce PC. Seuls les PC avec une carte graphique AMD Radeon l’ont ; sur les autres PC, rien n’est changé. Tant qu’il est désactivé, les raccourcis Radeon (Alt+R), FreeSync et la détection des écrans peuvent ne pas fonctionner. « Réactiver AMD External Events Utility » l’annule, par exemple une fois le pilote AMD 26.11.1 ou plus récent (qui corrige le bogue) installé.
@@ -5567,6 +5568,25 @@ function New-TaskRow {
         $description.MaxWidth = 760
         $border.BorderBrush = '#0057D9'
         $border.BorderThickness = '3'
+        # "STOP" in big red letters at the start of the off row, so nobody can miss it.
+        if ([string]$Task.Id -eq 'health.amd-ssd-writes-off') {
+            $name.Inlines.Clear()
+            if ($Number -gt 0) {
+                [void]$name.Inlines.Add((New-Object Windows.Documents.Run -Property @{
+                    Text = ('{0}.  ' -f $Number)
+                    Foreground = (New-Object Windows.Media.BrushConverter).ConvertFromString($numberInk)
+                    FontWeight = 'Bold'
+                }))
+            }
+            [void]$name.Inlines.Add((New-Object Windows.Documents.Run -Property @{
+                Text = 'STOP'
+                Foreground = (New-Object Windows.Media.BrushConverter).ConvertFromString('#E11D1D')
+                FontWeight = 'Black'
+                FontSize = 32
+            }))
+            [void]$name.Inlines.Add((New-Object Windows.Documents.Run -Property @{ Text = ' ' }))
+            [void]$name.Inlines.Add((New-Object Windows.Documents.Run -Property @{ Text = 'the AMD bug that wears out SSD and NVMe drives' }))
+        }
     }
     $copy.Children.Add($titlePanel) | Out-Null; $copy.Children.Add($description) | Out-Null
 

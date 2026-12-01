@@ -1,7 +1,7 @@
 {
-  "version": "1.4.512",
-  "notes": "Fix Windows 10/11: the AMD SSD and NVMe protection rows are now in bigger, easier-to-read text.",
-  "published": "2026-11-30T20:18:34.6593859-05:00",
+  "version": "1.4.513",
+  "notes": "Fix Windows 10/11: the AMD SSD and NVMe protection row now starts with a big red STOP.",
+  "published": "2026-11-30T20:21:33.2475210-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "28956907B4334546FA4CB5990CB53FEEAF32E78F50717028C2E0A358587F5C18",
-      "size": 1502435
+      "sha256": "39FCF70385E67A55A3E1EA8511040B41D98593C0EE11804414D620A69091383A",
+      "size": 1503608
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
