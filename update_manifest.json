@@ -1,22 +1,22 @@
 {
-  "version": "1.4.509",
-  "notes": "New DRDirect Uninstaller, fully in French and English.",
-  "published": "2026-11-24T09:52:11.1271717-05:00",
+  "version": "1.4.510",
+  "notes": "Check my drives: new option to stop the AMD Radeon driver bug that keeps writing to SSD and NVMe drives (AMD External Events Utility), and to turn it back on later.",
+  "published": "2026-11-30T20:05:21.7514600-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
-      "sha256": "FC99A0DEBD7B38767CE8E9354252459ED5D19DFCE60D8A0665EF3B3B9C1AEC7D",
-      "size": 509182
+      "sha256": "0F625AB2F904B070474198BEBAD42D896A1D0FFB8BBF5E6641A0AEE5BA541251",
+      "size": 509526
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "CFB949F0A0ACDBC8EC0488702BA1FD88A0313969ABBAF645D781C94ED7E20455",
-      "size": 1497940
+      "sha256": "D39DF7A00FE23B09F91625EA20B6C6AB5F02F1EDC9B42EB1294A7395074C96EA",
+      "size": 1502491
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
-      "sha256": "020DDAE9669466BFC3FB232F726ECF1F8EAB26095B5547AD121DCACFA6A47DD8",
-      "size": 387353
+      "sha256": "F64A617A3C7F1091962C97FB1BD08587624CA812D94EFB5EB537ACEB474650C4",
+      "size": 394353
     },
     {
       "name": "DRDirect Updater.ps1",
@@ -25,8 +25,8 @@
     },
     {
       "name": "DRDirect Activation.ps1",
-      "sha256": "024DB08DD669550335220AC38D7A07A87965E3EAAFEBFA73174732B7C0DE83AC",
-      "size": 23727
+      "sha256": "EAE07723EEEE522A525812DC9A65801800D19DA0FAD739FD60CECA12B87D432C",
+      "size": 24081
     },
     {
       "name": "DRDirect Imager Engine.ps1",

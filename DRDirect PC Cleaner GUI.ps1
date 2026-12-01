@@ -560,6 +560,20 @@ namespace DRDirect
 
 '@
 $script:DRLangData = @'
+Drive health checks are read-only and do not schedule repairs or restarts. The AMD rows only switch one AMD service off or back on, to stop a driver bug that wears out SSD and NVMe drives.	Les vérifications de santé des disques ne font que lire et ne programment ni réparation ni redémarrage. Les lignes AMD ne font que désactiver ou réactiver un service AMD, pour arrêter un bogue de pilote qui use les disques SSD et NVMe.
+Stop the AMD bug that wears out SSD and NVMe drives	Arrêter le bogue AMD qui use les disques SSD et NVMe
+Turn AMD External Events Utility back on	Réactiver AMD External Events Utility
+Some AMD Radeon graphics drivers have a bug: "AMD External Events Utility" (atieclxx.exe) keeps writing to the SSD or NVMe drive all day, even when the PC is idle, which wears the drive out faster. This switches that one AMD service off and stops it, and shows how much it really wrote on this PC. Only PCs with AMD Radeon graphics have it; on other PCs nothing is changed. While it is off, Radeon hotkeys (Alt+R), FreeSync and screen detection may not work. "Turn AMD External Events Utility back on" undoes it, for example once AMD driver 26.11.1 or newer (which fixes the bug) is installed.	Certains pilotes graphiques AMD Radeon ont un bogue : « AMD External Events Utility » (atieclxx.exe) écrit sans arrêt sur le disque SSD ou NVMe, même quand le PC ne fait rien, ce qui use le disque plus vite. Ceci désactive et arrête ce seul service AMD, et montre combien il a vraiment écrit sur ce PC. Seuls les PC avec une carte graphique AMD Radeon l’ont ; sur les autres PC, rien n’est changé. Tant qu’il est désactivé, les raccourcis Radeon (Alt+R), FreeSync et la détection des écrans peuvent ne pas fonctionner. « Réactiver AMD External Events Utility » l’annule, par exemple une fois le pilote AMD 26.11.1 ou plus récent (qui corrige le bogue) installé.
+Puts "AMD External Events Utility" back the way AMD installs it (Automatic) and starts it, so Radeon hotkeys, FreeSync and screen detection work again. Use it once AMD driver 26.11.1 or newer is installed, or if FreeSync or Radeon hotkeys stopped working. Does nothing if it is already on.	Remet « AMD External Events Utility » comme AMD l’installe (Automatique) et le démarre, pour que les raccourcis Radeon, FreeSync et la détection des écrans fonctionnent de nouveau. À utiliser une fois le pilote AMD 26.11.1 ou plus récent installé, ou si FreeSync ou les raccourcis Radeon ne fonctionnent plus. Ne fait rien s’il est déjà activé.
+AMD External Events Utility is not on this PC (no AMD Radeon graphics driver), so there is nothing to change.	AMD External Events Utility n’est pas sur ce PC (aucun pilote graphique AMD Radeon) : il n’y a rien à changer.
+atieclxx.exe had written {0} to the drive since it last started ({1}).	atieclxx.exe avait écrit {0} sur le disque depuis son dernier démarrage ({1}).
+AMD External Events Utility is already off. Nothing was changed.	AMD External Events Utility est déjà désactivé. Rien n’a été changé.
+AMD External Events Utility is now off and set to Disabled. It no longer writes to your SSD or NVMe drive. Use "Turn AMD External Events Utility back on" to undo this.	AMD External Events Utility est maintenant arrêté et désactivé. Il n’écrit plus sur votre disque SSD ou NVMe. Utilisez « Réactiver AMD External Events Utility » pour annuler.
+Windows would not change AMD External Events Utility. Nothing else was affected.	Windows n’a pas voulu changer AMD External Events Utility. Rien d’autre n’a été touché.
+AMD External Events Utility is already on. Nothing was changed.	AMD External Events Utility est déjà activé. Rien n’a été changé.
+AMD External Events Utility is back on (Automatic) and running.	AMD External Events Utility est réactivé (Automatique) et en marche.
+AMD External Events Utility is set to Automatic again, but Windows could not start it now. It will start after the next restart.	AMD External Events Utility est de nouveau en Automatique, mais Windows n’a pas pu le démarrer maintenant. Il démarrera au prochain redémarrage.
+TEST MODE: AMD External Events Utility was not changed.	MODE TEST : AMD External Events Utility n’a pas été changé.
 "DRDirect Clone & Backup is done. Your PC will {0} in 60 seconds."	« DRDirect Copie et sauvegarde a terminé. Votre PC va {0} dans 60 secondes. »
 "Turn everything back on" is also picked, so it runs last and undoes the AI settings you turned off. Pick one or the other.	« Tout réactiver » est aussi coché : il passe en dernier et annule les réglages d’IA que vous avez désactivés. Choisissez l’un ou l’autre.
 'Show available updates' only lists what is out of date. 'Update all apps' runs winget upgrade --all after you confirm. Progress is shown in a console window.	« Voir les mises à jour disponibles » liste seulement ce qui n’est pas à jour. « Mettre à jour toutes les applis » lance winget upgrade --all après votre confirmation. La progression s’affiche dans une fenêtre de console.
@@ -5257,6 +5271,8 @@ $script:DRConflictingTasks = @{
     'security.telemetry-off-restore'  = 'security.telemetry-off'
     'security.compat-task-off'        = 'security.compat-task-on'
     'security.compat-task-on'         = 'security.compat-task-off'
+    'health.amd-ssd-writes-off'       = 'health.amd-ssd-writes-on'
+    'health.amd-ssd-writes-on'        = 'health.amd-ssd-writes-off'
 }
 function Clear-DRConflictingTask {
     param([string]$TaskId)
@@ -5298,7 +5314,7 @@ function Clear-DRForRunsAlone {
 # Last safety net before a plan is shown or run: if both tasks of an undoing pair somehow
 # ended up selected, keep the one that changes something and drop the one that undoes it.
 function Remove-DRConflictingSelections {
-    foreach ($undo in @('cleanup.hibernate-on','security.typing-privacy-restore','security.win11-extras-restore','security.telemetry-off-restore','security.compat-task-on')) {
+    foreach ($undo in @('cleanup.hibernate-on','security.typing-privacy-restore','security.win11-extras-restore','security.telemetry-off-restore','security.compat-task-on','health.amd-ssd-writes-on')) {
         $other = $script:DRConflictingTasks[$undo]
         if ($selection[$undo] -and $selection[$other]) { $selection[$undo] = $false }
     }
@@ -5762,7 +5778,7 @@ function Show-TaskCategory {
         'Cleanup' { 'Select cleanup items after reviewing the estimated impact. Passwords, bookmarks, personal documents, and active sessions remain protected unless cookie cleanup is explicitly selected.' }
         'Repair' { 'Windows repairs are separate from cleanup. Creating a restore point is recommended before repair operations.' }
         'Security' { 'Run Defender operations independently. Existing exclusions are never removed automatically.' }
-        'Health' { 'Drive health checks are read-only and do not schedule repairs or restarts.' }
+        'Health' { 'Drive health checks are read-only and do not schedule repairs or restarts. The AMD rows only switch one AMD service off or back on, to stop a driver bug that wears out SSD and NVMe drives.' }
         'Speed' { 'These checks only look at the PC and show what is using space or slowing it down. Nothing is changed or deleted.' }
         'Hibernate' { 'Hibernate saves your session to a file on C: so Windows can start fast. Turn it off to free several GB, or back on again. Pick one: they undo each other.' }
         'Memory' { 'The memory check only looks. The Windows memory test needs a restart that Windows asks about, and this app never restarts the PC by itself.' }

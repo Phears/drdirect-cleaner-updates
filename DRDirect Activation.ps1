@@ -192,6 +192,12 @@ function Get-DRThisPcIds {
         if ($uuid) { $ids.Add($uuid.Trim().ToLowerInvariant()) }
         if ($uuid -and $serial) { $ids.Add(("{0}-{1}" -f $uuid.Trim(), $serial.Trim()).ToLowerInvariant()) }
         if ($serial) { $ids.Add($serial.Trim().ToLowerInvariant()) }
+        # Dell serials come as ..<serial>. ; the PC ID fetcher leaves the end dots off.
+        $bare = ([string]$serial).Trim().Trim('.')
+        if ($bare -and $bare -ne ([string]$serial).Trim()) {
+            $ids.Add($bare.ToLowerInvariant())
+            if ($uuid) { $ids.Add(("{0}-{1}" -f $uuid.Trim(), $bare).ToLowerInvariant()) }
+        }
     } catch { }
     return $ids
 }

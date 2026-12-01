@@ -208,6 +208,8 @@ function Get-DRTaskCatalog {
 
         [pscustomobject]@{ Id='health.chkdsk'; Category='Repair'; Name='CHKDSK disk check (deep drive test)'; Description='Checks the C: file system for corruption while Windows keeps running. Reports what it finds, repairs what is safe to repair, and never schedules a restart.'; Risk='Safe'; Duration='5-30 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$true ; CloudService=$null }
         [pscustomobject]@{ Id='health.drive-check'; Category='Health'; Name='Drive health check'; Description='Reads the health information your drives report about themselves, including estimated life left and read errors. Nothing is changed or deleted.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$true; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
+        [pscustomobject]@{ Id='health.amd-ssd-writes-off'; Category='Health'; Name='Stop the AMD bug that wears out SSD and NVMe drives'; Description='Some AMD Radeon graphics drivers have a bug: "AMD External Events Utility" (atieclxx.exe) keeps writing to the SSD or NVMe drive all day, even when the PC is idle, which wears the drive out faster. This switches that one AMD service off and stops it, and shows how much it really wrote on this PC. Only PCs with AMD Radeon graphics have it; on other PCs nothing is changed. While it is off, Radeon hotkeys (Alt+R), FreeSync and screen detection may not work. "Turn AMD External Events Utility back on" undoes it, for example once AMD driver 26.11.1 or newer (which fixes the bug) is installed.'; Risk='Confirm'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
+        [pscustomobject]@{ Id='health.amd-ssd-writes-on'; Category='Health'; Name='Turn AMD External Events Utility back on'; Description='Puts "AMD External Events Utility" back the way AMD installs it (Automatic) and starts it, so Radeon hotkeys, FreeSync and screen detection work again. Use it once AMD driver 26.11.1 or newer is installed, or if FreeSync or Radeon hotkeys stopped working. Does nothing if it is already on.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='health.pc-checkup'; Category='Speed'; Name='PC checkup'; Description='One quick summary of memory use, free disk space, how long Windows has been running, startup programs and any restart waiting. Nothing is changed.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$false; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='health.ram-check'; Category='Memory'; Name='Memory (RAM) check'; Description='Shows the memory installed in this PC (size, type, speed), how much is in use, and whether Windows has recorded memory errors in the last 30 days. Only looks - nothing is changed.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$false; DefaultSelected=$true; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='health.power-heat-check'; Category='Health'; Name='Power and heat check'; Description='Looks for signs of a failing power supply or a PC that runs too hot: unexpected shutdowns, hardware errors, temperature and heat slowdowns in the last 30 days. Heat is also a common cause of lag in games. It can only point to a likely cause, such as dust or a tired power supply. Nothing is changed.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$false; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
@@ -3504,6 +3506,91 @@ function Set-DRCompatTask {
     }
 }
 
+function Get-DRAmdEventsService {
+    # The AMD service whose helper (atieclxx.exe) writes to the drive non-stop on some Radeon drivers.
+    # Found by its name, or by its program (atiesrxx.exe) if a driver names it differently.
+    $svc = $null
+    try { $svc = Get-CimInstance -ClassName Win32_Service -Filter "Name='AMD External Events Utility'" -ErrorAction Stop } catch { }
+    if (-not $svc) {
+        try { $svc = Get-CimInstance -ClassName Win32_Service -ErrorAction Stop | Where-Object { [string]$_.PathName -match 'atiesrxx\.exe' } | Select-Object -First 1 } catch { }
+    }
+    return $svc
+}
+
+function Set-DRAmdEventsService {
+    # Some AMD Radeon drivers (AMD has confirmed it, fix in 26.11.1) make atieclxx.exe write to the
+    # SSD/NVMe all day, even at idle. Off = service Disabled and stopped; On = Automatic and started,
+    # as AMD installs it. The result is checked again afterwards instead of trusting the commands.
+    param([string]$TaskId, [bool]$Enable)
+
+    $svc = Get-DRAmdEventsService
+    if (-not $svc) {
+        New-DREvent -TaskId $TaskId -State Information -Message 'AMD External Events Utility is not on this PC (no AMD Radeon graphics driver), so there is nothing to change.'
+        return
+    }
+    $name = [string]$svc.Name
+    $helpers = @(Get-Process -Name 'atieclxx' -ErrorAction SilentlyContinue)
+
+    if (-not $Enable) {
+        if ($svc.StartMode -eq 'Disabled' -and $svc.State -ne 'Running' -and $helpers.Count -eq 0) {
+            New-DREvent -TaskId $TaskId -State Information -Message 'AMD External Events Utility is already off. Nothing was changed.'
+            return
+        }
+        # What it really wrote on this PC since it last started - read from Windows, not guessed.
+        try {
+            $procs = @(Get-CimInstance -ClassName Win32_Process -Filter "Name='atieclxx.exe'" -ErrorAction Stop)
+            if ($procs.Count) {
+                $written = [double]0
+                foreach ($p in $procs) { $written += [double]$p.WriteTransferCount }
+                $since = ($procs | Where-Object { $_.CreationDate } | Sort-Object CreationDate | Select-Object -First 1).CreationDate
+                $sinceText = if ($since) { ([datetime]$since).ToString('yyyy-MM-dd HH:mm') } else { '?' }
+                New-DREvent -TaskId $TaskId -State Information -Message ('atieclxx.exe had written {0} to the drive since it last started ({1}).' -f (Format-DRSize $written), $sinceText)
+            }
+        } catch { }
+        try { Set-Service -Name $name -StartupType Disabled -ErrorAction Stop } catch { }
+        try {
+            $controller = Get-Service -Name $name -ErrorAction Stop
+            if ($controller.Status -ne 'Stopped') {
+                $controller.Stop()
+                $controller.WaitForStatus('Stopped', [TimeSpan]::FromSeconds(20))
+            }
+        } catch { }
+        Get-Process -Name 'atieclxx' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+        Start-Sleep -Milliseconds 500
+
+        $after = Get-DRAmdEventsService
+        $stillRunning = @(Get-Process -Name 'atieclxx' -ErrorAction SilentlyContinue).Count -gt 0
+        if ($after -and $after.StartMode -eq 'Disabled' -and $after.State -ne 'Running' -and -not $stillRunning) {
+            New-DREvent -TaskId $TaskId -State Information -Message 'AMD External Events Utility is now off and set to Disabled. It no longer writes to your SSD or NVMe drive. Use "Turn AMD External Events Utility back on" to undo this.'
+        } else {
+            New-DREvent -TaskId $TaskId -State Warning -Message 'Windows would not change AMD External Events Utility. Nothing else was affected.'
+        }
+        return
+    }
+
+    if ($svc.StartMode -eq 'Auto' -and $svc.State -eq 'Running') {
+        New-DREvent -TaskId $TaskId -State Information -Message 'AMD External Events Utility is already on. Nothing was changed.'
+        return
+    }
+    try { Set-Service -Name $name -StartupType Automatic -ErrorAction Stop } catch { }
+    try {
+        $controller = Get-Service -Name $name -ErrorAction Stop
+        if ($controller.Status -ne 'Running') {
+            $controller.Start()
+            $controller.WaitForStatus('Running', [TimeSpan]::FromSeconds(20))
+        }
+    } catch { }
+
+    $after = Get-DRAmdEventsService
+    if ($after -and $after.StartMode -eq 'Auto' -and $after.State -eq 'Running') {
+        New-DREvent -TaskId $TaskId -State Information -Message 'AMD External Events Utility is back on (Automatic) and running.'
+    } elseif ($after -and $after.StartMode -eq 'Auto') {
+        New-DREvent -TaskId $TaskId -State Warning -Message 'AMD External Events Utility is set to Automatic again, but Windows could not start it now. It will start after the next restart.'
+    } else {
+        New-DREvent -TaskId $TaskId -State Warning -Message 'Windows would not change AMD External Events Utility. Nothing else was affected.'
+    }
+}
+
 function Get-DRSweepJunkNames {
     # Well-known unwanted programs. A match is only reported, never removed.
     @('Web Companion', 'WebCompanion', 'Conduit', 'Ask Toolbar', 'Babylon', 'Delta Search', 'Delta Toolbar', 'MyWebSearch',
@@ -5756,6 +5843,14 @@ function Invoke-DRTask {
             'security.compat-task-on' {
                 if ($TestRoot) { New-DREvent -TaskId $TaskId -State Information -Message 'TEST MODE: the compatibility task was not changed.' }
                 else { Set-DRCompatTask -TaskId $TaskId -Enable $true }
+            }
+            'health.amd-ssd-writes-off' {
+                if ($TestRoot) { New-DREvent -TaskId $TaskId -State Information -Message 'TEST MODE: AMD External Events Utility was not changed.' }
+                else { Set-DRAmdEventsService -TaskId $TaskId -Enable $false }
+            }
+            'health.amd-ssd-writes-on' {
+                if ($TestRoot) { New-DREvent -TaskId $TaskId -State Information -Message 'TEST MODE: AMD External Events Utility was not changed.' }
+                else { Set-DRAmdEventsService -TaskId $TaskId -Enable $true }
             }
             'security.sweep' {
                 if ($TestRoot) { New-DREvent -TaskId $TaskId -State Information -Message 'TEST MODE: the spyware and adware sweep was not run.' }
