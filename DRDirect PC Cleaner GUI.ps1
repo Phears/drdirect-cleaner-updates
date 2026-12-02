@@ -560,6 +560,34 @@ namespace DRDirect
 
 '@
 $script:DRLangData = @'
+the Nvidia bug that wears out SSD and NVMe drives	le bogue Nvidia qui use les disques SSD et NVMe
+the Intel bug that wears out SSD and NVMe drives	le bogue Intel qui use les disques SSD et NVMe
+Stop the Nvidia bug that wears out SSD and NVMe drives	Arrêter le bogue Nvidia qui use les disques SSD et NVMe
+Stop the Intel bug that wears out SSD and NVMe drives	Arrêter le bogue Intel qui use les disques SSD et NVMe
+Turn the Nvidia plug-in back on	Réactiver le module Nvidia
+Turn the Intel shader service back on	Réactiver le service de nuanceurs Intel
+Some Nvidia GeForce drivers (621.14 and 621.24) have a bug: NVDisplay.Container.exe keeps rewriting a log file on the SSD or NVMe drive, up to about 30 GB an hour, even when the PC is idle. This switches off only the Nvidia plug-in (_nvtopps) that writes that log, and shows how much it really wrote on this PC. The Nvidia Control Panel and the Nvidia App keep working. Only PCs with Nvidia graphics have it; on other PCs nothing is changed. "Turn the Nvidia plug-in back on" undoes it.	Certains pilotes Nvidia GeForce (621.14 et 621.24) ont un bogue : NVDisplay.Container.exe réécrit sans arrêt un fichier journal sur le disque SSD ou NVMe, jusqu’à environ 30 Go par heure, même quand le PC ne fait rien. Ceci désactive seulement le module Nvidia (_nvtopps) qui écrit ce journal, et montre combien il a vraiment écrit sur ce PC. Le Panneau de configuration Nvidia et l’application Nvidia continuent de fonctionner. Seuls les PC avec une carte graphique Nvidia l’ont ; sur les autres PC, rien n’est changé. « Réactiver le module Nvidia » l’annule.
+Puts the Nvidia plug-in (_nvtopps) back the way Nvidia installs it. Use it once Nvidia releases a driver that fixes the bug. Does nothing if it is already on.	Remet le module Nvidia (_nvtopps) comme Nvidia l’installe. À utiliser une fois qu’Nvidia aura publié un pilote qui corrige le bogue. Ne fait rien s’il est déjà activé.
+Some Intel graphics drivers have a bug: the "Intel Graphics Shader Distribution Service" (IGSDS) keeps writing a log file on the SSD or NVMe drive, up to about 16 GB an hour. This switches that one Intel service off, stops it, and deletes only its runaway log file to give the space back. It shows how big the log really was on this PC. Games still run; they may take a little longer to load the first time. Only PCs with this Intel service have it; on other PCs nothing is changed. "Turn the Intel shader service back on" undoes it.	Certains pilotes graphiques Intel ont un bogue : le « Intel Graphics Shader Distribution Service » (IGSDS) écrit sans arrêt un fichier journal sur le disque SSD ou NVMe, jusqu’à environ 16 Go par heure. Ceci désactive et arrête ce seul service Intel, et supprime seulement son fichier journal devenu énorme pour libérer l’espace. Il montre la taille réelle du journal sur ce PC. Les jeux fonctionnent toujours ; ils peuvent prendre un peu plus de temps à charger la première fois. Seuls les PC avec ce service Intel l’ont ; sur les autres PC, rien n’est changé. « Réactiver le service de nuanceurs Intel » l’annule.
+Puts the Intel Graphics Shader Distribution Service back to Automatic and starts it. Use it once Intel releases a driver that fixes the bug. Does nothing if it is already on.	Remet le Intel Graphics Shader Distribution Service en Automatique et le démarre. À utiliser une fois qu’Intel aura publié un pilote qui corrige le bogue. Ne fait rien s’il est déjà activé.
+The Nvidia Display Container is not on this PC (no Nvidia graphics driver), so there is nothing to change.	Le Nvidia Display Container n’est pas sur ce PC (aucun pilote graphique Nvidia) : il n’y a rien à changer.
+The Nvidia plug-in is already off. Nothing was changed.	Le module Nvidia est déjà désactivé. Rien n’a été changé.
+NVDisplay.Container.exe had written {0} to the drive since it last started ({1}).	NVDisplay.Container.exe avait écrit {0} sur le disque depuis son dernier démarrage ({1}).
+Windows would not change the Nvidia plug-in setting. Nothing else was affected.	Windows n’a pas voulu changer le réglage du module Nvidia. Rien d’autre n’a été touché.
+The Nvidia plug-in that writes the log is now off. The Nvidia Control Panel and Nvidia App still work. Use "Turn the Nvidia plug-in back on" to undo this.	Le module Nvidia qui écrit le journal est maintenant désactivé. Le Panneau de configuration Nvidia et l’application Nvidia fonctionnent toujours. Utilisez « Réactiver le module Nvidia » pour annuler.
+The Nvidia plug-in is set to off, but the Nvidia Display Container did not start again by itself. Restart the PC to finish.	Le module Nvidia est réglé à désactivé, mais le Nvidia Display Container n’a pas redémarré tout seul. Redémarrez le PC pour terminer.
+The Nvidia plug-in is already on. Nothing was changed.	Le module Nvidia est déjà activé. Rien n’a été changé.
+The Nvidia plug-in is back on, the way Nvidia installs it.	Le module Nvidia est réactivé, comme Nvidia l’installe.
+The Nvidia plug-in is set back on, but the Nvidia Display Container did not start again by itself. Restart the PC to finish.	Le module Nvidia est réactivé, mais le Nvidia Display Container n’a pas redémarré tout seul. Redémarrez le PC pour terminer.
+The Intel Graphics Shader Distribution Service is not on this PC, so there is nothing to change.	Le Intel Graphics Shader Distribution Service n’est pas sur ce PC : il n’y a rien à changer.
+The Intel shader service is already off. Nothing was changed.	Le service de nuanceurs Intel est déjà désactivé. Rien n’a été changé.
+The Intel log file was {0}. It was deleted and the space is free again.	Le fichier journal Intel faisait {0}. Il a été supprimé et l’espace est libre de nouveau.
+The Intel shader service is now off and set to Disabled. It no longer writes to your SSD or NVMe drive. Use "Turn the Intel shader service back on" to undo this.	Le service de nuanceurs Intel est maintenant arrêté et désactivé. Il n’écrit plus sur votre disque SSD ou NVMe. Utilisez « Réactiver le service de nuanceurs Intel » pour annuler.
+Windows would not change the Intel shader service. Nothing else was affected.	Windows n’a pas voulu changer le service de nuanceurs Intel. Rien d’autre n’a été touché.
+The Intel shader service is already on. Nothing was changed.	Le service de nuanceurs Intel est déjà activé. Rien n’a été changé.
+The Intel shader service is back on (Automatic).	Le service de nuanceurs Intel est réactivé (Automatique).
+TEST MODE: the Nvidia plug-in was not changed.	MODE TEST : le module Nvidia n’a pas été changé.
+TEST MODE: the Intel shader service was not changed.	MODE TEST : le service de nuanceurs Intel n’a pas été changé.
 the AMD bug that wears out SSD and NVMe drives	le bogue AMD qui use les disques SSD et NVMe
 Stop the AMD bug that wears out SSD and NVMe drives	Arrêter le bogue AMD qui use les disques SSD et NVMe
 Turn AMD External Events Utility back on	Réactiver AMD External Events Utility
@@ -4823,7 +4851,7 @@ function Test-TaskInOrderedPreset {
             'security.full-scan', 'security.remove-exclusions', 'security.network-files', 'security.typing-privacy',
             'security.win11-extras', 'security.telemetry-off', 'security.compat-task-off', 'security.sweep')
         return (($advancedIds -contains $Task.Id) -or
-                ($Task.Category -eq 'Repair' -and $Task.Id -notin @('repair.network-reset','repair.font-cache','health.chkdsk','health.ram-test','cleanup.hibernate-off','cleanup.hibernate-on','health.amd-ssd-writes-off','health.amd-ssd-writes-on')) -or
+                ($Task.Category -eq 'Repair' -and $Task.Id -notin @('repair.network-reset','repair.font-cache','health.chkdsk','health.ram-test','cleanup.hibernate-off','cleanup.hibernate-on','health.amd-ssd-writes-off','health.amd-ssd-writes-on','health.nvidia-ssd-writes-off','health.nvidia-ssd-writes-on','health.intel-ssd-writes-off','health.intel-ssd-writes-on')) -or
                 ($advancedSecurityIds -contains $Task.Id))
     }
 
@@ -5273,6 +5301,10 @@ $script:DRConflictingTasks = @{
     'security.compat-task-on'         = 'security.compat-task-off'
     'health.amd-ssd-writes-off'       = 'health.amd-ssd-writes-on'
     'health.amd-ssd-writes-on'        = 'health.amd-ssd-writes-off'
+    'health.nvidia-ssd-writes-off'    = 'health.nvidia-ssd-writes-on'
+    'health.nvidia-ssd-writes-on'     = 'health.nvidia-ssd-writes-off'
+    'health.intel-ssd-writes-off'     = 'health.intel-ssd-writes-on'
+    'health.intel-ssd-writes-on'      = 'health.intel-ssd-writes-off'
 }
 function Clear-DRConflictingTask {
     param([string]$TaskId)
@@ -5314,7 +5346,7 @@ function Clear-DRForRunsAlone {
 # Last safety net before a plan is shown or run: if both tasks of an undoing pair somehow
 # ended up selected, keep the one that changes something and drop the one that undoes it.
 function Remove-DRConflictingSelections {
-    foreach ($undo in @('cleanup.hibernate-on','security.typing-privacy-restore','security.win11-extras-restore','security.telemetry-off-restore','security.compat-task-on','health.amd-ssd-writes-on')) {
+    foreach ($undo in @('cleanup.hibernate-on','security.typing-privacy-restore','security.win11-extras-restore','security.telemetry-off-restore','security.compat-task-on','health.amd-ssd-writes-on','health.nvidia-ssd-writes-on','health.intel-ssd-writes-on')) {
         $other = $script:DRConflictingTasks[$undo]
         if ($selection[$undo] -and $selection[$other]) { $selection[$undo] = $false }
     }
@@ -5559,8 +5591,8 @@ function New-TaskRow {
     }
     $titlePanel.Children.Add($name) | Out-Null; $titlePanel.Children.Add($badge) | Out-Null
     $description = New-Object Windows.Controls.TextBlock -Property @{ Text=$Task.Description; Foreground='#667085'; TextWrapping='Wrap'; Margin='0,5,12,0'; MaxWidth=650 }
-    # The AMD SSD rows protect the drive itself, so their title and text are big enough to read at a glance.
-    if ([string]$Task.Id -like 'health.amd-ssd-writes-*') {
+    # The AMD, Nvidia and Intel SSD rows protect the drive itself, so their title and text are big enough to read at a glance.
+    if ([string]$Task.Id -like 'health.*-ssd-writes-*') {
         $name.FontSize = 22
         $name.FontWeight = 'ExtraBold'
         $description.FontSize = 16
@@ -5568,8 +5600,8 @@ function New-TaskRow {
         $description.MaxWidth = 760
         $border.BorderBrush = '#0057D9'
         $border.BorderThickness = '3'
-        # "STOP" in big red letters at the start of the off row, so nobody can miss it.
-        if ([string]$Task.Id -eq 'health.amd-ssd-writes-off') {
+        # "STOP" in big red letters at the start of each off row, so nobody can miss it.
+        if ([string]$Task.Id -like 'health.*-ssd-writes-off' -and ([string]$Task.Name).StartsWith('Stop ')) {
             $name.Inlines.Clear()
             if ($Number -gt 0) {
                 [void]$name.Inlines.Add((New-Object Windows.Documents.Run -Property @{
@@ -5585,7 +5617,7 @@ function New-TaskRow {
                 FontSize = 32
             }))
             [void]$name.Inlines.Add((New-Object Windows.Documents.Run -Property @{ Text = ' ' }))
-            [void]$name.Inlines.Add((New-Object Windows.Documents.Run -Property @{ Text = 'the AMD bug that wears out SSD and NVMe drives' }))
+            [void]$name.Inlines.Add((New-Object Windows.Documents.Run -Property @{ Text = ([string]$Task.Name).Substring(5) }))
         }
     }
     $copy.Children.Add($titlePanel) | Out-Null; $copy.Children.Add($description) | Out-Null
@@ -7737,15 +7769,25 @@ function Get-DRScanRefusalText {
 }
 $script:DRScanLinesAsync = $null
 function Set-DRScanLines {
-    # The Last clean card also says when Windows Defender last did a quick scan and a full scan.
-    # Defender keeps both dates itself, so scans the Cleaner started and the daily scheduled one both count.
-    # Reading them takes about a second, so it happens in the background and the card fills in when it is done.
+    # The Last clean card also says when the last quick scan and full scan were done.
+    # Only scans the Cleaner itself ran to the end count (the engine writes the date when MpCmdRun finishes
+    # with no error). Scans Windows runs on its own, and scans that were stopped or failed, never count,
+    # so a green light always means the end user really did the scan. No date means never: red and blue.
     if (-not $ui.LastCleanQuickScan -or -not $ui.LastCleanFullScan) { return }
     if ($script:DRScanLinesAsync -and -not $script:DRScanLinesAsync.IsCompleted) { return }
     $script:DRScanLinesPS = [powershell]::Create()
     [void]$script:DRScanLinesPS.AddScript({
-        try { $m = Get-MpComputerStatus -ErrorAction Stop; [pscustomobject]@{ Ok = $true; Quick = $m.QuickScanEndTime; Full = $m.FullScanEndTime } }
-        catch { [pscustomobject]@{ Ok = $false } }
+        $read = {
+            param([string]$Which)
+            try {
+                $path = Join-Path (Join-Path $env:ProgramData 'DRDirect') ('last-{0}-scan.txt' -f $Which)
+                if (-not (Test-Path -LiteralPath $path)) { return $null }
+                $when = [datetime]::MinValue
+                if ([datetime]::TryParse(([IO.File]::ReadAllText($path)).Trim(), [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::RoundtripKind, [ref]$when)) { return $when.ToLocalTime() }
+            } catch { }
+            return $null
+        }
+        [pscustomobject]@{ Ok = $true; Quick = (& $read 'quick'); Full = (& $read 'full') }
     })
     $script:DRScanLinesAsync = $script:DRScanLinesPS.BeginInvoke()
     $scanTimer = New-Object Windows.Threading.DispatcherTimer
@@ -12363,6 +12405,60 @@ function Invoke-DRReliabilityReset {
     } catch { $msg = "Stopped: $($_.Exception.Message)" }
     [void][DRDirect.MsgBox]::Show($msg, 'Reset Reliability Monitor', [Windows.MessageBoxButton]::OK, [Windows.MessageBoxImage]::Information)
 }
+# Owner-only: opens the End Users window (ask an end user's PC to send a backup here). Only on the owner's PC, behind the password.
+function Start-DREndUsersWindow {
+    $places = @(
+        (Join-Path $PSScriptRoot 'DRDirect End Users.ps1'),
+        (Join-Path (Join-Path $env:LOCALAPPDATA 'DRDirect PC Cleaner\Scripts') 'DRDirect End Users.ps1'),
+        (Join-Path 'C:\Users\DRDirect\drdirect-cleaner' 'DRDirect End Users.ps1')
+    )
+    $found = $null
+    foreach ($p in $places) { if ($p -and (Test-Path -LiteralPath $p -PathType Leaf)) { $found = $p; break } }
+    if (-not $found) {
+        [void][DRDirect.MsgBox]::Show('The End Users window is not on this PC yet.', 'Owner tools', [Windows.MessageBoxButton]::OK, [Windows.MessageBoxImage]::Information)
+        return
+    }
+    try {
+        Start-Process -FilePath 'powershell.exe' -ArgumentList @('-NoProfile', '-STA', '-ExecutionPolicy', 'Bypass', '-File', $found)
+    } catch {
+        [void][DRDirect.MsgBox]::Show("Could not open the End Users window:`n$($_.Exception.Message)", 'Owner tools', [Windows.MessageBoxButton]::OK, [Windows.MessageBoxImage]::Warning)
+    }
+}
+
+# Owner-only: the PC ID of the PC this is running on (same shape the Cleaner's lock uses), for the consent record.
+function Get-DRBackupPcId {
+    try {
+        $uuid = ([string](Get-CimInstance Win32_ComputerSystemProduct -ErrorAction SilentlyContinue).UUID).Trim()
+        $serial = ([string](Get-CimInstance Win32_BaseBoard -ErrorAction SilentlyContinue).SerialNumber).Trim()
+        if ($uuid -and $serial) { return ('{0}-{1}' -f $uuid, $serial).ToLowerInvariant() }
+        if ($uuid) { return $uuid.ToLowerInvariant() }
+    } catch { }
+    'unknown'
+}
+# Writes proof that the person at this PC allowed a backup, kept on this PC.
+function Write-DRBackupConsent {
+    $line = '{0}  |  PC: {1}  |  ID: {2}  |  Allowed DRDirect to back up this PC' -f (Get-Date).ToString('yyyy-MM-dd HH:mm'), $env:COMPUTERNAME, (Get-DRBackupPcId)
+    try {
+        $logDir = Join-Path $env:LOCALAPPDATA 'DRDirect PC Cleaner\Logs'
+        if (-not (Test-Path -LiteralPath $logDir)) { New-Item -ItemType Directory -Path $logDir -Force | Out-Null }
+        Add-Content -LiteralPath (Join-Path $logDir 'Backup consents.txt') -Value $line -Encoding UTF8
+    } catch { }
+    $line
+}
+# Owner-only: ask the person here to allow a backup, record it, remind about a Rescue USB, then open Secure to make the image.
+function Invoke-DRBackupToMe {
+    $consent = "DRDirect would like to make a full backup of this PC's Windows and keep a copy, so that if this PC ever crashes it can be put back." +
+        "`n`nThis saves the PC exactly as it is now - anything added or changed afterwards will not be in it. The backup is locked to this PC, and is kept only for a short time." +
+        "`n`nDo you allow DRDirect to back up this PC?"
+    if ([DRDirect.MsgBox]::Show($window, $consent, 'Back up this PC with DRDirect', [Windows.MessageBoxButton]::YesNo, [Windows.MessageBoxImage]::Question) -ne [Windows.MessageBoxResult]::Yes) { return }
+    $null = Write-DRBackupConsent
+    if (-not (Get-DRRescueUsbRecord)) {
+        [void][DRDirect.MsgBox]::Show($window, "This PC has no Rescue USB yet.`n`nThe backup can still be made now, but to put it back after a crash this PC needs a Rescue USB. Make one from Clone & Backup -> Rescue USB when you can.", 'Back up this PC with DRDirect', [Windows.MessageBoxButton]::OK, [Windows.MessageBoxImage]::Information)
+    }
+    [void][DRDirect.MsgBox]::Show($window, "Permission recorded. On the next screen, choose where the backup goes (a DRDirect folder or a USB drive), then press Start.", 'Back up this PC with DRDirect', [Windows.MessageBoxButton]::OK, [Windows.MessageBoxImage]::Information)
+    Show-DRDriveCopy -Mode 'create'
+}
+
 # The owner's menu, shown only after the password: the Windows monitors used when helping a customer, and the reset.
 function Show-DROwnerMenu {
     $menu = New-Object Windows.Window
@@ -12422,6 +12518,20 @@ function Show-DROwnerMenu {
     $reset.HorizontalContentAlignment = 'Left'
     $reset.Add_Click({ Invoke-DRReliabilityReset })
     [void]$panel.Children.Add($reset)
+    $endUsers = New-Object Windows.Controls.Button
+    $endUsers.Content = '6.  End Users  -  back up a PC to me'
+    $endUsers.Padding = '14,8'
+    $endUsers.Margin = '0,8,0,0'
+    $endUsers.HorizontalContentAlignment = 'Left'
+    $endUsers.Add_Click({ Start-DREndUsersWindow })
+    [void]$panel.Children.Add($endUsers)
+    $backupMe = New-Object Windows.Controls.Button
+    $backupMe.Content = '7.  Back up this PC to me  -  with their permission'
+    $backupMe.Padding = '14,8'
+    $backupMe.Margin = '0,8,0,0'
+    $backupMe.HorizontalContentAlignment = 'Left'
+    $backupMe.Add_Click({ $menu.Close(); Invoke-DRBackupToMe })
+    [void]$panel.Children.Add($backupMe)
     $menu.Content = $panel
     [void]$menu.ShowDialog()
 }

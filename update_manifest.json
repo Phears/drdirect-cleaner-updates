@@ -1,7 +1,7 @@
 {
-  "version": "1.4.513",
-  "notes": "Fix Windows 10/11: the AMD SSD and NVMe protection row now starts with a big red STOP.",
-  "published": "2026-11-30T20:21:33.2475210-05:00",
+  "version": "1.4.514",
+  "notes": "Owner tools: back up an end user PC to me (items 6 and 7)",
+  "published": "2026-12-02T15:22:35.0464527-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,13 +10,13 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "39FCF70385E67A55A3E1EA8511040B41D98593C0EE11804414D620A69091383A",
-      "size": 1503608
+      "sha256": "9D34020414B63273B58C052E5267FD15085F1CE547C8AB1E4B513A442A5A738A",
+      "size": 1515950
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
-      "sha256": "D5ACBCF25275683349A5CF066710592B6F429DA8A455A565FF7146C0F951FB7F",
-      "size": 394353
+      "sha256": "BBC5378E46BF144CAE8449939E891A7300CE05EBAB855D7D1CA075811807B2DE",
+      "size": 407421
     },
     {
       "name": "DRDirect Updater.ps1",
@@ -27,6 +27,11 @@
       "name": "DRDirect Activation.ps1",
       "sha256": "EAE07723EEEE522A525812DC9A65801800D19DA0FAD739FD60CECA12B87D432C",
       "size": 24081
+    },
+    {
+      "name": "DRDirect End Users.ps1",
+      "sha256": "40B60FF5C797A7BA28C09453C9A2075F84821AEACED77BCB7955C7631DC0C792",
+      "size": 11779
     },
     {
       "name": "DRDirect Imager Engine.ps1",

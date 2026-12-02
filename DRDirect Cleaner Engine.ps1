@@ -210,6 +210,10 @@ function Get-DRTaskCatalog {
         [pscustomobject]@{ Id='health.drive-check'; Category='Health'; Name='Drive health check'; Description='Reads the health information your drives report about themselves, including estimated life left and read errors. Nothing is changed or deleted.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$true; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='health.amd-ssd-writes-off'; Category='Repair'; Name='Stop the AMD bug that wears out SSD and NVMe drives'; Description='Some AMD Radeon graphics drivers have a bug: "AMD External Events Utility" (atieclxx.exe) keeps writing to the SSD or NVMe drive all day, even when the PC is idle, which wears the drive out faster. This switches that one AMD service off and stops it, and shows how much it really wrote on this PC. Only PCs with AMD Radeon graphics have it; on other PCs nothing is changed. While it is off, Radeon hotkeys (Alt+R), FreeSync and screen detection may not work. "Turn AMD External Events Utility back on" undoes it, for example once AMD driver 26.11.1 or newer (which fixes the bug) is installed.'; Risk='Confirm'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='health.amd-ssd-writes-on'; Category='Repair'; Name='Turn AMD External Events Utility back on'; Description='Puts "AMD External Events Utility" back the way AMD installs it (Automatic) and starts it, so Radeon hotkeys, FreeSync and screen detection work again. Use it once AMD driver 26.11.1 or newer is installed, or if FreeSync or Radeon hotkeys stopped working. Does nothing if it is already on.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
+        [pscustomobject]@{ Id='health.nvidia-ssd-writes-off'; Category='Repair'; Name='Stop the Nvidia bug that wears out SSD and NVMe drives'; Description='Some Nvidia GeForce drivers (621.14 and 621.24) have a bug: NVDisplay.Container.exe keeps rewriting a log file on the SSD or NVMe drive, up to about 30 GB an hour, even when the PC is idle. This switches off only the Nvidia plug-in (_nvtopps) that writes that log, and shows how much it really wrote on this PC. The Nvidia Control Panel and the Nvidia App keep working. Only PCs with Nvidia graphics have it; on other PCs nothing is changed. "Turn the Nvidia plug-in back on" undoes it.'; Risk='Confirm'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
+        [pscustomobject]@{ Id='health.nvidia-ssd-writes-on'; Category='Repair'; Name='Turn the Nvidia plug-in back on'; Description='Puts the Nvidia plug-in (_nvtopps) back the way Nvidia installs it. Use it once Nvidia releases a driver that fixes the bug. Does nothing if it is already on.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
+        [pscustomobject]@{ Id='health.intel-ssd-writes-off'; Category='Repair'; Name='Stop the Intel bug that wears out SSD and NVMe drives'; Description='Some Intel graphics drivers have a bug: the "Intel Graphics Shader Distribution Service" (IGSDS) keeps writing a log file on the SSD or NVMe drive, up to about 16 GB an hour. This switches that one Intel service off, stops it, and deletes only its runaway log file to give the space back. It shows how big the log really was on this PC. Games still run; they may take a little longer to load the first time. Only PCs with this Intel service have it; on other PCs nothing is changed. "Turn the Intel shader service back on" undoes it.'; Risk='Confirm'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
+        [pscustomobject]@{ Id='health.intel-ssd-writes-on'; Category='Repair'; Name='Turn the Intel shader service back on'; Description='Puts the Intel Graphics Shader Distribution Service back to Automatic and starts it. Use it once Intel releases a driver that fixes the bug. Does nothing if it is already on.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='health.pc-checkup'; Category='Speed'; Name='PC checkup'; Description='One quick summary of memory use, free disk space, how long Windows has been running, startup programs and any restart waiting. Nothing is changed.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$false; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='health.ram-check'; Category='Memory'; Name='Memory (RAM) check'; Description='Shows the memory installed in this PC (size, type, speed), how much is in use, and whether Windows has recorded memory errors in the last 30 days. Only looks - nothing is changed.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$false; DefaultSelected=$true; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='health.power-heat-check'; Category='Health'; Name='Power and heat check'; Description='Looks for signs of a failing power supply or a PC that runs too hot: unexpected shutdowns, hardware errors, temperature and heat slowdowns in the last 30 days. Heat is also a common cause of lag in games. It can only point to a likely cause, such as dust or a tired power supply. Nothing is changed.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$false; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
@@ -1281,6 +1285,18 @@ function Write-DRRestorePointResult {
     elseif ($Result.TimedOut) { New-DREvent -TaskId $TaskId -State Warning -Message 'Windows took too long to save a restore point, so the Cleaner stopped waiting and carried on. Nothing was changed by this step.' }
     elseif ($Result.ExitCode -eq 0) { New-DREvent -TaskId $TaskId -State Information -Message 'Windows already saved a restore point in the last day, so it did not make another. That one still protects this PC.' }
     else { New-DREvent -TaskId $TaskId -State Warning -Message 'No restore point was saved (System Restore may be off). The Cleaner keeps its own backups of the settings it changes.' }
+}
+
+# The Last clean card only counts a quick or full scan the Cleaner itself ran to the end.
+# This is written only after MpCmdRun finished with no error, so a scan that was stopped,
+# failed or never started is never shown as done. Scans Windows runs on its own do not count.
+function Save-DRScanDone {
+    param([ValidateSet('Quick','Full')][string]$Which)
+    try {
+        $dir = Join-Path $env:ProgramData 'DRDirect'
+        [void][IO.Directory]::CreateDirectory($dir)
+        [IO.File]::WriteAllText((Join-Path $dir ('last-{0}-scan.txt' -f $Which.ToLowerInvariant())), (Get-Date).ToString('o'), (New-Object Text.UTF8Encoding($false)))
+    } catch { }
 }
 
 function Invoke-DRExternalCommand {
@@ -3591,6 +3607,138 @@ function Set-DRAmdEventsService {
     }
 }
 
+function Restart-DRServiceSafely {
+    # Stops and starts one service, waiting at most 20 seconds each way. Returns $true if it is running after.
+    param([string]$Name)
+    try {
+        $c = Get-Service -Name $Name -ErrorAction Stop
+        if ($c.Status -ne 'Stopped') { $c.Stop(); $c.WaitForStatus('Stopped', [TimeSpan]::FromSeconds(20)) }
+        $c.Refresh()
+        $c.Start(); $c.WaitForStatus('Running', [TimeSpan]::FromSeconds(20))
+    } catch { }
+    try { return ((Get-Service -Name $Name -ErrorAction Stop).Status -eq 'Running') } catch { return $false }
+}
+
+function Set-DRNvidiaLogPlugin {
+    # Nvidia GeForce 621.14 / 621.24: NVDisplay.Container.exe keeps rewriting
+    # C:\ProgramData\NVIDIA Corporation\nvtopps\nct\nvlog.nvlgstg. Telling the container not to load
+    # its _nvtopps plug-in stops the writes and leaves the service (Control Panel, Nvidia App) running.
+    # Undo = remove the _nvtopps key, as Nvidia installs it.
+    param([string]$TaskId, [bool]$Enable)
+
+    $svcName = 'NVDisplay.ContainerLocalSystem'
+    $svc = Get-Service -Name $svcName -ErrorAction SilentlyContinue
+    if (-not $svc) {
+        New-DREvent -TaskId $TaskId -State Information -Message 'The Nvidia Display Container is not on this PC (no Nvidia graphics driver), so there is nothing to change.'
+        return
+    }
+    $key = 'HKLM:\SYSTEM\CurrentControlSet\Services\NVDisplay.ContainerLocalSystem\Parameters\LocalSystem\_nvtopps'
+    $isOff = $false
+    try { $isOff = ([int](Get-ItemProperty -LiteralPath $key -Name 'DisableLoad' -ErrorAction Stop).DisableLoad -eq 1) } catch { }
+
+    if (-not $Enable) {
+        if ($isOff) { New-DREvent -TaskId $TaskId -State Information -Message 'The Nvidia plug-in is already off. Nothing was changed.'; return }
+        try {
+            $procs = @(Get-CimInstance -ClassName Win32_Process -Filter "Name='NVDisplay.Container.exe'" -ErrorAction Stop)
+            if ($procs.Count) {
+                $written = [double]0
+                foreach ($p in $procs) { $written += [double]$p.WriteTransferCount }
+                $since = ($procs | Where-Object { $_.CreationDate } | Sort-Object CreationDate | Select-Object -First 1).CreationDate
+                $sinceText = if ($since) { ([datetime]$since).ToString('yyyy-MM-dd HH:mm') } else { '?' }
+                New-DREvent -TaskId $TaskId -State Information -Message ('NVDisplay.Container.exe had written {0} to the drive since it last started ({1}).' -f (Format-DRSize $written), $sinceText)
+            }
+        } catch { }
+        try {
+            $null = New-Item -Path $key -Force -ErrorAction Stop
+            $null = New-ItemProperty -LiteralPath $key -Name 'DisableLoad' -PropertyType DWord -Value 1 -Force -ErrorAction Stop
+        } catch { }
+        $ok = $false
+        try { $ok = ([int](Get-ItemProperty -LiteralPath $key -Name 'DisableLoad' -ErrorAction Stop).DisableLoad -eq 1) } catch { }
+        if (-not $ok) { New-DREvent -TaskId $TaskId -State Warning -Message 'Windows would not change the Nvidia plug-in setting. Nothing else was affected.'; return }
+        $running = Restart-DRServiceSafely -Name $svcName
+        if ($running) {
+            New-DREvent -TaskId $TaskId -State Information -Message 'The Nvidia plug-in that writes the log is now off. The Nvidia Control Panel and Nvidia App still work. Use "Turn the Nvidia plug-in back on" to undo this.'
+        } else {
+            New-DREvent -TaskId $TaskId -State Warning -Message 'The Nvidia plug-in is set to off, but the Nvidia Display Container did not start again by itself. Restart the PC to finish.'
+        }
+        return
+    }
+
+    if (-not (Test-Path -LiteralPath $key)) { New-DREvent -TaskId $TaskId -State Information -Message 'The Nvidia plug-in is already on. Nothing was changed.'; return }
+    try { Remove-Item -LiteralPath $key -Recurse -Force -ErrorAction Stop } catch { }
+    if (Test-Path -LiteralPath $key) { New-DREvent -TaskId $TaskId -State Warning -Message 'Windows would not change the Nvidia plug-in setting. Nothing else was affected.'; return }
+    $running = Restart-DRServiceSafely -Name $svcName
+    if ($running) {
+        New-DREvent -TaskId $TaskId -State Information -Message 'The Nvidia plug-in is back on, the way Nvidia installs it.'
+    } else {
+        New-DREvent -TaskId $TaskId -State Warning -Message 'The Nvidia plug-in is set back on, but the Nvidia Display Container did not start again by itself. Restart the PC to finish.'
+    }
+}
+
+function Set-DRIntelShaderService {
+    # Some Intel graphics drivers: IGSDSservice* writes C:\ProgramData\Intel\IGSDS\igsds_log_*.txt
+    # with no size limit. Off = Disabled + stopped, and only that log is deleted. On = Automatic + started.
+    param([string]$TaskId, [bool]$Enable)
+
+    $services = @()
+    try { $services = @(Get-CimInstance -ClassName Win32_Service -ErrorAction Stop | Where-Object { [string]$_.Name -like 'IGSDS*' }) } catch { }
+    if ($services.Count -eq 0) {
+        New-DREvent -TaskId $TaskId -State Information -Message 'The Intel Graphics Shader Distribution Service is not on this PC, so there is nothing to change.'
+        return
+    }
+    $logFolder = Join-Path $env:ProgramData 'Intel\IGSDS'
+
+    if (-not $Enable) {
+        $already = @($services | Where-Object { $_.StartMode -ne 'Disabled' -or $_.State -eq 'Running' }).Count -eq 0
+        $logs = @(Get-ChildItem -LiteralPath $logFolder -Filter 'igsds_log*.txt' -File -Force -ErrorAction SilentlyContinue)
+        if ($already -and $logs.Count -eq 0) { New-DREvent -TaskId $TaskId -State Information -Message 'The Intel shader service is already off. Nothing was changed.'; return }
+        foreach ($svc in $services) {
+            $name = [string]$svc.Name
+            try { Set-Service -Name $name -StartupType Disabled -ErrorAction Stop } catch { }
+            try {
+                $c = Get-Service -Name $name -ErrorAction Stop
+                if ($c.Status -ne 'Stopped') { $c.Stop(); $c.WaitForStatus('Stopped', [TimeSpan]::FromSeconds(20)) }
+            } catch { }
+        }
+        # Only the runaway log files, and only once the service has stopped writing them.
+        $freed = [double]0
+        foreach ($log in @(Get-ChildItem -LiteralPath $logFolder -Filter 'igsds_log*.txt' -File -Force -ErrorAction SilentlyContinue)) {
+            $size = [double]$log.Length
+            try { Remove-DRSafeItem -LiteralPath $log.FullName -AllowedRoot $logFolder | Out-Null; if (-not (Test-Path -LiteralPath $log.FullName)) { $freed += $size } } catch { }
+        }
+        if ($freed -gt 0) { New-DREvent -TaskId $TaskId -State Information -Message ('The Intel log file was {0}. It was deleted and the space is free again.' -f (Format-DRSize $freed)) }
+
+        $after = @()
+        try { $after = @(Get-CimInstance -ClassName Win32_Service -ErrorAction Stop | Where-Object { [string]$_.Name -like 'IGSDS*' }) } catch { }
+        if (@($after | Where-Object { $_.StartMode -ne 'Disabled' -or $_.State -eq 'Running' }).Count -eq 0) {
+            New-DREvent -TaskId $TaskId -State Information -Message 'The Intel shader service is now off and set to Disabled. It no longer writes to your SSD or NVMe drive. Use "Turn the Intel shader service back on" to undo this.'
+        } else {
+            New-DREvent -TaskId $TaskId -State Warning -Message 'Windows would not change the Intel shader service. Nothing else was affected.'
+        }
+        return
+    }
+
+    if (@($services | Where-Object { $_.StartMode -ne 'Auto' -or $_.State -ne 'Running' }).Count -eq 0) {
+        New-DREvent -TaskId $TaskId -State Information -Message 'The Intel shader service is already on. Nothing was changed.'
+        return
+    }
+    foreach ($svc in $services) {
+        $name = [string]$svc.Name
+        try { Set-Service -Name $name -StartupType Automatic -ErrorAction Stop } catch { }
+        try {
+            $c = Get-Service -Name $name -ErrorAction Stop
+            if ($c.Status -ne 'Running') { $c.Start(); $c.WaitForStatus('Running', [TimeSpan]::FromSeconds(20)) }
+        } catch { }
+    }
+    $after = @()
+    try { $after = @(Get-CimInstance -ClassName Win32_Service -ErrorAction Stop | Where-Object { [string]$_.Name -like 'IGSDS*' }) } catch { }
+    if (@($after | Where-Object { $_.StartMode -ne 'Auto' }).Count -eq 0) {
+        New-DREvent -TaskId $TaskId -State Information -Message 'The Intel shader service is back on (Automatic).'
+    } else {
+        New-DREvent -TaskId $TaskId -State Warning -Message 'Windows would not change the Intel shader service. Nothing else was affected.'
+    }
+}
+
 function Get-DRSweepJunkNames {
     # Well-known unwanted programs. A match is only reported, never removed.
     @('Web Companion', 'WebCompanion', 'Conduit', 'Ask Toolbar', 'Babylon', 'Delta Search', 'Delta Toolbar', 'MyWebSearch',
@@ -5787,8 +5935,8 @@ function Invoke-DRTask {
             'repair.windows-update' { Invoke-DRWindowsUpdateReset -TaskId $TaskId -TestRoot $TestRoot }
             'repair.network-reset' { Invoke-DRNetworkReset -TaskId $TaskId -TestRoot $TestRoot }
             'security.defender-update' { Invoke-DRExternalCommand -TaskId $TaskId -FilePath (Find-DRMpCmdRun) -Arguments @('-SignatureUpdate') -TestRoot $TestRoot | Out-Null }
-            'security.quick-scan' { Invoke-DRExternalCommand -TaskId $TaskId -FilePath (Find-DRMpCmdRun) -Arguments @('-Scan','-ScanType','1') -TestRoot $TestRoot | Out-Null }
-            'security.full-scan' { Invoke-DRExternalCommand -TaskId $TaskId -FilePath (Find-DRMpCmdRun) -Arguments @('-Scan','-ScanType','2') -TestRoot $TestRoot | Out-Null }
+            'security.quick-scan' { Invoke-DRExternalCommand -TaskId $TaskId -FilePath (Find-DRMpCmdRun) -Arguments @('-Scan','-ScanType','1') -TestRoot $TestRoot | Out-Null; if (-not $TestRoot) { Save-DRScanDone -Which 'Quick' } }
+            'security.full-scan' { Invoke-DRExternalCommand -TaskId $TaskId -FilePath (Find-DRMpCmdRun) -Arguments @('-Scan','-ScanType','2') -TestRoot $TestRoot | Out-Null; if (-not $TestRoot) { Save-DRScanDone -Which 'Full' } }
             'security.network-files' {
                 if ($TestRoot) { New-DREvent -TaskId $TaskId -State Information -Message 'TEST MODE: Defender preferences were not changed.' }
                 else { Set-MpPreference -DisableScanningNetworkFiles $false -ErrorAction Stop }
@@ -5847,6 +5995,22 @@ function Invoke-DRTask {
             'health.amd-ssd-writes-off' {
                 if ($TestRoot) { New-DREvent -TaskId $TaskId -State Information -Message 'TEST MODE: AMD External Events Utility was not changed.' }
                 else { Set-DRAmdEventsService -TaskId $TaskId -Enable $false }
+            }
+            'health.nvidia-ssd-writes-off' {
+                if ($TestRoot) { New-DREvent -TaskId $TaskId -State Information -Message 'TEST MODE: the Nvidia plug-in was not changed.' }
+                else { Set-DRNvidiaLogPlugin -TaskId $TaskId -Enable $false }
+            }
+            'health.nvidia-ssd-writes-on' {
+                if ($TestRoot) { New-DREvent -TaskId $TaskId -State Information -Message 'TEST MODE: the Nvidia plug-in was not changed.' }
+                else { Set-DRNvidiaLogPlugin -TaskId $TaskId -Enable $true }
+            }
+            'health.intel-ssd-writes-off' {
+                if ($TestRoot) { New-DREvent -TaskId $TaskId -State Information -Message 'TEST MODE: the Intel shader service was not changed.' }
+                else { Set-DRIntelShaderService -TaskId $TaskId -Enable $false }
+            }
+            'health.intel-ssd-writes-on' {
+                if ($TestRoot) { New-DREvent -TaskId $TaskId -State Information -Message 'TEST MODE: the Intel shader service was not changed.' }
+                else { Set-DRIntelShaderService -TaskId $TaskId -Enable $true }
             }
             'health.amd-ssd-writes-on' {
                 if ($TestRoot) { New-DREvent -TaskId $TaskId -State Information -Message 'TEST MODE: AMD External Events Utility was not changed.' }
