@@ -1,7 +1,7 @@
 {
-  "version": "1.4.514",
-  "notes": "Owner tools: back up an end user PC to me (items 6 and 7)",
-  "published": "2026-12-02T15:22:35.0464527-05:00",
+  "version": "1.4.515",
+  "notes": "Removing Windows.old shows how much is really removed, and no longer hangs on Starting",
+  "published": "2026-12-03T09:28:24.2154101-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,13 +10,13 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "9D34020414B63273B58C052E5267FD15085F1CE547C8AB1E4B513A442A5A738A",
-      "size": 1515950
+      "sha256": "58CED0BCC88F221362437F92D82F2E43C7BE111C096F356C4637C359114C46E2",
+      "size": 1517007
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
-      "sha256": "BBC5378E46BF144CAE8449939E891A7300CE05EBAB855D7D1CA075811807B2DE",
-      "size": 407421
+      "sha256": "3E1F3021136941EE7E9F11A070AED1FDE623849785D55FA6E674C17E12CD1AF5",
+      "size": 409864
     },
     {
       "name": "DRDirect Updater.ps1",

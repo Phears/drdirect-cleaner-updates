@@ -2905,6 +2905,11 @@ your Windows drive	votre disque Windows
 {0}% of telemetry is turned off ({1} of {2} switches). Restart Windows so it all takes effect.	{0} % de la télémétrie est désactivée ({1} réglages sur {2}). Redémarrez Windows pour que tout s’applique.
 {0}, {1} charge cycles	{0}, {1} cycles de charge
 {0}: getting ready…	{0} : préparation…
+Measuring the old Windows copy…	Mesure de l’ancienne copie de Windows…
+Windows Disk Cleanup is working…	Le Nettoyage de disque de Windows travaille…
+Windows Disk Cleanup is getting ready to remove the old Windows copy ({0})…	Le Nettoyage de disque de Windows se prépare à supprimer l’ancienne copie de Windows ({0})…
+Windows Disk Cleanup is removing the old Windows copy: {0} of {1} removed ({2}%)	Le Nettoyage de disque de Windows supprime l’ancienne copie de Windows : {0} sur {1} supprimés ({2} %)
+Windows Disk Cleanup removed nothing from the old Windows copy for {0} minutes, so the Cleaner closed it and carried on with the rest of the scan. Nothing was harmed. Restarting the PC usually clears this.	Le Nettoyage de disque de Windows n’a rien supprimé de l’ancienne copie de Windows pendant {0} minutes, donc le Nettoyeur l’a fermé et a continué le reste de l’analyse. Rien n’a été abîmé. Redémarrer le PC règle habituellement ce problème.
 {0}X  -  fast	{0}X  -  rapide
 {0}X  -  gentle (the PC stays responsive)	{0}X  -  doux (le PC reste réactif)
 {0}X  -  very fast (every CPU thread)	{0}X  -  très rapide (tous les fils du processeur)
@@ -7210,8 +7215,8 @@ function Update-DRElapsedDisplay {
     $elapsed = Format-DRElapsed -Span ((Get-Date) - $script:activeTaskStartedAt)
     $base = $script:activeTaskMessage
     if ([string]::IsNullOrWhiteSpace($base)) { $base = 'Working…' }
-    # System File Checker and DISM write their real progress to a small file while they run.
-    if ($script:activeTaskId -in @('repair.sfc', 'repair.dism-health', 'repair.component-cleanup') -and $env:DRDIRECT_CHILD_PID_FILE) {
+    # System File Checker, DISM and Windows Disk Cleanup write their real progress to a small file while they run.
+    if ($script:activeTaskId -in @('repair.sfc', 'repair.dism-health', 'repair.component-cleanup', 'cleanup.windows-old', 'cleanup.disk-cleanup') -and $env:DRDIRECT_CHILD_PID_FILE) {
         try {
             $sfcLive = $env:DRDIRECT_CHILD_PID_FILE + '.sfc'
             if ([System.IO.File]::Exists($sfcLive)) {

@@ -751,12 +751,14 @@ function Invoke-DRWindowsOldCleanup {
         New-DREvent -TaskId $TaskId -State Warning -Message 'This version of Windows does not offer the previous-installation cleanup, so Windows.old was left alone.'
         return
     }
+    Set-DRSfcLiveText 'Measuring the old Windows copy…'
     $before = Get-DRPathSize $path
     try {
         New-ItemProperty -Path $key -Name StateFlags0778 -Value 2 -PropertyType DWord -Force | Out-Null
-        Invoke-DRDiskCleanup -TaskId $TaskId -Arguments @('/d','C:','/sagerun:778') -TestRoot $TestRoot
+        Invoke-DRDiskCleanup -TaskId $TaskId -Arguments @('/d','C:','/sagerun:778') -TestRoot $TestRoot -WatchPath $path -WatchStartBytes $before
     } finally {
         Remove-ItemProperty -Path $key -Name StateFlags0778 -ErrorAction SilentlyContinue
+        Set-DRSfcLiveText $null
     }
     $after = if (Get-DRWindowsOldPath) { Get-DRPathSize $path } else { [int64]0 }
     New-DREvent -TaskId $TaskId -State Information -Message ('The previous Windows installation used {0}; about {1} was freed.' -f (Format-DRSize $before), (Format-DRSize ([Math]::Max([int64]0, $before - $after))))
@@ -1325,8 +1327,13 @@ function Invoke-DRExternalCommand {
 # $SilentLimitMinutes, or it runs past $MaxTotalMinutes, the Cleaner closes it, says so plainly, and the scan
 # carries on with the next step.
 function Invoke-DRDiskCleanup {
+    # -WatchPath: a folder Disk Cleanup is removing (Windows.old). Its size is measured while cleanmgr runs, so the
+    # row shows how much is really gone, and cleanmgr is closed when it removes nothing for $NoShrinkMinutes.
+    # Before, the row said "Starting…" the whole time and cleanmgr could sit there for up to an hour on an end
+    # user's laptop with no sign of what it was doing.
     param([string]$TaskId, [string[]]$Arguments, [string]$TestRoot,
-        [int]$SilentLimitMinutes = 10, [int]$MaxTotalMinutes = 60)
+        [int]$SilentLimitMinutes = 10, [int]$MaxTotalMinutes = 60,
+        [string]$WatchPath, [int64]$WatchStartBytes = 0, [int]$NoShrinkMinutes = 15)
     $cleanmgr = Join-Path $env:SystemRoot 'System32\cleanmgr.exe'
     if ($TestRoot) {
         New-DREvent -TaskId $TaskId -State Information -Message ("TEST MODE: would run {0} {1}" -f $cleanmgr, ($Arguments -join ' '))
@@ -1350,8 +1357,18 @@ function Invoke-DRDiskCleanup {
 
     $stoppedSilent = $false
     $stoppedTooLong = $false
+    $stoppedNoShrink = $false
     $exitCode = $null
     $started = Get-Date
+    $watching = (-not [string]::IsNullOrWhiteSpace($WatchPath)) -and ($WatchStartBytes -gt 0)
+    $lastSize = $WatchStartBytes
+    $lastShrink = $started
+    $lastMeasure = [datetime]::MinValue
+    if ($watching) {
+        Set-DRSfcLiveText ('Windows Disk Cleanup is getting ready to remove the old Windows copy ({0})…' -f (Format-DRSize $WatchStartBytes))
+    } else {
+        Set-DRSfcLiveText 'Windows Disk Cleanup is working…'
+    }
     try {
         [void]$process.Start()
         Set-DRActiveChildProcess -ProcessId $process.Id
@@ -1360,6 +1377,20 @@ function Invoke-DRDiskCleanup {
         while (-not $process.WaitForExit(5000)) {
             $now = Get-Date
             if (($now - $started).TotalMinutes -ge $MaxTotalMinutes) { $stoppedTooLong = $true; break }
+
+            if ($watching -and ($now - $lastMeasure).TotalSeconds -ge 20) {
+                # How much of the folder is really gone: the measured truth, never a guess.
+                $lastMeasure = $now
+                $left = [int64]0
+                if (Test-Path -LiteralPath $WatchPath) { $left = Get-DRPathSize $WatchPath }
+                if ($left -lt $lastSize) { $lastSize = $left; $lastShrink = $now; $lastNews = $now }
+                $gone = [Math]::Max([int64]0, $WatchStartBytes - $left)
+                if ($gone -gt 0) {
+                    $pct = [int][Math]::Min(100, [Math]::Floor(100.0 * $gone / $WatchStartBytes))
+                    Set-DRSfcLiveText ('Windows Disk Cleanup is removing the old Windows copy: {0} of {1} removed ({2}%)' -f (Format-DRSize $gone), (Format-DRSize $WatchStartBytes), $pct)
+                }
+                if (($now - $lastShrink).TotalMinutes -ge $NoShrinkMinutes) { $stoppedNoShrink = $true; break }
+            }
 
             # cleanmgr plus anything it started (some cleanup items run a helper of their own).
             $ids = @($process.Id)
@@ -1373,7 +1404,7 @@ function Invoke-DRDiskCleanup {
 
             if (($now - $lastNews).TotalMinutes -ge $SilentLimitMinutes) { $stoppedSilent = $true; break }
         }
-        if ($stoppedSilent -or $stoppedTooLong) {
+        if ($stoppedSilent -or $stoppedTooLong -or $stoppedNoShrink) {
             # Close cleanmgr and whatever it started, so nothing is left waiting in the background.
             try {
                 Get-CimInstance -ClassName Win32_Process -Filter ("ParentProcessId = {0}" -f $process.Id) -ErrorAction Stop |
@@ -1386,9 +1417,14 @@ function Invoke-DRDiskCleanup {
         }
     } finally {
         Set-DRActiveChildProcess -ProcessId 0
+        Set-DRSfcLiveText $null
         $process.Dispose()
     }
 
+    if ($stoppedNoShrink) {
+        New-DREvent -TaskId $TaskId -State Warning -Message ('Windows Disk Cleanup removed nothing from the old Windows copy for {0} minutes, so the Cleaner closed it and carried on with the rest of the scan. Nothing was harmed. Restarting the PC usually clears this.' -f $NoShrinkMinutes)
+        return
+    }
     if ($stoppedSilent) {
         New-DREvent -TaskId $TaskId -State Warning -Message ('Windows Disk Cleanup stopped doing anything for {0} minutes, so the Cleaner closed it and carried on with the rest of the scan. Nothing was harmed. Restarting the PC usually clears this.' -f $SilentLimitMinutes)
         return
