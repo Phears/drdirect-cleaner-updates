@@ -3028,6 +3028,10 @@ Windows Disk Cleanup removed nothing from the old Windows copy for {0} minutes, 
 🧰 {0} was not installed through winget - bringing it under winget...	🧰 {0} n’a pas été installé avec winget - passage sous winget...
 🧹  Remove tracked install	🧹  Retirer une installation suivie
 🪟  Windows Store apps	🪟  Applications du Windows Store
+{0} did not finish.	{0} ne s’est pas terminé.
+A Microsoft Defender scan left over from an earlier Cleaner run was still open, with nothing waiting for it. It was cancelled so this {0} can start.	Une analyse Microsoft Defender restée d’un passage précédent du Nettoyeur était encore ouverte, sans rien qui l’attendait. Elle a été annulée pour que cette {0} puisse démarrer.
+Another Microsoft Defender scan was still running and Defender did nothing for {0} minutes, so this {1} was not started. Restart the PC, then run it again. The scan in the way: {2}	Une autre analyse Microsoft Defender tournait encore et Defender n’a rien fait pendant {0} minutes, donc cette {1} n’a pas été lancée. Redémarrez le PC, puis relancez-la. L’analyse qui bloquait : {2}
+Another Microsoft Defender scan was still running after {0} hours, so this {1} was not started. Restart the PC, then run it again. The scan in the way: {2}	Une autre analyse Microsoft Defender tournait encore après {0} heures, donc cette {1} n’a pas été lancée. Redémarrez le PC, puis relancez-la. L’analyse qui bloquait : {2}
 '@
 try { if (-not ('DRDirect.MsgBox' -as [type])) { Add-Type -ReferencedAssemblies 'PresentationFramework', 'PresentationCore', 'WindowsBase', 'System.Xaml' -TypeDefinition $script:DRMsgBoxCode -ErrorAction Stop } } catch { }
 function Get-DRLanguageSaved {
@@ -6542,6 +6546,8 @@ function Set-ProgressRowState {
     $found = $row.Child.Children[1].Children[2]
     # Bright green = working on it (the two lights blink in turn), bright blue = done
     $dotColour = switch ($State) { 'Started' {'#00E676'} 'Progress' {'#00E676'} 'Completed' {'#1E90FF'} 'Failed' {'#FF3B30'} 'Warning' {'#FF9500'} default {'#98A2B3'} }
+    # A step the Cleaner had to give up on is not shown as done (blue): it stays orange.
+    if ($State -eq 'Completed' -and [string]$Message -match 'did not finish\.\s*$|ne s’est pas terminé') { $dotColour = '#FF9500' }
     $lightIndex = 0
     foreach ($dot in $pair.Children) {
         # A failed task shows one red light and one blue, blinking in turn
@@ -7340,6 +7346,8 @@ function Write-DRSafeRunReport {
             $eventTask = Get-DRPropertyValue -InputObject $eventItem -Name 'TaskId'
             $eventState = Get-DRPropertyValue -InputObject $eventItem -Name 'State'
             $eventMessage = Get-DRPropertyValue -InputObject $eventItem -Name 'Message'
+            $eventData = Get-DRPropertyValue -InputObject $eventItem -Name 'Data'
+            if ([string]$eventState -eq 'Completed' -and $eventData -is [hashtable] -and $eventData.ContainsKey('Finished') -and -not [bool]$eventData['Finished']) { $eventState = 'Did not finish' }
 
             $timeText = ''
             if ($null -ne $eventTime) {
@@ -8426,7 +8434,19 @@ $pollTimer.Add_Tick({
             # Progress is counted in items really finished, not in guessed minutes.
             $pTotal = [Math]::Max(1, @($catalog | Where-Object { $selection[$_.Id] }).Count)
             $pDone = [Math]::Max(0, $pTotal - @($runQueue).Count - $(if ($curTaskId) { 1 } else { 0 }))
-            $planPct = [Math]::Min(99, [Math]::Max(0, 100.0 * $pDone / $pTotal))
+            # The item running now counts too, by the real % it reports (Defender scans, SFC, DISM, Disk Cleanup write
+            # it to the live file), so the blue lines move during one long item instead of sitting empty until it ends.
+            $itemFrac = 0.0
+            if ($curTaskId -and $env:DRDIRECT_CHILD_PID_FILE) {
+                try {
+                    $liveFile = $env:DRDIRECT_CHILD_PID_FILE + '.sfc'
+                    if ([System.IO.File]::Exists($liveFile)) {
+                        $liveNow = [System.IO.File]::ReadAllText($liveFile)
+                        if ($liveNow -match '(\d{1,3}(?:[.,]\d+)?)\s*%') { $itemFrac = [Math]::Min(0.99, [Math]::Max(0.0, [double]($Matches[1] -replace ',', '.') / 100.0)) }
+                    }
+                } catch { }
+            }
+            $planPct = [Math]::Min(99, [Math]::Max(0, 100.0 * ($pDone + $itemFrac) / $pTotal))
             $ui.OverallProgress.IsIndeterminate = $false; $ui.RunStripBar.IsIndeterminate = $false
             $ui.OverallProgress.Value = $planPct; $ui.RunStripBar.Value = $planPct
             $ui.ProgressPercent.Text = ('{0} of {1} done' -f $pDone, $pTotal)

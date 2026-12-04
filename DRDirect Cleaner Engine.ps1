@@ -1284,7 +1284,7 @@ function Save-DRRestorePoint {
 function Write-DRRestorePointResult {
     param([string]$TaskId, $Result)
     if ($Result.Saved) { New-DREvent -TaskId $TaskId -State Information -Message 'A Windows restore point was saved before any change.' }
-    elseif ($Result.TimedOut) { New-DREvent -TaskId $TaskId -State Warning -Message 'Windows took too long to save a restore point, so the Cleaner stopped waiting and carried on. Nothing was changed by this step.' }
+    elseif ($Result.TimedOut) { $script:DRTaskUnfinished = $true; New-DREvent -TaskId $TaskId -State Warning -Message 'Windows took too long to save a restore point, so the Cleaner stopped waiting and carried on. Nothing was changed by this step.' }
     elseif ($Result.ExitCode -eq 0) { New-DREvent -TaskId $TaskId -State Information -Message 'Windows already saved a restore point in the last day, so it did not make another. That one still protects this PC.' }
     else { New-DREvent -TaskId $TaskId -State Warning -Message 'No restore point was saved (System Restore may be off). The Cleaner keeps its own backups of the settings it changes.' }
 }
@@ -1375,9 +1375,9 @@ function Invoke-DRDefenderScan {
     if (-not $status) {
         $other = Get-DROtherAntivirusName
         if ($other) {
-            New-DREvent -TaskId $TaskId -State Warning -Message ('Microsoft Defender is not the antivirus in charge on this PC: {0} is. That antivirus is protecting this PC, so Defender cannot run this {1}. Use {0} to scan instead.' -f $other, $label)
+            $script:DRTaskUnfinished = $true; New-DREvent -TaskId $TaskId -State Warning -Message ('Microsoft Defender is not the antivirus in charge on this PC: {0} is. That antivirus is protecting this PC, so Defender cannot run this {1}. Use {0} to scan instead.' -f $other, $label)
         } else {
-            New-DREvent -TaskId $TaskId -State Warning -Message ('Microsoft Defender did not answer, so the {0} was not started. Restart the PC and run it again.' -f $label)
+            $script:DRTaskUnfinished = $true; New-DREvent -TaskId $TaskId -State Warning -Message ('Microsoft Defender did not answer, so the {0} was not started. Restart the PC and run it again.' -f $label)
         }
         return
     }
@@ -1386,24 +1386,64 @@ function Invoke-DRDefenderScan {
     if (($mode -and $mode -ne 'Normal') -or ($null -ne $avOn -and -not [bool]$avOn)) {
         $other = Get-DROtherAntivirusName
         if ($other) {
-            New-DREvent -TaskId $TaskId -State Warning -Message ('Microsoft Defender is not the antivirus in charge on this PC: {0} is. That antivirus is protecting this PC, so Defender cannot run this {1}. Use {0} to scan instead.' -f $other, $label)
+            $script:DRTaskUnfinished = $true; New-DREvent -TaskId $TaskId -State Warning -Message ('Microsoft Defender is not the antivirus in charge on this PC: {0} is. That antivirus is protecting this PC, so Defender cannot run this {1}. Use {0} to scan instead.' -f $other, $label)
         } else {
-            New-DREvent -TaskId $TaskId -State Warning -Message ('Microsoft Defender antivirus is turned off on this PC, so the {0} could not run. Open Windows Security and turn on Virus & threat protection, then run it again.' -f $label)
+            $script:DRTaskUnfinished = $true; New-DREvent -TaskId $TaskId -State Warning -Message ('Microsoft Defender antivirus is turned off on this PC, so the {0} could not run. Open Windows Security and turn on Virus & threat protection, then run it again.' -f $label)
         }
         return
     }
 
     # 2) A Defender scan already running (Windows' own, or one left behind) would make this one wait behind it.
+    #    Waited on for as long as Defender keeps working on it (on a slow PC that can be a long time). Only when
+    #    Defender does nothing at all for $WaitForOthersMinutes is this scan left out, and the report says why.
+    #    A scan the Cleaner itself started on an earlier run, whose Cleaner is no longer open, has nobody waiting
+    #    for it: it is cancelled so this scan can start.
     $waitStart = Get-Date
     $toldWaiting = $false
+    $leftOverTried = $false
+    $waitLast = $null
+    $waitNews = Get-Date
     while ($true) {
         $others = @()
         try { $others = @(Get-CimInstance -ClassName Win32_Process -Filter "Name = 'MpCmdRun.exe'" -ErrorAction Stop | Where-Object { [string]$_.CommandLine -match '-Scan\b' -and [string]$_.CommandLine -notmatch '-Cancel' }) } catch { }
         if ($others.Count -eq 0) { break }
+        if (-not $leftOverTried) {
+            $leftOverTried = $true
+            $leftOver = @($others | Where-Object {
+                $child = $_
+                if ([string]$child.CommandLine -notmatch '-Scan -ScanType [12]\s*$') { return $false }
+                $parent = $null
+                try { $parent = Get-CimInstance -ClassName Win32_Process -Filter ("ProcessId = {0}" -f [int]$child.ParentProcessId) -ErrorAction Stop | Select-Object -First 1 } catch { }
+                # No parent, or the id now belongs to a newer program: the Cleaner that started this scan is gone.
+                (-not $parent) -or ($parent.CreationDate -and $child.CreationDate -and $parent.CreationDate -gt $child.CreationDate)
+            })
+            if ($leftOver.Count -gt 0 -and $leftOver.Count -eq $others.Count) {
+                New-DREvent -TaskId $TaskId -State Information -Message ('A Microsoft Defender scan left over from an earlier Cleaner run was still open, with nothing waiting for it. It was cancelled so this {0} can start.' -f $label)
+                try {
+                    $cancel = Start-Process -FilePath $mpCmdRun -ArgumentList @('-Scan', '-Cancel') -WindowStyle Hidden -PassThru -ErrorAction Stop
+                    [void]$cancel.WaitForExit(60000)
+                } catch { }
+                foreach ($o in $leftOver) { try { Stop-Process -Id ([int]$o.ProcessId) -Force -ErrorAction Stop } catch { } }
+                Start-Sleep -Seconds 5
+                continue
+            }
+        }
         if (-not $toldWaiting) { Set-DRSfcLiveText 'Waiting for another Defender scan to finish first…'; $toldWaiting = $true }
-        if (((Get-Date) - $waitStart).TotalMinutes -ge $WaitForOthersMinutes) {
+        $now = Get-Date
+        $act = Get-DRDefenderActivity -ScanProcessId 0
+        if ($waitLast -and $act.Found -and ((($act.Cpu - $waitLast.Cpu) -ge 0.5) -or (($act.Read - $waitLast.Read) -ge 5MB))) { $waitNews = $now }
+        if ($act.Found) { $waitLast = $act }
+        $inTheWay = (@($others | ForEach-Object { ([string]$_.CommandLine).Trim() }) | Select-Object -Unique) -join '; '
+        if (($now - $waitNews).TotalMinutes -ge $WaitForOthersMinutes) {
             Set-DRSfcLiveText $null
-            New-DREvent -TaskId $TaskId -State Warning -Message ('Another Microsoft Defender scan was still running after {0} minutes, so this {1} was not started. Let that scan finish (or restart the PC), then run it again.' -f $WaitForOthersMinutes, $label)
+            $script:DRTaskUnfinished = $true
+            New-DREvent -TaskId $TaskId -State Warning -Message ('Another Microsoft Defender scan was still running and Defender did nothing for {0} minutes, so this {1} was not started. Restart the PC, then run it again. The scan in the way: {2}' -f $WaitForOthersMinutes, $label, $inTheWay)
+            return
+        }
+        if (($now - $waitStart).TotalMinutes -ge $MaxTotalMinutes) {
+            Set-DRSfcLiveText $null
+            $script:DRTaskUnfinished = $true
+            New-DREvent -TaskId $TaskId -State Warning -Message ('Another Microsoft Defender scan was still running after {0} hours, so this {1} was not started. Restart the PC, then run it again. The scan in the way: {2}' -f [int]($MaxTotalMinutes / 60), $label, $inTheWay)
             return
         }
         Start-Sleep -Seconds 5
@@ -1497,11 +1537,11 @@ function Invoke-DRDefenderScan {
 
     $took = Format-DRElapsedEngine ((Get-Date) - $started)
     if ($stoppedSilent) {
-        New-DREvent -TaskId $TaskId -State Warning -Message ('Microsoft Defender did nothing for {0} minutes, so the {1} was stopped and the Cleaner carried on. The scan was not finished. Real-time protection is still on. Restart the PC and run the {1} again.' -f $SilentLimitMinutes, $label)
+        $script:DRTaskUnfinished = $true; New-DREvent -TaskId $TaskId -State Warning -Message ('Microsoft Defender did nothing for {0} minutes, so the {1} was stopped and the Cleaner carried on. The scan was not finished. Real-time protection is still on. Restart the PC and run the {1} again.' -f $SilentLimitMinutes, $label)
         return
     }
     if ($stoppedTooLong) {
-        New-DREvent -TaskId $TaskId -State Warning -Message ('The Microsoft Defender scan ({0}) was still running after {1} hours, so it was stopped and the Cleaner carried on. The scan was not finished. Real-time protection is still on.' -f $label, [int]($MaxTotalMinutes / 60))
+        $script:DRTaskUnfinished = $true; New-DREvent -TaskId $TaskId -State Warning -Message ('The Microsoft Defender scan ({0}) was still running after {1} hours, so it was stopped and the Cleaner carried on. The scan was not finished. Real-time protection is still on.' -f $label, [int]($MaxTotalMinutes / 60))
         return
     }
 
@@ -1550,7 +1590,7 @@ function Invoke-DRDiskCleanup {
     # A Disk Cleanup already open (one left behind, or one the user opened) would make this one wait on it.
     $already = @(Get-Process -Name 'cleanmgr' -ErrorAction SilentlyContinue)
     if ($already.Count -gt 0) {
-        New-DREvent -TaskId $TaskId -State Warning -Message 'Windows Disk Cleanup was already open on this PC, so the Cleaner did not start a second one. Close Disk Cleanup and run this step again.'
+        $script:DRTaskUnfinished = $true; New-DREvent -TaskId $TaskId -State Warning -Message 'Windows Disk Cleanup was already open on this PC, so the Cleaner did not start a second one. Close Disk Cleanup and run this step again.'
         return
     }
 
@@ -1629,15 +1669,15 @@ function Invoke-DRDiskCleanup {
     }
 
     if ($stoppedNoShrink) {
-        New-DREvent -TaskId $TaskId -State Warning -Message ('Windows Disk Cleanup removed nothing from the old Windows copy for {0} minutes, so the Cleaner closed it and carried on with the rest of the scan. Nothing was harmed. Restarting the PC usually clears this.' -f $NoShrinkMinutes)
+        $script:DRTaskUnfinished = $true; New-DREvent -TaskId $TaskId -State Warning -Message ('Windows Disk Cleanup removed nothing from the old Windows copy for {0} minutes, so the Cleaner closed it and carried on with the rest of the scan. Nothing was harmed. Restarting the PC usually clears this.' -f $NoShrinkMinutes)
         return
     }
     if ($stoppedSilent) {
-        New-DREvent -TaskId $TaskId -State Warning -Message ('Windows Disk Cleanup stopped doing anything for {0} minutes, so the Cleaner closed it and carried on with the rest of the scan. Nothing was harmed. Restarting the PC usually clears this.' -f $SilentLimitMinutes)
+        $script:DRTaskUnfinished = $true; New-DREvent -TaskId $TaskId -State Warning -Message ('Windows Disk Cleanup stopped doing anything for {0} minutes, so the Cleaner closed it and carried on with the rest of the scan. Nothing was harmed. Restarting the PC usually clears this.' -f $SilentLimitMinutes)
         return
     }
     if ($stoppedTooLong) {
-        New-DREvent -TaskId $TaskId -State Warning -Message ('Windows Disk Cleanup was still running after {0} minutes, so the Cleaner closed it and carried on with the rest of the scan. Nothing was harmed.' -f $MaxTotalMinutes)
+        $script:DRTaskUnfinished = $true; New-DREvent -TaskId $TaskId -State Warning -Message ('Windows Disk Cleanup was still running after {0} minutes, so the Cleaner closed it and carried on with the rest of the scan. Nothing was harmed.' -f $MaxTotalMinutes)
         return
     }
     if ($null -ne $exitCode -and $exitCode -ne 0) { throw "Windows Disk Cleanup finished with exit code $exitCode." }
@@ -1665,7 +1705,7 @@ function Invoke-DRDism {
         if (-not $toldWaiting) { Set-DRSfcLiveText 'Waiting for another Windows repair to finish first…'; $toldWaiting = $true }
         if (((Get-Date) - $waitStart).TotalMinutes -ge $WaitForOthersMinutes) {
             Set-DRSfcLiveText $null
-            New-DREvent -TaskId $TaskId -State Warning -Message ('Another Windows repair ({0}) was still running after {1} minutes, so {2} was not started. Restart the PC and run it again.' -f (($others | ForEach-Object ProcessName | Select-Object -Unique) -join ', '), $WaitForOthersMinutes, $Label)
+            $script:DRTaskUnfinished = $true; New-DREvent -TaskId $TaskId -State Warning -Message ('Another Windows repair ({0}) was still running after {1} minutes, so {2} was not started. Restart the PC and run it again.' -f (($others | ForEach-Object ProcessName | Select-Object -Unique) -join ', '), $WaitForOthersMinutes, $Label)
             return
         }
         Start-Sleep -Seconds 5
@@ -1779,11 +1819,11 @@ function Invoke-DRDism {
 
     if ($stoppedSilent) {
         $where = if ($lastPercent -ge 0) { " at $lastPercent%" } else { '' }
-        New-DREvent -TaskId $TaskId -State Warning -Message ("$Label did nothing{0} for {1} minutes (no processor or disk work), so the Cleaner stopped it. Windows was most likely busy with an update or waiting for a restart. Restart the PC, let Windows Update finish, then run it again. Nothing was changed." -f $where, $SilentLimitMinutes)
+        $script:DRTaskUnfinished = $true; New-DREvent -TaskId $TaskId -State Warning -Message ("$Label did nothing{0} for {1} minutes (no processor or disk work), so the Cleaner stopped it. Windows was most likely busy with an update or waiting for a restart. Restart the PC, let Windows Update finish, then run it again. Nothing was changed." -f $where, $SilentLimitMinutes)
         return
     }
     if ($stoppedTooLong) {
-        New-DREvent -TaskId $TaskId -State Warning -Message ("$Label was still not finished after $MaxTotalMinutes minutes, so the Cleaner stopped it. Restart the PC, let Windows Update finish, then run it again.")
+        $script:DRTaskUnfinished = $true; New-DREvent -TaskId $TaskId -State Warning -Message ("$Label was still not finished after $MaxTotalMinutes minutes, so the Cleaner stopped it. Restart the PC, let Windows Update finish, then run it again.")
         return
     }
 
@@ -1850,7 +1890,7 @@ function Invoke-DRSfc {
         }
         if (((Get-Date) - $waitStart).TotalMinutes -ge $WaitForOthersMinutes) {
             Set-DRSfcLiveText $null
-            New-DREvent -TaskId $TaskId -State Warning -Message ('Another Windows repair ({0}) was still running after {1} minutes, so System File Checker was not started. Restart the PC and run it again.' -f (($others | ForEach-Object ProcessName | Select-Object -Unique) -join ', '), $WaitForOthersMinutes)
+            $script:DRTaskUnfinished = $true; New-DREvent -TaskId $TaskId -State Warning -Message ('Another Windows repair ({0}) was still running after {1} minutes, so System File Checker was not started. Restart the PC and run it again.' -f (($others | ForEach-Object ProcessName | Select-Object -Unique) -join ', '), $WaitForOthersMinutes)
             return
         }
         Start-Sleep -Seconds 5
@@ -1960,12 +2000,12 @@ function Invoke-DRSfc {
     if ($stuckAtPercent) {
         $ranFor = [int]((Get-Date) - $sfcStarted).TotalMinutes
         $where = if ($ranFor -ge $MaxTotalMinutes) { "was still not finished after $MaxTotalMinutes minutes" } elseif ($lastPercent -ge 0) { "stayed at $lastPercent% for $StuckPercentMinutes minutes" } else { "showed no progress for $NoPercentMinutes minutes" }
-        New-DREvent -TaskId $TaskId -State Warning -Message ("System File Checker $where, so the Cleaner stopped it. Windows is most likely busy installing an update. Let Windows Update finish (Settings > Windows Update), restart the PC, then run System File Checker again. Nothing was changed.")
+        $script:DRTaskUnfinished = $true; New-DREvent -TaskId $TaskId -State Warning -Message ("System File Checker $where, so the Cleaner stopped it. Windows is most likely busy installing an update. Let Windows Update finish (Settings > Windows Update), restart the PC, then run System File Checker again. Nothing was changed.")
         return
     }
     if ($stoppedSilent) {
         $where = if ($lastPercent -ge 0) { " at $lastPercent%" } else { '' }
-        New-DREvent -TaskId $TaskId -State Warning -Message ("System File Checker made no progress{0} for {1} minutes, so the Cleaner stopped waiting for it. Windows was most likely busy installing an update. Restart the PC and run it again." -f $where, $SilentLimitMinutes)
+        $script:DRTaskUnfinished = $true; New-DREvent -TaskId $TaskId -State Warning -Message ("System File Checker made no progress{0} for {1} minutes, so the Cleaner stopped waiting for it. Windows was most likely busy installing an update. Restart the PC and run it again." -f $where, $SilentLimitMinutes)
         return
     }
 
@@ -1977,7 +2017,7 @@ function Invoke-DRSfc {
     } elseif ($flat -match 'unable to fix some') {
         New-DREvent -TaskId $TaskId -State Warning -Message 'Some damaged Windows system files could not be repaired. Run "DISM RestoreHealth", restart, then run System File Checker again.'
     } elseif ($flat -match 'repair pending|requires reboot') {
-        New-DREvent -TaskId $TaskId -State Warning -Message 'Windows has a repair waiting for a restart, so System File Checker cannot run yet. Restart the PC and run it again.'
+        $script:DRTaskUnfinished = $true; New-DREvent -TaskId $TaskId -State Warning -Message 'Windows has a repair waiting for a restart, so System File Checker cannot run yet. Restart the PC and run it again.'
     } elseif ($flat -match 'could not start the repair service') {
         throw 'System File Checker could not start the Windows Modules Installer service. Restart the PC and run it again.'
     } elseif ($flat -match 'could not perform the requested operation') {
@@ -5741,6 +5781,7 @@ function Invoke-DRTask {
     }
     if ($task.RequiresAdmin -and -not $TestRoot -and -not (Test-DRAdministrator)) { throw "$($task.Name) requires administrator access." }
 
+    $script:DRTaskUnfinished = $false
     New-DREvent -TaskId $TaskId -State Started -Message ("Starting {0}." -f $task.Name) -Percent 0
     try {
         switch ($TaskId) {
@@ -6343,7 +6384,10 @@ function Invoke-DRTask {
             'health.large-files' { Invoke-DRLargeFiles -TaskId $TaskId -TestRoot $TestRoot }
             'health.php-check' { Invoke-DRPhpCheck -TaskId $TaskId -TestRoot $TestRoot }
         }
-        New-DREvent -TaskId $TaskId -State Completed -Message ("{0} completed." -f $task.Name) -Percent 100
+        # A step the Cleaner had to give up on (or could not start) is never written down as completed.
+        if ($script:DRTaskUnfinished) { New-DREvent -TaskId $TaskId -State Completed -Message ("{0} did not finish." -f $task.Name) -Percent 100 -Data @{ Finished = $false } }
+        else { New-DREvent -TaskId $TaskId -State Completed -Message ("{0} completed." -f $task.Name) -Percent 100 }
+        $script:DRTaskUnfinished = $false
     } catch {
         New-DREvent -TaskId $TaskId -State Failed -Message $_.Exception.Message
     }
@@ -6391,7 +6435,11 @@ function Write-DRRunReport {
     foreach ($id in $TaskId) { $lines.Add('  - ' + $id) }
     $lines.Add('')
     $lines.Add('Events:')
-    foreach ($event in $Events) { $lines.Add(('{0:yyyy-MM-dd HH:mm:ss} [{1}] {2}: {3}' -f $event.Timestamp, $event.State, $event.TaskId, $event.Message)) }
+    foreach ($event in $Events) {
+        $stateText = [string]$event.State
+        if ($stateText -eq 'Completed' -and $event.Data -is [hashtable] -and $event.Data.ContainsKey('Finished') -and -not [bool]$event.Data['Finished']) { $stateText = 'Did not finish' }
+        $lines.Add(('{0:yyyy-MM-dd HH:mm:ss} [{1}] {2}: {3}' -f $event.Timestamp, $stateText, $event.TaskId, $event.Message))
+    }
     [System.IO.File]::WriteAllLines($path, $lines, [System.Text.UTF8Encoding]::new($true))
     return $path
 }

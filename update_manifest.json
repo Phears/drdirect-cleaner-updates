@@ -1,7 +1,7 @@
 {
-  "version": "1.4.517",
-  "notes": "The blue progress lines move while a long item runs (Defender scans, SFC, DISM, Disk Cleanup), not only when an item finishes",
-  "published": "2026-12-03T23:17:39.9760814-05:00",
+  "version": "1.4.518",
+  "notes": "Defender scans, DISM and SFC are no longer written down as completed when the Cleaner had to give up on them: the report says Did not finish. A Defender scan now waits behind another Defender scan for as long as Defender keeps working, and a scan left over from an earlier Cleaner run is cancelled so the new one can start. The blue progress lines now move by the real % of the item running (a Defender full scan alone no longer leaves them empty).",
+  "published": "2026-12-04T09:18:10.6387831-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,13 +10,13 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "A3FC34AA2463C2059BA7C56FE6B7E161DE4A8600AE152FC7678BF4A3BA344EA8",
-      "size": 1520149
+      "sha256": "9F03ADFE46314FAE67C9F7087712A22F117DE2FADE30A7F7A86ABA507AD56F2C",
+      "size": 1522583
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
-      "sha256": "9A16381DD6EF735B89A05FC5E5718D92475C0B1A22E01E131C3E7D61455C0373",
-      "size": 422402
+      "sha256": "D6EFA84BB3C183CA0366135270779A9DA600881F1D059ABFB52206CE3058C744",
+      "size": 426525
     },
     {
       "name": "DRDirect Updater.ps1",
