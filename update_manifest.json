@@ -1,7 +1,7 @@
 {
-  "version": "1.4.524",
-  "notes": "Fixed: in 1.4.523 the Safe, Medium and Advanced scans stopped on their first job (Windows temporary files) and never moved on. They run normally again.",
-  "published": "2026-12-04T17:15:26.6044097-05:00",
+  "version": "1.4.525",
+  "notes": "System File Checker now runs straight after DISM RestoreHealth, before DISM component cleanup, so it no longer waits behind the clean-up and finishes much sooner.",
+  "published": "2026-12-04T17:53:52.1476386-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,12 +10,12 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "548025A093B56A0A960BEFCBAF19B3B4058AD855C521457A0F698938E09EDE70",
+      "sha256": "DD9D6345A908973FEE95D2BAAD00F06B21859A1DB07B9C0733ED1B235A5CB43E",
       "size": 1567800
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
-      "sha256": "7F66BC4943104C5D8A588BA0EE74E758921734A59105A7C951370C33328598FA",
+      "sha256": "549AE9D4C967C3B0D7F659F696042C83731044FA7D6D3677EB874A21616385AD",
       "size": 427042
     },
     {
