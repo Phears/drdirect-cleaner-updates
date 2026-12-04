@@ -1,7 +1,7 @@
 {
-  "version": "1.4.515",
-  "notes": "Removing Windows.old shows how much is really removed, and no longer hangs on Starting",
-  "published": "2026-12-03T09:28:24.2154101-05:00",
+  "version": "1.4.516",
+  "notes": "Defender quick and full scans show how much Defender has really checked, and no longer sit on Starting for hours",
+  "published": "2026-12-03T22:47:31.7570832-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,13 +10,13 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "58CED0BCC88F221362437F92D82F2E43C7BE111C096F356C4637C359114C46E2",
-      "size": 1517007
+      "sha256": "A3FC34AA2463C2059BA7C56FE6B7E161DE4A8600AE152FC7678BF4A3BA344EA8",
+      "size": 1520149
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
-      "sha256": "3E1F3021136941EE7E9F11A070AED1FDE623849785D55FA6E674C17E12CD1AF5",
-      "size": 409864
+      "sha256": "268690FC9DC020D9DF4C6ED3188F2EFB0D3D3B6F846FE79D8B89E373B0E71B22",
+      "size": 420433
     },
     {
       "name": "DRDirect Updater.ps1",

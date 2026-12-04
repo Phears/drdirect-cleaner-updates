@@ -2907,6 +2907,20 @@ your Windows drive	votre disque Windows
 {0}: getting ready…	{0} : préparation…
 Measuring the old Windows copy…	Mesure de l’ancienne copie de Windows…
 Windows Disk Cleanup is working…	Le Nettoyage de disque de Windows travaille…
+full scan	analyse complète
+quick scan	analyse rapide
+Waiting for another Defender scan to finish first…	Attente de la fin d’une autre analyse Defender…
+Microsoft Defender is starting the {0}…	Microsoft Defender lance l’{0}…
+Microsoft Defender ({0}): {1} checked so far	Microsoft Defender ({0}) : {1} vérifiés jusqu’ici
+Microsoft Defender ({0}): {1} checked so far. Defender has done nothing for {2} minutes…	Microsoft Defender ({0}) : {1} vérifiés jusqu’ici. Defender ne fait rien depuis {2} minutes…
+Microsoft Defender is not the antivirus in charge on this PC: {0} is. That antivirus is protecting this PC, so Defender cannot run this {1}. Use {0} to scan instead.	Microsoft Defender n’est pas l’antivirus en charge sur ce PC : c’est {0}. Cet antivirus protège ce PC, donc Defender ne peut pas faire cette {1}. Utilisez {0} pour faire l’analyse.
+Microsoft Defender did not answer, so the {0} was not started. Restart the PC and run it again.	Microsoft Defender n’a pas répondu, donc l’{0} n’a pas été lancée. Redémarrez le PC et relancez-la.
+Microsoft Defender antivirus is turned off on this PC, so the {0} could not run. Open Windows Security and turn on Virus & threat protection, then run it again.	L’antivirus Microsoft Defender est désactivé sur ce PC, donc l’{0} n’a pas pu se faire. Ouvrez Sécurité Windows et activez Protection contre les virus et menaces, puis relancez-la.
+Another Microsoft Defender scan was still running after {0} minutes, so this {1} was not started. Let that scan finish (or restart the PC), then run it again.	Une autre analyse Microsoft Defender tournait encore après {0} minutes, donc cette {1} n’a pas été lancée. Laissez cette analyse finir (ou redémarrez le PC), puis relancez-la.
+Microsoft Defender did nothing for {0} minutes, so the {1} was stopped and the Cleaner carried on. The scan was not finished. Real-time protection is still on. Restart the PC and run the {1} again.	Microsoft Defender n’a rien fait pendant {0} minutes, donc l’{1} a été arrêtée et le Cleaner a continué. L’analyse n’est pas terminée. La protection en temps réel est toujours active. Redémarrez le PC et relancez l’{1}.
+The Microsoft Defender scan ({0}) was still running after {1} hours, so it was stopped and the Cleaner carried on. The scan was not finished. Real-time protection is still on.	L’analyse Microsoft Defender ({0}) tournait encore après {1} heures, donc elle a été arrêtée et le Cleaner a continué. L’analyse n’est pas terminée. La protection en temps réel est toujours active.
+The Microsoft Defender scan ({0}) finished in {1} and found something that needs your attention. Open Windows Security, Virus & threat protection, Protection history.	L’analyse Microsoft Defender ({0}) a fini en {1} et a trouvé quelque chose qui demande votre attention. Ouvrez Sécurité Windows, Protection contre les virus et menaces, Historique de protection.
+The Microsoft Defender scan ({0}) finished in {1}.	L’analyse Microsoft Defender ({0}) a fini en {1}.
 Windows Disk Cleanup is getting ready to remove the old Windows copy ({0})…	Le Nettoyage de disque de Windows se prépare à supprimer l’ancienne copie de Windows ({0})…
 Windows Disk Cleanup is removing the old Windows copy: {0} of {1} removed ({2}%)	Le Nettoyage de disque de Windows supprime l’ancienne copie de Windows : {0} sur {1} supprimés ({2} %)
 Windows Disk Cleanup removed nothing from the old Windows copy for {0} minutes, so the Cleaner closed it and carried on with the rest of the scan. Nothing was harmed. Restarting the PC usually clears this.	Le Nettoyage de disque de Windows n’a rien supprimé de l’ancienne copie de Windows pendant {0} minutes, donc le Nettoyeur l’a fermé et a continué le reste de l’analyse. Rien n’a été abîmé. Redémarrer le PC règle habituellement ce problème.
@@ -7215,8 +7229,8 @@ function Update-DRElapsedDisplay {
     $elapsed = Format-DRElapsed -Span ((Get-Date) - $script:activeTaskStartedAt)
     $base = $script:activeTaskMessage
     if ([string]::IsNullOrWhiteSpace($base)) { $base = 'Working…' }
-    # System File Checker, DISM and Windows Disk Cleanup write their real progress to a small file while they run.
-    if ($script:activeTaskId -in @('repair.sfc', 'repair.dism-health', 'repair.component-cleanup', 'cleanup.windows-old', 'cleanup.disk-cleanup') -and $env:DRDIRECT_CHILD_PID_FILE) {
+    # System File Checker, DISM, Windows Disk Cleanup and the Defender scans write their real progress to a small file while they run.
+    if ($script:activeTaskId -in @('repair.sfc', 'repair.dism-health', 'repair.component-cleanup', 'cleanup.windows-old', 'cleanup.disk-cleanup', 'security.quick-scan', 'security.full-scan') -and $env:DRDIRECT_CHILD_PID_FILE) {
         try {
             $sfcLive = $env:DRDIRECT_CHILD_PID_FILE + '.sfc'
             if ([System.IO.File]::Exists($sfcLive)) {

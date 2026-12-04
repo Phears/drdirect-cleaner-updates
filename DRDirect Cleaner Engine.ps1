@@ -1321,6 +1321,189 @@ function Invoke-DRExternalCommand {
     return $result.ExitCode
 }
 
+# Microsoft Defender quick and full scans. They used to be started with MpCmdRun and waited on with no limit and no
+# progress, so the row said "Starting…" the whole time: on an end user's laptop a full scan sat there for 7h 30m with
+# no way to tell whether Defender was scanning or doing nothing. Now Defender's own engine (Antimalware Service
+# Executable, MsMpEng.exe) is watched: what it has really read since the scan began is shown on the row (measured,
+# never a guess), and the scan is waited on for as long as Defender keeps working. Only when Defender does nothing at
+# all for $SilentLimitMinutes is the scan cancelled and the end user told plainly. Nothing in Defender is turned off
+# or changed by any of this; real-time protection keeps running.
+function Get-DRDefenderActivity {
+    # Processor time (seconds) and bytes read by Defender's engine plus the given MpCmdRun. Windows hands these
+    # counters out for its protected processes too, so this works without touching Defender.
+    param([int]$ScanProcessId)
+    $cpu = 0.0; $read = [int64]0; $found = $false
+    try {
+        $filter = "Name = 'MsMpEng.exe'"
+        if ($ScanProcessId -gt 0) { $filter += " OR ProcessId = $ScanProcessId" }
+        foreach ($p in @(Get-CimInstance -ClassName Win32_Process -Filter $filter -ErrorAction Stop)) {
+            $found = $true
+            $cpu += ([double]$p.UserModeTime + [double]$p.KernelModeTime) / 10000000.0
+            $read += [int64]$p.ReadTransferCount
+        }
+    } catch { }
+    [pscustomobject]@{ Found = $found; Cpu = $cpu; Read = $read }
+}
+
+function Get-DROtherAntivirusName {
+    # The antivirus Windows Security lists that is not Defender (Norton, McAfee...), or $null.
+    try {
+        $names = @(Get-CimInstance -Namespace 'root/SecurityCenter2' -ClassName AntiVirusProduct -ErrorAction Stop |
+            ForEach-Object { [string]$_.displayName } |
+            Where-Object { $_ -and $_ -notmatch 'Windows Defender|Microsoft Defender' } | Select-Object -Unique)
+        if ($names.Count -gt 0) { return ($names -join ', ') }
+    } catch { }
+    return $null
+}
+
+function Invoke-DRDefenderScan {
+    param([string]$TaskId, [ValidateSet('Quick','Full')][string]$Which, [string]$TestRoot,
+        [int]$WaitForOthersMinutes = 20, [int]$SilentLimitMinutes = 20, [int]$MaxTotalMinutes = 0)
+    $label = if ($Which -eq 'Full') { 'full scan' } else { 'quick scan' }
+    $scanType = if ($Which -eq 'Full') { '2' } else { '1' }
+    if ($MaxTotalMinutes -le 0) { $MaxTotalMinutes = if ($Which -eq 'Full') { 960 } else { 240 } }
+    $mpCmdRun = Find-DRMpCmdRun
+    if ($TestRoot) {
+        New-DREvent -TaskId $TaskId -State Information -Message ("TEST MODE: would run {0} -Scan -ScanType {1}" -f $mpCmdRun, $scanType)
+        return
+    }
+
+    # 1) Is Defender the antivirus in charge on this PC? If another one is, Defender will not scan, and the other
+    #    antivirus is the one protecting the PC. Say so instead of waiting on a scan that cannot run.
+    $status = $null
+    try { $status = Get-MpComputerStatus -ErrorAction Stop } catch { }
+    if (-not $status) {
+        $other = Get-DROtherAntivirusName
+        if ($other) {
+            New-DREvent -TaskId $TaskId -State Warning -Message ('Microsoft Defender is not the antivirus in charge on this PC: {0} is. That antivirus is protecting this PC, so Defender cannot run this {1}. Use {0} to scan instead.' -f $other, $label)
+        } else {
+            New-DREvent -TaskId $TaskId -State Warning -Message ('Microsoft Defender did not answer, so the {0} was not started. Restart the PC and run it again.' -f $label)
+        }
+        return
+    }
+    $mode = ''; if ($status.PSObject.Properties['AMRunningMode']) { $mode = [string]$status.AMRunningMode }
+    $avOn = $null; if ($status.PSObject.Properties['AntivirusEnabled']) { $avOn = $status.AntivirusEnabled }
+    if (($mode -and $mode -ne 'Normal') -or ($null -ne $avOn -and -not [bool]$avOn)) {
+        $other = Get-DROtherAntivirusName
+        if ($other) {
+            New-DREvent -TaskId $TaskId -State Warning -Message ('Microsoft Defender is not the antivirus in charge on this PC: {0} is. That antivirus is protecting this PC, so Defender cannot run this {1}. Use {0} to scan instead.' -f $other, $label)
+        } else {
+            New-DREvent -TaskId $TaskId -State Warning -Message ('Microsoft Defender antivirus is turned off on this PC, so the {0} could not run. Open Windows Security and turn on Virus & threat protection, then run it again.' -f $label)
+        }
+        return
+    }
+
+    # 2) A Defender scan already running (Windows' own, or one left behind) would make this one wait behind it.
+    $waitStart = Get-Date
+    $toldWaiting = $false
+    while ($true) {
+        $others = @()
+        try { $others = @(Get-CimInstance -ClassName Win32_Process -Filter "Name = 'MpCmdRun.exe'" -ErrorAction Stop | Where-Object { [string]$_.CommandLine -match '-Scan\b' -and [string]$_.CommandLine -notmatch '-Cancel' }) } catch { }
+        if ($others.Count -eq 0) { break }
+        if (-not $toldWaiting) { Set-DRSfcLiveText 'Waiting for another Defender scan to finish first…'; $toldWaiting = $true }
+        if (((Get-Date) - $waitStart).TotalMinutes -ge $WaitForOthersMinutes) {
+            Set-DRSfcLiveText $null
+            New-DREvent -TaskId $TaskId -State Warning -Message ('Another Microsoft Defender scan was still running after {0} minutes, so this {1} was not started. Let that scan finish (or restart the PC), then run it again.' -f $WaitForOthersMinutes, $label)
+            return
+        }
+        Start-Sleep -Seconds 5
+    }
+
+    # 3) Start the scan and watch Defender's engine while it runs.
+    Set-DRSfcLiveText ('Microsoft Defender is starting the {0}…' -f $label)
+    $psi = New-Object System.Diagnostics.ProcessStartInfo
+    $psi.FileName = $mpCmdRun
+    $psi.Arguments = "-Scan -ScanType $scanType"
+    $psi.UseShellExecute = $false
+    $psi.CreateNoWindow = $true
+    $psi.RedirectStandardInput = $true
+    $psi.RedirectStandardOutput = $true
+    $psi.RedirectStandardError = $true
+    $process = New-Object System.Diagnostics.Process
+    $process.StartInfo = $psi
+
+    $exitCode = $null
+    $text = ''
+    $stoppedSilent = $false
+    $stoppedTooLong = $false
+    $started = Get-Date
+    try {
+        [void]$process.Start()
+        Set-DRActiveChildProcess -ProcessId $process.Id
+        try { $process.StandardInput.Close() } catch { }
+        $outTask = $process.StandardOutput.ReadToEndAsync()
+        $errTask = $process.StandardError.ReadToEndAsync()
+
+        $first = Get-DRDefenderActivity -ScanProcessId $process.Id
+        $last = $first
+        $lastNews = Get-Date
+        while (-not $process.WaitForExit(5000)) {
+            $now = Get-Date
+            if (($now - $started).TotalMinutes -ge $MaxTotalMinutes) { $stoppedTooLong = $true; break }
+            $act = Get-DRDefenderActivity -ScanProcessId $process.Id
+            if ($act.Found) {
+                # Working = Defender used processor time or read from the drive since the last look.
+                if ((($act.Cpu - $last.Cpu) -ge 0.5) -or (($act.Read - $last.Read) -ge 5MB)) { $lastNews = $now }
+                $last = $act
+                $checked = [Math]::Max([int64]0, $act.Read - $first.Read)
+                $quiet = [int][Math]::Floor(($now - $lastNews).TotalMinutes)
+                if ($quiet -ge 2) {
+                    Set-DRSfcLiveText ('Microsoft Defender ({0}): {1} checked so far. Defender has done nothing for {2} minutes…' -f $label, (Format-DRSize $checked), $quiet)
+                } elseif ($checked -gt 0) {
+                    Set-DRSfcLiveText ('Microsoft Defender ({0}): {1} checked so far' -f $label, (Format-DRSize $checked))
+                }
+            }
+            if (($now - $lastNews).TotalMinutes -ge $SilentLimitMinutes) { $stoppedSilent = $true; break }
+        }
+        if ($stoppedSilent -or $stoppedTooLong) {
+            # Ask Defender itself to cancel the scan, then close MpCmdRun, so nothing is left waiting in the background.
+            try {
+                $cancel = Start-Process -FilePath $mpCmdRun -ArgumentList @('-Scan', '-Cancel') -WindowStyle Hidden -PassThru -ErrorAction Stop
+                [void]$cancel.WaitForExit(60000)
+            } catch { }
+            try { Stop-Process -Id $process.Id -Force -ErrorAction Stop } catch { }
+            try { [void]$process.WaitForExit(10000) } catch { }
+        } else {
+            try { $text = (($outTask.Result + "`r`n" + $errTask.Result)).Trim() -replace "`0", '' } catch { }
+            $exitCode = $process.ExitCode
+        }
+    } finally {
+        Set-DRActiveChildProcess -ProcessId 0
+        Set-DRSfcLiveText $null
+        $process.Dispose()
+    }
+
+    $took = Format-DRElapsedEngine ((Get-Date) - $started)
+    if ($stoppedSilent) {
+        New-DREvent -TaskId $TaskId -State Warning -Message ('Microsoft Defender did nothing for {0} minutes, so the {1} was stopped and the Cleaner carried on. The scan was not finished. Real-time protection is still on. Restart the PC and run the {1} again.' -f $SilentLimitMinutes, $label)
+        return
+    }
+    if ($stoppedTooLong) {
+        New-DREvent -TaskId $TaskId -State Warning -Message ('The Microsoft Defender scan ({0}) was still running after {1} hours, so it was stopped and the Cleaner carried on. The scan was not finished. Real-time protection is still on.' -f $label, [int]($MaxTotalMinutes / 60))
+        return
+    }
+
+    $report = Format-DROutputForLog -Text $text
+    if ($report) { New-DREvent -TaskId $TaskId -State Information -Message ("MpCmdRun.exe reported:`r`n{0}" -f $report) }
+    if ($null -eq $exitCode) { throw "MpCmdRun.exe did not report a result. It was most likely stopped before it finished." }
+    if ($exitCode -eq 2) {
+        # MpCmdRun ends with 2 when the scan finished but Defender found something that needs the user.
+        New-DREvent -TaskId $TaskId -State Warning -Message ('The Microsoft Defender scan ({0}) finished in {1} and found something that needs your attention. Open Windows Security, Virus & threat protection, Protection history.' -f $label, $took)
+        Save-DRScanDone -Which $Which
+        return
+    }
+    if ($exitCode -ne 0) { throw "MpCmdRun.exe finished with exit code $exitCode." }
+    New-DREvent -TaskId $TaskId -State Information -Message ('The Microsoft Defender scan ({0}) finished in {1}.' -f $label, $took)
+    Save-DRScanDone -Which $Which
+}
+
+function Format-DRElapsedEngine {
+    param([TimeSpan]$Span)
+    if ($Span.TotalHours -ge 1) { return ('{0}h {1:00}m' -f [int][Math]::Floor($Span.TotalHours), $Span.Minutes) }
+    if ($Span.TotalMinutes -ge 1) { return ('{0}m {1:00}s' -f [int][Math]::Floor($Span.TotalMinutes), $Span.Seconds) }
+    return ('{0}s' -f [int][Math]::Floor($Span.TotalSeconds))
+}
+
 # Windows Disk Cleanup (cleanmgr). It used to be waited on with no limit at all, and on the owner's own PC a Medium
 # scan sat on this row from 10:46 PM to 9:29 AM: cleanmgr did nothing until someone clicked the PC. Now it is
 # watched: its processor use (and any helper it starts) counts as working, and if nothing happens for
@@ -5971,8 +6154,8 @@ function Invoke-DRTask {
             'repair.windows-update' { Invoke-DRWindowsUpdateReset -TaskId $TaskId -TestRoot $TestRoot }
             'repair.network-reset' { Invoke-DRNetworkReset -TaskId $TaskId -TestRoot $TestRoot }
             'security.defender-update' { Invoke-DRExternalCommand -TaskId $TaskId -FilePath (Find-DRMpCmdRun) -Arguments @('-SignatureUpdate') -TestRoot $TestRoot | Out-Null }
-            'security.quick-scan' { Invoke-DRExternalCommand -TaskId $TaskId -FilePath (Find-DRMpCmdRun) -Arguments @('-Scan','-ScanType','1') -TestRoot $TestRoot | Out-Null; if (-not $TestRoot) { Save-DRScanDone -Which 'Quick' } }
-            'security.full-scan' { Invoke-DRExternalCommand -TaskId $TaskId -FilePath (Find-DRMpCmdRun) -Arguments @('-Scan','-ScanType','2') -TestRoot $TestRoot | Out-Null; if (-not $TestRoot) { Save-DRScanDone -Which 'Full' } }
+            'security.quick-scan' { Invoke-DRDefenderScan -TaskId $TaskId -Which 'Quick' -TestRoot $TestRoot }
+            'security.full-scan' { Invoke-DRDefenderScan -TaskId $TaskId -Which 'Full' -TestRoot $TestRoot }
             'security.network-files' {
                 if ($TestRoot) { New-DREvent -TaskId $TaskId -State Information -Message 'TEST MODE: Defender preferences were not changed.' }
                 else { Set-MpPreference -DisableScanningNetworkFiles $false -ErrorAction Stop }
