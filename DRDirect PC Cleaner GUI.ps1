@@ -4590,6 +4590,12 @@ $activeTaskId = $null
 $cancelAfterTask = $false
 $activeTaskStartedAt = $null
 $activeTaskMessage = ''
+# Declared up front: StrictMode (from the engine) stops on any variable read before it is set,
+# and that stopped every scan on its first job, before the job could start.
+$script:DRLastWarning = @{}
+$script:healthShown = $false
+$script:diskWarning = $null
+$script:DRCfaAsked = $false
 $childPidFile = Join-Path $env:TEMP ('DRDirect_child_{0}.pid' -f $PID)
 $env:DRDIRECT_CHILD_PID_FILE = $childPidFile
 $script:restartCountdownTimer = $null
@@ -6653,7 +6659,7 @@ function Set-ProgressRowState {
         return
     }
     # A step the Cleaner gave up on shows WHY on its row (the warning it gave), not just "did not finish".
-    if ($null -eq $script:DRLastWarning) { $script:DRLastWarning = @{} }
+    if (-not (Get-Variable -Name DRLastWarning -Scope Script -ErrorAction SilentlyContinue) -or $null -eq $script:DRLastWarning) { $script:DRLastWarning = @{} }
     if ($State -eq 'Started') { $script:DRLastWarning.Remove($TaskId) }
     elseif ($State -eq 'Warning') { $script:DRLastWarning[$TaskId] = $Message }
     $shown = $Message
