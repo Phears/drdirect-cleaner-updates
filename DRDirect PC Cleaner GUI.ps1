@@ -8255,6 +8255,15 @@ title DRDirect PC Cleaner - Full Uninstaller
 rem Removes DRDirect PC Cleaner completely from an end user's PC so it can be installed fresh.
 rem Copy this one file to their PC (AnyDesk file transfer) and double-click it there.
 rem It asks for administrator rights, then removes everything (licence included) with no other questions.
+rem Windows' own Uninstall (Start menu, Settings > Apps, Programs and Features) starts it with /FROMWINDOWS from the
+rem program folder, which is about to be removed: it then runs from a copy in TEMP instead.
+
+if /i "%~1"=="/FROMWINDOWS" if /i not "%~2"=="/RUNCOPY" (
+    copy /y "%~f0" "%TEMP%\DRDirect Full Uninstaller.bat" >nul 2>&1 && (
+        start "" "%TEMP%\DRDirect Full Uninstaller.bat" /FROMWINDOWS /RUNCOPY
+        exit /b
+    )
+)
 
 fltmc >nul 2>&1
 if errorlevel 1 (
@@ -8418,11 +8427,28 @@ $uninstallKeys = @(
     ('HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\' + $innoId)
 )
 $ranInno = $false
+# Windows' Uninstall now points at this full remover, so Setup's own uninstaller (unins000.exe) is found from the
+# line Setup first wrote (kept as DRDirectInnoUninstallString) or the install folder, never from UninstallString alone.
+$innoExes = New-Object System.Collections.Generic.List[string]
 foreach ($k in $uninstallKeys) {
     if (-not (Test-Path -LiteralPath $k)) { continue }
     try {
-        $u = [string](Get-ItemProperty -LiteralPath $k -ErrorAction Stop).UninstallString
-        $exe = if ($u -match '^"([^"]+)"') { $Matches[1] } else { ($u -split ' ')[0] }
+        $props = Get-ItemProperty -LiteralPath $k -ErrorAction Stop
+        $found = $null
+        foreach ($u in @([string]$props.DRDirectInnoUninstallString, [string]$props.UninstallString)) {
+            if (-not $u) { continue }
+            $exe = if ($u -match '^"([^"]+)"') { $Matches[1] } else { ($u -split ' ')[0] }
+            if ($exe -and ((Split-Path -Leaf $exe) -like 'unins*.exe') -and (Test-Path -LiteralPath $exe -PathType Leaf)) { $found = $exe; break }
+        }
+        if (-not $found -and $props.InstallLocation) {
+            $exe = Join-Path ([string]$props.InstallLocation) 'unins000.exe'
+            if (Test-Path -LiteralPath $exe -PathType Leaf) { $found = $exe }
+        }
+        if ($found -and -not $innoExes.Contains($found)) { $innoExes.Add($found) }
+    } catch { }
+}
+foreach ($exe in $innoExes) {
+    try {
         if ($exe -and (Test-Path -LiteralPath $exe)) {
             $p = Start-Process -FilePath $exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -PassThru -ErrorAction Stop
             if (-not $p.WaitForExit(300000)) { Say '   the uninstaller took more than 5 minutes; carrying on by hand.' 'Yellow' }
@@ -8452,6 +8478,15 @@ try {
 Say '5. Removing the program folder...' 'White'
 foreach ($pf in @($env:ProgramFiles, ${env:ProgramFiles(x86)}, $env:ProgramW6432) | Select-Object -Unique) {
     if ($pf) { Remove-Thing (Join-Path $pf $appName) }
+}
+# A Cleaner that was not installed by Setup is listed per person; its entry says where the program file is.
+foreach ($hive in $hives) {
+    $pk = 'Registry::HKEY_USERS\' + $hive.PSChildName + '\Software\Microsoft\Windows\CurrentVersion\Uninstall\DRDirectPCCleaner'
+    try {
+        $prog = [string](Get-ItemProperty -LiteralPath $pk -ErrorAction Stop).DRDirectProgram
+        $leaf = if ($prog) { Split-Path -Leaf $prog } else { '' }
+        if ($leaf -like 'DRDirect*.exe' -and $leaf -notlike '*Duplicate*' -and $leaf -notlike '*Uninstaller*') { Remove-Thing $prog }
+    } catch { }
 }
 
 # ---------------------------------------------------------------------------------------------
@@ -8518,6 +8553,7 @@ foreach ($hive in $hives) {
     }
     $drKey = $base + '\Software\DRDirect\PC Cleaner'
     Remove-Thing $drKey
+    Remove-Thing ($base + '\Software\Microsoft\Windows\CurrentVersion\Uninstall\DRDirectPCCleaner')
     $drRoot = $base + '\Software\DRDirect'
     try { if ((Test-Path -LiteralPath $drRoot) -and -not (Get-ChildItem -LiteralPath $drRoot -ErrorAction SilentlyContinue) -and -not ((Get-Item -LiteralPath $drRoot).Property)) { Remove-Thing $drRoot } } catch { }
 }
@@ -8826,6 +8862,83 @@ function Start-DRRemoveCleanerCompletely {
     # Close the Cleaner so the remover can take its files away.
     $script:DRForceClose = $true
     try { $window.Close() } catch { }
+}
+
+# Windows' own Uninstall (Start menu right-click > Uninstall, Settings > Apps, "Uninstall or change a program")
+# runs the same full remover as the "Remove DRDirect PC Cleaner completely" button, so it removes everything,
+# not just the program folder. Done quietly each time the Cleaner opens; only writes when something changed.
+function Set-DRWindowsUninstallToFull {
+    if ($TestMode) { return }
+    try {
+        $text = $script:DRFullUninstallerText.Replace("`r`n", "`n").Replace("`n", "`r`n")
+        $cmdExe = Join-Path $env:WINDIR 'System32\cmd.exe'
+        $writeBat = {
+            param([string]$Path)
+            $same = $false
+            try { $same = (Test-Path -LiteralPath $Path -PathType Leaf) -and ([IO.File]::ReadAllText($Path) -eq $text) } catch { }
+            if (-not $same) { [IO.File]::WriteAllText($Path, $text, (New-Object Text.ASCIIEncoding)) }
+        }
+        $setValue = {
+            param([string]$Key, [string]$Name, [string]$Value)
+            $current = $null
+            try { $current = [string](Get-ItemProperty -LiteralPath $Key -Name $Name -ErrorAction Stop).$Name } catch { }
+            if ($current -ne $Value) { Set-ItemProperty -LiteralPath $Key -Name $Name -Value $Value -Type String -ErrorAction Stop }
+        }
+
+        $isAdmin = $false
+        try { $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator) } catch { }
+
+        # 1. The entry DRDirect PC Cleaner Setup.exe made (for everyone on the PC; needs administrator rights).
+        if ($isAdmin) {
+            foreach ($k in @(
+                    'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{6E1C2F4A-7D3B-4F5E-9A21-D7C0E5B4A8F3}_is1',
+                    'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\{6E1C2F4A-7D3B-4F5E-9A21-D7C0E5B4A8F3}_is1')) {
+                if (-not (Test-Path -LiteralPath $k)) { continue }
+                try {
+                    $props = Get-ItemProperty -LiteralPath $k -ErrorAction Stop
+                    $loc = [string]$props.InstallLocation
+                    if (-not $loc -or -not (Test-Path -LiteralPath $loc -PathType Container)) { continue }
+                    $bat = Join-Path $loc 'DRDirect Full Uninstaller.bat'
+                    & $writeBat $bat
+                    $wanted = '"' + $cmdExe + '" /c ""' + $bat + '" /FROMWINDOWS"'
+                    # Keep Setup's own uninstaller line once, so the full remover can still run it first.
+                    $current = [string]$props.UninstallString
+                    if ($current -match '(?i)unins\d*\.exe') { & $setValue $k 'DRDirectInnoUninstallString' $current }
+                    & $setValue $k 'UninstallString' $wanted
+                    & $setValue $k 'QuietUninstallString' $wanted
+                    # The Start menu's "Uninstall DRDirect PC Cleaner" shortcut runs it too.
+                    foreach ($lnk in @((Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\Uninstall DRDirect PC Cleaner.lnk'),
+                                       (Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Uninstall DRDirect PC Cleaner.lnk'))) {
+                        if (-not (Test-Path -LiteralPath $lnk -PathType Leaf)) { continue }
+                        try {
+                            $shell = New-Object -ComObject WScript.Shell
+                            $sc = $shell.CreateShortcut($lnk)
+                            $lnkArgs = '/c ""' + $bat + '" /FROMWINDOWS"'
+                            if ($sc.TargetPath -ne $cmdExe -or $sc.Arguments -ne $lnkArgs) {
+                                $sc.TargetPath = $cmdExe
+                                $sc.Arguments = $lnkArgs
+                                $sc.WorkingDirectory = $env:TEMP
+                                $sc.Save()
+                            }
+                        } catch { }
+                    }
+                } catch { }
+            }
+        }
+
+        # 2. The per-person entry, for a Cleaner that was not installed by Setup (the updater keeps it listed).
+        $hk = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\DRDirectPCCleaner'
+        if (Test-Path -LiteralPath $hk) {
+            try {
+                $folder = Join-Path $env:LOCALAPPDATA 'DRDirect PC Cleaner'
+                if (Test-Path -LiteralPath $folder -PathType Container) {
+                    $bat = Join-Path $folder 'DRDirect Full Uninstaller.bat'
+                    & $writeBat $bat
+                    & $setValue $hk 'UninstallString' ('"' + $cmdExe + '" /c ""' + $bat + '" /FROMWINDOWS"')
+                }
+            } catch { }
+        }
+    } catch { }
 }
 
 function Start-DRDriverCheck {
@@ -14881,6 +14994,11 @@ $window.Add_ContentRendered({
     if ($script:DRTrayOffered -or $TestMode) { return }
     $script:DRTrayOffered = $true
     try { Invoke-DRTrayOffer } catch { }
+})
+$window.Add_ContentRendered({
+    if ($script:DRFullUninstallSet) { return }
+    $script:DRFullUninstallSet = $true
+    try { Set-DRWindowsUninstallToFull } catch { }
 })
     # The scan-button brooms stand still until a cleanup runs; then only that scan's broom sweeps.
     Set-DRScanBroomsAlive $false

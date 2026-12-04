@@ -1121,6 +1121,8 @@ function Register-DRInstalledProduct {
         foreach ($name in @($values.Keys)) {
             $current = $null
             try { $current = (Get-ItemProperty -LiteralPath $key -Name $name -ErrorAction Stop).$name } catch { }
+            # The Cleaner points Windows' Uninstall at its full remover; leave that in place.
+            if ($name -eq 'UninstallString' -and $Product -eq 'Cleaner' -and ([string]$current) -match 'DRDirect Full Uninstaller\.bat') { continue }
             if ($current -ne $values[$name]) {
                 Set-ItemProperty -LiteralPath $key -Name $name -Value $values[$name] -Type String
             }
