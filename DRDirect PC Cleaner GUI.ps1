@@ -3042,6 +3042,12 @@ This removes DRDirect PC Cleaner completely from this PC: the program, its short
 The licence is removed too, so a reinstall needs a new unlock code from DRDirect. Your own files, other programs and Windows settings are not touched.	La licence est retirée aussi : une réinstallation demandera un nouveau code de déverrouillage de DRDirect. Vos fichiers, vos autres programmes et les réglages de Windows ne sont pas touchés.
 Remove DRDirect PC Cleaner now?	Retirer DRDirect Nettoyeur PC maintenant ?
 The remover could not start: {0}	Le retrait n’a pas pu démarrer : {0}
+What is using this PC	Ce qui utilise ce PC
+Find what slows it down	Trouver ce qui le ralentit
+Measures for 10 seconds what really uses the processor, memory and drive	Mesure pendant 10 secondes ce qui utilise vraiment le processeur, la mémoire et le disque
+The result opens in Notepad, in plain words: which programs, what they are and what started them. It only looks; nothing is closed or changed.	Le résultat s’ouvre dans le Bloc-notes, en mots simples : quels programmes, ce qu’ils sont et ce qui les a lancés. Il ne fait que regarder ; rien n’est fermé ni changé.
+Check what is using this PC	Vérifier ce qui utilise ce PC
+The check could not start: {0}	La vérification n’a pas pu démarrer : {0}
 '@
 try { if (-not ('DRDirect.MsgBox' -as [type])) { Add-Type -ReferencedAssemblies 'PresentationFramework', 'PresentationCore', 'WindowsBase', 'System.Xaml' -TypeDefinition $script:DRMsgBoxCode -ErrorAction Stop } } catch { }
 function Get-DRLanguageSaved {
@@ -6557,7 +6563,7 @@ function Set-ProgressRowState {
     # Bright green = working on it (the two lights blink in turn), bright blue = done
     $dotColour = switch ($State) { 'Started' {'#00E676'} 'Progress' {'#00E676'} 'Completed' {'#1E90FF'} 'Failed' {'#FF3B30'} 'Warning' {'#FF9500'} default {'#98A2B3'} }
     # A step the Cleaner had to give up on is not shown as done (blue): it stays orange.
-    if ($State -eq 'Completed' -and [string]$Message -match 'did not finish\.\s*$|ne s’est pas terminé') { $dotColour = '#FF9500' }
+    if ($State -eq 'Completed' -and [string]$Message -match 'did not finish\.\s*$|ne s.est pas termin') { $dotColour = '#FF9500' }
     $lightIndex = 0
     foreach ($dot in $pair.Children) {
         # A failed task shows one red light and one blue, blinking in turn
@@ -8183,6 +8189,7 @@ function Show-Hardware {
     $script:driverPanel = New-DRHardwareCard 'Driver updates'
     Add-DRHardwareRow $script:driverPanel 'Not checked yet' 'Use "Check for driver updates" above. This asks Microsoft what drivers are available for this PC and installs nothing.'
     Add-DRBoardSupportRow $script:driverPanel
+    Add-DRWhatIsUsingCard
     Add-DRRemoveCleanerCard
 }
 
@@ -8505,6 +8512,232 @@ Say 'Changes the Cleaner made to Windows settings (for example AI switched off) 
 Say 'Next: run "DRDirect PC Cleaner Setup.exe" to install it fresh.' 'Cyan'
 Say ('A copy of this list is saved in: ' + $logFile)
 '@
+
+# "What is using this PC", on the About my PC page, for anyone. The same check DRDirect runs on end users' PCs
+# (kept in "DRDirect End-User Fixes\DRDirect What Is Using My PC.bat"): it measures for 10 seconds what really uses
+# the processor, memory and drive, then opens the result in Notepad. It only looks; nothing is changed.
+$script:DRWhatIsUsingText = @'
+@echo off
+title DRDirect - What is using this PC
+rem Measures for 10 seconds what is really using the processor, memory and drive on this PC,
+rem then opens the result in Notepad. Works on any Windows 10 or 11 PC or laptop.
+rem It only looks: nothing is closed, changed or deleted.
+
+fltmc >nul 2>&1
+if errorlevel 1 (
+    echo Asking for administrator permission, so it can see every program...
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "Start-Process -FilePath '%~f0' -Verb RunAs"
+    exit /b
+)
+
+powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -Command "$s=[IO.File]::ReadAllText('%~f0'); $i=$s.LastIndexOf('#PS#'); Invoke-Expression $s.Substring($i)"
+exit /b
+#PS#
+$ErrorActionPreference = 'SilentlyContinue'
+$seconds = 10
+$report = Join-Path $env:TEMP ('What is using ' + $env:COMPUTERNAME + ' ' + (Get-Date -Format 'yyyy-MM-dd HHmm') + '.txt')
+$out = New-Object System.Collections.Generic.List[string]
+function W([string]$t = '') { $out.Add($t) }
+function Cut([string]$t, [int]$n) { if (-not $t) { return '' }; $t = $t.Trim(); if ($t.Length -gt $n) { return $t.Substring(0, $n - 3) + '...' }; return $t }
+
+Write-Host ''
+Write-Host 'DRDirect - What is using this PC' -ForegroundColor Cyan
+Write-Host "Measuring for $seconds seconds. Nothing is changed..." -ForegroundColor Gray
+
+$cores = [int](Get-CimInstance Win32_ComputerSystem).NumberOfLogicalProcessors
+if ($cores -lt 1) { $cores = 1 }
+
+function Get-Snap {
+    $h = @{}
+    foreach ($p in @(Get-CimInstance Win32_Process)) {
+        $h[[int]$p.ProcessId] = [pscustomobject]@{
+            P = $p
+            Cpu = ([double]$p.KernelModeTime + [double]$p.UserModeTime) / 10000000.0
+            Read = [double]$p.ReadTransferCount
+            Write = [double]$p.WriteTransferCount
+        }
+    }
+    $h
+}
+
+$a = Get-Snap
+$t0 = Get-Date
+Start-Sleep -Seconds $seconds
+$b = Get-Snap
+$span = ((Get-Date) - $t0).TotalSeconds
+
+$rows = foreach ($id in $b.Keys) {
+    $now = $b[$id]
+    $before = $a[$id]
+    $p = $now.P
+    if ([int]$p.ProcessId -eq 0) { continue }
+    $cpu = if ($before) { 100.0 * ($now.Cpu - $before.Cpu) / $span / $cores } else { 0 }
+    $disk = if ($before) { (($now.Read - $before.Read) + ($now.Write - $before.Write)) / $span / 1MB } else { 0 }
+    $desc = ''
+    try { if ($p.ExecutablePath) { $desc = [Diagnostics.FileVersionInfo]::GetVersionInfo($p.ExecutablePath).FileDescription } } catch { }
+    [pscustomobject]@{
+        Name = [string]$p.Name
+        Id = [int]$p.ProcessId
+        Parent = [int]$p.ParentProcessId
+        Cpu = [Math]::Max(0, [Math]::Round($cpu, 1))
+        RamMB = [Math]::Round([double]$p.WorkingSetSize / 1MB)
+        DiskMBs = [Math]::Max(0, [Math]::Round($disk, 1))
+        What = [string]$desc
+        Cmd = [string]$p.CommandLine
+        Started = $p.CreationDate
+    }
+}
+$byId = @{}; foreach ($r in $rows) { $byId[$r.Id] = $r }
+
+# --- Summary ---------------------------------------------------------------------------------
+$os = Get-CimInstance Win32_OperatingSystem
+$cs = Get-CimInstance Win32_ComputerSystem
+$cpuName = (Get-CimInstance Win32_Processor | Select-Object -First 1).Name
+$totalCpu = [Math]::Round((($rows | Measure-Object Cpu -Sum).Sum), 0)
+$ramTotal = [double]$os.TotalVisibleMemorySize / 1MB
+$ramFree = [double]$os.FreePhysicalMemory / 1MB
+$up = (Get-Date) - $os.LastBootUpTime
+
+W 'DRDirect - What is using this PC'
+W ('PC: {0}   {1} {2}   ({3})' -f $env:COMPUTERNAME, $cs.Manufacturer, $cs.Model, (Get-Date -Format 'yyyy-MM-dd HH:mm'))
+W ('Windows: {0}  build {1}' -f $os.Caption, $os.BuildNumber)
+W ('Processor: {0}  ({1} threads)' -f (Cut $cpuName 60), $cores)
+W ('Memory: {0:N1} GB of {1:N1} GB in use ({2:N0}%)' -f ($ramTotal - $ramFree), $ramTotal, (100 * ($ramTotal - $ramFree) / $ramTotal))
+W ('On since: {0}  ({1} days {2} h)   A long time without a restart can slow a PC.' -f $os.LastBootUpTime.ToString('yyyy-MM-dd HH:mm'), [int][Math]::Floor($up.TotalDays), $up.Hours)
+W ('Processor use measured over {0} seconds: about {1}% in total' -f $seconds, [Math]::Min(100, $totalCpu))
+W ''
+
+# --- Top users ---------------------------------------------------------------------------------
+function Table($title, $list) {
+    W ('=== ' + $title + ' ' + ('=' * [Math]::Max(3, 70 - $title.Length)))
+    W ('{0,-34} {1,7} {2,6} {3,8} {4,9}  {5}' -f 'Program', 'PID', 'CPU %', 'RAM MB', 'Disk MB/s', 'What it is')
+    foreach ($r in $list) {
+        W ('{0,-34} {1,7} {2,6} {3,8} {4,9}  {5}' -f (Cut $r.Name 34), $r.Id, $r.Cpu, $r.RamMB, $r.DiskMBs, (Cut $r.What 45))
+    }
+    W ''
+}
+Table 'Most PROCESSOR (CPU) right now' ($rows | Sort-Object Cpu -Descending | Select-Object -First 12)
+Table 'Most MEMORY (RAM)' ($rows | Sort-Object RamMB -Descending | Select-Object -First 10)
+Table 'Most DRIVE use right now' ($rows | Where-Object { $_.DiskMBs -gt 0 } | Sort-Object DiskMBs -Descending | Select-Object -First 8)
+
+# --- Plain-language findings ---------------------------------------------------------------------
+W '=== What it means ===================================================='
+$found = $false
+$known = @{
+    'MsMpEng' = 'Microsoft Defender (antivirus) is scanning. A full scan can use a lot for an hour or more.'
+    'MpCmdRun' = 'A Microsoft Defender scan was started by a program or a schedule.'
+    'TiWorker' = 'Windows Update is installing or cleaning up updates. Let it finish, then restart.'
+    'TrustedInstaller' = 'Windows Update is installing updates. Let it finish, then restart.'
+    'wuauclt' = 'Windows Update is working.'
+    'SearchIndexer' = 'Windows Search is indexing files. It calms down by itself.'
+    'SearchProtocolHost' = 'Windows Search is indexing files. It calms down by itself.'
+    'CompatTelRunner' = 'Windows compatibility check (telemetry). It stops by itself.'
+    'OneDrive' = 'OneDrive is syncing files.'
+    'svchost' = 'A Windows service (see the line below it in the CPU list for which one).'
+    'dism' = 'A Windows repair (DISM) is running.'
+    'sfc' = 'System File Checker is running.'
+    'cleanmgr' = 'Windows Disk Cleanup is running.'
+    'powershell' = 'A PowerShell script is running (see its command below).'
+}
+foreach ($r in ($rows | Sort-Object Cpu -Descending | Select-Object -First 6)) {
+    if ($r.Cpu -lt 5) { continue }
+    $base = [IO.Path]::GetFileNameWithoutExtension($r.Name)
+    $note = $known[$base]
+    if (-not $note) { $note = 'Check what this program is (see "What it is" and its command below).' }
+    W ('- {0} uses {1}% of the processor: {2}' -f $r.Name, $r.Cpu, $note)
+    $found = $true
+}
+if (-not $found) { W '- Nothing is using much of the processor right now (all below 5%).' }
+if ((100 * ($ramTotal - $ramFree) / $ramTotal) -gt 85) { W '- Memory is almost full: close programs, or the PC needs more RAM.' }
+W ''
+
+# --- Details of the busiest -----------------------------------------------------------------------
+W '=== Details of the 8 busiest programs (who started them) =============='
+foreach ($r in ($rows | Sort-Object Cpu -Descending | Select-Object -First 8)) {
+    $par = $byId[$r.Parent]
+    $parName = if ($par) { '{0} (PID {1})' -f $par.Name, $par.Id } else { 'already closed (PID ' + $r.Parent + ')' }
+    W ('{0}  PID {1}  CPU {2}%' -f $r.Name, $r.Id, $r.Cpu)
+    W ('   started: {0}   by: {1}' -f $(if ($r.Started) { $r.Started.ToString('yyyy-MM-dd HH:mm') } else { '?' }), $parName)
+    if ($r.Cmd) { W ('   command: ' + (Cut $r.Cmd 220)) }
+    if ($r.Name -eq 'svchost.exe') {
+        $svc = @(Get-CimInstance Win32_Service -Filter "ProcessId=$($r.Id)" | ForEach-Object { $_.DisplayName })
+        if ($svc.Count) { W ('   Windows services inside: ' + (Cut ($svc -join ', ') 200)) }
+    }
+}
+W ''
+
+# --- Microsoft Defender --------------------------------------------------------------------------
+W '=== Microsoft Defender ================================================'
+try {
+    $mp = Get-MpComputerStatus -ErrorAction Stop
+    W ('Real-time protection: {0}' -f $(if ($mp.RealTimeProtectionEnabled) { 'on' } else { 'OFF' }))
+    W ('Last quick scan: {0}' -f $(if ($mp.QuickScanEndTime) { $mp.QuickScanEndTime.ToString('yyyy-MM-dd HH:mm') } else { 'never' }))
+    W ('Last full scan:  {0}' -f $(if ($mp.FullScanEndTime) { $mp.FullScanEndTime.ToString('yyyy-MM-dd HH:mm') } else { 'never' }))
+} catch { W 'Defender did not answer (another antivirus may be in charge).' }
+$scans = @($rows | Where-Object { $_.Name -eq 'MpCmdRun.exe' })
+if ($scans.Count) { foreach ($s in $scans) { W ('Scan running now: PID {0}, started {1}: {2}' -f $s.Id, $s.Started.ToString('HH:mm'), (Cut $s.Cmd 120)) } }
+else { W 'No Defender scan program (MpCmdRun) is running now.' }
+W ''
+
+# --- DRDirect ------------------------------------------------------------------------------------
+$dr = @($rows | Where-Object { $_.Name -like 'DRDirect*' -or ($_.Name -in @('powershell.exe', 'pwsh.exe') -and $_.Cmd -match '(?i)DRDirect') })
+W '=== DRDirect programs running ========================================'
+if ($dr.Count -eq 0) { W 'None.' }
+else {
+    $launchers = @($dr | Where-Object { $_.Name -like 'DRDirect*' }).Count
+    W ('{0} DRDirect process(es). Each time the Cleaner is opened its .exe shows twice, so {1} means it was opened about {2} time(s).' -f $dr.Count, $launchers, [Math]::Ceiling($launchers / 2))
+    foreach ($r in ($dr | Sort-Object Started)) {
+        $par = $byId[$r.Parent]
+        W ('- {0}  PID {1}  started {2}  by {3}  CPU {4}%  RAM {5} MB' -f $r.Name, $r.Id, $(if ($r.Started) { $r.Started.ToString('MM-dd HH:mm') } else { '?' }), $(if ($par) { $par.Name + ' ' + $par.Id } else { 'closed ' + $r.Parent }), $r.Cpu, $r.RamMB)
+        if ($r.Name -notlike 'DRDirect*') { W ('    ' + (Cut $r.Cmd 160)) }
+    }
+}
+W ''
+
+# --- Drives --------------------------------------------------------------------------------------
+W '=== Drives ============================================================'
+foreach ($d in @(Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3')) {
+    W ('{0}  {1:N0} GB free of {2:N0} GB ({3:N0}% free)' -f $d.DeviceID, ($d.FreeSpace / 1GB), ($d.Size / 1GB), (100 * $d.FreeSpace / [Math]::Max(1, $d.Size)))
+}
+foreach ($pd in @(Get-PhysicalDisk)) {
+    W ('{0}  {1}  {2:N0} GB  health: {3}' -f $pd.FriendlyName, $pd.MediaType, ($pd.Size / 1GB), $pd.HealthStatus)
+}
+W ''
+
+# --- Waiting for a restart -----------------------------------------------------------------------------
+$pending = (Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending') -or
+           (Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired')
+W ('Windows waiting for a restart: {0}' -f $(if ($pending) { 'YES - restart the PC, it often fixes slowness.' } else { 'no' }))
+W ''
+W 'Nothing was changed on this PC by this check.'
+
+[IO.File]::WriteAllLines($report, $out, (New-Object Text.UTF8Encoding($true)))
+Write-Host ''
+Write-Host 'Done. Opening the result in Notepad...' -ForegroundColor Green
+Write-Host ('Saved in: ' + $report) -ForegroundColor Gray
+Start-Process notepad.exe -ArgumentList ('"' + $report + '"')
+'@
+
+function Add-DRWhatIsUsingCard {
+    try {
+        $panel = New-DRHardwareCard 'What is using this PC'
+        Add-DRHardwareRow $panel 'Find what slows it down' 'Measures for 10 seconds what really uses the processor, memory and drive' 'The result opens in Notepad, in plain words: which programs, what they are and what started them. It only looks; nothing is closed or changed.'
+        $button = New-Object Windows.Controls.Button -Property @{ Content = 'Check what is using this PC'; Padding = '16,8'; Margin = '190,4,0,8'; HorizontalAlignment = 'Left'; Cursor = 'Hand'; FontWeight = 'Bold'; Foreground = 'White'; Background = '#0057D9'; BorderThickness = '0' }
+        $button.Add_Click({ Start-DRWhatIsUsing })
+        [void]$panel.Children.Add($button)
+    } catch { }
+}
+
+function Start-DRWhatIsUsing {
+    try {
+        $path = Join-Path $env:TEMP 'DRDirect What Is Using My PC.bat'
+        $text = $script:DRWhatIsUsingText.Replace("`r`n", "`n").Replace("`n", "`r`n")
+        [IO.File]::WriteAllText($path, $text, (New-Object Text.ASCIIEncoding))
+        Start-Process -FilePath (Join-Path $env:WINDIR 'System32\cmd.exe') -ArgumentList ('/c ""' + $path + '""') -ErrorAction Stop | Out-Null
+    } catch {
+        [void][DRDirect.MsgBox]::Show(('The check could not start: {0}' -f $_.Exception.Message), 'DRDirect PC Cleaner', 'OK', 'Error')
+    }
+}
 
 function Add-DRRemoveCleanerCard {
     try {

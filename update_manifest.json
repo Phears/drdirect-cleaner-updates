@@ -1,7 +1,7 @@
 {
-  "version": "1.4.519",
-  "notes": "New on the About my PC page: Remove DRDirect PC Cleaner completely. One Yes/No, then it removes the program, shortcuts, tray icon, Startup entries, reports, history, updates, Defender exclusions and the licence, for a clean reinstall. Personal files and Windows settings are not touched.",
-  "published": "2026-12-04T10:02:12.9386039-05:00",
+  "version": "1.4.520",
+  "notes": "URGENT FIX: 1.4.518 and 1.4.519 would not open (one wrong character), so the Cleaner kept restarting itself. Fixed. Also new on About my PC: Check what is using this PC.",
+  "published": "2026-12-04T10:20:26.8115244-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "4478A39DCE71C068C81F93C81A92364178A6E0FCBB6640ECB8E88D293744DBB9",
-      "size": 1545077
+      "sha256": "1BDCCFCA7F8F5BDF00E62C47C1352E9539B0568E57C4C9B097CF66F85A52BD0B",
+      "size": 1558609
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
