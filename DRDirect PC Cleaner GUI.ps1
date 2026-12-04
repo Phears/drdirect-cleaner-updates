@@ -183,6 +183,58 @@ Add-Type -AssemblyName PresentationFramework
 Add-Type -AssemblyName PresentationCore
 Add-Type -AssemblyName WindowsBase
 
+# Compiling the Cleaner's small C# helpers (csc.exe) on every start was the heaviest part of opening it: on a weak
+# 2-core PC it held the processor at 100% for a while. Each helper is now compiled ONCE into a small DLL in this
+# person's DRDirect folder (named by a hash of its code, so a changed helper gets a new DLL) and loaded from there on
+# later starts. The DLL is built by a separate, low-priority PowerShell about a minute after the Cleaner has opened,
+# never while it opens. Until it exists, or if anything about it fails, the helper is compiled in memory exactly as before.
+$script:DRTypeCacheDir = Join-Path $env:LOCALAPPDATA 'DRDirect PC Cleaner\TypeCache'
+$script:DRTypeCacheQueue = New-Object System.Collections.ArrayList
+function Add-DRFastType {
+    param([string]$Code, [string[]]$References)
+    $dll = $null
+    try {
+        $sha = [Security.Cryptography.SHA256]::Create()
+        $bytes = $sha.ComputeHash([Text.Encoding]::UTF8.GetBytes((($References -join ';') + '|' + $Code)))
+        $hash = -join ($bytes[0..11] | ForEach-Object { $_.ToString('x2') })
+        $dll = Join-Path $script:DRTypeCacheDir ($hash + '.dll')
+        if (Test-Path -LiteralPath $dll -PathType Leaf) {
+            Add-Type -Path $dll -ErrorAction Stop
+            return
+        }
+    } catch {
+        # A damaged DLL is removed so it is rebuilt; this start compiles in memory below.
+        try { if ($dll -and (Test-Path -LiteralPath $dll)) { Remove-Item -LiteralPath $dll -Force -ErrorAction SilentlyContinue } } catch { }
+    }
+    if ($dll) { [void]$script:DRTypeCacheQueue.Add([pscustomobject]@{ Code = $Code; References = @($References); Dll = $dll }) }
+    $a = @{ TypeDefinition = $Code; ErrorAction = 'Stop' }
+    if ($References) { $a.ReferencedAssemblies = $References }
+    Add-Type @a
+}
+function Start-DRTypeCacheBuild {
+    if ($script:DRTypeCacheQueue.Count -eq 0) { return }
+    try {
+        [void](New-Item -ItemType Directory -Path $script:DRTypeCacheDir -Force)
+        $lines = New-Object System.Collections.Generic.List[string]
+        $lines.Add('$ErrorActionPreference = "Stop"')
+        foreach ($item in @($script:DRTypeCacheQueue)) {
+            $cs = [IO.Path]::ChangeExtension($item.Dll, '.cs')
+            [IO.File]::WriteAllText($cs, $item.Code, (New-Object Text.UTF8Encoding($false)))
+            $tmp = $item.Dll + '.tmp'
+            $refs = ''
+            if (@($item.References).Count -gt 0 -and $item.References[0]) { $refs = ' -ReferencedAssemblies ' + ((@($item.References) | ForEach-Object { '"' + $_ + '"' }) -join ',') }
+            $lines.Add(('try {{ Add-Type -TypeDefinition ([IO.File]::ReadAllText("{0}")){1} -OutputAssembly "{2}" -OutputType Library; Move-Item -LiteralPath "{2}" -Destination "{3}" -Force }} catch {{ }} finally {{ Remove-Item -LiteralPath "{0}","{2}" -Force -ErrorAction SilentlyContinue }}' -f $cs, $refs, $tmp, $item.Dll))
+        }
+        # DLLs nobody has loaded for 30 days (left from older versions) are tidied away.
+        $lines.Add(('Get-ChildItem -LiteralPath "{0}" -Filter *.dll -File | Where-Object {{ $_.LastAccessTime -lt (Get-Date).AddDays(-30) }} | Remove-Item -Force -ErrorAction SilentlyContinue' -f $script:DRTypeCacheDir))
+        $builder = Join-Path $script:DRTypeCacheDir 'build.ps1'
+        [IO.File]::WriteAllLines($builder, $lines, (New-Object Text.UTF8Encoding($true)))
+        $script:DRTypeCacheQueue.Clear()
+        $proc = Start-Process -FilePath 'powershell.exe' -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', ('"' + $builder + '"')) -WindowStyle Hidden -PassThru -ErrorAction Stop
+        try { $proc.PriorityClass = [Diagnostics.ProcessPriorityClass]::BelowNormal } catch { }
+    } catch { }
+}
+
 # ---------- French / English ----------
 # Every text on screen keeps its English original; DRDirect.Lang shows it in the chosen language and can switch back
 # and forth at any time (the button at the top right of the Dashboard). The choice is kept in the registry; before
@@ -3049,7 +3101,7 @@ The result opens in Notepad, in plain words: which programs, what they are and w
 Check what is using this PC	Vérifier ce qui utilise ce PC
 The check could not start: {0}	La vérification n’a pas pu démarrer : {0}
 '@
-try { if (-not ('DRDirect.MsgBox' -as [type])) { Add-Type -ReferencedAssemblies 'PresentationFramework', 'PresentationCore', 'WindowsBase', 'System.Xaml' -TypeDefinition $script:DRMsgBoxCode -ErrorAction Stop } } catch { }
+try { if (-not ('DRDirect.MsgBox' -as [type])) { Add-DRFastType -References 'PresentationFramework', 'PresentationCore', 'WindowsBase', 'System.Xaml' -Code $script:DRMsgBoxCode } } catch { }
 function Get-DRLanguageSaved {
     try { return [string](Get-ItemProperty -LiteralPath 'HKCU:\Software\DRDirect\PC Cleaner' -Name 'Language' -ErrorAction Stop).Language } catch { return $null }
 }
@@ -3078,7 +3130,7 @@ function Set-DRLanguage([bool]$French, [switch]$Save) {
     }
 }
 try {
-    if (-not ('DRDirect.Lang' -as [type])) { Add-Type -ReferencedAssemblies 'PresentationFramework', 'PresentationCore', 'WindowsBase', 'System.Xaml' -TypeDefinition $script:DRLangCode -ErrorAction Stop }
+    if (-not ('DRDirect.Lang' -as [type])) { Add-DRFastType -References 'PresentationFramework', 'PresentationCore', 'WindowsBase', 'System.Xaml' -Code $script:DRLangCode }
     [DRDirect.Lang]::Load($script:DRLangData)
     [DRDirect.MsgBox]::Tr = [Delegate]::CreateDelegate([Func[string, string]], [DRDirect.Lang].GetMethod('T'))
     $drSavedLang = Get-DRLanguageSaved
@@ -12335,7 +12387,7 @@ public static class SmoothScroll {
 '@
 try {
     if (-not ('DRDirect.SmoothScroll' -as [type])) {
-        Add-Type -ReferencedAssemblies 'PresentationFramework', 'PresentationCore', 'WindowsBase', 'System.Xaml' -TypeDefinition $script:DRSmoothScrollCode -ErrorAction Stop
+        Add-DRFastType -References 'PresentationFramework', 'PresentationCore', 'WindowsBase', 'System.Xaml' -Code $script:DRSmoothScrollCode
     }
     $smoothScrollers = New-Object System.Collections.Generic.List[object]
     foreach ($scrollerName in 'NavScroll', 'PageDashboard', 'PlanScroll') { $smoothScrollers.Add($window.FindName($scrollerName)) }
@@ -12405,7 +12457,7 @@ $ui.SoundSwitch.Add_Click({
 
 # The taskbar icon gets an orange badge and flashes until the window is opened, so a waiting update shows even when the Cleaner is behind other windows.
 if (-not ('DRTaskbarFlash' -as [type])) {
-    Add-Type -TypeDefinition @"
+    Add-DRFastType -Code @"
 using System; using System.Runtime.InteropServices;
 public static class DRTaskbarFlash {
     [StructLayout(LayoutKind.Sequential)] public struct FLASHWINFO { public uint cbSize; public IntPtr hwnd; public uint dwFlags; public uint uCount; public uint dwTimeout; }
@@ -12419,6 +12471,13 @@ public static class DRTaskbarFlash {
 }
 "@
 }
+# A minute after the Cleaner has opened, the helpers compiled in memory this time are saved as DLLs for next time.
+try {
+    $script:DRTypeCacheTimer = New-Object Windows.Threading.DispatcherTimer
+    $script:DRTypeCacheTimer.Interval = [TimeSpan]::FromSeconds(60)
+    $script:DRTypeCacheTimer.Add_Tick({ $script:DRTypeCacheTimer.Stop(); Start-DRTypeCacheBuild })
+    if (-not $NoShow) { $script:DRTypeCacheTimer.Start() }
+} catch { }
 function Set-DRTaskbarUpdateBadge {
     param([bool]$On)
     try {

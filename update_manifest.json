@@ -1,7 +1,7 @@
 {
-  "version": "1.4.520",
-  "notes": "URGENT FIX: 1.4.518 and 1.4.519 would not open (one wrong character), so the Cleaner kept restarting itself. Fixed. Also new on About my PC: Check what is using this PC.",
-  "published": "2026-12-04T10:25:59.3028189-05:00",
+  "version": "1.4.521",
+  "notes": "The Cleaner opens with much less processor use on weak PCs: its small built-in helpers are prepared once and reused, instead of being rebuilt every time it opens.",
+  "published": "2026-12-04T10:34:45.7681059-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "1BDCCFCA7F8F5BDF00E62C47C1352E9539B0568E57C4C9B097CF66F85A52BD0B",
-      "size": 1558609
+      "sha256": "1BC3341325B5C44E5CD7A4C5E617ED2A66ADABB2FF185AAEA12019A762AAFD2C",
+      "size": 1562690
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
