@@ -3032,6 +3032,16 @@ Windows Disk Cleanup removed nothing from the old Windows copy for {0} minutes, 
 A Microsoft Defender scan left over from an earlier Cleaner run was still open, with nothing waiting for it. It was cancelled so this {0} can start.	Une analyse Microsoft Defender restée d’un passage précédent du Nettoyeur était encore ouverte, sans rien qui l’attendait. Elle a été annulée pour que cette {0} puisse démarrer.
 Another Microsoft Defender scan was still running and Defender did nothing for {0} minutes, so this {1} was not started. Restart the PC, then run it again. The scan in the way: {2}	Une autre analyse Microsoft Defender tournait encore et Defender n’a rien fait pendant {0} minutes, donc cette {1} n’a pas été lancée. Redémarrez le PC, puis relancez-la. L’analyse qui bloquait : {2}
 Another Microsoft Defender scan was still running after {0} hours, so this {1} was not started. Restart the PC, then run it again. The scan in the way: {2}	Une autre analyse Microsoft Defender tournait encore après {0} heures, donc cette {1} n’a pas été lancée. Redémarrez le PC, puis relancez-la. L’analyse qui bloquait : {2}
+Remove DRDirect PC Cleaner	Retirer DRDirect Nettoyeur PC
+Remove it completely	Le retirer complètement
+Removes DRDirect PC Cleaner and everything it put on this PC	Retire DRDirect Nettoyeur PC et tout ce qu’il a mis sur ce PC
+For a fresh reinstall. Everything is removed, the licence too, so a reinstall needs a new unlock code from DRDirect. Your own files, other programs and Windows settings are not touched.	Pour une réinstallation propre. Tout est retiré, la licence aussi : une réinstallation demandera un nouveau code de déverrouillage de DRDirect. Vos fichiers, vos autres programmes et les réglages de Windows ne sont pas touchés.
+Remove DRDirect PC Cleaner completely	Retirer complètement DRDirect Nettoyeur PC
+A scan is still running. Let it finish (or stop it), then remove the Cleaner.	Une analyse est encore en cours. Laissez-la finir (ou arrêtez-la), puis retirez le Nettoyeur.
+This removes DRDirect PC Cleaner completely from this PC: the program, its shortcuts, the tray icon, its reports and cleaning history, and its downloaded updates.	Ceci retire complètement DRDirect Nettoyeur PC de ce PC : le programme, ses raccourcis, l’icône près de l’horloge, ses rapports et son historique de nettoyage, et ses mises à jour téléchargées.
+The licence is removed too, so a reinstall needs a new unlock code from DRDirect. Your own files, other programs and Windows settings are not touched.	La licence est retirée aussi : une réinstallation demandera un nouveau code de déverrouillage de DRDirect. Vos fichiers, vos autres programmes et les réglages de Windows ne sont pas touchés.
+Remove DRDirect PC Cleaner now?	Retirer DRDirect Nettoyeur PC maintenant ?
+The remover could not start: {0}	Le retrait n’a pas pu démarrer : {0}
 '@
 try { if (-not ('DRDirect.MsgBox' -as [type])) { Add-Type -ReferencedAssemblies 'PresentationFramework', 'PresentationCore', 'WindowsBase', 'System.Xaml' -TypeDefinition $script:DRMsgBoxCode -ErrorAction Stop } } catch { }
 function Get-DRLanguageSaved {
@@ -8173,6 +8183,364 @@ function Show-Hardware {
     $script:driverPanel = New-DRHardwareCard 'Driver updates'
     Add-DRHardwareRow $script:driverPanel 'Not checked yet' 'Use "Check for driver updates" above. This asks Microsoft what drivers are available for this PC and installs nothing.'
     Add-DRBoardSupportRow $script:driverPanel
+    Add-DRRemoveCleanerCard
+}
+
+# "Remove DRDirect PC Cleaner completely", on the About my PC page, for anyone. It runs the same full uninstaller
+# DRDirect uses on end users' PCs (kept in "DRDirect End-User Fixes\DRDirect Full Uninstaller.bat"): the Cleaner
+# asks first, writes the uninstaller to TEMP, starts it, then closes so its own files can be removed. The licence
+# is removed too. The person's own files and Windows settings are not touched.
+$script:DRFullUninstallerText = @'
+@echo off
+title DRDirect PC Cleaner - Full Uninstaller
+rem Removes DRDirect PC Cleaner completely from an end user's PC so it can be installed fresh.
+rem Copy this one file to their PC (AnyDesk file transfer) and double-click it there.
+rem It asks for administrator rights, then removes everything (licence included) with no other questions.
+
+fltmc >nul 2>&1
+if errorlevel 1 (
+    echo Asking for administrator permission...
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "Start-Process -FilePath '%~f0' -ArgumentList '%*' -Verb RunAs"
+    exit /b
+)
+
+powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -Command "$env:DR_SELF='%~f0'; $env:DR_ARGS='%*'; $s=[IO.File]::ReadAllText('%~f0'); $i=$s.LastIndexOf('#PS#'); Invoke-Expression $s.Substring($i)"
+echo.
+pause
+exit /b
+#PS#
+$ErrorActionPreference = 'Continue'
+$appName = 'DRDirect PC Cleaner'
+$innoId = '{6E1C2F4A-7D3B-4F5E-9A21-D7C0E5B4A8F3}_is1'
+$logFile = Join-Path $env:TEMP ('DRDirect Full Uninstall ' + (Get-Date -Format 'yyyy-MM-dd HHmmss') + '.log')
+$script:Removed = 0
+$script:Problems = New-Object System.Collections.ArrayList
+# Started from the Cleaner's own "Remove DRDirect PC Cleaner completely" button: the Cleaner already asked,
+# and the Cleaner window is closing (its process number is passed in).
+$fromCleaner = ([string]$env:DR_ARGS) -match '(?i)/FROMCLEANER'
+$waitPid = 0
+if (([string]$env:DR_ARGS) -match '(?i)/WAITPID=(\d+)') { $waitPid = [int]$Matches[1] }
+
+function Say([string]$Text, [string]$Colour = 'Gray') {
+    Write-Host $Text -ForegroundColor $Colour
+    try { Add-Content -LiteralPath $logFile -Value $Text -Encoding UTF8 } catch { }
+}
+function Ok([string]$Text) { $script:Removed++; Say ('   removed: ' + $Text) 'Green' }
+function Bad([string]$Text) { [void]$script:Problems.Add($Text); Say ('   could not remove: ' + $Text) 'Yellow' }
+
+function Remove-Thing([string]$Path) {
+    if (-not $Path -or -not (Test-Path -LiteralPath $Path)) { return }
+    try { Remove-Item -LiteralPath $Path -Recurse -Force -ErrorAction Stop; Ok $Path }
+    catch {
+        # A file still held open: try again once after a short wait.
+        Start-Sleep -Seconds 2
+        try { Remove-Item -LiteralPath $Path -Recurse -Force -ErrorAction Stop; Ok $Path } catch { Bad ($Path + '  (' + $_.Exception.Message + ')') }
+    }
+}
+
+Write-Host ''
+Say 'DRDirect PC Cleaner - Full Uninstaller' 'Cyan'
+Say '--------------------------------------' 'Cyan'
+Say ('PC: ' + $env:COMPUTERNAME + '    ' + (Get-Date -Format 'yyyy-MM-dd HH:mm'))
+Write-Host ''
+
+# Safety: this is for end users' PCs. The PC that builds the Cleaner has its project folder.
+$isOwnerPc = (Test-Path -LiteralPath 'C:\Users\DRDirect\drdirect-cleaner') -or (Test-Path -LiteralPath (Join-Path $env:USERPROFILE 'drdirect-cleaner\publish_update.ps1'))
+if ($isOwnerPc) {
+    Say 'STOP: this looks like YOUR OWN PC (the DRDirect build PC), not an end user''s PC.' 'Red'
+    Say 'This tool is meant to be run on the end user''s PC.' 'Red'
+    $typed = Read-Host 'Type YES (in capitals) only if you really want to remove the Cleaner from THIS PC'
+    if ($typed -cne 'YES') { Say 'Nothing was changed.' 'Yellow'; return }
+}
+
+Say 'Removing DRDirect PC Cleaner completely from this PC (licence included)...' 'White'
+Say 'The person''s own files, other programs, AnyDesk and Windows settings are not touched.'
+Write-Host ''
+$keepLicence = $false
+$licenceNames = @('licence.dat', 'licence_uninstaller.dat')
+
+# Every person's profile on this PC (the Cleaner keeps its data per person).
+$profiles = @()
+try {
+    $profiles = @(Get-CimInstance -ClassName Win32_UserProfile -ErrorAction Stop | Where-Object { -not $_.Special -and $_.LocalPath -and (Test-Path -LiteralPath $_.LocalPath) })
+} catch { }
+if ($profiles.Count -eq 0) {
+    $profiles = @(Get-ChildItem -LiteralPath (Join-Path $env:SystemDrive 'Users') -Directory -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -notin @('Public', 'Default', 'Default User', 'All Users') } |
+        ForEach-Object { [pscustomobject]@{ LocalPath = $_.FullName; SID = $null } })
+}
+
+# ---------------------------------------------------------------------------------------------
+Say '1. Starting again any programs the Cleaner had paused during a scan...' 'White'
+$pauseReady = $false
+try {
+    Add-Type -Namespace DRDirectUninstall -Name ProcPause -MemberDefinition '[System.Runtime.InteropServices.DllImport("ntdll.dll")] public static extern int NtResumeProcess(System.IntPtr handle);' -ErrorAction Stop
+    $pauseReady = $true
+} catch { }
+$hives = @(Get-ChildItem -LiteralPath 'Registry::HKEY_USERS' -ErrorAction SilentlyContinue | Where-Object { $_.PSChildName -match '^S-1-5-21-[\d-]+$' })
+foreach ($hive in $hives) {
+    $key = 'Registry::HKEY_USERS\' + $hive.PSChildName + '\Software\DRDirect\PC Cleaner\PausedStartup'
+    if (-not (Test-Path -LiteralPath $key)) { continue }
+    try {
+        $saved = Get-ItemProperty -LiteralPath $key -ErrorAction Stop
+        foreach ($entry in $saved.PSObject.Properties) {
+            if ($entry.Name -notmatch '^\d+$') { continue }
+            try {
+                $parts = ([string]$entry.Value) -split '\|', 2
+                $p = Get-Process -Id ([int]$entry.Name) -ErrorAction Stop
+                if ($parts.Count -eq 2 -and $p.StartTime.ToString('o') -ne $parts[1]) { continue }
+                if ($pauseReady) { for ($i = 0; $i -lt 5; $i++) { [void][DRDirectUninstall.ProcPause]::NtResumeProcess($p.Handle) } }
+                Say ('   started again: ' + $parts[0]) 'Green'
+            } catch { }
+        }
+    } catch { }
+}
+Say '   done.'
+
+# ---------------------------------------------------------------------------------------------
+Say '2. Closing the Cleaner and its helpers...' 'White'
+if ($waitPid -gt 0) {
+    # Give the Cleaner window up to a minute to close by itself first.
+    for ($i = 0; $i -lt 60; $i++) { if (-not (Get-Process -Id $waitPid -ErrorAction SilentlyContinue)) { break }; Start-Sleep -Seconds 1 }
+}
+# Never this uninstaller itself or the window it runs in.
+$keep = New-Object System.Collections.Generic.HashSet[int]
+$walk = $PID
+$walkDepth = if ($fromCleaner) { 2 } else { 6 }
+for ($i = 0; $i -lt $walkDepth -and $walk; $i++) {
+    [void]$keep.Add([int]$walk)
+    try { $walk = [int](Get-CimInstance Win32_Process -Filter "ProcessId=$walk" -ErrorAction Stop).ParentProcessId } catch { break }
+}
+$self = [string]$env:DR_SELF
+$closed = 0
+foreach ($round in 1..2) {
+    foreach ($proc in @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue)) {
+        if ($keep.Contains([int]$proc.ProcessId)) { continue }
+        $name = [string]$proc.Name
+        $cmd = [string]$proc.CommandLine
+        $path = [string]$proc.ExecutablePath
+        if ($self -and $cmd -and $cmd.IndexOf($self, [StringComparison]::OrdinalIgnoreCase) -ge 0) { continue }
+        $ours = ($name -like 'DRDirect*') -or
+                ($path -and $path -like '*\DRDirect PC Cleaner\*') -or
+                (($name -in @('powershell.exe', 'pwsh.exe')) -and $cmd -match '(?i)DRDirect (PC Cleaner|Tray|Cleaner Engine|Updater|Duplicate Finder|Uninstaller|Imager|Rescue)')
+        if (-not $ours) { continue }
+        # Never AnyDesk or Claude, whatever their path says.
+        if ($name -match '(?i)anydesk|claude') { continue }
+        try { Stop-Process -Id ([int]$proc.ProcessId) -Force -ErrorAction Stop; $closed++ } catch { }
+    }
+    Start-Sleep -Seconds 2
+}
+Say ("   closed $closed program(s).")
+
+# ---------------------------------------------------------------------------------------------
+# The licence files are copied aside first, so the Setup's own uninstaller (which removes them) cannot lose them.
+$licenceBackup = Join-Path $env:TEMP ('DRDirect licence keep ' + [guid]::NewGuid())
+$saved = @{}
+if ($keepLicence) {
+    foreach ($prof in $profiles) {
+        $dataDir = Join-Path $prof.LocalPath 'AppData\Local\DRDirect PC Cleaner'
+        foreach ($n in $licenceNames) {
+            $f = Join-Path $dataDir $n
+            if (Test-Path -LiteralPath $f -PathType Leaf) {
+                $dest = Join-Path $licenceBackup ([guid]::NewGuid().ToString() + '_' + $n)
+                try {
+                    [void](New-Item -ItemType Directory -Path $licenceBackup -Force)
+                    Copy-Item -LiteralPath $f -Destination $dest -Force -ErrorAction Stop
+                    $saved[$dest] = $f
+                } catch { Bad ('licence copy ' + $f) }
+            }
+        }
+    }
+}
+
+Say '3. Running the Cleaner''s own uninstaller...' 'White'
+$uninstallKeys = @(
+    ('HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\' + $innoId),
+    ('HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\' + $innoId)
+)
+$ranInno = $false
+foreach ($k in $uninstallKeys) {
+    if (-not (Test-Path -LiteralPath $k)) { continue }
+    try {
+        $u = [string](Get-ItemProperty -LiteralPath $k -ErrorAction Stop).UninstallString
+        $exe = if ($u -match '^"([^"]+)"') { $Matches[1] } else { ($u -split ' ')[0] }
+        if ($exe -and (Test-Path -LiteralPath $exe)) {
+            $p = Start-Process -FilePath $exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -PassThru -ErrorAction Stop
+            if (-not $p.WaitForExit(300000)) { Say '   the uninstaller took more than 5 minutes; carrying on by hand.' 'Yellow' }
+            # Inno Setup hands over to a copy of itself in TEMP and returns at once: wait for that copy too.
+            for ($i = 0; $i -lt 120; $i++) {
+                if (-not (Get-Process -Name '_iu*' -ErrorAction SilentlyContinue)) { break }
+                Start-Sleep -Seconds 1
+            }
+            $ranInno = $true
+            Say '   done.' 'Green'
+        }
+    } catch { Say ('   ' + $_.Exception.Message) 'Yellow' }
+}
+if (-not $ranInno) { Say '   not found (already gone or broken install): removing everything by hand.' }
+
+# ---------------------------------------------------------------------------------------------
+Say '4. Taking the Cleaner''s folders out of Windows Defender...' 'White'
+try {
+    $ex = @((Get-MpPreference -ErrorAction Stop).ExclusionPath | Where-Object { $_ -and $_ -like '*\DRDirect PC Cleaner*' })
+    foreach ($x in $ex) {
+        try { Remove-MpPreference -ExclusionPath $x -ErrorAction Stop; Ok ('Defender exclusion ' + $x) } catch { Bad ('Defender exclusion ' + $x) }
+    }
+    if ($ex.Count -eq 0) { Say '   none were there.' }
+} catch { Say '   Defender did not answer (another antivirus may be in charge). Skipped.' 'Yellow' }
+
+# ---------------------------------------------------------------------------------------------
+Say '5. Removing the program folder...' 'White'
+foreach ($pf in @($env:ProgramFiles, ${env:ProgramFiles(x86)}, $env:ProgramW6432) | Select-Object -Unique) {
+    if ($pf) { Remove-Thing (Join-Path $pf $appName) }
+}
+
+# ---------------------------------------------------------------------------------------------
+Say '6. Removing each person''s Cleaner data, shortcuts and tray icon...' 'White'
+foreach ($prof in $profiles) {
+    $userHome = $prof.LocalPath
+    $dataDir = Join-Path $userHome 'AppData\Local\DRDirect PC Cleaner'
+    if (Test-Path -LiteralPath $dataDir) {
+        if ($keepLicence) {
+            foreach ($item in @(Get-ChildItem -LiteralPath $dataDir -Force -ErrorAction SilentlyContinue)) {
+                if ($licenceNames -contains $item.Name) { continue }
+                Remove-Thing $item.FullName
+            }
+        } else { Remove-Thing $dataDir }
+    }
+    $roam = Join-Path $userHome 'AppData\Roaming\Microsoft\Windows'
+    Remove-Thing (Join-Path $roam 'Start Menu\Programs\Startup\DRDirect Tray.lnk')
+    foreach ($n in @('DRDirect PC Cleaner.lnk', 'DRDirect Duplicate Finder.lnk', 'Uninstall DRDirect PC Cleaner.lnk', 'DRDirect Uninstaller.lnk')) {
+        Remove-Thing (Join-Path $roam ('Start Menu\Programs\' + $n))
+        Remove-Thing (Join-Path $userHome ('Desktop\' + $n))
+        Remove-Thing (Join-Path $userHome ('OneDrive\Desktop\' + $n))
+    }
+    Remove-Thing (Join-Path $roam 'Start Menu\Programs\DRDirect')
+    # Taskbar pin, if Windows allowed one.
+    Remove-Thing (Join-Path $userHome 'AppData\Roaming\Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar\DRDirect PC Cleaner.lnk')
+}
+$commonPrograms = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs'
+foreach ($n in @('DRDirect PC Cleaner.lnk', 'DRDirect Duplicate Finder.lnk', 'Uninstall DRDirect PC Cleaner.lnk', 'DRDirect Uninstaller.lnk')) {
+    Remove-Thing (Join-Path $commonPrograms $n)
+    Remove-Thing (Join-Path $env:PUBLIC ('Desktop\' + $n))
+    Remove-Thing (Join-Path $commonPrograms ('Startup\' + $n))
+}
+Remove-Thing (Join-Path $commonPrograms 'DRDirect')
+Remove-Thing (Join-Path $commonPrograms 'Startup\DRDirect Tray.lnk')
+
+# ---------------------------------------------------------------------------------------------
+Say '7. Removing the Cleaner''s shared data...' 'White'
+Remove-Thing (Join-Path $env:ProgramData 'DRDirect PC Cleaner')
+Remove-Thing (Join-Path $env:ProgramData 'DRDirect')
+Remove-Thing (Join-Path $env:ProgramData 'DRDirect_PC_Cleaner_WindowsUpdateReset_LastRun.txt')
+
+# ---------------------------------------------------------------------------------------------
+Say '8. Removing the Cleaner''s Startup and registry entries...' 'White'
+$runKeys = @('HKLM:\Software\Microsoft\Windows\CurrentVersion\Run', 'HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Run')
+foreach ($hive in $hives) { $runKeys += ('Registry::HKEY_USERS\' + $hive.PSChildName + '\Software\Microsoft\Windows\CurrentVersion\Run') }
+foreach ($rk in $runKeys) {
+    try {
+        $props = (Get-ItemProperty -LiteralPath $rk -ErrorAction Stop).PSObject.Properties | Where-Object { $_.Name -notlike 'PS*' }
+        foreach ($p in $props) {
+            if ($p.Name -like 'DRDirect*' -or ([string]$p.Value) -match '(?i)DRDirect PC Cleaner|DRDirect Tray') {
+                try { Remove-ItemProperty -LiteralPath $rk -Name $p.Name -Force -ErrorAction Stop; Ok ('Startup entry "' + $p.Name + '"') } catch { Bad ('Startup entry ' + $p.Name) }
+            }
+        }
+    } catch { }
+}
+foreach ($hive in $hives) {
+    $base = 'Registry::HKEY_USERS\' + $hive.PSChildName
+    foreach ($ak in @('Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\StartupFolder', 'Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run')) {
+        $full = $base + '\' + $ak
+        try {
+            $props = (Get-ItemProperty -LiteralPath $full -ErrorAction Stop).PSObject.Properties | Where-Object { $_.Name -like 'DRDirect*' }
+            foreach ($p in $props) { try { Remove-ItemProperty -LiteralPath $full -Name $p.Name -Force -ErrorAction Stop } catch { } }
+        } catch { }
+    }
+    $drKey = $base + '\Software\DRDirect\PC Cleaner'
+    Remove-Thing $drKey
+    $drRoot = $base + '\Software\DRDirect'
+    try { if ((Test-Path -LiteralPath $drRoot) -and -not (Get-ChildItem -LiteralPath $drRoot -ErrorAction SilentlyContinue) -and -not ((Get-Item -LiteralPath $drRoot).Property)) { Remove-Thing $drRoot } } catch { }
+}
+foreach ($k in $uninstallKeys) { Remove-Thing $k }
+
+# ---------------------------------------------------------------------------------------------
+Say '9. Removing any DRDirect scheduled tasks...' 'White'
+try {
+    $tasks = @(Get-ScheduledTask -ErrorAction Stop | Where-Object { $_.TaskPath -like '\DRDirect\*' -or $_.TaskName -like 'DRDirect*' })
+    foreach ($t in $tasks) {
+        try { Unregister-ScheduledTask -TaskName $t.TaskName -TaskPath $t.TaskPath -Confirm:$false -ErrorAction Stop; Ok ('scheduled task ' + $t.TaskPath + $t.TaskName) } catch { Bad ('scheduled task ' + $t.TaskName) }
+    }
+    try { $svc = New-Object -ComObject Schedule.Service; $svc.Connect(); $svc.GetFolder('\').DeleteFolder('DRDirect', 0) } catch { }
+    if ($tasks.Count -eq 0) { Say '   none were there.' }
+} catch { Say '   could not read the Task Scheduler.' 'Yellow' }
+
+# ---------------------------------------------------------------------------------------------
+if ($keepLicence -and $saved.Count) {
+    Say '10. Putting the licence back...' 'White'
+    foreach ($src in $saved.Keys) {
+        $dest = $saved[$src]
+        try {
+            [void](New-Item -ItemType Directory -Path (Split-Path -Parent $dest) -Force)
+            Copy-Item -LiteralPath $src -Destination $dest -Force -ErrorAction Stop
+            Say ('   kept: ' + $dest) 'Green'
+        } catch { Bad ('licence restore ' + $dest) }
+    }
+}
+if (Test-Path -LiteralPath $licenceBackup) { Remove-Item -LiteralPath $licenceBackup -Recurse -Force -ErrorAction SilentlyContinue }
+
+# ---------------------------------------------------------------------------------------------
+Write-Host ''
+$left = @()
+foreach ($pf in @($env:ProgramFiles, ${env:ProgramFiles(x86)})) { if ($pf -and (Test-Path -LiteralPath (Join-Path $pf $appName))) { $left += (Join-Path $pf $appName) } }
+if ($script:Problems.Count -eq 0 -and $left.Count -eq 0) {
+    Say 'DONE. DRDirect PC Cleaner is completely removed from this PC.' 'Green'
+} else {
+    Say 'Finished, but a few things could not be removed (probably still in use):' 'Yellow'
+    foreach ($p in $script:Problems) { Say ('   ' + $p) 'Yellow' }
+    Say 'Restart the PC and run this uninstaller once more to finish.' 'Yellow'
+}
+Say 'Licence removed too: the reinstalled Cleaner will need a new unlock code.'
+Say 'Changes the Cleaner made to Windows settings (for example AI switched off) stay as they are.'
+Say 'Next: run "DRDirect PC Cleaner Setup.exe" to install it fresh.' 'Cyan'
+Say ('A copy of this list is saved in: ' + $logFile)
+'@
+
+function Add-DRRemoveCleanerCard {
+    try {
+        $panel = New-DRHardwareCard 'Remove DRDirect PC Cleaner'
+        Add-DRHardwareRow $panel 'Remove it completely' 'Removes DRDirect PC Cleaner and everything it put on this PC' 'For a fresh reinstall. Everything is removed, the licence too, so a reinstall needs a new unlock code from DRDirect. Your own files, other programs and Windows settings are not touched.'
+        $button = New-Object Windows.Controls.Button -Property @{ Content = 'Remove DRDirect PC Cleaner completely'; Padding = '16,8'; Margin = '190,4,0,8'; HorizontalAlignment = 'Left'; Cursor = 'Hand'; FontWeight = 'Bold'; Foreground = 'White'; Background = '#C62828'; BorderThickness = '0' }
+        $button.Add_Click({ Start-DRRemoveCleanerCompletely })
+        [void]$panel.Children.Add($button)
+    } catch { }
+}
+
+function Start-DRRemoveCleanerCompletely {
+    if (Test-DRRunBusy) {
+        [void][DRDirect.MsgBox]::Show('A scan is still running. Let it finish (or stop it), then remove the Cleaner.', 'DRDirect PC Cleaner', 'OK', 'Information')
+        return
+    }
+    # Each sentence is translated on its own (French when the Cleaner is in French), then put together.
+    $tr = { param([string]$t) try { [string][DRDirect.Lang]::T($t) } catch { $t } }
+    $nl2 = [Environment]::NewLine + [Environment]::NewLine
+    $question = (& $tr 'This removes DRDirect PC Cleaner completely from this PC: the program, its shortcuts, the tray icon, its reports and cleaning history, and its downloaded updates.') + $nl2 +
+        (& $tr 'The licence is removed too, so a reinstall needs a new unlock code from DRDirect. Your own files, other programs and Windows settings are not touched.') + $nl2 +
+        (& $tr 'Remove DRDirect PC Cleaner now?')
+    $answer = [DRDirect.MsgBox]::Show($question, 'DRDirect PC Cleaner', 'YesNo', 'Warning', 'No')
+    if ($answer -ne [Windows.MessageBoxResult]::Yes) { return }
+    try {
+        $path = Join-Path $env:TEMP 'DRDirect Full Uninstaller.bat'
+        $text = $script:DRFullUninstallerText.Replace("`r`n", "`n").Replace("`n", "`r`n")
+        [IO.File]::WriteAllText($path, $text, (New-Object Text.ASCIIEncoding))
+        Start-Process -FilePath (Join-Path $env:WINDIR 'System32\cmd.exe') -ArgumentList ('/c ""' + $path + '" /FROMCLEANER /WAITPID=' + $PID + '"') -ErrorAction Stop | Out-Null
+    } catch {
+        [void][DRDirect.MsgBox]::Show(('The remover could not start: {0}' -f $_.Exception.Message), 'DRDirect PC Cleaner', 'OK', 'Error')
+        return
+    }
+    # Close the Cleaner so the remover can take its files away.
+    $script:DRForceClose = $true
+    try { $window.Close() } catch { }
 }
 
 function Start-DRDriverCheck {

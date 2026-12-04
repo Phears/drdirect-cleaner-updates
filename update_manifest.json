@@ -1,7 +1,7 @@
 {
-  "version": "1.4.518",
-  "notes": "Defender scans, DISM and SFC are no longer written down as completed when the Cleaner had to give up on them: the report says Did not finish. A Defender scan now waits behind another Defender scan for as long as Defender keeps working, and a scan left over from an earlier Cleaner run is cancelled so the new one can start. The blue progress lines now move by the real % of the item running (a Defender full scan alone no longer leaves them empty).",
-  "published": "2026-12-04T09:18:10.6387831-05:00",
+  "version": "1.4.519",
+  "notes": "New on the About my PC page: Remove DRDirect PC Cleaner completely. One Yes/No, then it removes the program, shortcuts, tray icon, Startup entries, reports, history, updates, Defender exclusions and the licence, for a clean reinstall. Personal files and Windows settings are not touched.",
+  "published": "2026-12-04T10:00:53.4087214-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "9F03ADFE46314FAE67C9F7087712A22F117DE2FADE30A7F7A86ABA507AD56F2C",
-      "size": 1522583
+      "sha256": "4478A39DCE71C068C81F93C81A92364178A6E0FCBB6640ECB8E88D293744DBB9",
+      "size": 1545077
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
