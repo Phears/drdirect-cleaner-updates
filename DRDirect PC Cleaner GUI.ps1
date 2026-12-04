@@ -8242,12 +8242,10 @@ function Show-Hardware {
     Add-DRHardwareRow $script:driverPanel 'Not checked yet' 'Use "Check for driver updates" above. This asks Microsoft what drivers are available for this PC and installs nothing.'
     Add-DRBoardSupportRow $script:driverPanel
     Add-DRWhatIsUsingCard
-    Add-DRRemoveCleanerCard
 }
 
-# "Remove DRDirect PC Cleaner completely", on the About my PC page, for anyone. It runs the same full uninstaller
-# DRDirect uses on end users' PCs (kept in "DRDirect End-User Fixes\DRDirect Full Uninstaller.bat"): the Cleaner
-# asks first, writes the uninstaller to TEMP, starts it, then closes so its own files can be removed. The licence
+# The full remover. There is NO Remove button in the Cleaner: Windows' own Uninstall runs it (see Set-DRWindowsUninstallToFull). It is the same full uninstaller
+# DRDirect uses on end users' PCs (kept in "DRDirect End-User Fixes\DRDirect Full Uninstaller.bat"). The licence
 # is removed too. The person's own files and Windows settings are not touched.
 $script:DRFullUninstallerText = @'
 @echo off
@@ -8827,45 +8825,8 @@ function Start-DRWhatIsUsing {
     }
 }
 
-function Add-DRRemoveCleanerCard {
-    try {
-        $panel = New-DRHardwareCard 'Remove DRDirect PC Cleaner'
-        Add-DRHardwareRow $panel 'Remove it completely' 'Removes DRDirect PC Cleaner and everything it put on this PC' 'For a fresh reinstall. Everything is removed, the licence too, so a reinstall needs a new unlock code from DRDirect. Your own files, other programs and Windows settings are not touched.'
-        $button = New-Object Windows.Controls.Button -Property @{ Content = 'Remove DRDirect PC Cleaner completely'; Padding = '16,8'; Margin = '190,4,0,8'; HorizontalAlignment = 'Left'; Cursor = 'Hand'; FontWeight = 'Bold'; Foreground = 'White'; Background = '#C62828'; BorderThickness = '0' }
-        $button.Add_Click({ Start-DRRemoveCleanerCompletely })
-        [void]$panel.Children.Add($button)
-    } catch { }
-}
-
-function Start-DRRemoveCleanerCompletely {
-    if (Test-DRRunBusy) {
-        [void][DRDirect.MsgBox]::Show('A scan is still running. Let it finish (or stop it), then remove the Cleaner.', 'DRDirect PC Cleaner', 'OK', 'Information')
-        return
-    }
-    # Each sentence is translated on its own (French when the Cleaner is in French), then put together.
-    $tr = { param([string]$t) try { [string][DRDirect.Lang]::T($t) } catch { $t } }
-    $nl2 = [Environment]::NewLine + [Environment]::NewLine
-    $question = (& $tr 'This removes DRDirect PC Cleaner completely from this PC: the program, its shortcuts, the tray icon, its reports and cleaning history, and its downloaded updates.') + $nl2 +
-        (& $tr 'The licence is removed too, so a reinstall needs a new unlock code from DRDirect. Your own files, other programs and Windows settings are not touched.') + $nl2 +
-        (& $tr 'Remove DRDirect PC Cleaner now?')
-    $answer = [DRDirect.MsgBox]::Show($question, 'DRDirect PC Cleaner', 'YesNo', 'Warning', 'No')
-    if ($answer -ne [Windows.MessageBoxResult]::Yes) { return }
-    try {
-        $path = Join-Path $env:TEMP 'DRDirect Full Uninstaller.bat'
-        $text = $script:DRFullUninstallerText.Replace("`r`n", "`n").Replace("`n", "`r`n")
-        [IO.File]::WriteAllText($path, $text, (New-Object Text.ASCIIEncoding))
-        Start-Process -FilePath (Join-Path $env:WINDIR 'System32\cmd.exe') -ArgumentList ('/c ""' + $path + '" /FROMCLEANER /WAITPID=' + $PID + '"') -ErrorAction Stop | Out-Null
-    } catch {
-        [void][DRDirect.MsgBox]::Show(('The remover could not start: {0}' -f $_.Exception.Message), 'DRDirect PC Cleaner', 'OK', 'Error')
-        return
-    }
-    # Close the Cleaner so the remover can take its files away.
-    $script:DRForceClose = $true
-    try { $window.Close() } catch { }
-}
-
 # Windows' own Uninstall (Start menu right-click > Uninstall, Settings > Apps, "Uninstall or change a program")
-# runs the same full remover as the "Remove DRDirect PC Cleaner completely" button, so it removes everything,
+# runs the full remover above, so it removes everything,
 # not just the program folder. Done quietly each time the Cleaner opens; only writes when something changed.
 function Set-DRWindowsUninstallToFull {
     if ($TestMode) { return }
