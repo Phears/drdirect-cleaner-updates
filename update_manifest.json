@@ -1,7 +1,7 @@
 {
-  "version": "1.4.516",
-  "notes": "Defender quick and full scans show how much Defender has really checked, and no longer sit on Starting for hours",
-  "published": "2026-12-03T22:47:31.7570832-05:00",
+  "version": "1.4.517",
+  "notes": "The blue progress lines move while a long item runs (Defender scans, SFC, DISM, Disk Cleanup), not only when an item finishes",
+  "published": "2026-12-03T23:17:39.9760814-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -15,8 +15,8 @@
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
-      "sha256": "268690FC9DC020D9DF4C6ED3188F2EFB0D3D3B6F846FE79D8B89E373B0E71B22",
-      "size": 420433
+      "sha256": "9A16381DD6EF735B89A05FC5E5718D92475C0B1A22E01E131C3E7D61455C0373",
+      "size": 422402
     },
     {
       "name": "DRDirect Updater.ps1",

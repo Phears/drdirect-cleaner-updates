@@ -1436,6 +1436,25 @@ function Invoke-DRDefenderScan {
 
         $first = Get-DRDefenderActivity -ScanProcessId $process.Id
         $last = $first
+        $checked = [int64]0
+        # What the blue line measures against: how much this same scan really read on this PC last time it finished.
+        # The first full scan, before there is a last time, goes by how much is stored on the PC's own drives.
+        # Both are measured on this PC; nothing is a guess of time. The line stops at 99% until Defender says done.
+        $bytesFile = Join-Path (Join-Path $env:ProgramData 'DRDirect') ('last-{0}-scan-bytes.txt' -f $Which.ToLowerInvariant())
+        $expect = [int64]0
+        try { $expect = [int64]([IO.File]::ReadAllText($bytesFile).Trim()) } catch { }
+        if ($expect -le 0 -and $Which -eq 'Full') {
+            try { foreach ($disk in @(Get-CimInstance -ClassName Win32_LogicalDisk -Filter 'DriveType = 3' -ErrorAction Stop)) { $expect += [int64]$disk.Size - [int64]$disk.FreeSpace } } catch { }
+        }
+        # A first quick scan has no bytes from last time: it goes by how long Defender's own last quick scan really
+        # took on this PC (Windows keeps its start and end times).
+        $lastSecs = 0.0
+        if ($expect -le 0) {
+            try {
+                $s0 = $status."${Which}ScanStartTime"; $s1 = $status."${Which}ScanEndTime"
+                if ($s0 -and $s1 -and $s1 -gt $s0) { $lastSecs = ($s1 - $s0).TotalSeconds }
+            } catch { }
+        }
         $lastNews = Get-Date
         while (-not $process.WaitForExit(5000)) {
             $now = Get-Date
@@ -1447,10 +1466,13 @@ function Invoke-DRDefenderScan {
                 $last = $act
                 $checked = [Math]::Max([int64]0, $act.Read - $first.Read)
                 $quiet = [int][Math]::Floor(($now - $lastNews).TotalMinutes)
+                $pctText = ''
+                if ($expect -gt 0) { $pctText = ' ({0}%)' -f [int][Math]::Min(99, [Math]::Floor(100.0 * $checked / $expect)) }
+                elseif ($lastSecs -ge 10) { $pctText = ' ({0}%)' -f [int][Math]::Min(99, [Math]::Floor(100.0 * ($now - $started).TotalSeconds / $lastSecs)) }
                 if ($quiet -ge 2) {
-                    Set-DRSfcLiveText ('Microsoft Defender ({0}): {1} checked so far. Defender has done nothing for {2} minutes…' -f $label, (Format-DRSize $checked), $quiet)
+                    Set-DRSfcLiveText ('Microsoft Defender ({0}): {1} checked so far{2}. Defender has done nothing for {3} minutes…' -f $label, (Format-DRSize $checked), $pctText, $quiet)
                 } elseif ($checked -gt 0) {
-                    Set-DRSfcLiveText ('Microsoft Defender ({0}): {1} checked so far' -f $label, (Format-DRSize $checked))
+                    Set-DRSfcLiveText ('Microsoft Defender ({0}): {1} checked so far{2}' -f $label, (Format-DRSize $checked), $pctText)
                 }
             }
             if (($now - $lastNews).TotalMinutes -ge $SilentLimitMinutes) { $stoppedSilent = $true; break }
@@ -1493,6 +1515,8 @@ function Invoke-DRDefenderScan {
         return
     }
     if ($exitCode -ne 0) { throw "MpCmdRun.exe finished with exit code $exitCode." }
+    # Remember how much this scan really read here, so next time the blue line measures against this PC's own scan.
+    if ($checked -gt 100MB) { try { [void][IO.Directory]::CreateDirectory((Split-Path $bytesFile)); [IO.File]::WriteAllText($bytesFile, [string]$checked) } catch { } }
     New-DREvent -TaskId $TaskId -State Information -Message ('The Microsoft Defender scan ({0}) finished in {1}.' -f $label, $took)
     Save-DRScanDone -Which $Which
 }
