@@ -1,7 +1,7 @@
 {
   "version": "1.4.519",
   "notes": "New on the About my PC page: Remove DRDirect PC Cleaner completely. One Yes/No, then it removes the program, shortcuts, tray icon, Startup entries, reports, history, updates, Defender exclusions and the licence, for a clean reinstall. Personal files and Windows settings are not touched.",
-  "published": "2026-12-04T10:00:53.4087214-05:00",
+  "published": "2026-12-04T10:02:12.9386039-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
