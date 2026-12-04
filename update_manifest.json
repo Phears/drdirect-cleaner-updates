@@ -1,7 +1,7 @@
 {
   "version": "1.4.520",
   "notes": "URGENT FIX: 1.4.518 and 1.4.519 would not open (one wrong character), so the Cleaner kept restarting itself. Fixed. Also new on About my PC: Check what is using this PC.",
-  "published": "2026-12-04T10:20:26.8115244-05:00",
+  "published": "2026-12-04T10:25:59.3028189-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
