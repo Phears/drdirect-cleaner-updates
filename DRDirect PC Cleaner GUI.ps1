@@ -6652,7 +6652,13 @@ function Set-ProgressRowState {
         $found.Visibility = 'Visible'
         return
     }
-    $text.Text = $Message
+    # A step the Cleaner gave up on shows WHY on its row (the warning it gave), not just "did not finish".
+    if ($null -eq $script:DRLastWarning) { $script:DRLastWarning = @{} }
+    if ($State -eq 'Started') { $script:DRLastWarning.Remove($TaskId) }
+    elseif ($State -eq 'Warning') { $script:DRLastWarning[$TaskId] = $Message }
+    $shown = $Message
+    if ($State -eq 'Completed' -and [string]$Message -match 'did not finish\.\s*$|ne s.est pas termin' -and $script:DRLastWarning.ContainsKey($TaskId)) { $shown = [string]$script:DRLastWarning[$TaskId] }
+    $text.Text = $shown
     if ($TaskId -eq $script:activeTaskId) { Set-Variable -Name activeTaskMessage -Value $Message -Scope Script }
     if ($State -eq 'Failed') {
         $text.Foreground = '#C63C3C'

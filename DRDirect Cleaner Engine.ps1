@@ -1647,6 +1647,13 @@ function Invoke-DRDiskCleanup {
                 try { $p = Get-Process -Id $id -ErrorAction Stop; $cpuNow += $p.TotalProcessorTime.TotalSeconds } catch { }
             }
             if ($cpuNow -gt ($lastCpu + 0.5)) { $lastNews = $now }
+            # A PC that is flat out (a Defender scan, an update) starves Disk Cleanup: it is waiting its turn, not stuck.
+            # Only a PC with processor to spare and Disk Cleanup still doing nothing counts as silent. The 60-minute
+            # limit still applies.
+            try {
+                $load = (Get-CimInstance -ClassName Win32_Processor -ErrorAction Stop | Measure-Object -Property LoadPercentage -Average).Average
+                if ($load -ge 85) { $lastNews = $now }
+            } catch { }
             $lastCpu = $cpuNow
 
             if (($now - $lastNews).TotalMinutes -ge $SilentLimitMinutes) { $stoppedSilent = $true; break }

@@ -1,7 +1,7 @@
 {
   "version": "1.4.523",
-  "notes": "No Remove button inside the Cleaner any more. Windows' own Uninstall (Start menu right-click > Uninstall, Settings > Apps) now removes DRDirect PC Cleaner completely, licence included.",
-  "published": "2026-12-04T13:08:29.0428463-05:00",
+  "notes": "No Remove button inside the Cleaner any more; Windows' own Uninstall now removes DRDirect PC Cleaner completely, licence included. A step that did not finish now shows why on its row. Windows Disk Cleanup is no longer stopped as stuck while the PC is flat out (for example during a Defender scan).",
+  "published": "2026-12-04T13:12:02.1645428-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,13 +10,13 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "20A21F45F984CA7AE71410D19909C53EAE46EB92D13BAC2E8F98CBEF8B4C639A",
-      "size": 1566872
+      "sha256": "08D36224D07572D1CB00B9EE87E9BF37DB442C79B40B0F3764F9B0C9188B3702",
+      "size": 1567428
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
-      "sha256": "D6EFA84BB3C183CA0366135270779A9DA600881F1D059ABFB52206CE3058C744",
-      "size": 426525
+      "sha256": "7F66BC4943104C5D8A588BA0EE74E758921734A59105A7C951370C33328598FA",
+      "size": 427042
     },
     {
       "name": "DRDirect Updater.ps1",
