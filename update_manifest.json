@@ -1,7 +1,7 @@
 {
   "version": "1.4.525",
   "notes": "System File Checker now runs straight after DISM RestoreHealth, before DISM component cleanup, so it no longer waits behind the clean-up and finishes much sooner.",
-  "published": "2026-12-07T10:58:51.7221760-05:00",
+  "published": "2026-12-07T11:03:47.6952047-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "11B8E7E5C73870AE46EDBDFEB0F1ACB354532ABDC714886FF4B68F2F68FDE218",
-      "size": 1567493
+      "sha256": "00BE253EBD14D3969112A4CDCF2F3EDF5EEAB32269FB99650C0F4EF0514CD02B",
+      "size": 1574508
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
