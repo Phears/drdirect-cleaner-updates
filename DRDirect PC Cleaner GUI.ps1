@@ -13303,15 +13303,8 @@ function Show-DROwnerMenu {
     $reset.HorizontalContentAlignment = 'Left'
     $reset.Add_Click({ Invoke-DRReliabilityReset })
     [void]$panel.Children.Add($reset)
-    $endUsers = New-Object Windows.Controls.Button
-    $endUsers.Content = '6.  End Users  -  back up a PC to me'
-    $endUsers.Padding = '14,8'
-    $endUsers.Margin = '0,8,0,0'
-    $endUsers.HorizontalContentAlignment = 'Left'
-    $endUsers.Add_Click({ Start-DREndUsersWindow })
-    [void]$panel.Children.Add($endUsers)
     $backupMe = New-Object Windows.Controls.Button
-    $backupMe.Content = '7.  Back up this PC to me  -  with their permission'
+    $backupMe.Content = '6.  Back up this PC to DRDirect Main PC  -  with their permission'
     $backupMe.Padding = '14,8'
     $backupMe.Margin = '0,8,0,0'
     $backupMe.HorizontalContentAlignment = 'Left'
