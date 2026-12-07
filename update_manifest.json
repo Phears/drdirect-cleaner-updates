@@ -1,7 +1,7 @@
 {
-  "version": "1.4.525",
-  "notes": "System File Checker now runs straight after DISM RestoreHealth, before DISM component cleanup, so it no longer waits behind the clean-up and finishes much sooner.",
-  "published": "2026-12-07T11:03:47.6952047-05:00",
+  "version": "1.4.526",
+  "notes": "A big banner at the top of the Dashboard now shows when your Windows quick scan or full scan is due (yellow) or overdue (flashing red and blue). Scan now gets Microsoft's latest virus updates first, then scans.",
+  "published": "2026-12-07T11:05:31.1257930-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
