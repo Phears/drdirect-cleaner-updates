@@ -1,7 +1,7 @@
 {
-  "version": "1.4.526",
-  "notes": "A big banner at the top of the Dashboard now shows when your Windows quick scan or full scan is due (yellow) or overdue (flashing red and blue). Scan now gets Microsoft's latest virus updates first, then scans.",
-  "published": "2026-12-07T11:05:31.1257930-05:00",
+  "version": "1.4.527",
+  "notes": "Disk Cleanup no longer gets stuck: the Cleaner now cleans those files itself instead of waiting on Windows Disk Cleanup.",
+  "published": "2026-12-07T17:31:09.8906763-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,13 +10,13 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "00BE253EBD14D3969112A4CDCF2F3EDF5EEAB32269FB99650C0F4EF0514CD02B",
-      "size": 1574508
+      "sha256": "80442A2F3DF722D6B34564B84D305BFA386CFFBA48B2F379FA2FCC59E7D12977",
+      "size": 1575029
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
-      "sha256": "549AE9D4C967C3B0D7F659F696042C83731044FA7D6D3677EB874A21616385AD",
-      "size": 427042
+      "sha256": "5D3171BC0F8674ED5677B23310E6E549BB5D67C7F5C02402146C4C1CEFB0AD7A",
+      "size": 429049
     },
     {
       "name": "DRDirect Updater.ps1",

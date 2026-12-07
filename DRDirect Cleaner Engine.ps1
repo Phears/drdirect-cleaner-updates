@@ -179,7 +179,7 @@ function Get-DRTaskCatalog {
         [pscustomobject]@{ Id='cleanup.hibernate-off'; Category='Hibernate'; Name='Hibernation file (frees several GB)'; Description='Turns off Hibernate and Fast Startup and deletes the hibernation file, which is usually 3 to 12 GB. Sleep keeps working. You can switch Hibernate back on with the row below.'; Risk='Confirm'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$true; Destructive=$true; Interruptible=$false; CloudService=$null }
         [pscustomobject]@{ Id='cleanup.hibernate-on'; Category='Hibernate'; Name='Turn Hibernate back on'; Description='Switches Hibernate and Fast Startup back on. Needs free space on C: about the size of your memory. If there is not enough room, the Cleaner leaves it off and tells you to use Sleep instead.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false; Interruptible=$false; CloudService=$null }
 
-        [pscustomobject]@{ Id='cleanup.disk-cleanup'; Category='Cleanup'; Name='Windows Disk Cleanup'; Description='Runs the Windows Disk Cleanup profile for the C: drive.'; Risk='Safe'; Duration='1-10 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$true ; Interruptible=$true ; CloudService=$null }
+        [pscustomobject]@{ Id='cleanup.disk-cleanup'; Category='Cleanup'; Name='Windows Disk Cleanup'; Description='Removes old internet cache, old disk-check files and old Windows setup logs from the C: drive.'; Risk='Safe'; Duration='< 2 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$true ; Interruptible=$true ; CloudService=$null }
 
         [pscustomobject]@{ Id='repair.restore-point'; Category='Repair'; Name='Create restore point'; Description='Creates a Windows restore point before repair operations when System Protection is available.'; Risk='Safe'; Duration='< 2 min'; RequiresAdmin=$true; DefaultSelected=$true; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='repair.dism-health'; Category='Repair'; Name='DISM RestoreHealth'; Description='Repairs the Windows component store using DISM RestoreHealth.'; Risk='Repair'; Duration='20-60 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
@@ -5891,38 +5891,61 @@ function Invoke-DRTask {
                 }
             }
             'cleanup.disk-cleanup' {
-                # 'Update Cleanup' is deliberately absent. It compacts the WinSxS
-                # component store, which is exactly what repair.component-cleanup
-                # does through DISM. Only one process can hold the servicing stack,
-                # so running both meant the second sat blocked for hours with no
-                # output. DISM owns the component store; cleanmgr owns the rest.
-                #
-                # Recycle Bin, crash dumps and old driver packages are left out too:
-                # each is something the customer could still need (a file to restore,
-                # a crash to diagnose, a driver to roll back). They have their own
-                # opt-in tasks where one exists.
-                $cleanmgr = Join-Path $env:SystemRoot 'System32\cleanmgr.exe'
-                if (-not $TestRoot) {
-                    $volumeCaches = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\VolumeCaches'
-                # Four items this used to request are now rows of their own:
-                # temporary files, the thumbnail cache, the error-reporting queue
-                # and the Delivery Optimization cache. Those rows reach per-user
-                # folders cleanmgr does not, and finish in seconds rather than
-                # minutes, so leaving them here only had Disk Cleanup repeat work
-                # already done and report nothing for it.
-                    $items = @('BranchCache','Downloaded Program Files','Internet Cache Files','Old ChkDsk Files','RetailDemo Offline Content','Setup Log Files','Temporary Setup Files','Windows Defender')
-                    foreach ($item in $items) {
-                        $key = Join-Path $volumeCaches $item
-                        if (Test-Path $key) { New-ItemProperty -Path $key -Name StateFlags0777 -Value 2 -PropertyType DWord -Force | Out-Null }
+                # Windows Disk Cleanup (cleanmgr) is no longer started here. Run hidden, it often did its work and then
+                # never closed, so on end users' PCs this row went orange after the Cleaner had to close it. The Cleaner
+                # now removes the same safe items itself, so the step cannot hang:
+                #   - the internet cache of every account on this PC
+                #   - old disk-check (ChkDsk) leftovers: C:\FOUND.000 and the like
+                #   - old Windows setup logs (the folders and file names Windows itself lists for Disk Cleanup)
+                #   - the BranchCache cache, when the PC has BranchCache
+                # Left out on purpose: Downloaded Program Files (installed add-ons), Temporary Setup Files (an upgrade
+                # may still need them) and Defender's files (Windows protects that folder).
+                # Files that are in use are skipped quietly; they are simply cleaned the next time.
+                if ($TestRoot) { Clear-DRFolderContents -FolderPath $TestRoot -TaskId $TaskId -TestRoot $TestRoot | Out-Null }
+                else {
+                    $removed = 0
+                    $quietClear = {
+                        param([string]$Root)
+                        $n = 0
+                        foreach ($i in @(Get-ChildItem -LiteralPath $Root -Force -ErrorAction SilentlyContinue)) {
+                            try { if (Remove-DRSafeItem -LiteralPath $i.FullName -AllowedRoot $Root) { $n++ } } catch { }
+                        }
+                        $n
                     }
-                    # Older builds ticked these in the same saved profile, and Windows
-                    # remembers it, so they must be switched off explicitly.
-                    foreach ($item in @('Recycle Bin','System error memory dump files','System error minidump files','Device Driver Packages')) {
-                        $key = Join-Path $volumeCaches $item
-                        if (Test-Path $key) { Remove-ItemProperty -Path $key -Name StateFlags0777 -ErrorAction SilentlyContinue }
+                    # 1. Internet cache, for every account on this PC
+                    $profiles = @()
+                    try { $profiles = @(Get-CimInstance -ClassName Win32_UserProfile -ErrorAction Stop | Where-Object { -not $_.Special -and $_.LocalPath }) } catch { }
+                    foreach ($prof in $profiles) {
+                        $cache = Join-Path $prof.LocalPath 'AppData\Local\Microsoft\Windows\INetCache'
+                        if (Test-Path -LiteralPath $cache -PathType Container) { $removed += & $quietClear $cache }
                     }
+                    # 2. Old disk-check leftovers
+                    $sysDrive = ($env:SystemDrive.TrimEnd('\') + '\')
+                    foreach ($found in @(Get-ChildItem -LiteralPath $sysDrive -Directory -Force -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^FOUND\.\d{3}$' })) {
+                        $removed += & $quietClear $found.FullName
+                        try { if (-not @(Get-ChildItem -LiteralPath $found.FullName -Force -ErrorAction Stop).Count) { Remove-Item -LiteralPath $found.FullName -Force -ErrorAction Stop } } catch { }
+                    }
+                    # 3. Old Windows setup logs: the folders and file names Windows lists for its own Disk Cleanup
+                    try {
+                        $setupKey = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\VolumeCaches\Setup Log Files'
+                        $setup = Get-ItemProperty -LiteralPath $setupKey -ErrorAction Stop
+                        $folders = @(([string]$setup.Folder) -split '\|' | Where-Object { $_ } | ForEach-Object { [Environment]::ExpandEnvironmentVariables($_).TrimEnd('\') })
+                        $patterns = @(([string]$setup.FileList) -split '\|' | Where-Object { $_ })
+                        foreach ($folder in $folders) {
+                            if (-not (Test-Path -LiteralPath $folder -PathType Container)) { continue }
+                            foreach ($pattern in $patterns) {
+                                foreach ($file in @(Get-ChildItem -LiteralPath $folder -Filter $pattern -File -Force -ErrorAction SilentlyContinue)) {
+                                    try { if (Remove-DRSafeItem -LiteralPath $file.FullName -AllowedRoot $folder) { $removed++ } } catch { }
+                                }
+                            }
+                        }
+                    } catch { }
+                    # 4. BranchCache (only on PCs that have it)
+                    if (Get-Service -Name 'PeerDistSvc' -ErrorAction SilentlyContinue) {
+                        try { & (Join-Path $env:SystemRoot 'System32\netsh.exe') branchcache flush 2>&1 | Out-Null } catch { }
+                    }
+                    New-DREvent -TaskId $TaskId -State Information -Message ('Disk Cleanup removed {0} old item(s): internet cache, old disk-check files and old Windows setup logs.' -f $removed)
                 }
-                Invoke-DRDiskCleanup -TaskId $TaskId -Arguments @('/d','C:','/sagerun:777') -TestRoot $TestRoot
             }
             'cleanup.wu-download-cache' {
                 if ($TestRoot) { Clear-DRFolderContents -FolderPath $TestRoot -TaskId $TaskId -TestRoot $TestRoot | Out-Null }

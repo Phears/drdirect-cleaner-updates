@@ -2017,6 +2017,8 @@ Running for	En cours depuis
 Running maintenance plan	Plan d’entretien en cours
 Runs one Microsoft Defender full scan and nothing else. It can take a long time.	Lance une seule analyse complète de Microsoft Defender, rien d’autre. Cela peut être long.
 Runs the Windows Disk Cleanup profile for the C: drive.	Lance le Nettoyage de disque de Windows pour le disque C:.
+Removes old internet cache, old disk-check files and old Windows setup logs from the C: drive.	Supprime l’ancien cache Internet, les anciens fichiers de vérification de disque et les anciens journaux d’installation de Windows du disque C:.
+Disk Cleanup removed {0} old item(s): internet cache, old disk-check files and old Windows setup logs.	Le nettoyage de disque a supprimé {0} ancien(s) élément(s) : cache Internet, anciens fichiers de vérification de disque et anciens journaux d’installation de Windows.
 Runs the advanced uninstall options on the ticked program.	Lance les options de désinstallation avancées sur le programme coché.
 SAFE SCAN	ANALYSE SÛRE
 SAVE THIS DRIVE	SAUVEGARDER CE DISQUE
