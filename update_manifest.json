@@ -1,7 +1,7 @@
 {
-  "version": "1.4.527",
-  "notes": "Disk Cleanup no longer gets stuck: the Cleaner now cleans those files itself instead of waiting on Windows Disk Cleanup.",
-  "published": "2026-12-07T17:31:09.8906763-05:00",
+  "version": "1.4.528",
+  "notes": "Safe, Medium and Advanced now each have a ticked box to switch off AMD External Events Utility (the AMD Radeon bug that keeps writing to SSD/NVMe drives). It stays off: the option to turn it back on was removed. PCs without AMD are not changed.",
+  "published": "2026-12-08T11:27:40.1894977-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,13 +10,13 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "80442A2F3DF722D6B34564B84D305BFA386CFFBA48B2F379FA2FCC59E7D12977",
-      "size": 1575029
+      "sha256": "C0905770408D3C93EB281703E163DEA1F773F841FDFDDBF78EBDEA743D1BFBE0",
+      "size": 1575199
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
-      "sha256": "5D3171BC0F8674ED5677B23310E6E549BB5D67C7F5C02402146C4C1CEFB0AD7A",
-      "size": 429049
+      "sha256": "3A14C9B8E8797CFEFDB17946666223F3CC6825FE3AFC7896E5FB24AA9D679FAC",
+      "size": 428141
     },
     {
       "name": "DRDirect Updater.ps1",
