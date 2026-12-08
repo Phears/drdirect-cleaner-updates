@@ -5949,6 +5949,10 @@ function Get-VisibleTasksForCategory {
                 'security.win11-extras', 'security.telemetry-off', 'security.compat-task-off', 'security.sweep',
                 'health.drive-check', 'health.ram-check')
         }
+        # The SSD protection shows at the end of the list on every level (Safe, Medium, Advanced), so the person
+        # sees each item, ticked, and can read what it does. SSDs are expensive.
+        $scanIds += @('health.amd-ssd-writes-off', 'health.acrobat-chrome-off', 'health.browser-background-off',
+            'health.delivery-sharing-off', 'health.firefox-tab-saves', 'health.fast-startup-off-desktop')
         $tasks = @($tasks) + @($catalog | Where-Object { $scanIds -contains $_.Id })
     }
 

@@ -1,7 +1,7 @@
 {
-  "version": "1.4.530",
-  "notes": "The first scan with the new SSD protection now shows a short message explaining what it does to protect the SSD or NVMe drive (shown once).",
-  "published": "2026-12-08T11:54:12.7994779-05:00",
+  "version": "1.4.531",
+  "notes": "The 6 SSD protection items now show, ticked, at the end of the Clean my PC list in Safe, Medium and Advanced, so end users can see and read them.",
+  "published": "2026-12-08T12:26:45.4151144-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "FC6C946E81B770135B2BD88BDDBEF3698DEAFFF05A5DC1382D15E9764C71D38C",
-      "size": 1590805
+      "sha256": "EBF64B55DE94FCD8AD40B06F5F85D4D24E1F3F317B62EE4392D4B1EC1CB35F6C",
+      "size": 1591218
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
