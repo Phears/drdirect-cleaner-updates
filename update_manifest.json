@@ -1,7 +1,7 @@
 {
-  "version": "1.4.536",
-  "notes": "The three scan reminder boxes on the Dashboard now always sit side by side on one row: Safe, Medium, Advanced.",
-  "published": "2026-12-08T13:03:22.3930656-05:00",
+  "version": "1.4.537",
+  "notes": "The three scan reminder boxes on the Dashboard are now real 3D Max buttons, the same look as the Safe, Medium and Advanced scan buttons. Click anywhere on one to tick it.",
+  "published": "2026-12-08T13:08:53.5253018-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "331A16C9D06C5BE52F269F6B856D04E5E5A4A759987FB164EC51318803FCF921",
-      "size": 1600193
+      "sha256": "F2D8971B638F1B6CCFDDE8EFFE5B042E1AFDDE2B9D29F1CAD225B300D351F467",
+      "size": 1600484
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
