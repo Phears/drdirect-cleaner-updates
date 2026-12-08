@@ -1,7 +1,7 @@
 {
-  "version": "1.4.529",
-  "notes": "New SSD protection, ticked in Safe, Medium and Advanced: the Adobe Acrobat extension is blocked in Chrome (Acrobat updates cannot put it back); Chrome and Edge stop running in the background once closed; Windows stops sharing updates with other PCs; Firefox saves tabs every 2 minutes instead of every 15 seconds; Fast Startup is turned off on desktops only (laptops are left alone).",
-  "published": "2026-12-08T11:52:26.7112061-05:00",
+  "version": "1.4.530",
+  "notes": "The first scan with the new SSD protection now shows a short message explaining what it does to protect the SSD or NVMe drive (shown once).",
+  "published": "2026-12-08T11:54:12.7994779-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "A52A6678BE70E09155915074BA60893408F90FBCC55B845AD905B057A23BAE9E",
-      "size": 1586739
+      "sha256": "FC6C946E81B770135B2BD88BDDBEF3698DEAFFF05A5DC1382D15E9764C71D38C",
+      "size": 1590805
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
