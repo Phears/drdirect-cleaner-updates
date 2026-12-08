@@ -1,7 +1,7 @@
 {
-  "version": "1.4.537",
-  "notes": "The three scan reminder boxes on the Dashboard are now real 3D Max buttons, the same look as the Safe, Medium and Advanced scan buttons. Click anywhere on one to tick it.",
-  "published": "2026-12-08T13:08:53.5253018-05:00",
+  "version": "1.4.538",
+  "notes": "On the Dashboard, how often to run each scan now sits right above its own reminder button, in its colour: Safe (green) once a week, Medium (blue) once a month, Advanced (red) every 2 to 3 months. On the Clean my PC page, Safe, Medium and Advanced are coloured green, blue and red.",
+  "published": "2026-12-08T13:13:51.3121069-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "F2D8971B638F1B6CCFDDE8EFFE5B042E1AFDDE2B9D29F1CAD225B300D351F467",
-      "size": 1600484
+      "sha256": "D3C9BD8482F29F667D0DBE5443E7114460E30C10859498B6D056099407E47FD6",
+      "size": 1603221
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
