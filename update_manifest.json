@@ -1,7 +1,7 @@
 {
-  "version": "1.4.531",
-  "notes": "The 6 SSD protection items now show, ticked, at the end of the Clean my PC list in Safe, Medium and Advanced, so end users can see and read them.",
-  "published": "2026-12-08T12:37:40.5815963-05:00",
+  "version": "1.4.532",
+  "notes": "The Clean my PC page now shows how often to scan: Safe once a week, Medium once a month, Advanced every 2 to 3 months or when the PC has a problem.",
+  "published": "2026-12-08T12:47:25.8919902-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "EBF64B55DE94FCD8AD40B06F5F85D4D24E1F3F317B62EE4392D4B1EC1CB35F6C",
-      "size": 1591218
+      "sha256": "E24FDF1FF75647F4D6FA1B404974A517CA5CCD25EE06456FCE473C58116F8A00",
+      "size": 1592052
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
