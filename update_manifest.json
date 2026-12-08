@@ -1,7 +1,7 @@
 {
-  "version": "1.4.539",
-  "notes": "The How often title on the Dashboard is now big, golden 3D text with alarm clocks, and gently bounces so end users notice it.",
-  "published": "2026-12-08T13:15:22.0384874-05:00",
+  "version": "1.4.540",
+  "notes": "The How often notes and the reminder buttons on the Dashboard have bigger, sharper letters.",
+  "published": "2026-12-08T13:18:15.5802362-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "A3A028376B65A6B1F9865EB2572201756ADFDC3CC883DCFEC2097E1D9ACD972F",
-      "size": 1605444
+      "sha256": "3302808C55C93CA771847F62B1855407464E4F43EC7C2B1D1358D53D80993A3B",
+      "size": 1607061
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
