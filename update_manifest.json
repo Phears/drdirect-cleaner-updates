@@ -1,7 +1,7 @@
 {
-  "version": "1.4.528",
-  "notes": "Safe, Medium and Advanced now each have a ticked box to switch off AMD External Events Utility (the AMD Radeon bug that keeps writing to SSD/NVMe drives). It stays off: the option to turn it back on was removed. PCs without AMD are not changed.",
-  "published": "2026-12-08T11:27:40.1894977-05:00",
+  "version": "1.4.529",
+  "notes": "New SSD protection, ticked in Safe, Medium and Advanced: the Adobe Acrobat extension is blocked in Chrome (Acrobat updates cannot put it back); Chrome and Edge stop running in the background once closed; Windows stops sharing updates with other PCs; Firefox saves tabs every 2 minutes instead of every 15 seconds; Fast Startup is turned off on desktops only (laptops are left alone).",
+  "published": "2026-12-08T11:46:06.2773284-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,13 +10,13 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "C0905770408D3C93EB281703E163DEA1F773F841FDFDDBF78EBDEA743D1BFBE0",
-      "size": 1575199
+      "sha256": "A52A6678BE70E09155915074BA60893408F90FBCC55B845AD905B057A23BAE9E",
+      "size": 1586739
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
-      "sha256": "3A14C9B8E8797CFEFDB17946666223F3CC6825FE3AFC7896E5FB24AA9D679FAC",
-      "size": 428141
+      "sha256": "309F7170A6796E87799A1DA1BD208E1763C8DFCABAD5A2DC37711E3EAEF709C1",
+      "size": 447919
     },
     {
       "name": "DRDirect Updater.ps1",

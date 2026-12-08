@@ -209,6 +209,11 @@ function Get-DRTaskCatalog {
         [pscustomobject]@{ Id='health.chkdsk'; Category='Repair'; Name='CHKDSK disk check (deep drive test)'; Description='Checks the C: file system for corruption while Windows keeps running. Reports what it finds, repairs what is safe to repair, and never schedules a restart.'; Risk='Safe'; Duration='5-30 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$true ; CloudService=$null }
         [pscustomobject]@{ Id='health.drive-check'; Category='Health'; Name='Drive health check'; Description='Reads the health information your drives report about themselves, including estimated life left and read errors. Nothing is changed or deleted.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$true; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='health.amd-ssd-writes-off'; Category='Repair'; Name='Stop the AMD bug that wears out SSD and NVMe drives'; Description='Some AMD Radeon graphics drivers have a bug: "AMD External Events Utility" (atieclxx.exe) keeps writing to the SSD or NVMe drive all day, even when the PC is idle, which wears the drive out faster. This switches that one AMD service off and stops it, and shows how much it really wrote on this PC. Only PCs with AMD Radeon graphics have it; on other PCs nothing is changed. While it is off, Radeon hotkeys (Alt+R), FreeSync and screen detection may not work. It stays off: the Cleaner never turns it back on, and every Safe, Medium and Advanced scan switches it off again if an AMD driver update turns it back on.'; Risk='Confirm'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
+        [pscustomobject]@{ Id='health.acrobat-chrome-off'; Category='Repair'; Name='Stop the Adobe Acrobat extension from wearing out SSD and NVMe drives'; Description='The Adobe Acrobat extension for Google Chrome has been reported to keep writing to the SSD or NVMe drive all day, even when Chrome is closed. This blocks that one extension in Chrome, so it stays off even after Acrobat updates. Chrome, your websites, logins and bookmarks are not affected, PDFs still open in Chrome, and the Adobe Acrobat program keeps working. Chrome will show "Managed by your organization" because of this block. On PCs without the extension or Acrobat, nothing is changed.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
+        [pscustomobject]@{ Id='health.browser-background-off'; Category='Repair'; Name='Stop Chrome and Edge writing to the SSD after they are closed'; Description='Chrome and Edge keep running in the background after their windows are closed, so their extensions can keep writing to the SSD or NVMe drive all day and night. This switches that off (and Edge Startup boost). Nothing changes while a browser is open; only website notifications stop once the browser is closed. The browsers may show "Managed by your organization" because of this setting.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
+        [pscustomobject]@{ Id='health.delivery-sharing-off'; Category='Repair'; Name='Stop Windows sharing updates with other PCs'; Description='Windows stores pieces of updates on the SSD or NVMe drive and sends them to other PCs over the internet. This switches that sharing off. Windows Update still downloads and installs updates normally.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
+        [pscustomobject]@{ Id='health.firefox-tab-saves'; Category='Repair'; Name='Make Firefox save open tabs less often'; Description='Firefox saves the open tabs to the SSD or NVMe drive every 15 seconds. This changes it to every 2 minutes. Tabs are still restored after a crash; at most the last 2 minutes of tab changes could be missing. Only PCs that use Firefox are changed.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
+        [pscustomobject]@{ Id='health.fast-startup-off-desktop'; Category='Repair'; Name='Stop Fast Startup writing to the SSD (desktops only)'; Description='Fast Startup writes a file of a few GB to the SSD or NVMe drive at every shutdown. On desktops (no battery) this turns Hibernate and Fast Startup off; Sleep still works and a full start-up can take a few seconds longer. Laptops are left alone, because they rely on Hibernate when the lid is closed or the battery runs low.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='health.nvidia-ssd-writes-off'; Category='Repair'; Name='Stop the Nvidia bug that wears out SSD and NVMe drives'; Description='Some Nvidia GeForce drivers (621.14 and 621.24) have a bug: NVDisplay.Container.exe keeps rewriting a log file on the SSD or NVMe drive, up to about 30 GB an hour, even when the PC is idle. This switches off only the Nvidia plug-in (_nvtopps) that writes that log, and shows how much it really wrote on this PC. The Nvidia Control Panel and the Nvidia App keep working. Only PCs with Nvidia graphics have it; on other PCs nothing is changed. "Turn the Nvidia plug-in back on" undoes it.'; Risk='Confirm'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='health.nvidia-ssd-writes-on'; Category='Repair'; Name='Turn the Nvidia plug-in back on'; Description='Puts the Nvidia plug-in (_nvtopps) back the way Nvidia installs it. Use it once Nvidia releases a driver that fixes the bug. Does nothing if it is already on.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='health.intel-ssd-writes-off'; Category='Repair'; Name='Stop the Intel bug that wears out SSD and NVMe drives'; Description='Some Intel graphics drivers have a bug: the "Intel Graphics Shader Distribution Service" (IGSDS) keeps writing a log file on the SSD or NVMe drive, up to about 16 GB an hour. This switches that one Intel service off, stops it, and deletes only its runaway log file to give the space back. It shows how big the log really was on this PC. Games still run; they may take a little longer to load the first time. Only PCs with this Intel service have it; on other PCs nothing is changed. "Turn the Intel shader service back on" undoes it.'; Risk='Confirm'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
@@ -3964,6 +3969,243 @@ function Set-DRNvidiaLogPlugin {
     }
 }
 
+function Set-DRDwordPolicy {
+    # Writes one DWORD under a policy key and reads it back. Returns $true only when the value is really there.
+    param([string]$Key, [string]$Name, [int]$Value)
+    try {
+        if (-not (Test-Path -LiteralPath $Key)) { New-Item -Path $Key -Force -ErrorAction Stop | Out-Null }
+        New-ItemProperty -LiteralPath $Key -Name $Name -Value $Value -PropertyType DWord -Force -ErrorAction Stop | Out-Null
+    } catch { }
+    try { return ([int](Get-ItemProperty -LiteralPath $Key -Name $Name -ErrorAction Stop).$Name -eq $Value) } catch { return $false }
+}
+
+function Test-DRDwordPolicy {
+    param([string]$Key, [string]$Name, [int]$Value)
+    try { return ([int](Get-ItemProperty -LiteralPath $Key -Name $Name -ErrorAction Stop).$Name -eq $Value) } catch { return $false }
+}
+
+function Set-DRBrowserBackgroundOff {
+    # Chrome and Edge keep running after their windows are closed, so extensions keep working (and writing to the SSD)
+    # all day and night - that is how the Acrobat extension wrote non-stop. This switches that off with the browsers'
+    # own policies (BackgroundModeEnabled = 0), and Edge's Startup boost (keeps Edge half-running at all times).
+    # Nothing changes while a browser is open. There is no "back on" item on purpose.
+    param([string]$TaskId)
+
+    $chrome = @(
+        (Join-Path $env:ProgramFiles 'Google\Chrome\Application\chrome.exe'),
+        (Join-Path ${env:ProgramFiles(x86)} 'Google\Chrome\Application\chrome.exe'),
+        (Join-Path $env:LOCALAPPDATA 'Google\Chrome\Application\chrome.exe')
+    ) | Where-Object { $_ -and (Test-Path -LiteralPath $_ -PathType Leaf) }
+    $edge = @(
+        (Join-Path ${env:ProgramFiles(x86)} 'Microsoft\Edge\Application\msedge.exe'),
+        (Join-Path $env:ProgramFiles 'Microsoft\Edge\Application\msedge.exe')
+    ) | Where-Object { $_ -and (Test-Path -LiteralPath $_ -PathType Leaf) }
+
+    if (-not @($chrome).Count -and -not @($edge).Count) {
+        New-DREvent -TaskId $TaskId -State Information -Message 'Neither Google Chrome nor Microsoft Edge is on this PC, so there is nothing to change.'
+        return
+    }
+    $chromeKey = 'HKLM:\SOFTWARE\Policies\Google\Chrome'
+    $edgeKey = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge'
+    $failed = $false
+    if (@($chrome).Count) {
+        if (Test-DRDwordPolicy $chromeKey 'BackgroundModeEnabled' 0) {
+            New-DREvent -TaskId $TaskId -State Information -Message 'Chrome was already set not to run in the background after it is closed. Nothing was changed.'
+        } elseif (Set-DRDwordPolicy $chromeKey 'BackgroundModeEnabled' 0) {
+            New-DREvent -TaskId $TaskId -State Information -Message 'Chrome no longer runs in the background after it is closed, so its extensions stop writing to your SSD or NVMe drive when Chrome is closed. Nothing changes while Chrome is open.'
+        } else { $failed = $true }
+    }
+    if (@($edge).Count) {
+        $bgDone = Test-DRDwordPolicy $edgeKey 'BackgroundModeEnabled' 0
+        $boostDone = Test-DRDwordPolicy $edgeKey 'StartupBoostEnabled' 0
+        if ($bgDone -and $boostDone) {
+            New-DREvent -TaskId $TaskId -State Information -Message 'Edge was already set not to run in the background after it is closed. Nothing was changed.'
+        } elseif ((Set-DRDwordPolicy $edgeKey 'BackgroundModeEnabled' 0) -and (Set-DRDwordPolicy $edgeKey 'StartupBoostEnabled' 0)) {
+            New-DREvent -TaskId $TaskId -State Information -Message 'Edge no longer runs in the background after it is closed (Startup boost is off too), so it stops writing to your SSD or NVMe drive when Edge is closed. Nothing changes while Edge is open.'
+        } else { $failed = $true }
+    }
+    if ($failed) {
+        New-DREvent -TaskId $TaskId -State Warning -Message 'Windows would not let this browser setting be changed. Nothing else was affected.'
+    } else {
+        New-DREvent -TaskId $TaskId -State Information -Message 'It stays off. The browsers may show "Managed by your organization": that is this setting, nothing else.'
+    }
+}
+
+function Set-DRDeliverySharingOff {
+    # Delivery Optimization stores pieces of Windows updates on the SSD and sends them to other PCs over the internet.
+    # Download mode 0 = updates still download normally, straight from Microsoft, with no sharing.
+    param([string]$TaskId)
+    $key = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization'
+    if (Test-DRDwordPolicy $key 'DODownloadMode' 0) {
+        New-DREvent -TaskId $TaskId -State Information -Message 'Windows was already set not to share updates with other PCs. Nothing was changed.'
+        return
+    }
+    if (Set-DRDwordPolicy $key 'DODownloadMode' 0) {
+        New-DREvent -TaskId $TaskId -State Information -Message 'Windows no longer shares updates with other PCs, so it stops storing and sending update pieces on your SSD or NVMe drive. Windows Update still downloads and installs updates normally. It stays off.'
+    } else {
+        New-DREvent -TaskId $TaskId -State Warning -Message 'Windows would not let update sharing be changed. Nothing else was affected.'
+    }
+}
+
+function Set-DRFirefoxTabSaves {
+    # Firefox saves the open tabs to the SSD every 15 seconds. Every 2 minutes is plenty: after a crash, at most the
+    # last 2 minutes of tab changes could be missing. Done with user.js in each Firefox profile (Firefox reads it at
+    # start); anything else already in user.js is kept. Firefox open now picks it up the next time it starts.
+    param([string]$TaskId)
+    $line = 'user_pref("browser.sessionstore.interval", 120000);'
+    $profiles = New-Object System.Collections.Generic.List[string]
+    foreach ($user in @(Get-ChildItem -LiteralPath (Join-Path $env:SystemDrive 'Users') -Directory -ErrorAction SilentlyContinue)) {
+        $root = Join-Path $user.FullName 'AppData\Roaming\Mozilla\Firefox\Profiles'
+        if (-not (Test-Path -LiteralPath $root -PathType Container)) { continue }
+        foreach ($p in @(Get-ChildItem -LiteralPath $root -Directory -ErrorAction SilentlyContinue)) {
+            if (Test-Path -LiteralPath (Join-Path $p.FullName 'prefs.js') -PathType Leaf) { $profiles.Add($p.FullName) }
+        }
+    }
+    if (-not $profiles.Count) {
+        New-DREvent -TaskId $TaskId -State Information -Message 'Firefox is not used on this PC, so there is nothing to change.'
+        return
+    }
+    $changed = 0; $already = 0; $failed = 0
+    $utf8 = New-Object System.Text.UTF8Encoding($false)
+    foreach ($p in $profiles) {
+        $file = Join-Path $p 'user.js'
+        try {
+            $lines = @()
+            if (Test-Path -LiteralPath $file -PathType Leaf) { $lines = @([System.IO.File]::ReadAllLines($file)) }
+            if ($lines -contains $line) { $already++; continue }
+            $kept = @($lines | Where-Object { $_ -notmatch 'browser\.sessionstore\.interval' })
+            [System.IO.File]::WriteAllLines($file, [string[]]($kept + $line), $utf8)
+            if (@([System.IO.File]::ReadAllLines($file)) -contains $line) { $changed++ } else { $failed++ }
+        } catch { $failed++ }
+    }
+    if ($changed) {
+        New-DREvent -TaskId $TaskId -State Information -Message ('Firefox now saves the open tabs every 2 minutes instead of every 15 seconds ({0} Firefox profile(s)). It takes effect the next time Firefox starts. It stays that way.' -f $changed)
+    }
+    if ($already -and -not $changed) {
+        New-DREvent -TaskId $TaskId -State Information -Message 'Firefox was already set to save the open tabs every 2 minutes. Nothing was changed.'
+    }
+    if ($failed) {
+        New-DREvent -TaskId $TaskId -State Warning -Message ('{0} Firefox profile(s) could not be changed. Nothing else was affected.' -f $failed)
+    }
+}
+
+function Set-DRFastStartupOffDesktop {
+    # Fast Startup writes a file of a few GB at every shutdown. On a desktop (no battery) nobody needs Hibernate, so it
+    # is switched off there. Laptops are left alone: closing the lid and running out of battery relies on Hibernate.
+    param([string]$TaskId)
+    $battery = @()
+    try { $battery = @(Get-CimInstance -ClassName Win32_Battery -ErrorAction Stop) } catch { }
+    if ($battery.Count) {
+        New-DREvent -TaskId $TaskId -State Information -Message 'This PC has a battery (laptop), so Hibernate and Fast Startup are left on. Nothing was changed.'
+        return
+    }
+    $hibOn = $false
+    try { $hibOn = ([int](Get-ItemProperty -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Control\Power' -Name 'HibernateEnabled' -ErrorAction Stop).HibernateEnabled -ne 0) } catch { }
+    $hibFile = Test-Path -LiteralPath (Join-Path $env:SystemDrive 'hiberfil.sys')
+    if (-not $hibOn -and -not $hibFile) {
+        New-DREvent -TaskId $TaskId -State Information -Message 'Hibernate and Fast Startup are already off on this desktop. Nothing was changed.'
+        return
+    }
+    $result = Start-DRHiddenProcess -FilePath 'powercfg.exe' -Arguments @('/hibernate','off')
+    $after = $true
+    try { $after = ([int](Get-ItemProperty -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Control\Power' -Name 'HibernateEnabled' -ErrorAction Stop).HibernateEnabled -ne 0) } catch { }
+    if ($result.ExitCode -eq 0 -and -not $after) {
+        New-DREvent -TaskId $TaskId -State Information -Message 'This is a desktop, so Hibernate and Fast Startup are now off: Windows no longer writes a large file to your SSD or NVMe drive at every shutdown. Sleep still works. Starting after a full shutdown can take a few seconds longer.'
+    } else {
+        New-DREvent -TaskId $TaskId -State Warning -Message 'Windows would not turn Hibernate off. Nothing else was affected.'
+    }
+}
+
+function Set-DRAcrobatChromeBlock {
+    # The Adobe Acrobat extension for Google Chrome (efaidnbmnnnibpcajpcglclefindmkaj) has been reported to keep
+    # writing to the SSD all day, even with Chrome closed. Adobe's Acrobat installer puts it back after updates,
+    # so it is blocked with Chrome's own policy (ExtensionInstallBlocklist) - the one way that keeps it off for good.
+    # Only done on PCs where the extension, Adobe's install key or Acrobat is found; other PCs are not changed.
+    # There is no "back on" item on purpose. Chrome itself, PDFs in Chrome, and the Acrobat program keep working.
+    param([string]$TaskId)
+
+    $extId = 'efaidnbmnnnibpcajpcglclefindmkaj'
+    $policyKey = 'HKLM:\SOFTWARE\Policies\Google\Chrome\ExtensionInstallBlocklist'
+    $adobeKeys = @("HKLM:\SOFTWARE\Google\Chrome\Extensions\$extId", "HKLM:\SOFTWARE\WOW6432Node\Google\Chrome\Extensions\$extId")
+
+    # Where the extension is installed, in every Chrome profile of every Windows user on this PC.
+    $found = New-Object System.Collections.Generic.List[string]
+    foreach ($user in @(Get-ChildItem -LiteralPath (Join-Path $env:SystemDrive 'Users') -Directory -ErrorAction SilentlyContinue)) {
+        $userData = Join-Path $user.FullName 'AppData\Local\Google\Chrome\User Data'
+        if (-not (Test-Path -LiteralPath $userData -PathType Container)) { continue }
+        foreach ($profileDir in @(Get-ChildItem -LiteralPath $userData -Directory -ErrorAction SilentlyContinue)) {
+            if (Test-Path -LiteralPath (Join-Path $profileDir.FullName "Extensions\$extId") -PathType Container) {
+                $found.Add(('{0} ({1})' -f $user.Name, $profileDir.Name))
+            }
+        }
+    }
+    $adobeKeyFound = @($adobeKeys | Where-Object { Test-Path -LiteralPath $_ }).Count -gt 0
+    $acrobatFound = @(
+        (Join-Path $env:ProgramFiles 'Adobe\Acrobat DC\Acrobat\Acrobat.exe'),
+        (Join-Path ${env:ProgramFiles(x86)} 'Adobe\Acrobat DC\Acrobat\Acrobat.exe'),
+        (Join-Path ${env:ProgramFiles(x86)} 'Adobe\Acrobat Reader DC\Reader\AcroRd32.exe'),
+        (Join-Path $env:ProgramFiles 'Adobe\Acrobat Reader DC\Reader\AcroRd32.exe')
+    ) | Where-Object { $_ -and (Test-Path -LiteralPath $_ -PathType Leaf) }
+    $chromeFound = @(
+        (Join-Path $env:ProgramFiles 'Google\Chrome\Application\chrome.exe'),
+        (Join-Path ${env:ProgramFiles(x86)} 'Google\Chrome\Application\chrome.exe'),
+        (Join-Path $env:LOCALAPPDATA 'Google\Chrome\Application\chrome.exe')
+    ) | Where-Object { $_ -and (Test-Path -LiteralPath $_ -PathType Leaf) }
+
+    if (-not @($chromeFound).Count -and -not $found.Count) {
+        New-DREvent -TaskId $TaskId -State Information -Message 'Google Chrome is not on this PC, so there is nothing to change.'
+        return
+    }
+    if (-not $found.Count -and -not $adobeKeyFound -and -not @($acrobatFound).Count) {
+        New-DREvent -TaskId $TaskId -State Information -Message 'The Adobe Acrobat extension is not in Chrome on this PC, and Adobe Acrobat is not installed, so there is nothing to change.'
+        return
+    }
+
+    # Already blocked?
+    $already = $false
+    $names = @()
+    if (Test-Path -LiteralPath $policyKey) {
+        $item = Get-Item -LiteralPath $policyKey -ErrorAction SilentlyContinue
+        if ($item) {
+            $names = @($item.GetValueNames())
+            foreach ($n in $names) { if ([string]$item.GetValue($n) -eq $extId) { $already = $true } }
+        }
+    }
+
+    if (-not $already) {
+        try {
+            if (-not (Test-Path -LiteralPath $policyKey)) { New-Item -Path $policyKey -Force -ErrorAction Stop | Out-Null }
+            # Chrome reads the list as values named 1, 2, 3 ... ; take the next free number so nothing already there is touched.
+            $next = 1
+            while ($names -contains [string]$next) { $next++ }
+            New-ItemProperty -LiteralPath $policyKey -Name ([string]$next) -Value $extId -PropertyType String -Force -ErrorAction Stop | Out-Null
+        } catch { }
+    }
+    # Adobe's own key that tells Chrome to install the extension. Removed so Acrobat updates stop pushing it.
+    foreach ($k in $adobeKeys) {
+        if (Test-Path -LiteralPath $k) { try { Remove-Item -LiteralPath $k -Recurse -Force -ErrorAction Stop } catch { } }
+    }
+
+    # Check again instead of trusting the commands.
+    $blocked = $false
+    if (Test-Path -LiteralPath $policyKey) {
+        $item = Get-Item -LiteralPath $policyKey -ErrorAction SilentlyContinue
+        if ($item) { foreach ($n in @($item.GetValueNames())) { if ([string]$item.GetValue($n) -eq $extId) { $blocked = $true } } }
+    }
+    if (-not $blocked) {
+        New-DREvent -TaskId $TaskId -State Warning -Message 'Windows would not let the Adobe Acrobat extension be blocked in Chrome. Nothing else was affected.'
+        return
+    }
+    if ($found.Count) {
+        New-DREvent -TaskId $TaskId -State Information -Message ('The Adobe Acrobat extension was found in Chrome: {0}.' -f ($found -join ', '))
+    }
+    if ($already) {
+        New-DREvent -TaskId $TaskId -State Information -Message 'The Adobe Acrobat extension is already blocked in Chrome. It stays off.'
+    } else {
+        New-DREvent -TaskId $TaskId -State Information -Message 'The Adobe Acrobat extension is now blocked in Chrome, so it no longer writes to your SSD or NVMe drive, and Acrobat updates cannot put it back. It stays off. Chrome turns it off within a few minutes, or straight away when Chrome is restarted. Chrome now shows "Managed by your organization": that is this block, nothing else.'
+    }
+}
+
 function Set-DRIntelShaderService {
     # Some Intel graphics drivers: IGSDSservice* writes C:\ProgramData\Intel\IGSDS\igsds_log_*.txt
     # with no size limit. Off = Disabled + stopped, and only that log is deleted. On = Automatic + started.
@@ -6320,6 +6562,26 @@ function Invoke-DRTask {
             'health.intel-ssd-writes-off' {
                 if ($TestRoot) { New-DREvent -TaskId $TaskId -State Information -Message 'TEST MODE: the Intel shader service was not changed.' }
                 else { Set-DRIntelShaderService -TaskId $TaskId -Enable $false }
+            }
+            'health.browser-background-off' {
+                if ($TestRoot) { New-DREvent -TaskId $TaskId -State Information -Message 'TEST MODE: the browser setting was not changed.' }
+                else { Set-DRBrowserBackgroundOff -TaskId $TaskId }
+            }
+            'health.delivery-sharing-off' {
+                if ($TestRoot) { New-DREvent -TaskId $TaskId -State Information -Message 'TEST MODE: update sharing was not changed.' }
+                else { Set-DRDeliverySharingOff -TaskId $TaskId }
+            }
+            'health.firefox-tab-saves' {
+                if ($TestRoot) { New-DREvent -TaskId $TaskId -State Information -Message 'TEST MODE: Firefox was not changed.' }
+                else { Set-DRFirefoxTabSaves -TaskId $TaskId }
+            }
+            'health.fast-startup-off-desktop' {
+                if ($TestRoot) { New-DREvent -TaskId $TaskId -State Information -Message 'TEST MODE: Hibernate was not changed.' }
+                else { Set-DRFastStartupOffDesktop -TaskId $TaskId }
+            }
+            'health.acrobat-chrome-off' {
+                if ($TestRoot) { New-DREvent -TaskId $TaskId -State Information -Message 'TEST MODE: the Adobe Acrobat extension was not changed.' }
+                else { Set-DRAcrobatChromeBlock -TaskId $TaskId }
             }
             'health.intel-ssd-writes-on' {
                 if ($TestRoot) { New-DREvent -TaskId $TaskId -State Information -Message 'TEST MODE: the Intel shader service was not changed.' }
