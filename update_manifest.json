@@ -1,7 +1,7 @@
 {
   "version": "1.4.532",
   "notes": "The Clean my PC page now shows how often to scan: Safe once a week, Medium once a month, Advanced every 2 to 3 months or when the PC has a problem.",
-  "published": "2026-12-08T12:47:25.8919902-05:00",
+  "published": "2026-12-08T12:48:41.1600068-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
