@@ -1,7 +1,7 @@
 {
-  "version": "1.4.532",
-  "notes": "The Clean my PC page now shows how often to scan: Safe once a week, Medium once a month, Advanced every 2 to 3 months or when the PC has a problem.",
-  "published": "2026-12-08T12:48:41.1600068-05:00",
+  "version": "1.4.533",
+  "notes": "The Dashboard now shows how often to scan: Safe once a week, Medium once a month, Advanced every 2 to 3 months or when the PC has a problem.",
+  "published": "2026-12-08T12:49:59.6548460-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "E24FDF1FF75647F4D6FA1B404974A517CA5CCD25EE06456FCE473C58116F8A00",
-      "size": 1592052
+      "sha256": "870C8BAA4D0A4F24D1D31FEE2119B9792AC01C04F5769BAE0F79194F3B69B178",
+      "size": 1592446
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
