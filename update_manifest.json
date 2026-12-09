@@ -1,7 +1,7 @@
 {
-  "version": "1.4.544",
-  "notes": "Rescue USB: the tick box to say yes before the USB is erased is back.",
-  "published": "2026-12-09T17:44:26.4781495-05:00",
+  "version": "1.4.545",
+  "notes": "Rescue USB: the tick box always shows, the screen no longer freezes at Checking, and 100% shows only when the USB is ready.",
+  "published": "2026-12-09T17:45:39.0321137-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
