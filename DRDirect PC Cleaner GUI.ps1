@@ -11838,8 +11838,8 @@ function Show-DRDriveCopy {
                 if (-not $u) { & $tip 'More than one USB flash drive is plugged in. Pick the one to use.'; return }
                 $ul = if ($u.Letters.Count) { "$($u.Letters[0]):" } else { 'the USB' }
                 if ($u.Files -gt 0) { & $tip "The USB holds $($u.Files) file(s), about $(Format-ImgSize $u.UsedBytes). Copy anything you want to keep first." }
-                # No extra tick or questions: the end user already said yes to the erase warning on the Rescue USB tile.
-                $c.Go.IsEnabled = $true
+                # The tick box: the end user ticks it to say yes, everything on the stick will be erased, before Make a new Rescue USB works.
+                $c.Go.IsEnabled = (& $agree "rescue|$($u.Number)" "2.  Yes, make the Rescue USB on $ul" 'What is on the USB now will be replaced. It starts this PC only.')
             }
         }
     }

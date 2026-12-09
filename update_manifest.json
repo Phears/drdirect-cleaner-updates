@@ -1,7 +1,7 @@
 {
-  "version": "1.4.543",
-  "notes": "Rescue USB: fixed the screen staying stuck on \"Checking...\" at 100% after the Rescue USB was made. It now shows Done right away.",
-  "published": "2026-12-09T17:26:20.9289313-05:00",
+  "version": "1.4.544",
+  "notes": "Rescue USB: the tick box to say yes before the USB is erased is back.",
+  "published": "2026-12-09T17:32:22.2924254-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "A6AD9E9F38F781136ADC5FFEC3FF66E74514783E792D3BE7936EBB05AA2D999B",
-      "size": 1606565
+      "sha256": "6C20322580BFE990F4095C6158C6A988CB243E66A249BD29A24FA424087C3274",
+      "size": 1606718
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
