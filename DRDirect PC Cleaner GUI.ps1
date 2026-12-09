@@ -12219,6 +12219,8 @@ function Show-DRDriveCopy {
                 $fitBack = $null
                 if ($state.Fit) { $fitBack = Restore-CloneFitSource $state.Fit; $state.Fit = $null }
                 $c.Stop.Content = 'Back'; $c.Stop.Tag = 'done'; $c.Stop.IsEnabled = $true
+                # The line under the bar must not keep saying "Checking... Please do not remove the USB" once it is over.
+                $c.PText.Text = $(if ($j.Ok) { 'Finished.' } else { 'Stopped.' }) + '   Time taken: ' + (Format-DRRunTime $state.Clock.Elapsed)
                 & $setFlow 'off'
                 if ($j.Ok) {
                     if (-not $state.Demo) {
@@ -12234,7 +12236,7 @@ function Show-DRDriveCopy {
                     $bounce.EasingFunction = New-Object Windows.Media.Animation.ElasticEase -Property @{ Oscillations = 2; Springiness = 4 }
                     $c.DoneScale.BeginAnimation($sxP, $bounce); $c.DoneScale.BeginAnimation($syP, $bounce.Clone())
                     $c.LedB.Fill = $bc.ConvertFromString('#39FF7A'); $c.LedGlowB.Color = [Windows.Media.ColorConverter]::ConvertFromString('#39FF7A')
-                    $took = Format-TookTime $state.Clock.Elapsed.TotalSeconds
+                    $took = try { Format-TookTime $state.Clock.Elapsed.TotalSeconds } catch { Format-DRRunTime $state.Clock.Elapsed }
                     $c.PMsg.Text = switch ($m) {
                         'clone' { "The drive has been copied.`nTime taken: $took" + $(if ($fitBack) { "`n$fitBack" } else { '' }) }
                         'create' { "Backup file saved:`n$($c.BPath.Text)`nTime taken: $took" + $(if ($fitBack) { "`n$fitBack" } else { '' }) }
@@ -12280,7 +12282,8 @@ function Show-DRDriveCopy {
                 try { Set-DRStayAwake $false } catch { }
                 try { $c.Stop.Content = 'Back'; $c.Stop.Tag = 'done'; $c.Stop.IsEnabled = $true } catch { }
                 try { $c.PctBox.Visibility = 'Collapsed'; if ($j.Ok) { $c.DoneBadge.Visibility = 'Visible' } } catch { }
-                try { $c.PMsg.Text = $(if ($state.Mode -eq 'rescue' -or -not $j.Ok) { [string]$j.Error } else { 'Done.' }) } catch { }
+                try { $c.PText.Text = $(if ($j.Ok) { 'Finished.' } else { 'Stopped.' }) + '   Time taken: ' + (Format-DRRunTime $state.Clock.Elapsed) } catch { }
+                try { $c.PMsg.Text = $(if ($state.Mode -eq 'rescue' -and $j.Ok) { [string]$j.Error + "`nKeep it somewhere safe. If you lose it or it breaks, come back here and make a new one." } elseif (-not $j.Ok) { [string]$j.Error } else { 'Done.' }) } catch { }
             }
         } })
         $state.Timer = $t
@@ -15231,7 +15234,7 @@ $window.Add_ContentRendered({
     try { Invoke-DRTrayOffer } catch { }
 })
 $window.Add_ContentRendered({
-    if ($script:DRFullUninstallSet) { return }
+    if (Get-Variable -Name DRFullUninstallSet -Scope Script -ValueOnly -ErrorAction SilentlyContinue) { return }
     $script:DRFullUninstallSet = $true
     try { Set-DRWindowsUninstallToFull } catch { }
 })

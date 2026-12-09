@@ -1,7 +1,7 @@
 {
-  "version": "1.4.546",
-  "notes": "Rescue USB: the screen always finishes with Done and a Back button, never stuck at Checking.",
-  "published": "2026-12-09T17:57:02.0919047-05:00",
+  "version": "1.4.547",
+  "notes": "Rescue USB: when it is done the screen says Finished with the time taken, not Checking. Windows Uninstall now removes the Cleaner completely.",
+  "published": "2026-12-09T18:45:17.8406510-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "7414F2941E48DF420CEC3774E9000016B6D479D78CBDED62B56CBD8FEA8F4185",
-      "size": 1608249
+      "sha256": "8FA46D5720EF2F67983E73C0820A4B756008132CC9603C18D8F006C44CE03D63",
+      "size": 1608930
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
