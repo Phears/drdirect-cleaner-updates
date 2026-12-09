@@ -1402,8 +1402,8 @@ Game launcher caches	Caches des lanceurs de jeux
 Games rebuild these by themselves	Les jeux les refont eux-mêmes
 Gemini and AI Mode are now off in Chrome. Close Chrome completely and open it again.	Gemini et le mode IA sont maintenant désactivés dans Chrome. Fermez Chrome complètement et rouvrez-le.
 Gemini in Gmail, AI in Zoom, Copilot in Word and Excel, and the Edge Copilot button are settings the Cleaner cannot read, so they are not listed.	Gemini dans Gmail, l’IA dans Zoom, Copilot dans Word et Excel, et le bouton Copilot d’Edge sont des réglages que le Cleaner ne peut pas lire, donc ils ne sont pas listés.
-Getting Microsoft's Windows ADK. Microsoft's installer opens - follow it (keep Deployment Tools ticked).	Téléchargement du Windows ADK de Microsoft. L’installateur de Microsoft s’ouvre - suivez-le (gardez « Outils de déploiement » coché).
-Getting Microsoft's Windows PE add-on. Microsoft's installer opens - follow it.	Téléchargement du module Windows PE de Microsoft. L’installateur de Microsoft s’ouvre - suivez-le.
+Getting Microsoft's free Windows ADK (only once on this PC, please wait)...	Téléchargement du Windows ADK gratuit de Microsoft (une seule fois sur ce PC, veuillez patienter)...
+Getting Microsoft's free Windows PE (only once on this PC, a big download, please wait)...	Téléchargement de Windows PE gratuit de Microsoft (une seule fois sur ce PC, gros téléchargement, veuillez patienter)...
 Getting the new version of the DRDirect Uninstaller Program.	Téléchargement de la nouvelle version du programme de désinstallation DRDirect.
 Gmail settings are open in the web browser. Sign in if asked, tick the Smart features boxes, then click Save changes at the bottom of the page.	Les paramètres de Gmail sont ouverts dans le navigateur. Connectez-vous si on vous le demande, cochez les cases des fonctionnalités intelligentes, puis cliquez sur Enregistrer les modifications en bas de la page.
 Gmail settings are open in the web browser. Sign in if asked, untick the Smart features boxes, then click Save changes at the bottom of the page.	Les paramètres de Gmail sont ouverts dans le navigateur. Connectez-vous si on vous le demande, décochez les cases des fonctionnalités intelligentes, puis cliquez sur Enregistrer les modifications en bas de la page.
@@ -1597,6 +1597,7 @@ Makes a Windows 11 install USB with Microsoft's own Media Creation Tool. Needs a
 Makes an exact copy of one drive on another drive: Windows, programs and files. Only the used parts are copied, so it is fast.	Fait une copie exacte d’un disque sur un autre : Windows, programmes et fichiers. Seules les parties utilisées sont copiées, donc c’est rapide.
 Makes sure a backup file is complete and not damaged. Nothing is changed.	Vérifie qu’un fichier de sauvegarde est complet et non endommagé. Rien n’est changé.
 Making a Rescue USB ERASES the USB stick you pick. Everything on it now (files, photos, documents) will be deleted and cannot be brought back.	Créer une clé USB de secours EFFACE la clé choisie. Tout ce qui s’y trouve (fichiers, photos, documents) sera supprimé et ne pourra pas être récupéré.
+-  The first time, Microsoft's free Windows PE is downloaded in the background. By continuing you accept Microsoft's licence terms for it.	-  La première fois, Windows PE gratuit de Microsoft est téléchargé en arrière-plan. En continuant, vous acceptez les termes de licence de Microsoft.
 Making a Windows restore point first, so this can be undone...	Création d’un point de restauration Windows d’abord, pour pouvoir annuler...
 Making the Rescue system failed (DISM code {0}). Nothing was changed on the USB.	La création du système de secours a échoué (code DISM {0}). Rien n’a été changé sur la clé USB.
 Making the Rescue system failed (copype). Nothing was changed on the USB.	La création du système de secours a échoué (copype). Rien n’a été changé sur la clé USB.
@@ -10749,7 +10750,8 @@ if (-not $IsoPath) {
 # Windows PE add-on), the same recipe as DRDirect's Build Rescue: Windows PE with PowerShell and .NET, plus the DRDirect
 # Rescue app. DRDirect never sends Microsoft's files; only DRDirect's own app files come from the update feed.
 # Microsoft's installers are downloaded from Microsoft, only run when Windows confirms Microsoft signed them, and
-# show Microsoft's own screens and licence terms.
+# run silently (/quiet, Deployment Tools and Windows PE only, Microsoft insights off): no Microsoft screens or questions.
+# Microsoft's licence terms are named in the Rescue USB warning instead.
 $script:DRRescueBuilder = @'
 if (-not $IsoPath) {
     function Say-Build([string]$t) { $sync.Step = $t; $sync.N = $sync.N + 1 }
@@ -10771,9 +10773,9 @@ if (-not $IsoPath) {
     $adk = Get-AdkRoot
     $setEnv = if ($adk) { Join-Path $adk 'Deployment Tools\DandISetEnv.bat' } else { '' }
     if (-not $setEnv -or -not (Test-Path -LiteralPath $setEnv)) {
-        Say-Build "Getting Microsoft's Windows ADK. Microsoft's installer opens - follow it (keep Deployment Tools ticked)."
+        Say-Build "Getting Microsoft's free Windows ADK (only once on this PC, please wait)..."
         $f = Get-MsInstaller 'https://go.microsoft.com/fwlink/?linkid=2289980' 'adksetup.exe'
-        $null = Start-Process -FilePath $f -ArgumentList '/features', 'OptionId.DeploymentTools', '/ceip', 'off', '/norestart' -Wait -PassThru
+        $null = Start-Process -FilePath $f -ArgumentList '/quiet', '/features', 'OptionId.DeploymentTools', '/ceip', 'off', '/norestart' -Wait -PassThru
         Remove-Item -LiteralPath $f -Force -ErrorAction SilentlyContinue
         $adk = Get-AdkRoot
         $setEnv = if ($adk) { Join-Path $adk 'Deployment Tools\DandISetEnv.bat' } else { '' }
@@ -10781,9 +10783,9 @@ if (-not $IsoPath) {
     }
     $peRoot = Join-Path $adk 'Windows Preinstallation Environment'
     if (-not (Test-Path -LiteralPath (Join-Path $peRoot 'amd64\en-us\winpe.wim'))) {
-        Say-Build "Getting Microsoft's Windows PE add-on. Microsoft's installer opens - follow it."
+        Say-Build "Getting Microsoft's free Windows PE (only once on this PC, a big download, please wait)..."
         $f = Get-MsInstaller 'https://go.microsoft.com/fwlink/?linkid=2289981' 'adkwinpesetup.exe'
-        $null = Start-Process -FilePath $f -ArgumentList '/features', 'OptionId.WindowsPreinstallationEnvironment', '/ceip', 'off', '/norestart' -Wait -PassThru
+        $null = Start-Process -FilePath $f -ArgumentList '/quiet', '/features', 'OptionId.WindowsPreinstallationEnvironment', '/ceip', 'off', '/norestart' -Wait -PassThru
         Remove-Item -LiteralPath $f -Force -ErrorAction SilentlyContinue
         if (-not (Test-Path -LiteralPath (Join-Path $peRoot 'amd64\en-us\winpe.wim'))) { throw "Microsoft's Windows PE add-on was not installed, so the Rescue system could not be made. Nothing was changed on the USB." }
     }
@@ -11818,11 +11820,8 @@ function Show-DRDriveCopy {
                 if (-not $u) { & $tip 'More than one USB flash drive is plugged in. Pick the one to use.'; return }
                 $ul = if ($u.Letters.Count) { "$($u.Letters[0]):" } else { 'the USB' }
                 if ($u.Files -gt 0) { & $tip "The USB holds $($u.Files) file(s), about $(Format-ImgSize $u.UsedBytes). Copy anything you want to keep first." }
-                if ($state.RescueDownload) {
-                    $c.Go.IsEnabled = (& $agree "rescue|$($u.Number)|dl" "2.  Yes, make the Rescue system, erase and format $ul and make the Rescue USB" "Everything on the USB is erased. It starts this PC only.")
-                } else {
-                    $c.Go.IsEnabled = (& $agree "rescue|$($u.Number)" "2.  Yes, make the Rescue USB on $ul" "What is on the USB now will be replaced. It starts this PC only.")
-                }
+                # No extra tick or questions: the end user already said yes to the erase warning on the Rescue USB tile.
+                $c.Go.IsEnabled = $true
             }
         }
     }
@@ -11911,7 +11910,8 @@ function Show-DRDriveCopy {
                     "Making a Rescue USB ERASES the USB stick you pick. Everything on it now (files, photos, documents) will be deleted and cannot be brought back.`n`n" +
                     "-  Use an empty USB stick, or copy anything you want to keep off it first.`n" +
                     "-  Do not unplug the USB stick or turn off the PC while it is being made.`n" +
-                    "-  Only USB sticks are offered. Your Windows drive and other drives inside the PC are never touched.`n`n" +
+                    "-  Only USB sticks are offered. Your Windows drive and other drives inside the PC are never touched.`n" +
+                    "-  The first time, Microsoft's free Windows PE is downloaded in the background. By continuing you accept Microsoft's licence terms for it.`n`n" +
                     "Do you want to continue?"
                 if ([DRDirect.MsgBox]::Show($w, $warn, 'DRDirect Rescue USB - Warning', 'YesNo', 'Warning', 'No') -ne 'Yes') { return }
             }
@@ -12082,7 +12082,6 @@ function Show-DRDriveCopy {
                     $u = $state.Usb[$c.Dst.SelectedIndex]
                     $ul = if ($u.Letters.Count) { "$($u.Letters[0]):" } else { 'the USB' }
                     $state.RescueWhat = "$($u.Name), $(Format-ImgSize $u.Size)"
-                    $dlNote = if ($state.RescueDownload) { "`n`nFirst the Rescue system is made on this PC. Microsoft's Windows ADK and Windows PE add-on are downloaded from Microsoft (a big download - keep the internet on). Microsoft's own installers open: follow them and accept Microsoft's licence terms there. This happens only once on this PC." } else { '' }
                     # A PC that updated with an older updater may be missing the Rescue USB app. Fetch it now,
                     # before anything is erased, so the USB is never wiped for nothing.
                     if (-not $state.Demo) {
@@ -12108,23 +12107,9 @@ function Show-DRDriveCopy {
                             & $backToForm; return
                         }
                     }
-                    # Windows install or repair on the same USB: only on a stick big enough for both (16 GB or more).
+                    # No more questions: Windows install or repair stays off the Rescue USB, and the end user already said yes
+                    # to the erase warning, so the Rescue USB is simply made.
                     $state.WinIso = $null
-                    $winNote = ''
-                    if (-not $state.Demo -and [double]$u.Size -ge 14e9) {
-                        $pcWin = if ([Environment]::OSVersion.Version.Build -ge 22000) { 'Windows 11' } else { 'Windows 10' }
-                        $wantWin = [DRDirect.MsgBox]::Show($w, "Also put $pcWin install or repair on this Rescue USB?`n`nThen, if this PC ever will not start, the same USB can run Windows Startup Repair or reinstall $pcWin.`n`nIt needs a $pcWin ISO file on this PC. Microsoft's Media Creation Tool can make one: choose ISO file in it.", 'Rescue USB', 'YesNo', 'Question')
-                        if ($wantWin -eq 'Yes') {
-                            $dlg = New-Object Microsoft.Win32.OpenFileDialog
-                            $dlg.Title = "Choose the $pcWin ISO file"
-                            $dlg.Filter = 'Windows ISO file (*.iso)|*.iso'
-                            $isoPlaces = @((Join-Path $env:USERPROFILE 'Downloads'), (Join-Path $env:USERPROFILE 'Desktop'), (Join-Path $env:USERPROFILE 'Documents')) + @(Get-PSDrive -PSProvider FileSystem -ErrorAction SilentlyContinue | Where-Object { $_.Root -match '^[A-Z]:\\$' } | ForEach-Object { $_.Root })
-                            $newest = @(foreach ($pl in $isoPlaces) { Get-ChildItem -LiteralPath $pl -Filter '*.iso' -File -ErrorAction SilentlyContinue }) | Where-Object { $_.Length -gt 3GB -and $_.Name -match 'win' } | Sort-Object LastWriteTime -Descending | Select-Object -First 1
-                            if ($newest) { $dlg.InitialDirectory = $newest.DirectoryName; $dlg.FileName = $newest.Name } else { $dlg.InitialDirectory = (Join-Path $env:USERPROFILE 'Downloads') }
-                            if ($dlg.ShowDialog($w)) { $state.WinIso = $dlg.FileName; $winNote = "`n`nAlso: $pcWin install or repair, from $([IO.Path]::GetFileName($dlg.FileName)). Copying Windows takes a while." }
-                        }
-                    }
-                    if (-not (& $ask "Ready to create the Rescue USB on $($ul)?`n`n$($u.Name), $(Format-ImgSize $u.Size)`nThe USB is erased and formatted. Everything on it now will be deleted.$winNote$dlNote$demoNote`n`nStart now?" 'Rescue USB')) { & $backToForm; return }
                     $sync = [hashtable]::Synchronized(@{ Step = 'Starting...'; N = 0; Done = $false; Result = $null })
                     $state.Sync = $sync
                     $state.RescueSteps = $(if ($state.WinIso) { 10 } else { 5 })

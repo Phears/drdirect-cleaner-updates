@@ -1,7 +1,7 @@
 {
-  "version": "1.4.540",
-  "notes": "The How often notes and the reminder buttons on the Dashboard have bigger, sharper letters.",
-  "published": "2026-12-08T13:18:15.5802362-05:00",
+  "version": "1.4.541",
+  "notes": "Rescue USB: press Make the Rescue USB and it is made. No Microsoft screens and no extra questions; Microsoft's free Windows PE downloads in the background the first time.",
+  "published": "2026-12-09T15:01:04.1642133-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "3302808C55C93CA771847F62B1855407464E4F43EC7C2B1D1358D53D80993A3B",
-      "size": 1607061
+      "sha256": "40CD6629AA7EED79669DC870584C3D50E4A6E43E66021A2820AE6D0244446F78",
+      "size": 1604829
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
