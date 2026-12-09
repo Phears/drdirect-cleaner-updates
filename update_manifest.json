@@ -1,7 +1,7 @@
 {
-  "version": "1.4.541",
-  "notes": "Rescue USB: press Make the Rescue USB and it is made. No Microsoft screens and no extra questions; Microsoft's free Windows PE downloads in the background the first time.",
-  "published": "2026-12-09T15:01:04.1642133-05:00",
+  "version": "1.4.542",
+  "notes": "Rescue USB: fixed \"Not enough available capacity\" when making the Rescue USB. The stick is now fully erased first and only the space it really has is used. A failed Rescue USB no longer shows 100%.",
+  "published": "2026-12-09T17:02:22.4416672-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "40CD6629AA7EED79669DC870584C3D50E4A6E43E66021A2820AE6D0244446F78",
-      "size": 1604829
+      "sha256": "300B1DFCDFCFF62C08675DC00AA1A017EF468D26AA6FC2B8296DE253E557E63E",
+      "size": 1606490
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",

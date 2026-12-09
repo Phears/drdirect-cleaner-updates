@@ -10532,9 +10532,27 @@ function Write-RescueUsb {
         if ([string]$disk.PartitionStyle -eq 'RAW') { Initialize-Disk -Number $DiskNumber -PartitionStyle MBR -ErrorAction Stop }
         elseif ([string]$disk.PartitionStyle -ne 'MBR') { Set-Disk -Number $DiskNumber -PartitionStyle MBR -ErrorAction Stop }
         & $Say 'Formatting...'
+        # Windows can keep an old picture of the stick after erasing it: refresh it, and take off any partition still left on it.
+        try { Update-HostStorageCache -ErrorAction SilentlyContinue } catch { }
+        foreach ($left in @(Get-Partition -DiskNumber $DiskNumber -ErrorAction SilentlyContinue)) { try { Remove-Partition -DiskNumber $DiskNumber -PartitionNumber $left.PartitionNumber -Confirm:$false -ErrorAction Stop } catch { } }
+        $disk = Get-Disk -Number $DiskNumber -ErrorAction Stop
+        # Still no free space: erase it the old way with diskpart, then set it up as MBR again.
+        if ([int64]$disk.LargestFreeExtent -lt [int64]1GB) {
+            $dp = Join-Path $env:TEMP 'drdirect-rescue-diskpart.txt'
+            Set-Content -LiteralPath $dp -Value @("select disk $DiskNumber", 'clean', 'convert mbr', 'rescan') -Encoding ASCII
+            & diskpart.exe /s $dp | Out-Null
+            Remove-Item -LiteralPath $dp -Force -ErrorAction SilentlyContinue
+            Start-Sleep -Seconds 2
+            try { Update-HostStorageCache -ErrorAction SilentlyContinue } catch { }
+            $disk = Get-Disk -Number $DiskNumber -ErrorAction Stop
+            if ([string]$disk.PartitionStyle -eq 'RAW') { Initialize-Disk -Number $DiskNumber -PartitionStyle MBR -ErrorAction Stop; $disk = Get-Disk -Number $DiskNumber -ErrorAction Stop }
+        }
         # FAT32 so every PC can start from it; Windows formats FAT32 only up to 32 GB, so the first partition is capped.
+        # Never ask for more than the free space the stick really has (a "64 GB" stick is about 57-59 GB in Windows).
         $cap = [int64]30GB
-        $part = if ($disk.Size -gt $cap) { New-Partition -DiskNumber $DiskNumber -Size $cap -AssignDriveLetter -IsActive -ErrorAction Stop } else { New-Partition -DiskNumber $DiskNumber -UseMaximumSize -AssignDriveLetter -IsActive -ErrorAction Stop }
+        $free = [int64]$disk.LargestFreeExtent
+        if ($free -lt [int64]1GB) { throw 'The USB could not be erased. Unplug it, plug it back in and try again.' }
+        $part = if ($free -gt $cap) { New-Partition -DiskNumber $DiskNumber -Size $cap -AssignDriveLetter -IsActive -ErrorAction Stop } else { New-Partition -DiskNumber $DiskNumber -UseMaximumSize -AssignDriveLetter -IsActive -ErrorAction Stop }
         $null = Format-Volume -Partition $part -FileSystem FAT32 -NewFileSystemLabel 'DRDIRECT' -Confirm:$false -Force -ErrorAction Stop
         $dest = ([string]$part.DriveLetter) + ':\'
         & $Say 'Copying the rescue system...'
@@ -12156,7 +12174,7 @@ function Show-DRDriveCopy {
                 }
                 $steps = $(if ($state.RescueSteps) { [int]$state.RescueSteps } else { 5 })
                 $j.Done = [long][Math]::Min($steps, $s.N)
-                if ($s.Done) { $j.Finished = $true; $j.Ok = [bool]$s.Result.Ok; $j.Error = [string]$s.Result.Message; $j.Done = $steps }
+                if ($s.Done) { $j.Finished = $true; $j.Ok = [bool]$s.Result.Ok; $j.Error = [string]$s.Result.Message; if ($j.Ok) { $j.Done = $steps } }
             }
             elseif ($state.Demo -and -not $j.Finished) {
                 if ($j.Cancel) { $j.Finished = $true; $j.Error = 'Cancelled.' }
