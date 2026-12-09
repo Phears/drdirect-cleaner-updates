@@ -12154,7 +12154,7 @@ function Show-DRDriveCopy {
             & $backToForm; return
         }
 
-        $state.Job = $job; $state.Busy = $true
+        $state.Job = $job; $state.Busy = $true; $state.DoneAt = $null; $state.LastTickErr = $null
         $state.Clock = [Diagnostics.Stopwatch]::StartNew()
         $state.LastDone = [double]-1; $state.LastMove = [Diagnostics.Stopwatch]::StartNew()
         if (-not $state.Demo) { Set-DRStayAwake $true }
@@ -12163,7 +12163,7 @@ function Show-DRDriveCopy {
         $c.LedB.Fill = $bc.ConvertFromString('#FFB020'); $c.LedGlowB.Color = [Windows.Media.ColorConverter]::ConvertFromString('#FFB020')
         $t = New-Object Windows.Threading.DispatcherTimer
         $t.Interval = [TimeSpan]::FromMilliseconds(250)
-        $t.Add_Tick({
+        $t.Add_Tick({ try {
             $j = $state.Job; $m = $state.Mode
             if ($m -eq 'rescue' -and -not $j.Finished) {
                 $s = $state.Sync
@@ -12174,7 +12174,8 @@ function Show-DRDriveCopy {
                 }
                 $steps = $(if ($state.RescueSteps) { [int]$state.RescueSteps } else { 5 })
                 $j.Done = [long][Math]::Min($steps - 1, $s.N)
-                if ($s.Done -and (-not $state.Ps -or $state.Ps.Handle.IsCompleted)) { $j.Finished = $true; $j.Ok = [bool]$s.Result.Ok; $j.Error = [string]$s.Result.Message; if ($j.Ok) { $j.Done = $steps } }
+                if ($s.Done -and -not $state.DoneAt) { $state.DoneAt = [Diagnostics.Stopwatch]::StartNew() }
+                if ($s.Done -and (-not $state.Ps -or $state.Ps.Handle.IsCompleted -or $state.DoneAt.Elapsed.TotalSeconds -gt 10)) { $j.Finished = $true; $j.Ok = [bool]$s.Result.Ok; $j.Error = [string]$s.Result.Message; if ($j.Ok) { $j.Done = $steps } }
             }
             elseif ($state.Demo -and -not $j.Finished) {
                 if ($j.Cancel) { $j.Finished = $true; $j.Error = 'Cancelled.' }
@@ -12262,7 +12263,26 @@ function Show-DRDriveCopy {
                     if ($fitBack) { $c.PMsg.Text += "`n$fitBack" }
                 }
             }
-        })
+        } catch {
+            # Never leave the screen stuck: on any error, log it once and still show the result with a Back button.
+            $err = ($_ | Out-String)
+            if ($state.LastTickErr -ne $err) {
+                $state.LastTickErr = $err
+                try {
+                    $ld = Join-Path $env:LOCALAPPDATA 'DRDirect PC Cleaner\Logs'; $null = New-Item -ItemType Directory -Force -Path $ld
+                    Add-Content -LiteralPath (Join-Path $ld 'GUI_Errors.log') -Value ((Get-Date).ToString('yyyy-MM-dd HH:mm:ss') + '  Clone & Backup screen: ' + $err)
+                } catch { }
+            }
+            $j = $state.Job
+            if ($j -and $j.Finished) {
+                try { $state.Timer.Stop() } catch { }
+                $state.Busy = $false
+                try { Set-DRStayAwake $false } catch { }
+                try { $c.Stop.Content = 'Back'; $c.Stop.Tag = 'done'; $c.Stop.IsEnabled = $true } catch { }
+                try { $c.PctBox.Visibility = 'Collapsed'; if ($j.Ok) { $c.DoneBadge.Visibility = 'Visible' } } catch { }
+                try { $c.PMsg.Text = $(if ($state.Mode -eq 'rescue' -or -not $j.Ok) { [string]$j.Error } else { 'Done.' }) } catch { }
+            }
+        } })
         $state.Timer = $t
         $t.Start()
     })

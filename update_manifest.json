@@ -1,7 +1,7 @@
 {
-  "version": "1.4.545",
-  "notes": "Rescue USB: the tick box always shows, the screen no longer freezes at Checking, and 100% shows only when the USB is ready.",
-  "published": "2026-12-09T17:45:39.0321137-05:00",
+  "version": "1.4.546",
+  "notes": "Rescue USB: the screen always finishes with Done and a Back button, never stuck at Checking.",
+  "published": "2026-12-09T17:57:02.0919047-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "5E6A52AD3B93065754AE88D53DD248C60B635DD5C1FC6D3AEA0CC3756538A48B",
-      "size": 1606815
+      "sha256": "7414F2941E48DF420CEC3774E9000016B6D479D78CBDED62B56CBD8FEA8F4185",
+      "size": 1608249
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
