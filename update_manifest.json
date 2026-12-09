@@ -1,7 +1,7 @@
 {
   "version": "1.4.544",
   "notes": "Rescue USB: the tick box to say yes before the USB is erased is back.",
-  "published": "2026-12-09T17:32:22.2924254-05:00",
+  "published": "2026-12-09T17:43:12.8416466-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "6C20322580BFE990F4095C6158C6A988CB243E66A249BD29A24FA424087C3274",
-      "size": 1606718
+      "sha256": "5E6A52AD3B93065754AE88D53DD248C60B635DD5C1FC6D3AEA0CC3756538A48B",
+      "size": 1606815
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",

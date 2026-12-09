@@ -11380,7 +11380,7 @@ function Show-DRDriveCopy {
       <Grid Grid.Row="1">
         <StackPanel x:Name="Form">
           <Grid>
-            <Grid.ColumnDefinitions><ColumnDefinition Width="480"/><ColumnDefinition Width="*"/><ColumnDefinition Width="480"/></Grid.ColumnDefinitions>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
             <StackPanel>
               <TextBlock x:Name="ALabel" Foreground="#FFE600" FontWeight="Bold" FontSize="15" Margin="2,0,0,5" TextWrapping="Wrap" Effect="{StaticResource Txt3DSmall}"/>
               <ComboBox x:Name="Src"/>
@@ -12173,8 +12173,8 @@ function Show-DRDriveCopy {
                     $s.N = $n; if ($n -lt 5) { $s.Step = $steps[$n] } else { $s.Done = $true; $s.Result = @{ Ok = $true; Message = 'The Rescue USB is ready. (Test mode: nothing was written.)' } }
                 }
                 $steps = $(if ($state.RescueSteps) { [int]$state.RescueSteps } else { 5 })
-                $j.Done = [long][Math]::Min($steps, $s.N)
-                if ($s.Done) { $j.Finished = $true; $j.Ok = [bool]$s.Result.Ok; $j.Error = [string]$s.Result.Message; if ($j.Ok) { $j.Done = $steps } }
+                $j.Done = [long][Math]::Min($steps - 1, $s.N)
+                if ($s.Done -and (-not $state.Ps -or $state.Ps.Handle.IsCompleted)) { $j.Finished = $true; $j.Ok = [bool]$s.Result.Ok; $j.Error = [string]$s.Result.Message; if ($j.Ok) { $j.Done = $steps } }
             }
             elseif ($state.Demo -and -not $j.Finished) {
                 if ($j.Cancel) { $j.Finished = $true; $j.Error = 'Cancelled.' }
@@ -12214,7 +12214,7 @@ function Show-DRDriveCopy {
                 $state.Timer.Stop(); $state.Busy = $false
                 Set-DRStayAwake $false
                 # Never wait here: waiting for the worker to close could freeze this window at "Checking...". It is closed in the background instead.
-                if ($state.Ps) { $oldPs = $state.Ps; $state.Ps = $null; try { $oldPs.Rs.CloseAsync() } catch { } }
+                if ($state.Ps) { $oldPs = $state.Ps; $state.Ps = $null; try { $oldPs.Ps.Dispose() } catch { }; try { $oldPs.Rs.CloseAsync() } catch { } }
                 $fitBack = $null
                 if ($state.Fit) { $fitBack = Restore-CloneFitSource $state.Fit; $state.Fit = $null }
                 $c.Stop.Content = 'Back'; $c.Stop.Tag = 'done'; $c.Stop.IsEnabled = $true
