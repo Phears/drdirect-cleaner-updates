@@ -1,7 +1,7 @@
 {
   "version": "1.4.543",
   "notes": "Rescue USB: fixed the screen staying stuck on \"Checking...\" at 100% after the Rescue USB was made. It now shows Done right away.",
-  "published": "2026-12-09T17:22:51.3387824-05:00",
+  "published": "2026-12-09T17:26:20.9289313-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
