@@ -12213,7 +12213,8 @@ function Show-DRDriveCopy {
                 $state.Clock.Stop()
                 $state.Timer.Stop(); $state.Busy = $false
                 Set-DRStayAwake $false
-                if ($state.Ps) { try { $state.Ps.Ps.EndInvoke($state.Ps.Handle) | Out-Null } catch { }; try { $state.Ps.Ps.Dispose(); $state.Ps.Rs.Dispose() } catch { }; $state.Ps = $null }
+                # Never wait here: waiting for the worker to close could freeze this window at "Checking...". It is closed in the background instead.
+                if ($state.Ps) { $oldPs = $state.Ps; $state.Ps = $null; try { $oldPs.Rs.CloseAsync() } catch { } }
                 $fitBack = $null
                 if ($state.Fit) { $fitBack = Restore-CloneFitSource $state.Fit; $state.Fit = $null }
                 $c.Stop.Content = 'Back'; $c.Stop.Tag = 'done'; $c.Stop.IsEnabled = $true
