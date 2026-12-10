@@ -1,7 +1,7 @@
 {
-  "version": "1.4.540",
-  "notes": "The How often notes and the reminder buttons on the Dashboard have bigger, sharper letters.",
-  "published": "2026-12-10T12:42:24.7086805-05:00",
+  "version": "1.4.554",
+  "notes": "Adobe Acrobat: turn off AI Assistant now also stops the Try Acrobat Studio free-trial pop-ups.",
+  "published": "2026-12-10T12:43:24.7469843-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
