@@ -1,7 +1,7 @@
 {
-  "version": "1.4.556",
-  "notes": "Buttons on my Desktop: the green Restart button can now be put on the Desktop (it showed an error before).",
-  "published": "2026-12-10T16:38:26.4307815-05:00",
+  "version": "1.4.557",
+  "notes": "A new Rescue USB now gets the newest Rescue system and Clone & Backup app, not an older copy.",
+  "published": "2026-12-10T16:51:46.7973376-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "80BC5AACA0AF89AD1A56E4374A88D21A462042EA4CA100CFCBB0D86E73C1B971",
-      "size": 1783430
+      "sha256": "E637D9C04F893C2D8B40B97584A2299AEA27B42AF16CA601E3B347D2DCCCB684",
+      "size": 1784170
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",

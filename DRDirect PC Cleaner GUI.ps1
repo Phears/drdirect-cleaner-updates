@@ -10488,10 +10488,20 @@ $script:DRRescueDownload = @{ Url = 'https://github.com/Phears/drdirect-cleaner-
 function Get-DRDownloadedRescueIso { Join-Path $env:LOCALAPPDATA 'DRDirect PC Cleaner\Rescue System.iso' }
 function Test-DRRescueTree { param([string]$Root) try { (Test-Path -LiteralPath (Join-Path $Root 'bootmgr')) -and (Test-Path -LiteralPath (Join-Path $Root 'sources\boot.wim')) } catch { $false } }
 function Find-DRRescueSource {
+    # The newest Rescue system wins. The old Imager folder's ISO (Nov 2026) used to win over the newer Rescue system
+    # saved on this PC, so new Rescue USBs got the old rescue (no screen fit, no automatic C: drive, slower Restore).
     $home2 = Resolve-DRImagerHome
-    if ($home2) { return (Join-Path $home2 'DRDirect Imager Rescue.iso') }
     $saved = Get-DRSavedRescueFolder
-    if (Test-DRRescueTree $saved) { return $saved }
+    $isoPath = if ($home2) { Join-Path $home2 'DRDirect Imager Rescue.iso' } else { $null }
+    if (Test-DRRescueTree $saved) {
+        if (-not $isoPath) { return $saved }
+        try {
+            $savedTime = (Get-Item -LiteralPath (Join-Path $saved 'sources\boot.wim') -Force).LastWriteTimeUtc
+            $isoTime = (Get-Item -LiteralPath $isoPath -Force).LastWriteTimeUtc
+            if ($savedTime -ge $isoTime) { return $saved }
+        } catch { return $saved }
+    }
+    if ($isoPath) { return $isoPath }
     $dl = Get-DRDownloadedRescueIso
     if ((Test-Path -LiteralPath $dl -PathType Leaf) -and (Test-Path -LiteralPath ($dl + '.ok') -PathType Leaf)) { return $dl }
     foreach ($v in @(Get-Volume -ErrorAction SilentlyContinue | Where-Object { $_.DriveLetter })) {
@@ -10589,8 +10599,9 @@ function Write-RescueUsb {
         $app = Join-Path $dest 'DRDirect'; $null = New-Item -ItemType Directory -Force -Path $app
         # The Windows app on the stick, so the same stick also works from inside Windows.
         # The app files can sit in several places (beside the Imager, in the Cleaner's own folder, or in the saved Rescue system).
-        $appPlaces = @($PSScriptRoot, (Join-Path $PSScriptRoot 'DRDirect Imager'), (Join-Path $env:LOCALAPPDATA 'DRDirect PC Cleaner'),
-            (Join-Path $env:LOCALAPPDATA 'DRDirect PC Cleaner\Rescue System\DRDirect'), (Join-Path $env:LOCALAPPDATA 'DRDirect PC Cleaner\Scripts'))
+        # The Cleaner's Scripts folder first: the live update keeps it up to date. Older copies are only a fallback.
+        $appPlaces = @((Join-Path $env:LOCALAPPDATA 'DRDirect PC Cleaner\Scripts'), $PSScriptRoot, (Join-Path $PSScriptRoot 'DRDirect Imager'), (Join-Path $env:LOCALAPPDATA 'DRDirect PC Cleaner'),
+            (Join-Path $env:LOCALAPPDATA 'DRDirect PC Cleaner\Rescue System\DRDirect'))
         $ico = $null
         foreach ($f in 'DRDirect Imager.ps1', 'DRDirect Imager Engine.ps1', 'DRDirect Image.ico', 'DRDirect Logo.png') {
             foreach ($pl in $appPlaces) {
