@@ -1,7 +1,7 @@
 {
-  "version": "1.4.554",
-  "notes": "Adobe Acrobat: turn off AI Assistant now also stops the Try Acrobat Studio free-trial pop-ups.",
-  "published": "2026-12-10T12:43:24.7469843-05:00",
+  "version": "1.4.555",
+  "notes": "New on the Dashboard: Buttons on my Desktop - add or remove a red Shut Down, green Restart or blue Sleep button on your Desktop. Sleep shows a sleepy kitten, Shut Down a door closing.",
+  "published": "2026-12-10T13:36:00.5141448-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "B83E0A0DF2799DD6F8BAF7E2F81E621AAF42A0E4AE30070BCA5883B59361370D",
-      "size": 1607176
+      "sha256": "4FE98C0B036BFA49F50FB60AAB68E34311B9D2C184A43C97995AA6EB7F9B7788",
+      "size": 1783291
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
