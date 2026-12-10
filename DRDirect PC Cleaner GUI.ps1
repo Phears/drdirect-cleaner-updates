@@ -10585,7 +10585,8 @@ function Write-RescueUsb {
             $mounted = $true
             $src = (($img | Get-Volume).DriveLetter) + ':\'
         }
-        $rcOut = @(& robocopy.exe $src $dest /E /R:2 /W:2 /NFL /NDL /NJH /NJS /NP 2>&1 | ForEach-Object { [string]$_ } | Where-Object { $_.Trim() })
+        # /J: unbuffered copy, much faster for the big Rescue system file on a USB stick.
+        $rcOut = @(& robocopy.exe $src $dest /E /J /R:2 /W:2 /NFL /NDL /NJH /NJS /NP 2>&1 | ForEach-Object { [string]$_ } | Where-Object { $_.Trim() })
         if ($LASTEXITCODE -ge 8) { throw ("Copying failed (robocopy code $LASTEXITCODE). From: $src  To: $dest  " + (($rcOut | Select-Object -Last 3) -join ' ')) }
         if ($mounted) { Dismount-DiskImage -ImagePath $IsoPath | Out-Null; $mounted = $false }
         # Old-style PCs (BIOS) need the boot sector written too.
@@ -11545,7 +11546,11 @@ function Show-DRDriveCopy {
     foreach ($n in $names) { $o = $w.FindName($n); if ($o) { $c[$n] = $o } }
     # Each card part can be reached as AHead or HeadA, whichever reads better.
     foreach ($k in @($c.Keys)) { if ($k -match '^([AB])([A-Z][A-Za-z0-9]*)$') { $c["$($Matches[2])$($Matches[1])"] = $c[$k] } elseif ($k -match '^([A-Z][A-Za-z0-9]*?)([AB])$' -and -not $c.ContainsKey("$($Matches[2])$($Matches[1])")) { $c["$($Matches[2])$($Matches[1])"] = $c[$k] } }
-    $state = @{ Mode = $Mode; Job = $null; Timer = $null; Clock = $null; Disks = @(); Usb = @(); Target = -1; Busy = $false; Demo = [bool]$TestMode; Home = (Resolve-DRImagerHome); Sync = $null; Ps = $null }
+    $state = @{ Mode = $Mode; Job = $null; Timer = $null; Clock = $null; Disks = @(); Usb = @(); Target = -1; Busy = $false; Demo = [bool]$TestMode; Home = (Resolve-DRImagerHome); Sync = $null; Ps = $null
+        # Every entry the screens read, present from the start: strict mode stops on a missing one (a Rescue USB
+        # finished but the window froze on 'The property Fit cannot be found').
+        After = $null; AgreeFor = $null; AutoFree = $null; AutoPath = $null; Fit = $null; InRefresh = $false; JustSaved = $null; LastDone = $null; LastMove = $null
+        LookAgain = $null; RescueDownload = $null; RescueSrc = $null; RescueSteps = 5; RescueWhat = $null; RestoreFit = $null; Speeds = $null; WinIso = $null }
     $bc = New-Object Windows.Media.BrushConverter
 
     # ---- animation helpers ----
@@ -12153,7 +12158,9 @@ function Show-DRDriveCopy {
                     # Windows install or repair on the same USB: only on a stick big enough for both (16 GB or more).
                     $state.WinIso = $null
                     $winNote = ''
-                    if (-not $state.Demo -and [double]$u.Size -ge 14e9) {
+                    # No Windows install question: Windows install/repair is kept separate from the Rescue USB (Nov 2026), and
+                    # making a Rescue USB asks nothing but the erase check.
+                    if ($false) {
                         $pcWin = if ([Environment]::OSVersion.Version.Build -ge 22000) { 'Windows 11' } else { 'Windows 10' }
                         $wantWin = [DRDirect.MsgBox]::Show($w, "Also put $pcWin install or repair on this Rescue USB?`n`nThen, if this PC ever will not start, the same USB can run Windows Startup Repair or reinstall $pcWin.`n`nIt needs a $pcWin ISO file on this PC. Microsoft's Media Creation Tool can make one: choose ISO file in it.", 'Rescue USB', 'YesNo', 'Question')
                         if ($wantWin -eq 'Yes') {

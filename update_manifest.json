@@ -1,7 +1,7 @@
 {
-  "version": "1.4.557",
-  "notes": "A new Rescue USB now gets the newest Rescue system and Clone & Backup app, not an older copy.",
-  "published": "2026-12-10T16:51:46.7973376-05:00",
+  "version": "1.4.558",
+  "notes": "Create a Rescue USB: no more freeze at the end, no extra Windows question, faster copy.",
+  "published": "2026-12-10T16:57:35.9612511-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "E637D9C04F893C2D8B40B97584A2299AEA27B42AF16CA601E3B347D2DCCCB684",
-      "size": 1784170
+      "sha256": "C93FC74005094C9366B5CFA35E13A8B55F7BDC97E188E63BAFC62669B185DC80",
+      "size": 1784941
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
