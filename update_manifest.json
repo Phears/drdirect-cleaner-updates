@@ -1,7 +1,7 @@
 {
   "version": "1.4.547",
   "notes": "Rescue USB: when it is done the screen says Finished with the time taken, not Checking. Windows Uninstall now removes the Cleaner completely.",
-  "published": "2026-12-09T18:45:17.8406510-05:00",
+  "published": "2026-12-09T19:24:15.1923257-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -45,8 +45,8 @@
     },
     {
       "name": "DRDirect Rescue.ps1",
-      "sha256": "D82531B07A74141910BC252570BB2E111E4F68944E13C54B4A40C7AEA56259E9",
-      "size": 74498
+      "sha256": "D6223754AF50D96BF739D55B31A7D251EF10E643D22DF97995D2872514F7FDB3",
+      "size": 77157
     },
     {
       "name": "DRDirect Logo.png",
