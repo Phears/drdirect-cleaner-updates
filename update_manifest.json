@@ -1,7 +1,7 @@
 {
-  "version": "1.4.548",
-  "notes": "Rescue USB: shows its real version (1.4.548) so you can see the new Rescue is on the USB; screen fits any monitor; Restore picks the Windows drive by itself.",
-  "published": "2026-12-09T19:33:21.4872508-05:00",
+  "version": "1.4.549",
+  "notes": "Rescue USB: every new Rescue USB now gets the newest Rescue screen (fits any monitor, shows Version 1.4.549).",
+  "published": "2026-12-09T19:49:52.2123034-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "8FA46D5720EF2F67983E73C0820A4B756008132CC9603C18D8F006C44CE03D63",
-      "size": 1608930
+      "sha256": "E7C610132DBD2AD6DEF0BFBDD6B76260FC6F93080842C08C4A37CB64014DB779",
+      "size": 1611860
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
@@ -45,7 +45,7 @@
     },
     {
       "name": "DRDirect Rescue.ps1",
-      "sha256": "1F2B712DFFF50966569C9CB0E3949C9481474FD87AD6618C05DB20E113C79A0A",
+      "sha256": "8BAE3266EAA8BF67CA3573CD9F4FD99B6460F27C6F8244E198897A1563AEEF29",
       "size": 77159
     },
     {

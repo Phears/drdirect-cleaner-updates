@@ -10569,6 +10569,41 @@ function Write-RescueUsb {
         # Old-style PCs (BIOS) need the boot sector written too.
         $bootsect = Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'ADK') -Recurse -Filter 'bootsect.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
         if ($bootsect) { & $bootsect.FullName /nt60 ($dest.TrimEnd('\')) /force /mbr 2>&1 | Out-Null }
+        # The Rescue screen inside the boot system comes from the downloaded Rescue file, which can be older than this
+        # Cleaner. Put this PC's newest Rescue screen into the stick's boot system, so every new USB has the latest one.
+        & $Say 'Putting the newest Rescue screen on the USB...'
+        $newRescue = $null
+        foreach ($pl in @((Join-Path $env:LOCALAPPDATA 'DRDirect PC Cleaner\Scripts'), $PSScriptRoot, (Join-Path $PSScriptRoot 'DRDirect Imager'), (Join-Path $env:LOCALAPPDATA 'DRDirect PC Cleaner'))) {
+            if (-not $pl) { continue }
+            foreach ($n in 'DRDirect Rescue.ps1', 'Rescue.ps1') { $c = Join-Path $pl $n; if (Test-Path -LiteralPath $c -PathType Leaf) { $newRescue = $c; break } }
+            if ($newRescue) { break }
+        }
+        $usbWim = Join-Path $dest 'sources\boot.wim'
+        if ($newRescue -and (Test-Path -LiteralPath $usbWim)) {
+            $dism = Join-Path $env:WINDIR 'System32\dism.exe'
+            $fixDir = 'C:\DRRescueFix'; $fixMount = Join-Path $fixDir 'mount'; $fixWim = Join-Path $fixDir 'boot.wim'
+            & $dism /Cleanup-Mountpoints | Out-Null
+            if (Test-Path -LiteralPath $fixDir) { & $dism /Unmount-Image "/MountDir:$fixMount" /Discard | Out-Null; Remove-Item -LiteralPath $fixDir -Recurse -Force -ErrorAction SilentlyContinue }
+            $null = New-Item -ItemType Directory -Force -Path $fixMount
+            try {
+                Copy-Item -LiteralPath $usbWim -Destination $fixWim -Force -ErrorAction Stop
+                (Get-Item -LiteralPath $fixWim -Force).Attributes = 'Normal'
+                & $dism /Mount-Image "/ImageFile:$fixWim" /Index:1 "/MountDir:$fixMount" | Out-Null
+                if ($LASTEXITCODE -ne 0) { throw "The Rescue screen could not be updated on the USB (DISM code $LASTEXITCODE)." }
+                $ok = $false
+                try {
+                    $inDir = Join-Path $fixMount 'Imager'; $null = New-Item -ItemType Directory -Force -Path $inDir
+                    Copy-Item -LiteralPath $newRescue -Destination (Join-Path $inDir 'Rescue.ps1') -Force -ErrorAction Stop
+                    & $dism /Unmount-Image "/MountDir:$fixMount" /Commit | Out-Null
+                    if ($LASTEXITCODE -ne 0) { throw "The Rescue screen could not be saved on the USB (DISM code $LASTEXITCODE)." }
+                    $ok = $true
+                } finally { if (-not $ok) { & $dism /Unmount-Image "/MountDir:$fixMount" /Discard | Out-Null } }
+                $wasAttr = (Get-Item -LiteralPath $usbWim -Force).Attributes
+                (Get-Item -LiteralPath $usbWim -Force).Attributes = 'Normal'
+                Copy-Item -LiteralPath $fixWim -Destination $usbWim -Force -ErrorAction Stop
+                try { (Get-Item -LiteralPath $usbWim -Force).Attributes = $wasAttr } catch { }
+            } finally { Remove-Item -LiteralPath $fixDir -Recurse -Force -ErrorAction SilentlyContinue }
+        }
         & $Say 'Setting up the stick...'
         # Boot files are hidden, so the stick looks tidy: only the DRDirect app, a launcher and a readme show.
         foreach ($item in (Get-ChildItem -LiteralPath $dest -Force -ErrorAction SilentlyContinue)) {

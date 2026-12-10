@@ -173,7 +173,7 @@ if (Test-Path -LiteralPath $logoPath) {
         $logoPic = New-Object System.Windows.Forms.PictureBox; $logoPic.Image = $logoImg; $logoPic.SizeMode = 'Zoom'; $logoPic.Size = '84,84'; $logoPic.Location = '16,14'; $logoPic.BackColor = [System.Drawing.Color]::Transparent
         $side.Controls.Add($logoPic)
         $brand.Location = '108,22'; $brand2.Location = '110,74'; $brand2.Font = Font 10
-        $lblVer = New-Object System.Windows.Forms.Label; $lblVer.Text = 'Version 1.4.548'; $lblVer.ForeColor = C '#FFE14D'; $lblVer.Font = Font 12 'Bold'; $lblVer.AutoSize = $true; $lblVer.Location = '110,96'; $lblVer.BackColor = [System.Drawing.Color]::Transparent; $side.Controls.Add($lblVer)
+        $lblVer = New-Object System.Windows.Forms.Label; $lblVer.Text = 'Version 1.4.549'; $lblVer.ForeColor = C '#FFE14D'; $lblVer.Font = Font 12 'Bold'; $lblVer.AutoSize = $true; $lblVer.Location = '110,96'; $lblVer.BackColor = [System.Drawing.Color]::Transparent; $side.Controls.Add($lblVer)
         $script:RescueIcon = [System.Drawing.Icon]::FromHandle(([System.Drawing.Bitmap]$logoImg).GetHicon())
     } catch { }
 }
