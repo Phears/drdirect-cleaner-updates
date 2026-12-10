@@ -942,6 +942,222 @@ function Test-DRNeverTouch {
     return $false
 }
 
+# Uninstall warning for programs the owner protects (New World Scheduler).
+# Windows' Add or remove programs, Settings > Apps and the DRDirect Uninstaller all run the
+# program's UninstallString. The Cleaner points it at a small DRDirect script that first asks,
+# in French or English, "Do you really want to remove it?" with No as the default. Yes runs the
+# program's own uninstaller exactly as before. The program's own command is kept beside it
+# (DRDirectOriginalUninstallString) and is put back in place by the program itself on every update,
+# so this is checked again each time the Cleaner starts or runs a scan.
+$script:DRGuardNamePattern = '(?i)(new world scheduler|nws desktop|(^|[^a-z0-9])nw scheduler|^nws$|^nws[^a-z0-9])'
+$script:DRGuardScriptName = 'DRDirect Confirm Uninstall.ps1'
+$script:DRGuardDone = $false
+$script:DRShortcutsDone = $false
+$script:DRGuardScript = @'
+param([string]$Key)
+# DRDirect PC Cleaner: asks before a protected program is uninstalled.
+$orig = $null; $name = 'this program'
+try {
+    $p = Get-ItemProperty -LiteralPath ('Registry::' + $Key) -ErrorAction Stop
+    $orig = [string]$p.DRDirectOriginalUninstallString
+    if ($p.DisplayName) { $name = [string]$p.DisplayName }
+} catch { }
+if (-not $orig) { exit 1 }
+$fr = $false
+try { $fr = ([string](Get-ItemProperty -LiteralPath 'HKCU:\Software\DRDirect\PC Cleaner' -Name 'Language' -ErrorAction Stop).Language) -eq 'fr' }
+catch { try { $fr = (Get-UICulture).TwoLetterISOLanguageName -eq 'fr' } catch { } }
+$nl = [Environment]::NewLine
+if ($fr) {
+    $title = 'DRDirect PC Cleaner - Attention'
+    $text = "Attention : ceci est $name." + $nl + $nl + "Le supprimer peut vous faire perdre l'accès à vos réunions, horaires et modèles." + $nl + "Supprimez-le seulement si vous le voulez vraiment, ou si DRDirect vous l'a demandé." + $nl + $nl + "Voulez-vous vraiment le supprimer ?"
+} else {
+    $title = 'DRDirect PC Cleaner - Careful'
+    $text = "Careful: this is $name." + $nl + $nl + "Removing it can make you lose access to your meetings, schedules and templates." + $nl + "Only remove it if you really want to, or if DRDirect told you to." + $nl + $nl + "Do you really want to remove it?"
+}
+$answer = 'Yes'
+try {
+    Add-Type -AssemblyName System.Windows.Forms
+    $answer = [string][System.Windows.Forms.MessageBox]::Show($text, $title, 'YesNo', 'Warning', 'Button2', [System.Windows.Forms.MessageBoxOptions]::DefaultDesktopOnly)
+} catch { $answer = 'Yes' }   # the warning could not show: never leave them unable to uninstall
+if ($answer -ne 'Yes') { exit 1602 }
+$proc = Start-Process -FilePath (Join-Path $env:SystemRoot 'System32\cmd.exe') -ArgumentList ('/c "' + $orig + '"') -Wait -PassThru
+exit $proc.ExitCode
+'@
+
+function Write-DRGuardLog([string]$Text) {
+    try {
+        $dir = Join-Path $env:LOCALAPPDATA 'DRDirect PC Cleaner\Logs'
+        if (-not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
+        Add-Content -LiteralPath (Join-Path $dir 'Uninstall warning.log') -Value ((Get-Date).ToString('yyyy-MM-dd HH:mm:ss') + '  ' + $Text) -Encoding UTF8
+    } catch { }
+}
+
+function Restore-DRProtectedShortcuts {
+    # If the New World Scheduler or JW Library icon was deleted from the desktop by mistake,
+    # it is put back (only while the program itself is still installed).
+    if ($script:DRShortcutsDone) { return }
+    $script:DRShortcutsDone = $true
+    try {
+        $desks = @(@([Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('CommonDesktopDirectory')) | Where-Object { $_ -and (Test-Path -LiteralPath $_) })
+        if (-not $desks.Count) { return }
+        $userDesk = [Environment]::GetFolderPath('Desktop')
+        $existing = @(foreach ($dsk in $desks) { Get-ChildItem -LiteralPath $dsk -File -Force -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in '.lnk', '.url' } })
+        $wsh = New-Object -ComObject WScript.Shell
+
+        # New World Scheduler
+        $nwsExe = $null
+        foreach ($root in @('HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall', 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall')) {
+            foreach ($item in @(Get-ChildItem -LiteralPath $root -ErrorAction SilentlyContinue)) {
+                $pp = Get-ItemProperty -LiteralPath $item.PSPath -ErrorAction SilentlyContinue
+                $dn = [string](Get-DRDiskProperty $pp 'DisplayName')
+                $loc = [string](Get-DRDiskProperty $pp 'InstallLocation')
+                if ($dn -match $script:DRGuardNamePattern -and $loc) {
+                    $candidate = Join-Path $loc 'NWS Desktop.exe'
+                    if (Test-Path -LiteralPath $candidate) { $nwsExe = $candidate }
+                }
+            }
+        }
+        if (-not $nwsExe) {
+            foreach ($pf in @($env:ProgramFiles, ${env:ProgramFiles(x86)})) {
+                if ($pf -and (Test-Path -LiteralPath (Join-Path $pf 'New World Scheduler\NWS Desktop.exe'))) { $nwsExe = Join-Path $pf 'New World Scheduler\NWS Desktop.exe' }
+            }
+        }
+        if ($nwsExe) {
+            $has = @($existing | Where-Object { $_.Name -match '(?i)nws|new world scheduler' }).Count
+            if (-not $has) {
+                $lnk = $wsh.CreateShortcut((Join-Path $userDesk 'NWS Desktop.lnk'))
+                $lnk.TargetPath = $nwsExe
+                $lnk.WorkingDirectory = Split-Path -Parent $nwsExe
+                $ico = Join-Path (Split-Path -Parent $nwsExe) 'NWS Desktop Icon.ico'
+                $lnk.IconLocation = $(if (Test-Path -LiteralPath $ico) { $ico } else { $nwsExe + ',0' })
+                $lnk.Save()
+                Write-DRGuardLog 'Desktop icon put back: NWS Desktop'
+            }
+        }
+
+        # JW Library (Microsoft Store app)
+        $pkg = $null
+        try { $pkg = @(Get-AppxPackage -Name 'WatchtowerBibleandTractSo*' -ErrorAction Stop) | Select-Object -First 1 } catch { }
+        if ($pkg) {
+            $has = @($existing | Where-Object { $_.Name -match '(?i)jw ?library' }).Count
+            if (-not $has) {
+                $appId = 'App'; $exe = $null
+                try {
+                    $app = @((Get-AppxPackageManifest -Package $pkg.PackageFullName -ErrorAction Stop).Package.Applications.Application)[0]
+                    if ($app.Id) { $appId = [string]$app.Id }
+                    if ($app.Executable) { $exe = Join-Path $pkg.InstallLocation ([string]$app.Executable) }
+                } catch { }
+                $lnk = $wsh.CreateShortcut((Join-Path $userDesk 'JW Library.lnk'))
+                $lnk.TargetPath = Join-Path $env:WINDIR 'explorer.exe'
+                $lnk.Arguments = 'shell:AppsFolder\' + $pkg.PackageFamilyName + '!' + $appId
+                if ($exe -and (Test-Path -LiteralPath $exe)) { $lnk.IconLocation = $exe + ',0' }
+                $lnk.Save()
+                Write-DRGuardLog 'Desktop icon put back: JW Library'
+            }
+        }
+    } catch { Write-DRGuardLog ('ERROR (icons): ' + $_.Exception.Message) }
+}
+
+# Recycle Bin: things the owner protects (New World Scheduler, JW Library, their desktop icons)
+# that someone deleted are kept for 7 days, so they can still be put back with Restore.
+function Test-DRKeepRecycleEntry {
+    param([string]$InfoPath)
+    try {
+        $b = [IO.File]::ReadAllBytes($InfoPath)
+        if ($b.Length -lt 32) { return $false }
+        $version = [BitConverter]::ToInt64($b, 0)
+        $deleted = [DateTime]::FromFileTimeUtc([BitConverter]::ToInt64($b, 16))
+        if ($version -ge 2) {
+            $chars = [BitConverter]::ToInt32($b, 24)
+            $path = [Text.Encoding]::Unicode.GetString($b, 28, [Math]::Max(0, [Math]::Min(($chars * 2), $b.Length - 28)))
+        } else {
+            $path = [Text.Encoding]::Unicode.GetString($b, 24, [Math]::Min(520, $b.Length - 24))
+        }
+        $path = $path.TrimEnd([char]0)
+        if ([IO.Path]::GetFileName($path) -notmatch $script:DRNeverTouchPattern) { return $false }
+        return (((Get-Date).ToUniversalTime() - $deleted).TotalDays -lt 7)
+    } catch { return $false }
+}
+
+function Clear-DRRecycleFolderKeeping {
+    # Empties one user's Recycle Bin folder, except protected items deleted less than 7 days ago.
+    param([string]$Folder, [string]$AllowedRoot)
+    $keep = @{}
+    foreach ($info in @(Get-ChildItem -LiteralPath $Folder -Force -Filter '$I*' -ErrorAction SilentlyContinue)) {
+        if (Test-DRKeepRecycleEntry -InfoPath $info.FullName) {
+            $keep[$info.Name.ToUpperInvariant()] = $true
+            $keep[('$R' + $info.Name.Substring(2)).ToUpperInvariant()] = $true
+        }
+    }
+    $removed = 0
+    foreach ($item in @(Get-ChildItem -LiteralPath $Folder -Force -ErrorAction SilentlyContinue)) {
+        if ($keep.ContainsKey($item.Name.ToUpperInvariant())) { continue }
+        if ($item.Name -ieq 'desktop.ini') { continue }
+        try { if (Remove-DRSafeItem -LiteralPath $item.FullName -AllowedRoot $AllowedRoot) { $removed++ } } catch { }
+    }
+    return [pscustomobject]@{ Removed = $removed; Kept = [int]($keep.Count / 2) }
+}
+
+function Test-DRRecycleFolderHasKept {
+    param([string]$Folder)
+    foreach ($info in @(Get-ChildItem -LiteralPath $Folder -Force -Filter '$I*' -ErrorAction SilentlyContinue)) {
+        if (Test-DRKeepRecycleEntry -InfoPath $info.FullName) { return $true }
+    }
+    return $false
+}
+
+# Windows' own "Are you sure you want to move this to the Recycle Bin?" question, switched on
+# so a desktop icon (or anything else) is never deleted with one slip of the Delete key.
+function Enable-DRDeleteConfirm {
+    try {
+        $k = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer'
+        if (-not (Test-Path -LiteralPath $k)) { New-Item -Path $k -Force | Out-Null }
+        $now = $null; try { $now = (Get-ItemProperty -LiteralPath $k -Name 'ConfirmFileDelete' -ErrorAction Stop).ConfirmFileDelete } catch { }
+        if ($now -ne 1) {
+            Set-ItemProperty -LiteralPath $k -Name 'ConfirmFileDelete' -Value 1 -Type DWord
+            Write-DRGuardLog 'Turned on the Windows question before deleting (ConfirmFileDelete).'
+        }
+    } catch { Write-DRGuardLog ('ERROR (delete question): ' + $_.Exception.Message) }
+}
+
+function Update-DRUninstallGuard {
+    if ($script:DRGuardDone) { return }
+    $script:DRGuardDone = $true
+    try {
+        $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+        $folder = Join-Path $env:ProgramData 'DRDirect\Protect'
+        $scriptPath = Join-Path $folder $script:DRGuardScriptName
+        $roots = @('HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall')
+        if ($isAdmin) { $roots += @('HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall') }
+        $targets = @()
+        foreach ($root in $roots) {
+            foreach ($item in @(Get-ChildItem -LiteralPath $root -ErrorAction SilentlyContinue)) {
+                $p = Get-ItemProperty -LiteralPath $item.PSPath -ErrorAction SilentlyContinue
+                $name = [string](Get-DRDiskProperty $p 'DisplayName')
+                if ($name -and $name -match $script:DRGuardNamePattern) { $targets += $item }
+            }
+        }
+        Write-DRGuardLog ('Administrator: {0}. Protected programs found: {1}' -f $isAdmin, (@($targets | ForEach-Object { $_.Name }) -join ' | '))
+        if (-not $targets.Count) { return }
+        if (-not $isAdmin) { return }   # the script lives in ProgramData, which needs administrator rights
+        if (-not (Test-Path -LiteralPath $folder)) { New-Item -ItemType Directory -Path $folder -Force | Out-Null }
+        $want = $script:DRGuardScript -replace "`r?`n", "`r`n"
+        $have = $null; try { $have = [IO.File]::ReadAllText($scriptPath) } catch { }
+        if ($have -ne $want) { [IO.File]::WriteAllText($scriptPath, $want, (New-Object System.Text.UTF8Encoding($true))) }
+        $ps = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+        foreach ($item in $targets) {
+            $p = Get-ItemProperty -LiteralPath $item.PSPath -ErrorAction SilentlyContinue
+            $current = [string](Get-DRDiskProperty $p 'UninstallString')
+            if (-not $current -or $current -like ('*' + $script:DRGuardScriptName + '*')) { Write-DRGuardLog ('Already protected: ' + $item.Name); continue }
+            $keyName = $item.Name   # e.g. HKEY_LOCAL_MACHINE\SOFTWARE\...\New World Scheduler_is1
+            $guarded = '"{0}" -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "{1}" -Key "{2}"' -f $ps, $scriptPath, $keyName
+            Set-ItemProperty -LiteralPath $item.PSPath -Name 'DRDirectOriginalUninstallString' -Value $current -ErrorAction Stop
+            Set-ItemProperty -LiteralPath $item.PSPath -Name 'UninstallString' -Value $guarded -ErrorAction Stop
+            Write-DRGuardLog ('Warning added: ' + $item.Name + '  (was: ' + $current + ')')
+        }
+    } catch { Write-DRGuardLog ('ERROR: ' + $_.Exception.Message + ' at line ' + $_.InvocationInfo.ScriptLineNumber) }
+}
+
 function Remove-DRSafeItem {
     [CmdletBinding(SupportsShouldProcess=$true)]
     param(
@@ -6106,6 +6322,7 @@ function Invoke-DRTask {
         [string[]]$SelectedExclusion
     )
 
+    if (-not $TestRoot) { Update-DRUninstallGuard; Enable-DRDeleteConfirm }
     if ($null -eq $script:DRTaskById) {
         $byId = @{}
         foreach ($entry in @(Get-DRTaskCatalog)) { if (-not $byId.ContainsKey($entry.Id)) { $byId[$entry.Id] = $entry } }
@@ -6170,7 +6387,18 @@ function Invoke-DRTask {
             }
             'cleanup.recycle-bin' {
                 if ($TestRoot) { Clear-DRFolderContents -FolderPath $TestRoot -TaskId $TaskId -TestRoot $TestRoot | Out-Null }
-                else { Clear-RecycleBin -Force -ErrorAction Stop }
+                else {
+                    # Same as before (this user's Recycle Bin on every drive), but protected items
+                    # deleted less than 7 days ago are kept so they can still be restored.
+                    $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+                    $kept = 0
+                    foreach ($drive in @(Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3' -ErrorAction SilentlyContinue)) {
+                        $bin = Join-Path ($drive.DeviceID + '\') '$Recycle.Bin'
+                        $mine = Join-Path $bin $sid
+                        if (Test-Path -LiteralPath $mine) { $r = Clear-DRRecycleFolderKeeping -Folder $mine -AllowedRoot $bin; $kept += $r.Kept }
+                    }
+                    if ($kept) { New-DREvent -TaskId $TaskId -State Information -Message ('{0} protected item(s) (New World Scheduler / JW Library) kept in the Recycle Bin for 7 days so they can be restored.' -f $kept) }
+                }
             }
             'cleanup.ssd-shred' {
                 if ($TestRoot) { New-DREvent -TaskId $TaskId -State Information -Message 'TEST MODE: no drive was shredded.' }
@@ -6190,6 +6418,7 @@ function Invoke-DRTask {
                         $items = @(Get-ChildItem -LiteralPath $recyclePath -Force -ErrorAction SilentlyContinue)
                         $failed = 0
                         foreach ($item in $items) {
+                            if ($item.PSIsContainer -and (Test-DRRecycleFolderHasKept -Folder $item.FullName)) { [void](Clear-DRRecycleFolderKeeping -Folder $item.FullName -AllowedRoot $recyclePath); continue }
                             try { Remove-DRSafeItem -LiteralPath $item.FullName -AllowedRoot $recyclePath | Out-Null }
                             catch {
                                 $firstError = $_.Exception.Message

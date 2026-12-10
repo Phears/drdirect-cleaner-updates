@@ -1,7 +1,7 @@
 {
-  "version": "1.4.552",
-  "notes": "Never touches the JW Library app either, in any scan.",
-  "published": "2026-12-10T10:13:52.1227215-05:00",
+  "version": "1.4.553",
+  "notes": "Warns before New World Scheduler or JW Library is uninstalled (No is the default).",
+  "published": "2026-12-10T10:48:17.4089684-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,13 +10,13 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "E7C610132DBD2AD6DEF0BFBDD6B76260FC6F93080842C08C4A37CB64014DB779",
-      "size": 1611860
+      "sha256": "5E24C9554EA47B2D0497833432BD008944F4944874A12B2572A62FDA03DC9CF7",
+      "size": 1613109
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
-      "sha256": "E2BFB8D04F1C13ED9C3C9BACA6749E988B20B24CE95BCBDC719719A799ABB0E2",
-      "size": 453572
+      "sha256": "681C11644F335AF90ABDE05A4FAFEF8ADDEBD50AA7C71AC4891F5EE0276F5735",
+      "size": 467990
     },
     {
       "name": "DRDirect Updater.ps1",
