@@ -82,21 +82,21 @@ Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 # The rescue screen is laid out for 1340 x 820. Inside the rescue there is often no graphics driver, so the screen can be
 # as small as 800 x 600 or 1024 x 768. Then everything (sizes, places and letters) is shrunk to fit, so nothing falls off
 # the right side or the bottom, on any monitor.
-$script:k = 1.0
+$script:fitScale = 1.0
 try {
     $scr = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-    $script:k = [Math]::Min(1.0, [Math]::Min($scr.Width / 1340.0, $scr.Height / 820.0))
-    if ($script:k -lt 0.5) { $script:k = 0.5 }
-} catch { $script:k = 1.0 }
-function S([int]$n) { [int][Math]::Round($n * $script:k) }
-function Fit-Form($f) { if ($script:k -lt 0.999) { try { $f.Scale((New-Object System.Drawing.SizeF([single]$script:k, [single]$script:k))) } catch { } } }
+    $script:fitScale = [Math]::Min(1.0, [Math]::Min($scr.Width / 1340.0, $scr.Height / 820.0))
+    if ($script:fitScale -lt 0.5) { $script:fitScale = 0.5 }
+} catch { $script:fitScale = 1.0 }
+function S([int]$n) { [int][Math]::Round($n * $script:fitScale) }
+function Fit-Form($f) { if ($script:fitScale -lt 0.999) { try { $f.Scale((New-Object System.Drawing.SizeF([single]$script:fitScale, [single]$script:fitScale))) } catch { } } }
 $script:mode = 'clone'
 $script:job = $null
 $script:disks = @()
 $script:stickDisk = -1
 
 function C([string]$hex) { [System.Drawing.ColorTranslator]::FromHtml($hex) }
-function Font([float]$size, [string]$style = 'Regular') { New-Object System.Drawing.Font('Segoe UI', [float][Math]::Max(7, $size * $script:k), [System.Drawing.FontStyle]$style) }
+function Font([float]$size, [string]$style = 'Regular') { New-Object System.Drawing.Font('Segoe UI', [float][Math]::Max(7, $size * $script:fitScale), [System.Drawing.FontStyle]$style) }
 
 # ---- 3D Max look: gradient face, gloss band, dark bottom edge, white rim, drop shadow (same recipe as the app) ----
 function Set-DoubleBuffer($ctl) { try { [System.Windows.Forms.Control].GetProperty('DoubleBuffered', [Reflection.BindingFlags]'NonPublic,Instance').SetValue($ctl, $true, $null) } catch { } }
@@ -173,7 +173,7 @@ if (Test-Path -LiteralPath $logoPath) {
         $logoPic = New-Object System.Windows.Forms.PictureBox; $logoPic.Image = $logoImg; $logoPic.SizeMode = 'Zoom'; $logoPic.Size = '84,84'; $logoPic.Location = '16,14'; $logoPic.BackColor = [System.Drawing.Color]::Transparent
         $side.Controls.Add($logoPic)
         $brand.Location = '108,22'; $brand2.Location = '110,74'; $brand2.Font = Font 10
-        $lblVer = New-Object System.Windows.Forms.Label; $lblVer.Text = 'Version 1.4.549'; $lblVer.ForeColor = C '#FFE14D'; $lblVer.Font = Font 12 'Bold'; $lblVer.AutoSize = $true; $lblVer.Location = '110,96'; $lblVer.BackColor = [System.Drawing.Color]::Transparent; $side.Controls.Add($lblVer)
+        $lblVer = New-Object System.Windows.Forms.Label; $lblVer.Text = 'Version 1.4.550'; $lblVer.ForeColor = C '#FFE14D'; $lblVer.Font = Font 12 'Bold'; $lblVer.AutoSize = $true; $lblVer.Location = '110,96'; $lblVer.BackColor = [System.Drawing.Color]::Transparent; $side.Controls.Add($lblVer)
         $script:RescueIcon = [System.Drawing.Icon]::FromHandle(([System.Drawing.Bitmap]$logoImg).GetHicon())
     } catch { }
 }
@@ -251,7 +251,7 @@ foreach ($c in @($lblKicker, $lblHead, $lblSub, $brand, $brand2)) { $c.BackColor
 foreach ($c in $card.Controls) { if ($c -is [System.Windows.Forms.Label] -or $c -is [System.Windows.Forms.CheckBox]) { $c.BackColor = [System.Drawing.Color]::Transparent } }
 $card.Add_Paint({ $_.Graphics.DrawRectangle((New-Object System.Drawing.Pen ([System.Drawing.Color]::FromArgb(153, 255, 255, 255)), 1), 0, 0, ($this.Width - 1), ($this.Height - 1)) })
 # Small screen: shrink both sides once, so the whole screen (and the Start button) is always visible.
-if ($script:k -lt 0.999) { $sf = New-Object System.Drawing.SizeF([single]$script:k, [single]$script:k); $side.Scale($sf); $main.Scale($sf) }
+if ($script:fitScale -lt 0.999) { $sf = New-Object System.Drawing.SizeF([single]$script:fitScale, [single]$script:fitScale); $side.Scale($sf); $main.Scale($sf) }
 $main.AutoScroll = $true   # last safety net: if anything still does not fit, a scroll bar appears instead of it being cut off
 
 function Place($label, $ctrl, [int]$y, [bool]$withBrowse) {

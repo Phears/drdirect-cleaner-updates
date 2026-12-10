@@ -1,7 +1,7 @@
 {
-  "version": "1.4.549",
-  "notes": "Rescue USB: every new Rescue USB now gets the newest Rescue screen (fits any monitor, shows Version 1.4.549).",
-  "published": "2026-12-09T19:49:52.2123034-05:00",
+  "version": "1.4.550",
+  "notes": "Rescue USB: fixed the screen layout (drive boxes and Restart button were missing).",
+  "published": "2026-12-09T20:14:46.7768269-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -45,8 +45,8 @@
     },
     {
       "name": "DRDirect Rescue.ps1",
-      "sha256": "8BAE3266EAA8BF67CA3573CD9F4FD99B6460F27C6F8244E198897A1563AEEF29",
-      "size": 77159
+      "sha256": "B3D0FCC084CD678E7F4AEB7455A07B522D034F0CF122E9B3AD0768157AF8B5EC",
+      "size": 77250
     },
     {
       "name": "DRDirect Logo.png",
