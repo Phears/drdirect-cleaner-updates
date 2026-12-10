@@ -1,7 +1,7 @@
 {
-  "version": "1.4.550",
-  "notes": "Rescue USB: fixed the screen layout (drive boxes and Restart button were missing).",
-  "published": "2026-12-09T20:14:46.7768269-05:00",
+  "version": "1.4.551",
+  "notes": "Never touches New World Scheduler (NWS Desktop), JW.org sign-in or desktop icons, in any scan.",
+  "published": "2026-12-10T10:08:46.0302892-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -15,8 +15,8 @@
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
-      "sha256": "309F7170A6796E87799A1DA1BD208E1763C8DFCABAD5A2DC37711E3EAEF709C1",
-      "size": 447919
+      "sha256": "937BBD6268DD4565C758D6A9F3E62116BC62F1B48979213007DEB54C1496C252",
+      "size": 453294
     },
     {
       "name": "DRDirect Updater.ps1",

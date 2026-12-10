@@ -906,6 +906,40 @@ function Get-DRAllowedRootForPath {
     return $null
 }
 
+# Things the owner says the Cleaner must never touch, on any PC, in French or English:
+# - NWS Desktop / New World Scheduler: its program, installer, data and shortcut,
+#   even when something of it sits in a Temp folder.
+# - JW.org (and its jw-cdn.org content): its sign-in cookies and site data in
+#   every browser.
+# A folder in Temp that holds one of these anywhere inside it is left alone too.
+$script:DRNeverTouchPattern = '(?i)((^|[^a-z0-9])nws|new world scheduler|(^|[^a-z0-9])nw scheduler|jw\.org|jw-cdn\.org)'
+$script:DRKeepSiteHosts = @('jw.org', 'jw-cdn.org')
+
+function Test-DRNeverTouch {
+    param([string]$Path, [switch]$LookInside)
+    if (-not $Path) { return $false }
+    if ($Path -match $script:DRNeverTouchPattern) { return $true }
+    # Looking inside folders is done only in Temp, where programs get unpacked,
+    # so browser caches and other big folders are not walked twice.
+    if (-not $LookInside -or -not [System.IO.Directory]::Exists($Path)) { return $false }
+    $stack = New-Object System.Collections.Generic.Stack[string]
+    $stack.Push($Path)
+    while ($stack.Count -gt 0) {
+        $dir = $stack.Pop()
+        try {
+            foreach ($entry in [System.IO.Directory]::EnumerateFileSystemEntries($dir)) {
+                $name = [System.IO.Path]::GetFileName($entry)
+                if ($name -match $script:DRNeverTouchPattern) { return $true }
+                try {
+                    $attr = [System.IO.File]::GetAttributes($entry)
+                    if (($attr -band [System.IO.FileAttributes]::Directory) -and -not ($attr -band [System.IO.FileAttributes]::ReparsePoint)) { $stack.Push($entry) }
+                } catch { }
+            }
+        } catch { }
+    }
+    return $false
+}
+
 function Remove-DRSafeItem {
     [CmdletBinding(SupportsShouldProcess=$true)]
     param(
@@ -914,6 +948,17 @@ function Remove-DRSafeItem {
     )
 
     if (-not (Test-Path -LiteralPath $LiteralPath)) { return $false }
+    # The desktop (the user's and the shared Public one) is never touched by any scan:
+    # end users' icons and shortcuts always stay.
+    foreach ($desk in @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('CommonDesktopDirectory'))) {
+        if ($desk -and ($LiteralPath.TrimEnd('\').Equals($desk.TrimEnd('\'), [StringComparison]::OrdinalIgnoreCase) -or $LiteralPath.StartsWith($desk.TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase))) { return $false }
+    }
+    # Never touched, by any scan: left in place without a warning.
+    $inTemp = $false
+    foreach ($t in @($env:TEMP, (Join-Path $env:WINDIR 'Temp'))) {
+        if ($t -and $AllowedRoot.TrimEnd('\').Equals($t.TrimEnd('\'), [StringComparison]::OrdinalIgnoreCase)) { $inTemp = $true }
+    }
+    if (Test-DRNeverTouch -Path $LiteralPath -LookInside:$inTemp) { return $false }
     if (-not (Test-DRSafeDeleteTarget -Path $LiteralPath -AllowedRoot $AllowedRoot)) {
         throw "Safety blocked deletion outside the approved root: $LiteralPath"
     }
@@ -5959,6 +6004,32 @@ function Invoke-DRSqliteSql {
     }
 }
 
+function Test-DRHasKeepSite {
+    <# True when a browser data folder holds anything of JW.org, by file name or inside the files. #>
+    param([string]$Path)
+    $stack = New-Object System.Collections.Generic.Stack[string]
+    $stack.Push($Path)
+    while ($stack.Count -gt 0) {
+        $dir = $stack.Pop()
+        try {
+            foreach ($entry in [System.IO.Directory]::EnumerateFileSystemEntries($dir)) {
+                if ([System.IO.Path]::GetFileName($entry) -match $script:DRNeverTouchPattern) { return $true }
+                $attr = [System.IO.File]::GetAttributes($entry)
+                if ($attr -band [System.IO.FileAttributes]::Directory) {
+                    if (-not ($attr -band [System.IO.FileAttributes]::ReparsePoint)) { $stack.Push($entry) }
+                    continue
+                }
+                try {
+                    if ((New-Object System.IO.FileInfo $entry).Length -gt 64MB) { continue }
+                    $text = [System.Text.Encoding]::ASCII.GetString([System.IO.File]::ReadAllBytes($entry))
+                    foreach ($h in $script:DRKeepSiteHosts) { if ($text.IndexOf($h, [StringComparison]::OrdinalIgnoreCase) -ge 0) { return $true } }
+                } catch { }
+            }
+        } catch { }
+    }
+    return $false
+}
+
 function Clear-DRWebTraces {
     <#
         .SYNOPSIS
@@ -5982,8 +6053,28 @@ function Clear-DRWebTraces {
         $index++
         $allowed = Get-DRAllowedRootForPath $item.FullName
         if (-not $allowed) { $skipped++; continue }
-        try { Remove-DRSafeItem -LiteralPath $item.FullName -AllowedRoot $allowed | Out-Null; $removed++ }
-        catch { $skipped++ }
+        $leaf = $item.Name
+        if ($leaf -in @('Cookies', 'cookies.sqlite')) {
+            # Every cookie goes except JW.org's, so JW.org stays signed in.
+            if (Test-DRSqliteFile $item.FullName) {
+                $keep = @($script:DRKeepSiteHosts | ForEach-Object { "{0} NOT LIKE '%{1}'" -f $(if ($leaf -eq 'Cookies') { 'host_key' } else { 'host' }), $_ }) -join ' AND '
+                $table = if ($leaf -eq 'Cookies') { 'cookies' } else { 'moz_cookies' }
+                if (Invoke-DRSqliteSql $item.FullName ("DELETE FROM $table WHERE $keep;")) { $removed++ } else { $skipped++ }
+            } else { $skipped++ }
+        } elseif ($leaf -in @('Cookies-journal', 'cookies.sqlite-wal')) {
+            # Part of the cookie file above; removing it could lose the JW.org cookies.
+        } elseif ($item.PSIsContainer -and (Test-DRHasKeepSite -Path $item.FullName)) {
+            if ($leaf -in @('IndexedDB', 'default', 'permanent', 'temporary')) {
+                # One folder per website: all go except JW.org's (Remove-DRSafeItem skips those).
+                foreach ($child in @(Get-ChildItem -LiteralPath $item.FullName -Force -ErrorAction SilentlyContinue)) {
+                    try { if (Remove-DRSafeItem -LiteralPath $child.FullName -AllowedRoot $allowed) { $removed++ } } catch { $skipped++ }
+                }
+            }
+            # Other site-data stores are one shared database: kept whole so JW.org is not lost.
+        } else {
+            try { Remove-DRSafeItem -LiteralPath $item.FullName -AllowedRoot $allowed | Out-Null; $removed++ }
+            catch { $skipped++ }
+        }
         New-DREvent -TaskId $TaskId -State Progress -Message ('Erased website trace {0} of {1}.' -f $index, $found.Count) -Percent ([int](80 * $index / [Math]::Max(1, $found.Count)))
     }
     # Firefox: history and bookmarks share places.sqlite, so only the history rows go.
@@ -5997,7 +6088,7 @@ function Clear-DRWebTraces {
         }
     }
     try { Clear-DnsClientCache -ErrorAction Stop } catch { }
-    New-DREvent -TaskId $TaskId -State Information -Message ('Erased {0} website trace item(s){1}. Saved passwords and bookmarks were kept.' -f $removed, $(if ($skipped) { ", $skipped could not be erased" } else { '' }))
+    New-DREvent -TaskId $TaskId -State Information -Message ('Erased {0} website trace item(s){1}. Saved passwords, bookmarks and JW.org sign-in were kept.' -f $removed, $(if ($skipped) { ", $skipped could not be erased" } else { '' }))
     # Shred the free space so what was erased cannot be brought back.
     $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
     if ($isAdmin) { Invoke-DRSsdShred -TaskId $TaskId }
