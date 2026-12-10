@@ -911,8 +911,10 @@ function Get-DRAllowedRootForPath {
 #   even when something of it sits in a Temp folder.
 # - JW.org (and its jw-cdn.org content): its sign-in cookies and site data in
 #   every browser.
+# - The JW Library app (Microsoft Store package WatchtowerBibleandTractSo...):
+#   its app, publications and notes.
 # A folder in Temp that holds one of these anywhere inside it is left alone too.
-$script:DRNeverTouchPattern = '(?i)((^|[^a-z0-9])nws|new world scheduler|(^|[^a-z0-9])nw scheduler|jw\.org|jw-cdn\.org)'
+$script:DRNeverTouchPattern = '(?i)((^|[^a-z0-9])nws|new world scheduler|(^|[^a-z0-9])nw scheduler|jw\.org|jw-cdn\.org|jw ?library|watchtowerbibleandtract)'
 $script:DRKeepSiteHosts = @('jw.org', 'jw-cdn.org')
 
 function Test-DRNeverTouch {
@@ -5405,6 +5407,7 @@ function Remove-DRAIApp {
     }
 
     foreach ($package in $packages) {
+        if ([string]$package.Name -match $script:DRNeverTouchPattern) { continue }   # JW Library and the like: never removed
         try { Remove-AppxPackage -Package $package.PackageFullName -AllUsers -ErrorAction Stop }
         catch {
             try { Remove-AppxPackage -Package $package.PackageFullName -ErrorAction Stop }

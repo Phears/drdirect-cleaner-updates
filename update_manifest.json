@@ -1,7 +1,7 @@
 {
-  "version": "1.4.551",
-  "notes": "Never touches New World Scheduler (NWS Desktop), JW.org sign-in or desktop icons, in any scan.",
-  "published": "2026-12-10T10:08:46.0302892-05:00",
+  "version": "1.4.552",
+  "notes": "Never touches the JW Library app either, in any scan.",
+  "published": "2026-12-10T10:13:52.1227215-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -15,8 +15,8 @@
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
-      "sha256": "937BBD6268DD4565C758D6A9F3E62116BC62F1B48979213007DEB54C1496C252",
-      "size": 453294
+      "sha256": "E2BFB8D04F1C13ED9C3C9BACA6749E988B20B24CE95BCBDC719719A799ABB0E2",
+      "size": 453572
     },
     {
       "name": "DRDirect Updater.ps1",
