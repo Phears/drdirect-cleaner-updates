@@ -78,25 +78,13 @@ if (-not $lockResult.Ok) {
 # ---------- The rescue screen: pick a job on the left, fill in two boxes, press Start ----------
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 [System.Windows.Forms.Application]::EnableVisualStyles()
-# ---------- Fit any screen ----------
-# The rescue screen is laid out for 1340 x 820. Inside the rescue there is often no graphics driver, so the screen can be
-# as small as 800 x 600 or 1024 x 768. Then everything (sizes, places and letters) is shrunk to fit, so nothing falls off
-# the right side or the bottom, on any monitor.
-$script:fitScale = 1.0
-try {
-    $scr = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-    $script:fitScale = [Math]::Min(1.0, [Math]::Min($scr.Width / 1340.0, $scr.Height / 820.0))
-    if ($script:fitScale -lt 0.5) { $script:fitScale = 0.5 }
-} catch { $script:fitScale = 1.0 }
-function S([int]$n) { [int][Math]::Round($n * $script:fitScale) }
-function Fit-Form($f) { if ($script:fitScale -lt 0.999) { try { $f.Scale((New-Object System.Drawing.SizeF([single]$script:fitScale, [single]$script:fitScale))) } catch { } } }
 $script:mode = 'clone'
 $script:job = $null
 $script:disks = @()
 $script:stickDisk = -1
 
 function C([string]$hex) { [System.Drawing.ColorTranslator]::FromHtml($hex) }
-function Font([float]$size, [string]$style = 'Regular') { New-Object System.Drawing.Font('Segoe UI', [float][Math]::Max(7, $size * $script:fitScale), [System.Drawing.FontStyle]$style) }
+function Font([float]$size, [string]$style = 'Regular') { New-Object System.Drawing.Font('Segoe UI', $size, [System.Drawing.FontStyle]$style) }
 
 # ---- 3D Max look: gradient face, gloss band, dark bottom edge, white rim, drop shadow (same recipe as the app) ----
 function Set-DoubleBuffer($ctl) { try { [System.Windows.Forms.Control].GetProperty('DoubleBuffered', [Reflection.BindingFlags]'NonPublic,Instance').SetValue($ctl, $true, $null) } catch { } }
@@ -173,7 +161,7 @@ if (Test-Path -LiteralPath $logoPath) {
         $logoPic = New-Object System.Windows.Forms.PictureBox; $logoPic.Image = $logoImg; $logoPic.SizeMode = 'Zoom'; $logoPic.Size = '84,84'; $logoPic.Location = '16,14'; $logoPic.BackColor = [System.Drawing.Color]::Transparent
         $side.Controls.Add($logoPic)
         $brand.Location = '108,22'; $brand2.Location = '110,74'; $brand2.Font = Font 10
-        $lblVer = New-Object System.Windows.Forms.Label; $lblVer.Text = 'Version 1.4.550'; $lblVer.ForeColor = C '#FFE14D'; $lblVer.Font = Font 12 'Bold'; $lblVer.AutoSize = $true; $lblVer.Location = '110,96'; $lblVer.BackColor = [System.Drawing.Color]::Transparent; $side.Controls.Add($lblVer)
+        $lblVer = New-Object System.Windows.Forms.Label; $lblVer.Text = 'Version 1.0.0'; $lblVer.ForeColor = C '#FFE14D'; $lblVer.Font = Font 12 'Bold'; $lblVer.AutoSize = $true; $lblVer.Location = '110,96'; $lblVer.BackColor = [System.Drawing.Color]::Transparent; $side.Controls.Add($lblVer)
         $script:RescueIcon = [System.Drawing.Icon]::FromHandle(([System.Drawing.Bitmap]$logoImg).GetHicon())
     } catch { }
 }
@@ -209,7 +197,7 @@ try {
 } catch { }
 if ($script:winSetupIds.Count) { $btnWinRepair = New-NavButton 'winrepair' 'Windows repair' 550 }
 $btnRestart = New-NavButton 'restart' 'Restart the PC' 0
-$side.Add_Resize({ $btnRestart.Top = $side.Height - (S 100) }); $btnRestart.Top = 700
+$side.Add_Resize({ $btnRestart.Top = $side.Height - 100 }); $btnRestart.Top = 700
 $form.Controls.Add($side)
 
 # right side
@@ -244,23 +232,20 @@ $lblProg = New-Object System.Windows.Forms.Label; $lblProg.ForeColor = C '#16275
 $btnDone = New-Object System.Windows.Forms.Button; $btnDone.Text = 'You are all done!'; $btnDone.Size = '600,84'; $btnDone.Font = Font 28 'Bold'; $btnDone.ForeColor = 'White'; $btnDone.TabStop = $false; $btnDone.Visible = $false
 Set-3D $btnDone 'done'; $btnDone.Anchor = 'Top, Right'; $btnDone.Location = '380,26'
 $main.Controls.AddRange(@($lblKicker, $lblHead, $lblSub, $card, $btnDone))
-$main.Add_Resize({ $btnDone.Left = [Math]::Max((S 380), $main.Width - $btnDone.Width - (S 40)) })
+$main.Add_Resize({ $btnDone.Left = [Math]::Max(380, $main.Width - $btnDone.Width - 40) })
 Set-Gradient $side '#1A2E4C' '#12203A'; Set-Gradient $main '#D9E0EE' '#97A7C5'; Set-Gradient $card '#FFFFFF' '#EAF3FF'
 $card.BorderStyle = 'None'
 foreach ($c in @($lblKicker, $lblHead, $lblSub, $brand, $brand2)) { $c.BackColor = [System.Drawing.Color]::Transparent }
 foreach ($c in $card.Controls) { if ($c -is [System.Windows.Forms.Label] -or $c -is [System.Windows.Forms.CheckBox]) { $c.BackColor = [System.Drawing.Color]::Transparent } }
 $card.Add_Paint({ $_.Graphics.DrawRectangle((New-Object System.Drawing.Pen ([System.Drawing.Color]::FromArgb(153, 255, 255, 255)), 1), 0, 0, ($this.Width - 1), ($this.Height - 1)) })
-# Small screen: shrink both sides once, so the whole screen (and the Start button) is always visible.
-if ($script:fitScale -lt 0.999) { $sf = New-Object System.Drawing.SizeF([single]$script:fitScale, [single]$script:fitScale); $side.Scale($sf); $main.Scale($sf) }
-$main.AutoScroll = $true   # last safety net: if anything still does not fit, a scroll bar appears instead of it being cut off
 
 function Place($label, $ctrl, [int]$y, [bool]$withBrowse) {
-    $label.Location = New-Object System.Drawing.Point((S 24), (S $y))
-    $ctrl.Location = New-Object System.Drawing.Point((S 24), (S ($y + 32))); $ctrl.Visible = $true; $label.Visible = $true
-    if ($withBrowse) { $ctrl.Width = (S 640); $btnBrowse.Location = New-Object System.Drawing.Point(($ctrl.Right + (S 12)), (S ($y + 31))); $btnBrowse.Visible = $true }
-    elseif ($ctrl -eq $cbDiskA) { $ctrl.Width = (S 640); $btnPickA.Location = New-Object System.Drawing.Point(($ctrl.Right + (S 12)), (S ($y + 31))); $btnPickA.Visible = $true }
-    elseif ($ctrl -eq $cbDiskB) { $ctrl.Width = (S 640); $btnPickB.Location = New-Object System.Drawing.Point(($ctrl.Right + (S 12)), (S ($y + 31))); $btnPickB.Visible = $true }
-    else { $ctrl.Width = (S 780) }
+    $label.Location = New-Object System.Drawing.Point(24, $y)
+    $ctrl.Location = New-Object System.Drawing.Point(24, ($y + 32)); $ctrl.Visible = $true; $label.Visible = $true
+    if ($withBrowse) { $ctrl.Width = 640; $btnBrowse.Location = New-Object System.Drawing.Point(($ctrl.Right + 12), ($y + 31)); $btnBrowse.Visible = $true }
+    elseif ($ctrl -eq $cbDiskA) { $ctrl.Width = 640; $btnPickA.Location = New-Object System.Drawing.Point(($ctrl.Right + 12), ($y + 31)); $btnPickA.Visible = $true }
+    elseif ($ctrl -eq $cbDiskB) { $ctrl.Width = 640; $btnPickB.Location = New-Object System.Drawing.Point(($ctrl.Right + 12), ($y + 31)); $btnPickB.Visible = $true }
+    else { $ctrl.Width = 780 }
 }
 
 # ---------- Chooser windows for the rescue screen: pick the Image like in Miray (disks on the left, folders and files on the right), and pick the Target drive from a list ----------
@@ -520,7 +505,6 @@ function Show-ImageDialog {
     param([ValidateSet('open', 'save')][string]$Mode = 'open', [string]$Start = '')
     Mount-AllVolumes
     $d = New-ImageDialog -Mode $Mode -Start $Start
-    Fit-Form $d.Form
     [void]$d.Form.ShowDialog()
     $r = $d.Result
     $d.Form.Dispose()
@@ -552,7 +536,6 @@ function Show-FolderPicker {
         }
     })
     $r = $null
-    Fit-Form $f
     if ($f.ShowDialog() -eq 'OK' -and $tv.SelectedNode) { $r = [string]$tv.SelectedNode.Tag }
     $f.Dispose(); $r
 }
@@ -640,7 +623,6 @@ function Show-FileBrowser {
         $btnCopy.Enabled = $true; $btnClose.Enabled = $true
         if ($failed) { $lblInfo.Text = "Finished, but $failed item(s) could not be fully copied." } else { $lblInfo.Text = "Done. Copied into $dest" }
     })
-    Fit-Form $f
     [void]$f.ShowDialog(); $f.Dispose()
 }
 
@@ -679,7 +661,6 @@ function New-DiskDialog {
 function Show-DiskDialog {
     param($Disks, [int]$StickDisk = -1, [string]$Title = 'Select target ...', [int]$Current = -1)
     $d = New-DiskDialog -Disks $Disks -StickDisk $StickDisk -Title $Title -Current $Current
-    Fit-Form $d.Form
     [void]$d.Form.ShowDialog()
     $r = $d.Result
     $d.Form.Dispose()
@@ -717,22 +698,6 @@ function Load-Disks {
     foreach ($cb in $cbDiskA, $cbDiskB) { $cb.Items.Clear(); if ($items) { [void]$cb.Items.AddRange([object[]]@($items)) } }
     if ($cbDiskA.Items.Count) { $cbDiskA.SelectedIndex = 0 }
     if ($cbDiskB.Items.Count -gt 1) { $cbDiskB.SelectedIndex = 1 } elseif ($cbDiskB.Items.Count) { $cbDiskB.SelectedIndex = 0 }
-    if ($script:mode -eq 'restore') { Select-RestoreTarget }
-}
-function Select-RestoreTarget {
-    # Restore picks the drive to restore onto by itself: this PC's Windows drive. It never picks the drive that holds the
-    # image or the Rescue USB. When it cannot tell for sure, Onto is left empty so the person chooses.
-    $img = ([string]$cbImg.Text).Trim('"', ' ')
-    $imgDisk = -1
-    if ($img -match '^[A-Za-z]:') { try { $imgDisk = [int](Get-Partition -DriveLetter $img.Substring(0, 1) -ErrorAction Stop).DiskNumber } catch { } }
-    $cands = @()
-    for ($i = 0; $i -lt $script:disks.Count; $i++) {
-        $n = [int]$script:disks[$i].Number
-        if ($n -ne $script:stickDisk -and $n -ne $imgDisk) { $cands += $i }
-    }
-    $win = @($cands | Where-Object { $script:disks[$_].IsWindows })
-    $pick = if ($win.Count -eq 1) { $win[0] } elseif ($cands.Count -eq 1) { $cands[0] } else { -1 }
-    $cbDiskB.SelectedIndex = $pick
 }
 function Get-SelectedDisk($cb) { if ($cb.SelectedIndex -ge 0 -and $cb.SelectedIndex -lt $script:disks.Count) { $script:disks[$cb.SelectedIndex] } else { $null } }
 
@@ -794,8 +759,6 @@ function Refresh-Start {
     $erase = $script:mode -in 'clone', 'restore'
     $chkErase.Visible = $erase
     if ($erase) { $t = Get-SelectedDisk $cbDiskB; if ($t) { $chkErase.Text = "Yes, erase Disk $($t.Number) ($($t.Name)). Everything on it is replaced." } }
-    # Never a silent Start: say what is still missing.
-    if (-not $why -and $erase -and -not $chkErase.Checked) { $lblProblem.Text = 'Tick the red "Yes, erase" box above, then press Start.' }
     $btnStart.Enabled = (-not $why) -and ((-not $erase) -or $chkErase.Checked)
     $btnStart.Invalidate()
 }
@@ -826,7 +789,7 @@ function Set-Mode([string]$m) {
         'restore' {
             $lblHead.Text = 'Restore'; $lblSub.Text = 'Put an image back onto a drive.'
             $lblA.Text = 'Image'; $lblB.Text = 'Onto  (this drive will be ERASED)'
-            Place $lblA $cbImg 24 $true; Place $lblB $cbDiskB 124 $false; Fill-Images $false; Select-RestoreTarget
+            Place $lblA $cbImg 24 $true; Place $lblB $cbDiskB 124 $false; Fill-Images $false
         }
         'check' {
             $lblHead.Text = 'Check an image'; $lblSub.Text = 'Make sure an image file is complete and can be restored.'
@@ -907,7 +870,6 @@ function Select-WindowsForFix($list) {
     $ok = New-Object System.Windows.Forms.Button; $ok.Text = 'Fix this one'; $ok.Location = '336,232'; $ok.Size = '130,40'; $ok.DialogResult = 'OK'
     $no = New-Object System.Windows.Forms.Button; $no.Text = 'Cancel'; $no.Location = '476,232'; $no.Size = '110,40'; $no.DialogResult = 'Cancel'
     $f.Controls.AddRange(@($lb, $ok, $no)); $f.AcceptButton = $ok; $f.CancelButton = $no
-    Fit-Form $f
     if ($f.ShowDialog() -ne 'OK') { return $null }
     $list[$lb.SelectedIndex]
 }
@@ -957,11 +919,10 @@ if ($btnWinRepair) {
 foreach ($c in $cbDiskA, $cbDiskB, $cbImg) { $c.Add_SelectedIndexChanged({ Refresh-Start }); $c.Add_TextChanged({ Refresh-Start }) }
 $chkErase.Add_CheckedChanged({ Refresh-Start })
 $cbDiskA.Add_SelectedIndexChanged({ if ($script:mode -eq 'secure') { Fill-Images $true } })
-$cbImg.Add_SelectedIndexChanged({ if ($script:mode -eq 'restore') { Select-RestoreTarget } })
 $btnBrowse.Add_Click({
     $kind = if ($script:mode -eq 'secure') { 'save' } else { 'open' }
     $picked = Show-ImageDialog -Mode $kind -Start ([string]$cbImg.Text).Trim('"', ' ')
-    if ($picked) { $cbImg.Text = $picked; if ($script:mode -eq 'restore') { Select-RestoreTarget } }
+    if ($picked) { $cbImg.Text = $picked }
 })
 $btnPickA.Add_Click({
     $t = if ($script:mode -eq 'clone') { 'Select source ...' } else { 'Select drive ...' }

@@ -1,7 +1,7 @@
 {
-  "version": "1.4.553",
-  "notes": "Warns before New World Scheduler or JW Library is uninstalled (No is the default).",
-  "published": "2026-12-10T10:48:17.4089684-05:00",
+  "version": "1.4.540",
+  "notes": "The How often notes and the reminder buttons on the Dashboard have bigger, sharper letters.",
+  "published": "2026-12-10T12:41:01.1657614-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,13 +10,13 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "5E24C9554EA47B2D0497833432BD008944F4944874A12B2572A62FDA03DC9CF7",
-      "size": 1613109
+      "sha256": "B83E0A0DF2799DD6F8BAF7E2F81E621AAF42A0E4AE30070BCA5883B59361370D",
+      "size": 1607176
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
-      "sha256": "681C11644F335AF90ABDE05A4FAFEF8ADDEBD50AA7C71AC4891F5EE0276F5735",
-      "size": 467990
+      "sha256": "B4EBA9112F4FA183C619A61C4605EE25E220275EDF2085B4E3FA2BCD788C8481",
+      "size": 449421
     },
     {
       "name": "DRDirect Updater.ps1",
@@ -45,8 +45,8 @@
     },
     {
       "name": "DRDirect Rescue.ps1",
-      "sha256": "B3D0FCC084CD678E7F4AEB7455A07B522D034F0CF122E9B3AD0768157AF8B5EC",
-      "size": 77250
+      "sha256": "D82531B07A74141910BC252570BB2E111E4F68944E13C54B4A40C7AEA56259E9",
+      "size": 74498
     },
     {
       "name": "DRDirect Logo.png",
