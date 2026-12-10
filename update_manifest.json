@@ -1,7 +1,7 @@
 {
-  "version": "1.4.555",
-  "notes": "New on the Dashboard: Buttons on my Desktop - add or remove a red Shut Down, green Restart or blue Sleep button on your Desktop. Sleep shows a sleepy kitten, Shut Down a door closing.",
-  "published": "2026-12-10T13:36:00.5141448-05:00",
+  "version": "1.4.556",
+  "notes": "Buttons on my Desktop: the green Restart button can now be put on the Desktop (it showed an error before).",
+  "published": "2026-12-10T16:38:26.4307815-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "4FE98C0B036BFA49F50FB60AAB68E34311B9D2C184A43C97995AA6EB7F9B7788",
-      "size": 1783291
+      "sha256": "80BC5AACA0AF89AD1A56E4374A88D21A462042EA4CA100CFCBB0D86E73C1B971",
+      "size": 1783430
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",

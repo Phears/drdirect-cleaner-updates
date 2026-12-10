@@ -12941,7 +12941,8 @@ function Add-DRPowerLink([hashtable]$b) {
     if (Test-Path -LiteralPath $p) { $p = Join-Path $desk ($name + ' - DRDirect.lnk') }   # never write over the end user's own icon
     $s = (New-Object -ComObject WScript.Shell).CreateShortcut($p)
     $s.TargetPath = Join-Path $env:SystemRoot ('System32\' + $b.Exe)
-    if ($b.Anim) {
+    # Restart has no animation, so it has no Anim entry; strict mode stops on a missing entry, so check first.
+    if ($b.ContainsKey('Anim') -and $b.Anim) {
         # the animation script: its words in the language the Cleaner is in now
         $txt = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($b.Anim))
         for ($i = 0; $i -lt $b.Words.Count; $i++) {
