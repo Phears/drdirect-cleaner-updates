@@ -1,7 +1,7 @@
 {
-  "version": "1.4.558",
-  "notes": "Create a Rescue USB: no more freeze at the end, no extra Windows question, faster copy.",
-  "published": "2026-12-10T16:57:35.9612511-05:00",
+  "version": "1.4.559",
+  "notes": "Dashboard clock: the date is bigger and in bright yellow. Shut Down, Restart and Sleep desktop buttons moved to the side menu. Check for updates added to the tray icon menu.",
+  "published": "2026-12-11T10:59:33.0385560-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "C93FC74005094C9366B5CFA35E13A8B55F7BDC97E188E63BAFC62669B185DC80",
-      "size": 1784941
+      "sha256": "D21AC5396EDD04EEC73C4634BF7E4A2290B6529AD4F9901813ECBD681EDECA02",
+      "size": 1786998
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
