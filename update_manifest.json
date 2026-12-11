@@ -1,7 +1,7 @@
 {
   "version": "1.4.560",
-  "notes": "New Fun Extras button in the side menu: click it to see the Shut Down, Restart and Sleep desktop buttons.",
-  "published": "2026-12-11T11:03:35.2724010-05:00",
+  "notes": "New Fun Extras button in the side menu: click it to see the Shut Down, Restart and Sleep desktop buttons. Tray icon: Stop starting with Windows removed.",
+  "published": "2026-12-11T11:06:19.4394720-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "659946A21EC8F127DA8F905710B7F051ACA626D5051065EFCEA8CC584C4EA160",
-      "size": 1789087
+      "sha256": "E100A4BBD0D13C4F5D599C9D3DC4CF29317E64BE64F9052843CA42AFE246F180",
+      "size": 1788685
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",

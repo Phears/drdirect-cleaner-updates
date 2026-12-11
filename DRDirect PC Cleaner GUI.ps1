@@ -15171,12 +15171,6 @@ $menu = New-Object Windows.Forms.ContextMenuStrip
     Open-Cleaner
 })
 [void]$menu.Items.Add('Close this icon', $null, { $notify.Visible = $false; [Windows.Forms.Application]::Exit() })
-[void]$menu.Items.Add('Stop starting with Windows', $null, {
-    try { Remove-Item -LiteralPath (Join-Path ([Environment]::GetFolderPath('Startup')) 'DRDirect Tray.lnk') -Force -ErrorAction SilentlyContinue } catch { }
-    try { Set-Content -LiteralPath (Join-Path $root 'tray_choice.txt') -Value 'no' -Encoding ASCII } catch { }
-    $notify.Visible = $false
-    [Windows.Forms.Application]::Exit()
-})
 $notify.ContextMenuStrip = $menu
 $notify.Add_MouseClick({ param($s, $e) if ($e.Button -eq 'Left') { Open-Cleaner } })
 $notify.Add_BalloonTipClicked({ Open-Cleaner })
