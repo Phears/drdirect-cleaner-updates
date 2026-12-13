@@ -10013,6 +10013,18 @@ Write-Host ''
 
 $wingetExe = (Get-Command winget).Source
 $userOnly = @()
+# Apps installed for this Windows user only cannot be updated from this administrator window (winget prints a red
+# error for them). Find them first and send them straight to the second window, without trying them here.
+try {
+    $userList = (& $wingetExe list --scope user --accept-source-agreements 2>&1 | Out-String)
+    foreach ($p in @($pkgs)) {
+        if ($userList -match ('(?m)\s' + [regex]::Escape($p.Id) + '\s')) {
+            Write-Host (RGB 150 150 255 "⏭️  $($p.Name) - installed for your Windows user only, so it is updated in a second window")
+            $userOnly += $p
+        }
+    }
+    $pkgs = @($pkgs | Where-Object { $userOnly.Id -notcontains $_.Id })
+} catch { }
 # ---- 2. upgrade each one with live winget progress --------------------------
 $start = Get-Date; $i = 0
 foreach ($p in $pkgs) {

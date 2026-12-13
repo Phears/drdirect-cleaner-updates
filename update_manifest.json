@@ -1,7 +1,7 @@
 {
-  "version": "1.4.562",
-  "notes": "Update my apps: apps installed for your Windows user only (like Claude Code) are now updated in a second window instead of showing as problems.",
-  "published": "2026-12-12T23:43:11.4756327-05:00",
+  "version": "1.4.563",
+  "notes": "Update my apps: apps installed for your Windows user only go straight to the second window, with no red error line.",
+  "published": "2026-12-12T23:45:37.3014422-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "59ACA0684DD5C6045121BF14AE9C444D113CC3444626C542E8CCFA4652413850",
-      "size": 1804922
+      "sha256": "320DA96771A920E0527972A58F0D7C6A5A33E234760AF8B86BC9B725CBA9A2FC",
+      "size": 1805614
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
