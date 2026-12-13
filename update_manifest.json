@@ -1,7 +1,7 @@
 {
-  "version": "1.4.560",
-  "notes": "New Fun Extras button in the side menu: click it to see the Shut Down, Restart and Sleep desktop buttons. Tray icon: Stop starting with Windows removed.",
-  "published": "2026-12-11T11:06:19.4394720-05:00",
+  "version": "1.4.561",
+  "notes": "New Scam Shield in Safe, Medium and Advanced: keeps the fake-website blockers on (Windows, Edge, Chrome, Firefox) and warns about remote-control programs that fake Amazon / eBay / support callers install. AnyDesk is never reported. French and English.",
+  "published": "2026-12-12T23:36:58.0968934-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,13 +10,13 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "E100A4BBD0D13C4F5D599C9D3DC4CF29317E64BE64F9052843CA42AFE246F180",
-      "size": 1788685
+      "sha256": "88DC7AFD4D68E88640830AA8AFE38E533D2A4809109FB1892AAA64BDCB317875",
+      "size": 1801678
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
-      "sha256": "B4EBA9112F4FA183C619A61C4605EE25E220275EDF2085B4E3FA2BCD788C8481",
-      "size": 449421
+      "sha256": "D5611CDB678DE764DCF3466D355F009B5E583836DFC30308D5CDCE95C8B2AE71",
+      "size": 466335
     },
     {
       "name": "DRDirect Updater.ps1",

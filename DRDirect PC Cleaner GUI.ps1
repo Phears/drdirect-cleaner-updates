@@ -3195,6 +3195,40 @@ The button could not be changed: {0}	Le bouton n’a pas pu être changé : {0}
 Adds or removes this button on your Desktop	Ajoute ou enlève ce bouton sur votre Bureau
 Fun Extras	Extras amusants
 Click to see the fun extras	Cliquez pour voir les extras amusants
+# Scam Shield (Dec 2026)
+It only looks. Nothing is ever closed or removed.	Il ne fait que regarder. Rien n’est jamais fermé ni supprimé.
+Scam Shield: keep the fake-website blockers on	Bouclier anti-arnaque : garder les bloqueurs de faux sites activés
+Scam Shield: look for remote-control programs	Bouclier anti-arnaque : chercher les programmes de prise de contrôle à distance
+Fake Amazon, eBay, bank and "support" pages try to steal passwords and card numbers. This makes sure the blockers that come with Windows and your browsers are on: Windows SmartScreen and phishing protection, Defender blocking of unwanted programs, Edge SmartScreen and its look-alike address protection (amaz0n, ebay-help...), Chrome Safe Browsing and the Firefox fake-site blocker. Anything that is already on is left alone, and nothing is ever turned off. Your files, passwords, logins and bookmarks are not touched. Edge and Chrome may show "Managed by your organization": that is this protection.	Les fausses pages d’Amazon, d’eBay, de banques et de « soutien technique » essaient de voler les mots de passe et les numéros de carte. Ceci s’assure que les bloqueurs fournis avec Windows et vos navigateurs sont activés : Windows SmartScreen et la protection contre l’hameçonnage, le blocage des programmes indésirables de Defender, SmartScreen d’Edge et sa protection contre les adresses trompeuses (amaz0n, ebay-aide...), la navigation sécurisée de Chrome et le bloqueur de faux sites de Firefox. Ce qui est déjà activé n’est pas touché, et rien n’est jamais désactivé. Vos fichiers, mots de passe, connexions et favoris ne sont pas touchés. Edge et Chrome peuvent afficher « Géré par votre organisation » : c’est cette protection.
+Fake Amazon, eBay, bank or "Microsoft support" callers ask you to install a program like TeamViewer or UltraViewer, then take over your PC and your accounts. This looks for those programs (installed, running, or downloaded) and tells you if a new one appears. It only looks: nothing is closed or removed. AnyDesk, which DRDirect uses to help you, is never reported.	Les faux appels d’« Amazon », d’« eBay », d’une banque ou du « soutien Microsoft » vous demandent d’installer un programme comme TeamViewer ou UltraViewer, puis prennent le contrôle de votre PC et de vos comptes. Ceci cherche ces programmes (installés, en marche ou téléchargés) et vous avertit si un nouveau apparaît. Il ne fait que regarder : rien n’est fermé ni supprimé. AnyDesk, que DRDirect utilise pour vous aider, n’est jamais signalé.
+TEST MODE: the scam blockers were not changed.	MODE TEST : les bloqueurs d’arnaques n’ont pas été changés.
+Scam Shield turned these back on: {0}.	Le bouclier anti-arnaque a réactivé : {0}.
+Already on, nothing changed: {0}.	Déjà activé, rien n’a été changé : {0}.
+Windows would not let these be turned on: {0}. Nothing else was affected.	Windows n’a pas permis d’activer : {0}. Rien d’autre n’a été touché.
+Your scam blockers are on. Fake Amazon, eBay, bank and "support" pages are blocked or warned about before you type a password or card number. Edge and Chrome may show "Managed by your organization": that is this protection.	Vos bloqueurs d’arnaques sont activés. Les fausses pages d’Amazon, d’eBay, de banques et de « soutien technique » sont bloquées ou signalées avant que vous tapiez un mot de passe ou un numéro de carte. Edge et Chrome peuvent afficher « Géré par votre organisation » : c’est cette protection.
+Windows SmartScreen (warns before a fake download runs)	Windows SmartScreen (avertit avant qu’un faux téléchargement s’ouvre)
+Windows phishing protection (warns when a password is typed into a fake site)	la protection Windows contre l’hameçonnage (avertit quand un mot de passe est tapé dans un faux site)
+Windows phishing protection	la protection Windows contre l’hameçonnage
+Defender blocking of unwanted programs	le blocage des programmes indésirables de Defender
+Microsoft Edge scam blocker and look-alike address protection	le bloqueur d’arnaques de Microsoft Edge et la protection contre les adresses trompeuses
+Microsoft Edge scam blocker	le bloqueur d’arnaques de Microsoft Edge
+Google Chrome Safe Browsing (warns before a fake or dangerous page opens)	la navigation sécurisée de Google Chrome (avertit avant qu’une fausse page ou une page dangereuse s’ouvre)
+Google Chrome Safe Browsing	la navigation sécurisée de Google Chrome
+Firefox fake-site blocker ({0} profile(s), on the next time Firefox starts)	le bloqueur de faux sites de Firefox ({0} profil(s), actif au prochain démarrage de Firefox)
+Firefox fake-site blocker	le bloqueur de faux sites de Firefox
+No remote-control program was found on this PC (apart from AnyDesk, which DRDirect uses to help you). Nobody can take over this PC with one of those programs.	Aucun programme de prise de contrôle à distance n’a été trouvé sur ce PC (sauf AnyDesk, que DRDirect utilise pour vous aider). Personne ne peut prendre le contrôle de ce PC avec un de ces programmes.
+Remote-control program on this PC: {0} ({1}).	Programme de prise de contrôle à distance sur ce PC : {0} ({1}).
+New remote-control program found: {0}. If you did not put it there yourself, or someone phoned or messaged you about Amazon, eBay, your bank or a computer problem, do not let anyone connect, and call DRDirect before you log in to any account.	Nouveau programme de prise de contrôle à distance trouvé : {0}. Si vous ne l’avez pas installé vous-même, ou si quelqu’un vous a appelé ou écrit au sujet d’Amazon, d’eBay, de votre banque ou d’un problème d’ordinateur, ne laissez personne se connecter et appelez DRDirect avant d’ouvrir une session dans un de vos comptes.
+You were already told about these programs, so there is no new warning. Nothing was closed or removed.	Vous avez déjà été averti de ces programmes, il n’y a donc pas de nouvel avertissement. Rien n’a été fermé ni supprimé.
+running as a Windows service	en marche comme service Windows
+downloaded file: {0}	fichier téléchargé : {0}
+Scam Shield warning	Avertissement du bouclier anti-arnaque
+Nothing was closed or removed. If you know this program and use it, that is fine: you will not be warned about it again.	Rien n’a été fermé ni supprimé. Si vous connaissez ce programme et l’utilisez, c’est correct : vous ne serez plus averti à son sujet.
+Looks for remote-control programs and tells you if a new one appears. Nothing is ever closed or removed. AnyDesk, which DRDirect uses to help you, is never reported.	Cherche les programmes de prise de contrôle à distance et vous avertit si un nouveau apparaît. Rien n’est jamais fermé ni supprimé. AnyDesk, que DRDirect utilise pour vous aider, n’est jamais signalé.
+You are protected from scams	Vous êtes protégé contre les arnaques
+New: Scam Shield. Your scans now also protect you from fake Amazon, eBay and bank websites, and from fake "support" callers.\n\nThe Cleaner now:\n• keeps the fake-website blockers in Windows, Edge, Chrome and Firefox switched on\n• tells you if a remote-control program (like TeamViewer or UltraViewer) appears on your PC\n\nThe best protection for your accounts is two-step verification: even with your password, nobody can get in without the code sent to your phone. Please turn it on for Amazon, eBay and your email:\n• Amazon: Your Account > Login & security > 2-Step Verification\n• eBay: Account settings > Sign in and security > 2-step verification\n\nSigns of a fake page or email:\n• the address is not amazon.ca, amazon.com, ebay.ca or ebay.com\n• it rushes you: "account locked", "verify within 24 hours"\n• it asks for your card number, SIN or password from a link\n• someone phones you and asks you to install a program\n\nNever click the link: type amazon.ca or ebay.ca yourself. If in doubt, call DRDirect.\n\nThis message is shown once.	Nouveau : le bouclier anti-arnaque. Vos analyses vous protègent maintenant aussi contre les faux sites d’Amazon, d’eBay et des banques, et contre les faux appels de « soutien technique ».\n\nLe nettoyeur maintenant :\n• garde activés les bloqueurs de faux sites de Windows, Edge, Chrome et Firefox\n• vous avertit si un programme de prise de contrôle à distance (comme TeamViewer ou UltraViewer) apparaît sur votre PC\n\nLa meilleure protection pour vos comptes est la vérification en deux étapes : même avec votre mot de passe, personne ne peut entrer sans le code envoyé à votre téléphone. Activez-la pour Amazon, eBay et votre courriel :\n• Amazon : Votre compte > Connexion et sécurité > Vérification en deux étapes\n• eBay : Paramètres du compte > Connexion et sécurité > Vérification en deux étapes\n\nSignes d’une fausse page ou d’un faux courriel :\n• l’adresse n’est pas amazon.ca, amazon.com, ebay.ca ou ebay.com\n• on vous presse : « compte bloqué », « vérifiez dans les 24 heures »\n• on vous demande votre numéro de carte, votre NAS ou votre mot de passe par un lien\n• quelqu’un vous appelle et vous demande d’installer un programme\n\nNe cliquez jamais sur le lien : tapez vous-même amazon.ca ou ebay.ca. En cas de doute, appelez DRDirect.\n\nCe message n’est affiché qu’une fois.
+installed on this PC	installé sur ce PC
+running right now	en marche en ce moment
 '@
 try { if (-not ('DRDirect.MsgBox' -as [type])) { Add-DRFastType -References 'PresentationFramework', 'PresentationCore', 'WindowsBase', 'System.Xaml' -Code $script:DRMsgBoxCode } } catch { }
 function Get-DRLanguageSaved {
@@ -4654,7 +4688,7 @@ $script:driverPanel = $null
 $script:DRAIStatus = @()
 # These only look, or only open a page for the customer to finish, so a run of
 # nothing but these never needs Windows to restart.
-$script:DRNoRestartTaskIds = @('health.chkdsk','health.drive-check','health.pc-checkup','health.ram-check','health.power-heat-check','health.ram-test','health.boost-memory','health.startup-apps','health.large-files','health.php-check','security.checkup','cleanup.hibernate-off','cleanup.hibernate-on','ai.check','ai.gmail','ai.office-copilot','ai.edge-button','ai.edge-bing','ai.copilot-key','ai.remove-models','ai.adobe','ai.adobe.on','ai.zoom','ai.zoom.on',
+$script:DRNoRestartTaskIds = @('security.scam-shield','security.remote-check','health.chkdsk','health.drive-check','health.pc-checkup','health.ram-check','health.power-heat-check','health.ram-test','health.boost-memory','health.startup-apps','health.large-files','health.php-check','security.checkup','cleanup.hibernate-off','cleanup.hibernate-on','ai.check','ai.gmail','ai.office-copilot','ai.edge-button','ai.edge-bing','ai.copilot-key','ai.remove-models','ai.adobe','ai.adobe.on','ai.zoom','ai.zoom.on',
     'ai.gmail.on','ai.office-copilot.on','ai.edge-button.on','ai.edge-bing.on','ai.copilot-key.on',
     'ai.copilot-app.on','ai.m365-app.on','ai.chatgpt-app.on','ai.claude-app.on',
     'ai.edge.uninstall','ai.chrome.uninstall','ai.brave.uninstall','ai.firefox.uninstall',
@@ -4994,7 +5028,11 @@ function Test-TaskInOrderedPreset {
         'health.browser-background-off',
         'health.delivery-sharing-off',
         'health.firefox-tab-saves',
-        'health.fast-startup-off-desktop'
+        'health.fast-startup-off-desktop',
+        # Scam Shield: keeps the fake-website blockers on (only turns on what was off) and looks for remote-control
+        # programs that fake Amazon / eBay / "support" callers install. AnyDesk is never reported.
+        'security.scam-shield',
+        'security.remote-check'
     )
     # The cloud caches are safe and only ever appear for a service that is
     # installed, so a full cleanup should take them too.
@@ -5641,6 +5679,7 @@ function New-TaskRow {
         'repair.component-cleanup' = @{ Badge = 'LONG CLEAN-UP'; Caution = 'This is a long clean-up. It can look stuck for a while, so please let it finish. Only tick it if you are ready to wait.' }
         'repair.sfc'              = @{ Badge = 'LONG SCAN'; Caution = 'This is a long scan. It can sit at the same percentage for a while, so please let it finish. Only tick it if you are ready to wait.' }
         'security.remove-exclusions' = @{ Badge = 'ONLY LOOKS'; Icon = '✔'; Caution = 'Shows which folders, programs and file types Defender skips, and marks any that look risky. Nothing is ever removed - exclusions you added on purpose, like a work or tools folder, always stay.' }
+        'security.remote-check'   = @{ Badge = 'ONLY LOOKS'; Icon = '✔'; Caution = 'It only looks. Nothing is ever closed or removed.' }
         'security.sweep'          = @{ Badge = 'ONLY LOOKS'; Icon = '✔'; Caution = 'Looks for signs of spyware and adware and shows a list. Nothing is ever changed or removed, because some of these can be normal on your PC.' }
         'health.chkdsk'           = @{ Badge = 'LONG TEST'; Caution = 'A deep drive test is a long test. Windows keeps running, but the PC may feel slower. Only tick it if you are ready to wait.' }
     }
@@ -5998,7 +6037,8 @@ function Get-VisibleTasksForCategory {
         # The SSD protection shows at the end of the list on every level (Safe, Medium, Advanced), so the person
         # sees each item, ticked, and can read what it does. SSDs are expensive.
         $scanIds += @('health.amd-ssd-writes-off', 'health.acrobat-chrome-off', 'health.browser-background-off',
-            'health.delivery-sharing-off', 'health.firefox-tab-saves', 'health.fast-startup-off-desktop')
+            'health.delivery-sharing-off', 'health.firefox-tab-saves', 'health.fast-startup-off-desktop',
+            'security.scam-shield', 'security.remote-check')
         $tasks = @($tasks) + @($catalog | Where-Object { $scanIds -contains $_.Id })
     }
 
@@ -7328,6 +7368,21 @@ function Start-RunPlan {
             } catch { }
         }
     }
+    # Scam Shield is explained once (per Windows user): what it does, two-step verification for Amazon, eBay and
+    # email, and the signs of a fake page.
+    if (@($selected | Where-Object { [string]$_.Id -in @('security.scam-shield','security.remote-check') }).Count) {
+        $noticeKey = 'HKCU:\Software\DRDirect\PC Cleaner'
+        $shown = $false
+        try { $shown = [bool](Get-ItemProperty -LiteralPath $noticeKey -Name 'ScamShieldNoticeShown' -ErrorAction Stop).ScamShieldNoticeShown } catch { }
+        if (-not $shown) {
+            $scamText = @('New: Scam Shield. Your scans now also protect you from fake Amazon, eBay and bank websites, and from fake "support" callers.', '', 'The Cleaner now:', '• keeps the fake-website blockers in Windows, Edge, Chrome and Firefox switched on', '• tells you if a remote-control program (like TeamViewer or UltraViewer) appears on your PC', '', 'The best protection for your accounts is two-step verification: even with your password, nobody can get in without the code sent to your phone. Please turn it on for Amazon, eBay and your email:', '• Amazon: Your Account > Login & security > 2-Step Verification', '• eBay: Account settings > Sign in and security > 2-step verification', '', 'Signs of a fake page or email:', '• the address is not amazon.ca, amazon.com, ebay.ca or ebay.com', '• it rushes you: "account locked", "verify within 24 hours"', '• it asks for your card number, SIN or password from a link', '• someone phones you and asks you to install a program', '', 'Never click the link: type amazon.ca or ebay.ca yourself. If in doubt, call DRDirect.', '', 'This message is shown once.') -join "`n"
+            [void][DRDirect.MsgBox]::Show($scamText, 'You are protected from scams', [Windows.MessageBoxButton]::OK, [Windows.MessageBoxImage]::Information)
+            try {
+                if (-not (Test-Path -LiteralPath $noticeKey)) { New-Item -Path $noticeKey -Force | Out-Null }
+                Set-ItemProperty -LiteralPath $noticeKey -Name 'ScamShieldNoticeShown' -Value 1 -Type DWord
+            } catch { }
+        }
+    }
     # Remember what this run really does: a one-click check puts the person's earlier ticks back while it
     # finishes, and those must not make the check ask for a restart.
     $script:DRRunTaskIds = @($selected | ForEach-Object { [string]$_.Id })
@@ -7764,6 +7819,17 @@ function Complete-RunPlan {
     $ui.CancelPlanButton.Content = 'Return to dashboard'
     $ui.CancelPlanButton.IsEnabled = $true
     $ui.CancelPlanButton.Tag = 'Done'
+
+    # Scam Shield: a NEW remote-control program (not AnyDesk) is shown in a pop-up, not only in the report, so the
+    # person sees it. Each program is warned about once per PC; the engine remembers which ones were shown.
+    try {
+        $remoteWarn = @($eventSnapshot | Where-Object { [string]$_.TaskId -eq 'security.remote-check' -and [string]$_.State -eq 'Warning' })
+        if ($remoteWarn.Count -and -not $cancelAfterTask) {
+            $tr = { param([string]$t) try { [DRDirect.Lang]::T($t) } catch { $t } }
+            $warnText = (& $tr ([string]$remoteWarn[0].Message)) + "`n`n" + (& $tr 'Nothing was closed or removed. If you know this program and use it, that is fine: you will not be warned about it again.')
+            [void][DRDirect.MsgBox]::Show($warnText, 'Scam Shield warning', [Windows.MessageBoxButton]::OK, [Windows.MessageBoxImage]::Warning)
+        }
+    } catch { }
 
     # RESTART PROMPT ALL LEVELS FIX v1.8
     # Every completed Safe, Medium, or Advanced plan asks about restart and

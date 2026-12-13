@@ -205,6 +205,8 @@ function Get-DRTaskCatalog {
         [pscustomobject]@{ Id='security.compat-task-off'; Category='Security'; Name='Turn off the Windows compatibility task'; Description='Switches off "SdbinstMergeDbTask", a Windows task that only helps very old programs run. Some PCs protect it; if so, the Cleaner tells you and leaves it alone. Nothing is deleted, and "Turn the compatibility task back on" undoes it.'; Risk='Confirm'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='security.compat-task-on'; Category='Security'; Name='Turn the compatibility task back on'; Description='Switches "SdbinstMergeDbTask" back on, exactly as Windows has it by default. Does nothing if it is already on.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='security.sweep'; Category='Security'; Name='Spyware and adware sweep'; Description='Looks for signs of spyware and adware that Defender may not call a virus: changed browser home pages and search engines, forced browser extensions, proxy and hosts-file changes, odd startup programs and scheduled tasks, and well-known junk programs. It only looks and shows a list. Nothing is changed or removed, because some of these can be normal on your PC.'; Risk='Safe'; Duration='1-3 min'; RequiresAdmin=$false; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
+        [pscustomobject]@{ Id='security.scam-shield'; Category='Security'; Name='Scam Shield: keep the fake-website blockers on'; Description='Fake Amazon, eBay, bank and "support" pages try to steal passwords and card numbers. This makes sure the blockers that come with Windows and your browsers are on: Windows SmartScreen and phishing protection, Defender blocking of unwanted programs, Edge SmartScreen and its look-alike address protection (amaz0n, ebay-help...), Chrome Safe Browsing and the Firefox fake-site blocker. Anything that is already on is left alone, and nothing is ever turned off. Your files, passwords, logins and bookmarks are not touched. Edge and Chrome may show "Managed by your organization": that is this protection.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
+        [pscustomobject]@{ Id='security.remote-check'; Category='Security'; Name='Scam Shield: look for remote-control programs'; Description='Fake Amazon, eBay, bank or "Microsoft support" callers ask you to install a program like TeamViewer or UltraViewer, then take over your PC and your accounts. This looks for those programs (installed, running, or downloaded) and tells you if a new one appears. It only looks: nothing is closed or removed. AnyDesk, which DRDirect uses to help you, is never reported.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
 
         [pscustomobject]@{ Id='health.chkdsk'; Category='Repair'; Name='CHKDSK disk check (deep drive test)'; Description='Checks the C: file system for corruption while Windows keeps running. Reports what it finds, repairs what is safe to repair, and never schedules a restart.'; Risk='Safe'; Duration='5-30 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$true ; CloudService=$null }
         [pscustomobject]@{ Id='health.drive-check'; Category='Health'; Name='Drive health check'; Description='Reads the health information your drives report about themselves, including estimated life left and read errors. Nothing is changed or deleted.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$true; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
@@ -4206,6 +4208,241 @@ function Set-DRAcrobatChromeBlock {
     }
 }
 
+function Set-DRScamShield {
+    # Scam Shield: makes sure the scam and fake-website blockers that come with Windows and the browsers are on, so a
+    # fake Amazon, eBay, bank or "support" page is stopped before the person types a password or card number into it.
+    # Something is only changed when it was found OFF (scam pop-ups and fake "support" programs often switch these off),
+    # except Edge, whose own blocker is simply kept on with Edge's policy. Nothing is ever turned off by this item.
+    # Files, passwords, logins, bookmarks and websites are not touched. There is no "back on" item: nothing is taken away.
+    param([string]$TaskId)
+
+    $fixed = New-Object System.Collections.Generic.List[string]
+    $alreadyOn = New-Object System.Collections.Generic.List[string]
+    $failed = New-Object System.Collections.Generic.List[string]
+
+    # 1. Windows SmartScreen for programs and files (warns before a fake download runs).
+    $sysPolicy = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\System'
+    $explorerKey = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer'
+    $smartOff = $false
+    if (Test-DRDwordPolicy $sysPolicy 'EnableSmartScreen' 0) { $smartOff = $true }
+    $explorerValue = $null
+    try { $explorerValue = [string](Get-ItemProperty -LiteralPath $explorerKey -Name 'SmartScreenEnabled' -ErrorAction Stop).SmartScreenEnabled } catch { }
+    if ($explorerValue -eq 'Off') { $smartOff = $true }
+    if ($smartOff) {
+        $ok = $true
+        if (Test-DRDwordPolicy $sysPolicy 'EnableSmartScreen' 0) {
+            $ok = Set-DRDwordPolicy $sysPolicy 'EnableSmartScreen' 1
+            try { New-ItemProperty -LiteralPath $sysPolicy -Name 'ShellSmartScreenLevel' -Value 'Warn' -PropertyType String -Force -ErrorAction Stop | Out-Null } catch { }
+        }
+        if ($explorerValue -eq 'Off') {
+            try { Set-ItemProperty -LiteralPath $explorerKey -Name 'SmartScreenEnabled' -Value 'Warn' -ErrorAction Stop } catch { $ok = $false }
+        }
+        if ($ok) { $fixed.Add('Windows SmartScreen (warns before a fake download runs)') } else { $failed.Add('Windows SmartScreen') }
+    } else { $alreadyOn.Add('Windows SmartScreen') }
+
+    # 2. Windows 11 phishing protection (warns when a password is typed into a fake site). Only fixed if it was switched off.
+    $wtds = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WTDS\Components'
+    if (Test-DRDwordPolicy $wtds 'ServiceEnabled' 0) {
+        if (Set-DRDwordPolicy $wtds 'ServiceEnabled' 1) { $fixed.Add('Windows phishing protection (warns when a password is typed into a fake site)') } else { $failed.Add('Windows phishing protection') }
+    }
+
+    # 3. Microsoft Defender: block unwanted programs (PUA), only when Defender is the antivirus in charge.
+    try {
+        $mpStatus = Get-MpComputerStatus -ErrorAction Stop
+        if ([string]$mpStatus.AMRunningMode -eq 'Normal') {
+            $pua = [int](Get-MpPreference -ErrorAction Stop).PUAProtection
+            if ($pua -eq 1) { $alreadyOn.Add('Defender blocking of unwanted programs') }
+            else {
+                Set-MpPreference -PUAProtection Enabled -ErrorAction Stop
+                if ([int](Get-MpPreference -ErrorAction Stop).PUAProtection -eq 1) { $fixed.Add('Defender blocking of unwanted programs') } else { $failed.Add('Defender blocking of unwanted programs') }
+            }
+        }
+    } catch { }
+
+    # 4. Microsoft Edge: SmartScreen, unwanted downloads, and Typo protection (stops look-alike addresses like amaz0n or ebay-help).
+    $edge = @(
+        (Join-Path ${env:ProgramFiles(x86)} 'Microsoft\Edge\Application\msedge.exe'),
+        (Join-Path $env:ProgramFiles 'Microsoft\Edge\Application\msedge.exe')
+    ) | Where-Object { $_ -and (Test-Path -LiteralPath $_ -PathType Leaf) }
+    if (@($edge).Count) {
+        $edgeKey = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge'
+        $edgeWas = (Test-DRDwordPolicy $edgeKey 'SmartScreenEnabled' 1) -and (Test-DRDwordPolicy $edgeKey 'SmartScreenPuaEnabled' 1) -and (Test-DRDwordPolicy $edgeKey 'TyposquattingCheckerEnabled' 1)
+        if ($edgeWas) { $alreadyOn.Add('Microsoft Edge scam blocker') }
+        elseif ((Set-DRDwordPolicy $edgeKey 'SmartScreenEnabled' 1) -and (Set-DRDwordPolicy $edgeKey 'SmartScreenPuaEnabled' 1) -and (Set-DRDwordPolicy $edgeKey 'TyposquattingCheckerEnabled' 1)) {
+            $fixed.Add('Microsoft Edge scam blocker and look-alike address protection')
+        } else { $failed.Add('Microsoft Edge scam blocker') }
+    }
+
+    # 5. Google Chrome Safe Browsing. Only changed when it was turned off (by a policy or in a Chrome profile);
+    #    a person who chose Enhanced protection keeps it.
+    $chrome = @(
+        (Join-Path $env:ProgramFiles 'Google\Chrome\Application\chrome.exe'),
+        (Join-Path ${env:ProgramFiles(x86)} 'Google\Chrome\Application\chrome.exe'),
+        (Join-Path $env:LOCALAPPDATA 'Google\Chrome\Application\chrome.exe')
+    ) | Where-Object { $_ -and (Test-Path -LiteralPath $_ -PathType Leaf) }
+    $chromeProfilesOff = 0
+    foreach ($user in @(Get-ChildItem -LiteralPath (Join-Path $env:SystemDrive 'Users') -Directory -ErrorAction SilentlyContinue)) {
+        $userData = Join-Path $user.FullName 'AppData\Local\Google\Chrome\User Data'
+        if (-not (Test-Path -LiteralPath $userData -PathType Container)) { continue }
+        foreach ($profileDir in @(Get-ChildItem -LiteralPath $userData -Directory -ErrorAction SilentlyContinue)) {
+            $prefs = Join-Path $profileDir.FullName 'Preferences'
+            if (-not (Test-Path -LiteralPath $prefs -PathType Leaf)) { continue }
+            try {
+                $text = [System.IO.File]::ReadAllText($prefs)
+                if ($text -match '"safebrowsing"\s*:\s*\{[^{}]*"enabled"\s*:\s*false') { $chromeProfilesOff++ }
+            } catch { }
+        }
+    }
+    if (@($chrome).Count -or $chromeProfilesOff) {
+        $chromeKey = 'HKLM:\SOFTWARE\Policies\Google\Chrome'
+        if ((Test-DRDwordPolicy $chromeKey 'SafeBrowsingProtectionLevel' 0) -or $chromeProfilesOff) {
+            if (Set-DRDwordPolicy $chromeKey 'SafeBrowsingProtectionLevel' 1) { $fixed.Add('Google Chrome Safe Browsing (warns before a fake or dangerous page opens)') } else { $failed.Add('Google Chrome Safe Browsing') }
+        } else { $alreadyOn.Add('Google Chrome Safe Browsing') }
+    }
+
+    # 6. Firefox: its fake-site and dangerous-download blockers, only where a profile had them turned off.
+    $ffFixed = 0; $ffFailed = 0; $ffUsed = $false
+    $ffLines = @('user_pref("browser.safebrowsing.phishing.enabled", true);', 'user_pref("browser.safebrowsing.malware.enabled", true);')
+    $utf8 = New-Object System.Text.UTF8Encoding($false)
+    foreach ($user in @(Get-ChildItem -LiteralPath (Join-Path $env:SystemDrive 'Users') -Directory -ErrorAction SilentlyContinue)) {
+        $root = Join-Path $user.FullName 'AppData\Roaming\Mozilla\Firefox\Profiles'
+        if (-not (Test-Path -LiteralPath $root -PathType Container)) { continue }
+        foreach ($p in @(Get-ChildItem -LiteralPath $root -Directory -ErrorAction SilentlyContinue)) {
+            $prefsJs = Join-Path $p.FullName 'prefs.js'
+            if (-not (Test-Path -LiteralPath $prefsJs -PathType Leaf)) { continue }
+            $ffUsed = $true
+            try {
+                $prefsText = [System.IO.File]::ReadAllText($prefsJs)
+                if ($prefsText -notmatch 'browser\.safebrowsing\.(phishing|malware)\.enabled",\s*false') { continue }
+                $file = Join-Path $p.FullName 'user.js'
+                $lines = @()
+                if (Test-Path -LiteralPath $file -PathType Leaf) { $lines = @([System.IO.File]::ReadAllLines($file)) }
+                $kept = @($lines | Where-Object { $_ -notmatch 'browser\.safebrowsing\.(phishing|malware)\.enabled' })
+                [System.IO.File]::WriteAllLines($file, [string[]]($kept + $ffLines), $utf8)
+                $ffFixed++
+            } catch { $ffFailed++ }
+        }
+    }
+    if ($ffFixed) { $fixed.Add(('Firefox fake-site blocker ({0} profile(s), on the next time Firefox starts)' -f $ffFixed)) }
+    elseif ($ffUsed -and -not $ffFailed) { $alreadyOn.Add('Firefox fake-site blocker') }
+    if ($ffFailed) { $failed.Add('Firefox fake-site blocker') }
+
+    if ($fixed.Count) {
+        New-DREvent -TaskId $TaskId -State Information -Message ('Scam Shield turned these back on: {0}.' -f ($fixed -join '; '))
+    }
+    if ($alreadyOn.Count) {
+        New-DREvent -TaskId $TaskId -State Information -Message ('Already on, nothing changed: {0}.' -f ($alreadyOn -join '; '))
+    }
+    if ($failed.Count) {
+        New-DREvent -TaskId $TaskId -State Warning -Message ('Windows would not let these be turned on: {0}. Nothing else was affected.' -f ($failed -join '; '))
+    }
+    if (-not $failed.Count) {
+        New-DREvent -TaskId $TaskId -State Information -Message 'Your scam blockers are on. Fake Amazon, eBay, bank and "support" pages are blocked or warned about before you type a password or card number. Edge and Chrome may show "Managed by your organization": that is this protection.'
+    }
+}
+
+function Invoke-DRRemoteControlCheck {
+    # Fake "Amazon", "eBay", bank or "Microsoft support" callers get the person to install a remote-control program,
+    # then take over the PC and the person's accounts. This only LOOKS for those programs (installed, running, or
+    # downloaded to Downloads, Desktop or Temp) and reports them. Nothing is ever closed, removed or blocked.
+    # AnyDesk is never reported: it is what DRDirect uses to help.
+    # A program is warned about once per PC; after that it is only listed, so the person is not asked again and again.
+    param([string]$TaskId)
+
+    $tools = [ordered]@{
+        'TeamViewer'            = 'teamviewer|tv_w32|tv_x64'
+        'UltraViewer'           = 'ultraviewer'
+        'RustDesk'              = 'rustdesk'
+        'ScreenConnect'         = 'screenconnect|connectwise ?control'
+        'Splashtop'             = 'splashtop'
+        'LogMeIn / GoTo'        = 'logmein|gotoassist|goto ?resolve'
+        'Supremo'               = 'supremo'
+        'AeroAdmin'             = 'aeroadmin'
+        'Ammyy Admin'           = 'ammyy|aa_v3'
+        'RemotePC'              = 'remotepc'
+        'Zoho Assist'           = 'zoho ?assist|zaservice'
+        'AnyViewer'             = 'anyviewer'
+        'NetSupport'            = 'netsupport'
+        'HopToDesk'             = 'hoptodesk'
+        'DWService'             = 'dwagent|dwservice'
+        'Chrome Remote Desktop' = 'chrome remote desktop|remoting_host'
+    }
+    $foundWhere = [ordered]@{}
+    $addFound = {
+        param([string]$Text, [string]$Where)
+        if ([string]::IsNullOrWhiteSpace($Text)) { return }
+        if ($Text -match '(?i)anydesk') { return }
+        foreach ($name in $tools.Keys) {
+            if ($Text -match ('(?i)' + $tools[$name])) {
+                if (-not $foundWhere.Contains($name)) { $foundWhere[$name] = New-Object System.Collections.Generic.List[string] }
+                if (-not $foundWhere[$name].Contains($Where)) { $foundWhere[$name].Add($Where) }
+            }
+        }
+    }
+
+    # Installed programs, for the PC and for every Windows user.
+    $uninstallRoots = @('HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall')
+    try {
+        foreach ($sid in @(Get-ChildItem -LiteralPath 'Registry::HKEY_USERS' -ErrorAction Stop | Where-Object { $_.PSChildName -match '^S-1-5-21-[\d-]+$' })) {
+            $uninstallRoots += ('Registry::HKEY_USERS\{0}\Software\Microsoft\Windows\CurrentVersion\Uninstall' -f $sid.PSChildName)
+        }
+    } catch { }
+    foreach ($root in $uninstallRoots) {
+        foreach ($k in @(Get-ChildItem -LiteralPath $root -ErrorAction SilentlyContinue)) {
+            try {
+                $dn = [string]$k.GetValue('DisplayName')
+                if ($dn) { & $addFound $dn 'installed on this PC' }
+            } catch { }
+        }
+    }
+    # Services (some of these install as a hidden service).
+    try {
+        foreach ($svc in @(Get-CimInstance -ClassName Win32_Service -ErrorAction Stop)) {
+            & $addFound ('{0} {1} {2}' -f $svc.Name, $svc.DisplayName, $svc.PathName) 'running as a Windows service'
+        }
+    } catch { }
+    # Running now.
+    foreach ($proc in @(Get-Process -ErrorAction SilentlyContinue)) {
+        $path = $null
+        try { $path = $proc.Path } catch { }
+        & $addFound ('{0} {1}' -f $proc.ProcessName, $path) 'running right now'
+    }
+    # Downloaded but maybe not installed: the "quick support" files scammers ask people to download.
+    foreach ($user in @(Get-ChildItem -LiteralPath (Join-Path $env:SystemDrive 'Users') -Directory -ErrorAction SilentlyContinue)) {
+        foreach ($sub in @('Downloads', 'Desktop', 'AppData\Local\Temp')) {
+            $dir = Join-Path $user.FullName $sub
+            if (-not (Test-Path -LiteralPath $dir -PathType Container)) { continue }
+            foreach ($f in @(Get-ChildItem -LiteralPath $dir -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in @('.exe', '.msi') })) {
+                & $addFound $f.Name ('downloaded file: {0}' -f $f.FullName)
+            }
+        }
+    }
+
+    if (-not $foundWhere.Count) {
+        New-DREvent -TaskId $TaskId -State Information -Message 'No remote-control program was found on this PC (apart from AnyDesk, which DRDirect uses to help you). Nobody can take over this PC with one of those programs.'
+        return
+    }
+
+    # Which ones were already shown to the person before (stored per PC).
+    $storeKey = 'HKLM:\SOFTWARE\DRDirect\PC Cleaner'
+    $known = @()
+    try { $known = @((Get-ItemProperty -LiteralPath $storeKey -Name 'ScamShieldKnownRemote' -ErrorAction Stop).ScamShieldKnownRemote) } catch { }
+    $new = @($foundWhere.Keys | Where-Object { $known -notcontains $_ })
+
+    foreach ($name in $foundWhere.Keys) {
+        New-DREvent -TaskId $TaskId -State Information -Message ('Remote-control program on this PC: {0} ({1}).' -f $name, ($foundWhere[$name] -join ', '))
+    }
+    if ($new.Count) {
+        New-DREvent -TaskId $TaskId -State Warning -Message ('New remote-control program found: {0}. If you did not put it there yourself, or someone phoned or messaged you about Amazon, eBay, your bank or a computer problem, do not let anyone connect, and call DRDirect before you log in to any account.' -f ($new -join ', '))
+        try {
+            if (-not (Test-Path -LiteralPath $storeKey)) { New-Item -Path $storeKey -Force -ErrorAction Stop | Out-Null }
+            New-ItemProperty -LiteralPath $storeKey -Name 'ScamShieldKnownRemote' -Value ([string[]](@($known) + $new | Select-Object -Unique)) -PropertyType MultiString -Force -ErrorAction Stop | Out-Null
+        } catch { }
+    } else {
+        New-DREvent -TaskId $TaskId -State Information -Message 'You were already told about these programs, so there is no new warning. Nothing was closed or removed.'
+    }
+}
+
 function Set-DRIntelShaderService {
     # Some Intel graphics drivers: IGSDSservice* writes C:\ProgramData\Intel\IGSDS\igsds_log_*.txt
     # with no size limit. Off = Disabled + stopped, and only that log is deleted. On = Automatic + started.
@@ -6603,6 +6840,13 @@ function Invoke-DRTask {
             'health.intel-ssd-writes-on' {
                 if ($TestRoot) { New-DREvent -TaskId $TaskId -State Information -Message 'TEST MODE: the Intel shader service was not changed.' }
                 else { Set-DRIntelShaderService -TaskId $TaskId -Enable $true }
+            }
+            'security.scam-shield' {
+                if ($TestRoot) { New-DREvent -TaskId $TaskId -State Information -Message 'TEST MODE: the scam blockers were not changed.' }
+                else { Set-DRScamShield -TaskId $TaskId }
+            }
+            'security.remote-check' {
+                Invoke-DRRemoteControlCheck -TaskId $TaskId
             }
             'security.sweep' {
                 if ($TestRoot) { New-DREvent -TaskId $TaskId -State Information -Message 'TEST MODE: the spyware and adware sweep was not run.' }
