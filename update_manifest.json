@@ -1,7 +1,7 @@
 {
-  "version": "1.4.561",
-  "notes": "New Scam Shield in Safe, Medium and Advanced: keeps the fake-website blockers on (Windows, Edge, Chrome, Firefox) and warns about remote-control programs that fake Amazon / eBay / support callers install. AnyDesk is never reported. French and English.",
-  "published": "2026-12-12T23:36:58.0968934-05:00",
+  "version": "1.4.562",
+  "notes": "Update my apps: apps installed for your Windows user only (like Claude Code) are now updated in a second window instead of showing as problems.",
+  "published": "2026-12-12T23:43:11.4756327-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "88DC7AFD4D68E88640830AA8AFE38E533D2A4809109FB1892AAA64BDCB317875",
-      "size": 1801678
+      "sha256": "59ACA0684DD5C6045121BF14AE9C444D113CC3444626C542E8CCFA4652413850",
+      "size": 1804922
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",

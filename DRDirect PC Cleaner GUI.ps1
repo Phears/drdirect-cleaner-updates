@@ -10012,6 +10012,7 @@ $pkgs | ForEach-Object { Write-Host (RGB 255 0 200 "   ✨ $($_.Name) ") -NoNewl
 Write-Host ''
 
 $wingetExe = (Get-Command winget).Source
+$userOnly = @()
 # ---- 2. upgrade each one with live winget progress --------------------------
 $start = Get-Date; $i = 0
 foreach ($p in $pkgs) {
@@ -10034,6 +10035,12 @@ foreach ($p in $pkgs) {
         # Installed with a different installer type than winget updates with (e.g. an old Store copy).
         # Nothing is broken and the app is untouched, so it is not reported as a problem.
         Write-Host (RGB 150 150 255 "⏭️  $($p.Name) - installed by its own installer, so it updates itself. Nothing to uninstall, kept current one")
+    }
+    elseif ($proc.ExitCode -eq -1978335107) {
+        # Installed for this Windows user only (Claude Code, zoxide...). Windows does not let an administrator
+        # window update those, so they are updated afterwards in a second window that runs without administrator.
+        Write-Host (RGB 150 150 255 "⏭️  $($p.Name) - installed for your Windows user only, so it is updated in a second window")
+        $userOnly += $p
     }
     elseif ($proc.ExitCode -eq -1978335189) {
         # The newer version does not fit this PC (architecture or requirements). The
@@ -10089,6 +10096,42 @@ else { Write-Host (RGB 255 60 90 "   💥 $($fail.Count) problems") }
 foreach ($f in $fail) { Write-Host (RGB 255 60 90 "   - $f") }
 Write-Host (RGB 0 255 80 ('=' * 90))
 Write-Host ''
+if ($userOnly.Count) {
+    # The second window is started through Windows Explorer, so it runs as the signed-in person without administrator.
+    try {
+        $dir = Join-Path $env:ProgramData 'DRDirect'
+        [void](New-Item -ItemType Directory -Path $dir -Force)
+        $ids = ($userOnly | ForEach-Object { "'" + ($_.Id -replace "'", "''") + "'" }) -join ','
+        $second = @"
+`$ESC = [char]27
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+function RGB(`$r, `$g, `$b, `$text) { "`$ESC[38;2;`${r};`${g};`${b}m`$text`$ESC[0m" }
+Write-Host (RGB 0 255 200 '🔎 Updating the apps installed for your Windows user only...')
+Write-Host ''
+`$ok = 0; `$bad = 0
+foreach (`$id in @($ids)) {
+    Write-Host (RGB 255 230 0 "⚡ `$id")
+    & winget upgrade --id `$id --exact --silent --accept-source-agreements --accept-package-agreements
+    if (`$LASTEXITCODE -eq 0) { Write-Host (RGB 80 255 120 "✅ `$id upgraded"); `$ok++ }
+    else { Write-Host (RGB 255 60 90 "💥 `$id failed (exit code `$LASTEXITCODE)"); `$bad++ }
+    Write-Host ''
+}
+Write-Host (RGB 255 230 0 "✅ `$ok upgraded") -NoNewline
+if (`$bad) { Write-Host (RGB 255 60 90 "   💥 `$bad problems") } else { Write-Host (RGB 80 255 120 '   ✅ no problems') }
+Write-Host ''
+Read-Host 'Press Enter to close' | Out-Null
+"@
+        $ps1 = Join-Path $dir 'DRDirect-Winget-User.ps1'
+        $cmd = Join-Path $dir 'DRDirect-Winget-User.cmd'
+        [IO.File]::WriteAllText($ps1, $second, (New-Object Text.UTF8Encoding $true))
+        [IO.File]::WriteAllText($cmd, ('@echo off' + "`r`n" + 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "' + $ps1 + '"' + "`r`n"), (New-Object Text.UTF8Encoding $false))
+        Start-Process -FilePath (Join-Path $env:WINDIR 'explorer.exe') -ArgumentList ('"' + $cmd + '"')
+        Write-Host (RGB 0 255 200 "🪟 $($userOnly.Count) app(s) installed for your Windows user only are being updated in a second window.")
+    } catch {
+        Write-Host (RGB 255 60 90 "💥 The second window could not be started: $($_.Exception.Message)")
+    }
+    Write-Host ''
+}
 Read-Host 'Press Enter to close' | Out-Null
 
 '@
@@ -10126,6 +10169,10 @@ Read-Host 'Press Enter to close' | Out-Null
         @('"🎉 Done in ${secs}s"', '"🎉 Terminé en ${secs} s"'),
         @(' upgraded") -NoNewline', ' mis à jour") -NoNewline'),
         @('"   ✅ no problems"', '"   ✅ aucun problème"'),
+        @(' - installed for your Windows user only, so it is updated in a second window"', ' - installé pour votre utilisateur Windows seulement, il est donc mis à jour dans une deuxième fenêtre"'),
+        @(' app(s) installed for your Windows user only are being updated in a second window."', ' application(s) installée(s) pour votre utilisateur Windows seulement sont mises à jour dans une deuxième fenêtre."'),
+        @('💥 The second window could not be started: ', '💥 La deuxième fenêtre ne peut pas être ouverte : '),
+        @('''🔎 Updating the apps installed for your Windows user only...''', '''🔎 Mise à jour des applications installées pour votre utilisateur Windows seulement...'''),
         @(' problems")', ' problèmes")')
         )) { $flashy = $flashy.Replace($kv[0], $kv[1]) }
     }
