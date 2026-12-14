@@ -1090,7 +1090,7 @@ Close and reopen the program to start using it. No PC restart is needed.	Fermez 
 Close first:	Fermez d’abord :
 Close them now? (Yes = close them, No = remove anyway, Cancel = stop)	Les fermer maintenant ? (Oui = les fermer, Non = retirer quand même, Annuler = arrêter)
 Close this icon	Fermer cette icône
-Close your browsers first. Saved passwords and bookmarks are kept. This cannot be undone. DRDirect is not responsible for any sign-in or password you cannot get back.	Fermez d’abord vos navigateurs. Les mots de passe enregistrés et les favoris sont conservés. Ceci ne peut pas être annulé. DRDirect n’est pas responsable des connexions ou mots de passe que vous ne pourriez pas récupérer.
+Close your browsers first. Saved passwords, email addresses, autofill and bookmarks are kept. This cannot be undone. DRDirect is not responsible for any sign-in or password you cannot get back.	Fermez d’abord vos navigateurs. Les mots de passe enregistrés, les adresses courriel, le remplissage automatique et les favoris sont conservés. Ceci ne peut pas être annulé. DRDirect n’est pas responsable des connexions ou mots de passe que vous ne pourriez pas récupérer.
 Close {0} first, then you can close the Cleaner.	Fermez d’abord {0}, puis vous pourrez fermer le Cleaner.
 Code	Code
 Color legend	Légende des couleurs
@@ -1309,7 +1309,7 @@ Enter the owner password:	Entrez le mot de passe du propriétaire :
 Entry	Entrée
 Erased website trace {0} of {1}.	Trace de site {0} sur {1} effacée.
 Erased {0} website trace item(s){1}. Saved passwords and bookmarks were kept.	{0} trace(s) de sites effacée(s){1}. Les mots de passe enregistrés et les favoris ont été gardés.
-Erases history, cookies and site data in every browser; passwords and bookmarks stay; signs you out	Efface l’historique, les témoins (cookies) et les données des sites dans tous les navigateurs ; les mots de passe et favoris restent ; vous déconnecte
+Erases history, tracking cookies and site data in every browser; email and account sign-ins, passwords and bookmarks stay	Efface l’historique, les témoins (cookies) de pistage et les données des sites dans tous les navigateurs ; les connexions courriel et comptes, mots de passe et favoris restent
 Erasing the USB flash drive...	Effacement de la clé USB...
 Error	Erreur
 Even deeper 3D: bigger shadows and thicker raised edges. Turns the 3D look on too.	Encore plus de 3D : ombres plus grandes et bords en relief plus épais. Active aussi l’effet 3D.
@@ -2406,7 +2406,7 @@ The fast engine could not be prepared for the Rescue system. Nothing was changed
 The file name must end in .drimg	Le nom du fichier doit finir par .drimg
 The firewall is off	Le pare-feu est désactivé
 The free try covers the Safe scan. Contact DRDirect for a code to unlock the rest.	L’essai gratuit couvre l’analyse Sûre. Contactez DRDirect pour un code qui débloque le reste.
-The full sweep. Cookies are never ticked, so nobody gets signed out.	Le grand ménage. Les témoins (cookies) ne sont jamais cochés, donc personne n’est déconnecté.
+The full sweep, cookies included. Your email, Google, Microsoft, Apple and Yahoo sign-ins are kept.	Le grand ménage, témoins (cookies) compris. Vos connexions courriel, Google, Microsoft, Apple et Yahoo sont gardées.
 The hibernation file; Hibernate and Fast Startup stop until turned back on	Le fichier de veille prolongée ; la veille prolongée et le démarrage rapide s’arrêtent jusqu’à leur réactivation
 The image cannot be saved on the drive you are copying. Choose a different drive.	La sauvegarde ne peut pas être enregistrée sur le disque que vous copiez. Choisissez un autre disque.
 The image file is cut short.	Le fichier de sauvegarde est incomplet.
@@ -2815,7 +2815,7 @@ Word is opening. Click File > Options > Copilot, untick Enable Copilot and click
 Writing the image file	Écriture du fichier de sauvegarde
 X days left	X jours restants
 YOU MAKE THE LAST CLICK	VOUS FAITES LE DERNIER CLIC
-YOU WILL BE SIGNED OUT of every website. Before you tick it, make sure you have ALL the details to get back in: your email accounts, your Google account, your Microsoft and Apple accounts, and every other password you use.	VOUS SEREZ DÉCONNECTÉ de tous les sites Web. Avant de cocher, assurez-vous d’avoir TOUS les renseignements pour vous reconnecter : vos comptes courriel, votre compte Google, vos comptes Microsoft et Apple, et tous vos autres mots de passe.
+YOUR EMAIL AND ACCOUNTS STAY SIGNED IN: Google (Gmail), Microsoft (Outlook, Hotmail), Apple (iCloud) and Yahoo. So the passwords saved in your browser stay there and fill in for you. You will be signed out of other websites (shopping, banks, social media): sign in again there with your saved password.	VOS COURRIELS ET VOS COMPTES RESTENT CONNECTÉS : Google (Gmail), Microsoft (Outlook, Hotmail), Apple (iCloud) et Yahoo. Les mots de passe enregistrés dans votre navigateur restent donc là et se remplissent pour vous. Vous serez déconnecté des autres sites (magasins, banques, réseaux sociaux) : reconnectez-vous avec votre mot de passe enregistré.
 Yes	Oui
 Yes below to open Clean my PC and clear junk files, then use Find large files, or move photos and videos to another drive. Try to keep at least 20% of the drive free.	Oui ci-dessous pour ouvrir Nettoyer mon PC et vider les fichiers inutiles, puis utilisez Trouver les gros fichiers, ou déplacez photos et vidéos sur un autre disque. Essayez de garder au moins 20 % du disque libre.
 Yes, go ahead with	Oui, allez-y avec
@@ -3197,7 +3197,7 @@ Fun Extras	Extras amusants
 Click to see the fun extras	Cliquez pour voir les extras amusants
 # Unwanted browser extensions (Dec 2026)
 Block unwanted browser extensions	Bloquer les extensions de navigateur indésirables
-Some browser extensions (free weather, emoji keyboards, colour pickers, "unblock" VPNs, volume boosters...) were found by security researchers to spy on everything you do online and send you to fake pages. This blocks the known bad ones in Chrome, Edge and Brave, and turns them off if they are already there, so they cannot come back. Your other extensions keep working, and you can still add new ones. Your passwords, logins and bookmarks are not touched. The browser may show "Managed by your organization": that is this protection.	Des chercheurs en sécurité ont découvert que certaines extensions de navigateur (météo gratuite, claviers d’émojis, pipettes de couleur, VPN « débloquer », amplificateurs de son...) espionnent tout ce que vous faites en ligne et vous envoient vers de faux sites. Ceci bloque les mauvaises extensions connues dans Chrome, Edge et Brave, et les désactive si elles sont déjà là, pour qu’elles ne puissent pas revenir. Vos autres extensions continuent de fonctionner, et vous pouvez toujours en ajouter de nouvelles. Vos mots de passe, connexions et favoris ne sont pas touchés. Le navigateur peut afficher « Géré par votre organisation » : c’est cette protection.
+Some browser extensions (free weather, emoji keyboards, colour pickers, "unblock" VPNs, volume boosters...) were found by security researchers to spy on everything you do online and send you to fake pages. This blocks the known bad ones in Chrome, Edge and Brave, and turns them off if they are already there, so they cannot come back. It also blocks tracking cookies from other companies in Chrome and Edge, so they cannot follow you from site to site. Your other extensions keep working, and you can still add new ones. Your passwords, logins and bookmarks are not touched. The browser may show "Managed by your organization": that is this protection.	Des chercheurs en sécurité ont découvert que certaines extensions de navigateur (météo gratuite, claviers d’émojis, pipettes de couleur, VPN « débloquer », amplificateurs de son...) espionnent tout ce que vous faites en ligne et vous envoient vers de faux sites. Ceci bloque les mauvaises extensions connues dans Chrome, Edge et Brave, et les désactive si elles sont déjà là, pour qu’elles ne puissent pas revenir. Il bloque aussi les témoins (cookies) de pistage des autres entreprises dans Chrome et Edge, pour qu’elles ne puissent pas vous suivre de site en site. Vos autres extensions continuent de fonctionner, et vous pouvez toujours en ajouter de nouvelles. Vos mots de passe, connexions et favoris ne sont pas touchés. Le navigateur peut afficher « Géré par votre organisation » : c’est cette protection.
 TEST MODE: the browser extensions were not changed.	MODE TEST : les extensions de navigateur n’ont pas été changées.
 Chrome, Edge and Brave are not on this PC, so there is nothing to change.	Chrome, Edge et Brave ne sont pas sur ce PC : il n’y a rien à changer.
 Unwanted extension found and turned off: {0}. The browser removes it within a few minutes, or straight away when it is restarted.	Extension indésirable trouvée et désactivée : {0}. Le navigateur l’enlève dans quelques minutes, ou tout de suite quand il est redémarré.
@@ -3205,6 +3205,14 @@ No unwanted extension was found. Your other extensions were not touched.	Aucune 
 Known unwanted extensions are now blocked in {0}, so they cannot be installed. Your other extensions keep working, and you can still add new ones.	Les extensions indésirables connues sont maintenant bloquées dans {0} : elles ne peuvent plus être installées. Vos autres extensions continuent de fonctionner, et vous pouvez toujours en ajouter de nouvelles.
 Known unwanted extensions were already blocked in {0}. Nothing was changed.	Les extensions indésirables connues étaient déjà bloquées dans {0}. Rien n’a été changé.
 Windows would not let the unwanted extensions be blocked in {0}. Nothing else was affected.	Windows n’a pas permis de bloquer les extensions indésirables dans {0}. Rien d’autre n’a été touché.
+# Windows Update repair only when needed (Dec 2026)
+Repairs Windows Update only when it needs it (no update for over 30 days, or switched off): resets its services, caches, Winsock and the WinHTTP proxy. When Windows Update is working, nothing is changed.	Répare Windows Update seulement quand c’est nécessaire (aucune mise à jour depuis plus de 30 jours, ou désactivé) : réinitialise ses services, ses caches, Winsock et le proxy WinHTTP. Quand Windows Update fonctionne, rien n’est changé.
+Windows Update is installing or waiting for a restart, so it was not reset now. Nothing was changed.	Windows Update installe ou attend un redémarrage : il n’a pas été réinitialisé maintenant. Rien n’a été changé.
+Windows Update is working (last update installed {0}), so nothing needed repairing. Nothing was changed.	Windows Update fonctionne (dernière mise à jour installée le {0}) : rien n’avait besoin d’être réparé. Rien n’a été changé.
+# Cookies keep sign-ins (Dec 2026)
+Erases every trace of the websites you have visited, in every browser: history, tracking cookies, site data, saved searches, open-tab records and caches. Then it wipes the free space so nothing can be brought back. Your email and account sign-ins (Google, Microsoft, Apple, Yahoo), saved passwords, email addresses, autofill and bookmarks stay. You will be signed out of other websites; your saved passwords sign you back in.	Efface toute trace des sites Web visités, dans tous les navigateurs : historique, témoins (cookies) de pistage, données des sites, recherches, onglets ouverts et caches. Puis il nettoie l’espace libre pour que rien ne puisse être récupéré. Vos connexions courriel et comptes (Google, Microsoft, Apple, Yahoo), mots de passe enregistrés, adresses courriel, remplissage automatique et favoris restent. Vous serez déconnecté des autres sites ; vos mots de passe enregistrés vous reconnectent.
+Tracking cookies were erased. Your email and account sign-ins (Google, Microsoft, Apple, Yahoo) were kept, so your saved passwords stay in your browser.	Les témoins (cookies) de pistage ont été effacés. Vos connexions courriel et comptes (Google, Microsoft, Apple, Yahoo) ont été gardées : vos mots de passe enregistrés restent dans votre navigateur.
+Tracking cookies from other companies are blocked in {0}. You stay signed in to your websites.	Les témoins (cookies) de pistage des autres entreprises sont bloqués dans {0}. Vous restez connecté à vos sites.
 # Info-stealer shield (Dec 2026)
 Info-stealer shield: turn on the stronger Defender protection	Bouclier anti-vol de données : activer la protection renforcée de Defender
 Hidden "info-stealer" programs (often in cracked games, fake "free premium" programs, fake updates and email attachments) copy your saved logins so someone else can get into your accounts. This turns on the stronger protection already built into Microsoft Defender: new unknown programs are checked with Microsoft before they run, known hacker servers are blocked, and the tricks these programs use are stopped. Only what is off is turned on, nothing is ever turned off, and the programs you use keep working. The DRDirect programs, AnyDesk and New World Scheduler are not affected. When another antivirus is in charge, nothing is changed. If Windows ever says "blocked by your organization" or "your IT administrator", that is this protection.	Des programmes cachés « voleurs de données » (souvent dans des jeux piratés, de faux programmes « premium gratuits », de fausses mises à jour et des pièces jointes) copient vos connexions enregistrées pour que quelqu’un d’autre entre dans vos comptes. Ceci active la protection renforcée déjà intégrée à Microsoft Defender : les nouveaux programmes inconnus sont vérifiés auprès de Microsoft avant de s’ouvrir, les serveurs de pirates connus sont bloqués, et les ruses de ces programmes sont arrêtées. Seul ce qui est désactivé est activé, rien n’est jamais désactivé, et les programmes que vous utilisez continuent de fonctionner. Les programmes DRDirect, AnyDesk et New World Scheduler ne sont pas touchés. Quand un autre antivirus est en charge, rien n’est changé. Si Windows dit un jour « bloqué par votre organisation » ou « votre administrateur informatique », c’est cette protection.
@@ -5102,7 +5110,10 @@ function Test-TaskInOrderedPreset {
         'cleanup.old-restore-points',
         'cleanup.event-logs',
         'health.drive-check',
-        'health.ram-check'
+        'health.ram-check',
+        # Ticked on Advanced since Dec 2026: it now keeps the email and account sign-ins (Google, Microsoft, Apple,
+        # Yahoo), so passwords saved in the browser stay visible. Every other cookie is still erased.
+        'cleanup.cookies'
     )
 
     if ($Preset -eq 'Safe') {
@@ -5139,6 +5150,9 @@ function Test-CleanupPresetMatch {
     param([ValidateSet('Safe','Medium','Advanced')][string]$Preset)
 
     foreach ($task in @($catalog)) {
+        # On Advanced the cookie item (6) may be ticked or not: either way it is still an Advanced scan, and it is
+        # named "Advanced scan" in the history in red, not "Custom".
+        if ($Preset -eq 'Advanced' -and [string]$task.Risk -eq 'SignOut') { continue }
         $expected = Test-TaskInOrderedPreset -Task $task -Preset $Preset
 
         if ([bool]$selection[$task.Id] -ne [bool]$expected) {
@@ -5948,8 +5962,8 @@ function New-TaskRow {
         $caution = @(
             'A MUCH DEEPER, BETTER CLEANING. It reduces how much companies and websites can track and check up on what you do on this PC.',
             'It erases every trace of the websites you have visited, in every browser, and wipes the free space so nothing can be recovered.',
-            'YOU WILL BE SIGNED OUT of every website. Before you tick it, make sure you have ALL the details to get back in: your email accounts, your Google account, your Microsoft and Apple accounts, and every other password you use.',
-            'Close your browsers first. Saved passwords and bookmarks are kept. This cannot be undone. DRDirect is not responsible for any sign-in or password you cannot get back.'
+            'YOUR EMAIL AND ACCOUNTS STAY SIGNED IN: Google (Gmail), Microsoft (Outlook, Hotmail), Apple (iCloud) and Yahoo. So the passwords saved in your browser stay there and fill in for you. You will be signed out of other websites (shopping, banks, social media): sign in again there with your saved password.',
+            'Close your browsers first. Saved passwords, email addresses, autofill and bookmarks are kept. This cannot be undone. DRDirect is not responsible for any sign-in or password you cannot get back.'
         ) -join "`r`n`r`n"
         $cautionText = New-Object Windows.Controls.TextBlock -Property @{
             Text = $caution
@@ -6434,7 +6448,7 @@ function Update-DRLevelEstimates {
     $result = @{}
     foreach ($level in 'Safe','Medium','Advanced') {
         $total = 0.0
-        foreach ($task in @($catalog | Where-Object { [string]$_.Risk -ne 'SignOut' -and $_.Category -in @('Cleanup','Repair','Security','Health') -and (Test-TaskInOrderedPreset -Task $_ -Preset $level) })) {
+        foreach ($task in @($catalog | Where-Object { ([string]$_.Risk -ne 'SignOut' -or $level -eq 'Advanced') -and $_.Category -in @('Cleanup','Repair','Security','Health') -and (Test-TaskInOrderedPreset -Task $_ -Preset $level) })) {
             $total += Get-DRTaskEstimateSeconds -TaskId ([string]$task.Id)
 
         }
@@ -6453,7 +6467,7 @@ function Set-DRLevelDates {
     $reportRoot = Join-Path $env:LOCALAPPDATA 'DRDirect PC Cleaner\Reports'
     $need = @{}
     foreach ($level in 'Safe','Medium','Advanced') {
-        $need[$level] = @($catalog | Where-Object { [string]$_.Risk -ne 'SignOut' -and $_.Category -in @('Cleanup','Repair') -and (Test-TaskInOrderedPreset -Task $_ -Preset $level) } | ForEach-Object { [string]$_.Id })
+        $need[$level] = @($catalog | Where-Object { ([string]$_.Risk -ne 'SignOut' -or $level -eq 'Advanced') -and $_.Category -in @('Cleanup','Repair') -and (Test-TaskInOrderedPreset -Task $_ -Preset $level) } | ForEach-Object { [string]$_.Id })
     }
     $found = @{}
     if (Test-Path -LiteralPath $reportRoot -PathType Container) {
@@ -6571,7 +6585,7 @@ function Show-Confirmation {
             # Speed and space only looks at the PC and is always ticked, so it does not count towards the level.
             $chosenIds = @($selected | Where-Object { $_.Category -ne 'Speed' } | ForEach-Object { [string]$_.Id } | Sort-Object)
             foreach ($lv in 'Safe','Medium','Advanced') {
-                $levelIds = @($catalog | Where-Object { Test-TaskInOrderedPreset -Task $_ -Preset $lv -and [string]$_.Risk -ne 'SignOut' -and $_.Category -ne 'Speed' } | ForEach-Object { [string]$_.Id } | Where-Object { $_ -ne 'safety.restore-point' } | Sort-Object)
+                $levelIds = @($catalog | Where-Object { Test-TaskInOrderedPreset -Task $_ -Preset $lv -and ([string]$_.Risk -ne 'SignOut' -or $lv -eq 'Advanced') -and $_.Category -ne 'Speed' } | ForEach-Object { [string]$_.Id } | Where-Object { $_ -ne 'safety.restore-point' } | Sort-Object)
                 if ($levelIds.Count -and (@($levelIds) -join '|') -eq ($chosenIds -join '|')) {
                     $top = switch ($lv) { 'Safe' { '#7BE8A8' } 'Medium' { '#4FC3FF' } default { '#FF8A80' } }
                     $bottom = switch ($lv) { 'Safe' { '#1FA860' } 'Medium' { '#1E6FE8' } default { '#D32020' } }
@@ -7749,7 +7763,11 @@ function Complete-RunPlan {
     $report = $null
     $reportWarning = $null
     # Which cleaning this was, for the report and the Cleaning history.
-    $drLevelText = if ($script:DRRunStartPreset -in @('Safe','Medium','Advanced')) { $script:DRRunStartPreset + ' scan' } else { 'Custom (items picked by hand)' }
+    # A run started from the Safe, Medium or Advanced list keeps that name even when the person unticked some of its
+    # items (for example DISM or the Defender scans to save time); only the Custom list is named Custom.
+    $drLevelText = if ($script:DRRunStartPreset -in @('Safe','Medium','Advanced')) { $script:DRRunStartPreset + ' scan' }
+                   elseif ([string]$script:cleanupLevel -in @('Safe','Medium','Advanced')) { [string]$script:cleanupLevel + ' scan' }
+                   else { 'Custom (items picked by hand)' }
 
     try {
         # Pass plain arrays to the engine report function. Generic List objects can
@@ -13443,7 +13461,8 @@ function Show-SafePlan {
     if (-not $planTasks.Count) { [void]$ui.SafePlanList.Children.Add((New-Object Windows.Controls.TextBlock -Property @{ Text='No steps are available on this PC.'; Foreground='#667085' })) }
     # Cookies are never part of a level; Advanced, the full sweep, shows them with an empty box and says why.
     $cookieTask = @($catalog | Where-Object { [string]$_.Risk -eq 'SignOut' } | Select-Object -First 1)
-    if ($Level -eq 'Advanced' -and $cookieTask.Count -and $cookieTask[0]) {
+    # Since Dec 2026 it is ticked on Advanced and listed with the other steps, so this separate line is no longer shown.
+    if ($Level -eq 'Advanced' -and $cookieTask.Count -and $cookieTask[0] -and -not (Test-TaskInOrderedPreset -Task $cookieTask[0] -Preset 'Advanced')) {
         $cookieLine = New-Object Windows.Controls.StackPanel -Property @{ Margin='0,10,0,0' }
         $cookieTop = New-Object Windows.Controls.StackPanel -Property @{ Orientation='Horizontal' }
         [void]$cookieTop.Children.Add((New-Object Windows.Controls.Border -Property @{ Width=20; Height=20; CornerRadius=4; BorderBrush='#C63C3C'; BorderThickness=2; Background='White'; Margin='0,0,10,0' }))
@@ -13456,7 +13475,7 @@ function Show-SafePlan {
     $ui.SafePlanNote.Text = switch ($Level) {
         'Safe'     { 'The safest steps only.' }
         'Medium'   { 'Safe steps plus more cleanup. Cookies stay off.' }
-        default    { 'The full sweep. Cookies are never ticked, so nobody gets signed out.' }
+        default    { 'The full sweep, cookies included. Your email, Google, Microsoft, Apple and Yahoo sign-ins are kept.' }
     }
     $ui.SafePlanNote.Foreground = $mine.Solid
     $ui.SafePlanRunButton.Content = "Yes, go ahead with " + @{Safe='Easy';Medium='Deeper';Advanced='Expert'}[$Level]

@@ -144,7 +144,7 @@ function Get-DRTaskCatalog {
         [pscustomobject]@{ Id='cleanup.recycle-bin'; Category='Cleanup'; Name='Recycle Bin'; Description='Permanently removes Recycle Bin contents from available fixed drives.'; Risk='Confirm'; Duration='< 2 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$true; Destructive=$true ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='cleanup.hidden-recycle-folders'; Category='Cleanup'; Name='Hidden Recycle Bin folders'; Description='Removes hidden $Recycle.Bin folders from fixed drives so Windows can rebuild them.'; Risk='Advanced'; Duration='< 5 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$true ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='cleanup.ssd-shred'; Category='Cleanup'; Name='Shred deleted files (SSD and NVMe)'; Description='After the Recycle Bin is emptied, wipes the free space on SSD and NVMe drives so deleted files cannot be brought back, even with recovery programs. Files you still have are not touched. Hard drives are skipped.'; Risk='Safe'; Duration='1-5 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$true; Destructive=$false ; Interruptible=$false ; CloudService=$null }
-        [pscustomobject]@{ Id='cleanup.cookies'; Category='Cleanup'; Name='Cookies and website traces'; Description='Erases every trace of the websites you have visited, in every browser: history, cookies, site data, saved searches, open-tab records and caches. Then it wipes the free space so nothing can be brought back. Saved passwords and bookmarks stay. You will be signed out of every website, so make sure you know your passwords before you tick this.'; Risk='SignOut'; Duration='1-10 min'; RequiresAdmin=$false; DefaultSelected=$false; SupportsAnalysis=$true; Destructive=$true ; Interruptible=$false ; CloudService=$null }
+        [pscustomobject]@{ Id='cleanup.cookies'; Category='Cleanup'; Name='Cookies and website traces'; Description='Erases every trace of the websites you have visited, in every browser: history, tracking cookies, site data, saved searches, open-tab records and caches. Then it wipes the free space so nothing can be brought back. Your email and account sign-ins (Google, Microsoft, Apple, Yahoo), saved passwords, email addresses, autofill and bookmarks stay. You will be signed out of other websites; your saved passwords sign you back in.'; Risk='SignOut'; Duration='1-10 min'; RequiresAdmin=$false; DefaultSelected=$false; SupportsAnalysis=$true; Destructive=$true ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='cleanup.prefetch'; Category='Cleanup'; Name='Windows Prefetch'; Description='Clears the Prefetch cache. Windows rebuilds it and app launches may initially be slower.'; Risk='Advanced'; Duration='< 2 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$true; Destructive=$true ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='cleanup.wu-download-cache'; Category='Cleanup'; Name='Windows Update download cache'; Description='Clears already-installed update installers cached under SoftwareDistribution\Download. Windows re-downloads only what it needs next time.'; Risk='Safe'; Duration='1-5 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$true; Destructive=$true ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='cleanup.old-update-backups'; Category='Cleanup'; Name='Old Windows Update backup folders'; Description='Removes SoftwareDistribution.old and catroot2.old, copies left behind by an earlier Windows Update fix. Windows no longer uses them. The Windows Update folders in use are never touched.'; Risk='Safe'; Duration='< 2 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$true; Destructive=$true ; Interruptible=$false ; CloudService=$null }
@@ -185,7 +185,7 @@ function Get-DRTaskCatalog {
         [pscustomobject]@{ Id='repair.dism-health'; Category='Repair'; Name='DISM RestoreHealth'; Description='Repairs the Windows component store using DISM RestoreHealth.'; Risk='Repair'; Duration='20-60 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='repair.sfc'; Category='Repair'; Name='System File Checker'; Description='Scans protected Windows files and repairs damaged copies.'; Risk='Repair'; Duration='10-30 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='repair.component-cleanup'; Category='Repair'; Name='DISM component cleanup'; Description='Removes superseded Windows component versions.'; Risk='Repair'; Duration='10-30 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$true ; Interruptible=$false ; CloudService=$null }
-        [pscustomobject]@{ Id='repair.windows-update'; Category='Repair'; Name='Windows Update repair'; Description='Resets Windows Update services, caches, Winsock, and the WinHTTP proxy.'; Risk='Advanced'; Duration='5-15 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$true ; Interruptible=$false ; CloudService=$null }
+        [pscustomobject]@{ Id='repair.windows-update'; Category='Repair'; Name='Windows Update repair'; Description='Repairs Windows Update only when it needs it (no update for over 30 days, or switched off): resets its services, caches, Winsock and the WinHTTP proxy. When Windows Update is working, nothing is changed.'; Risk='Advanced'; Duration='5-15 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$true ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='repair.font-cache'; Category='Repair'; Name='Font cache reset'; Description='Rebuilds the Windows font cache. It fixes missing, blank or wrong-looking fonts. Fonts themselves are not touched. A restart is recommended afterwards.'; Risk='Advanced'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$true ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='repair.network-reset'; Category='Repair'; Name='Network reset'; Description='Flushes the DNS cache, releases and renews the IP address, resets Winsock, the TCP/IP stack, and the WinHTTP proxy, restores TCP auto-tuning to normal, disables TCP heuristics, and clears the ARP cache. The connection drops briefly during renew, a restart is required afterward, and any static IP or manual DNS configuration may need to be re-entered.'; Risk='Advanced'; Duration='< 2 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$true ; Interruptible=$false ; CloudService=$null }
 
@@ -207,7 +207,7 @@ function Get-DRTaskCatalog {
         [pscustomobject]@{ Id='security.sweep'; Category='Security'; Name='Spyware and adware sweep'; Description='Looks for signs of spyware and adware that Defender may not call a virus: changed browser home pages and search engines, forced browser extensions, proxy and hosts-file changes, odd startup programs and scheduled tasks, and well-known junk programs. It only looks and shows a list. Nothing is changed or removed, because some of these can be normal on your PC.'; Risk='Safe'; Duration='1-3 min'; RequiresAdmin=$false; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='security.scam-shield'; Category='Security'; Name='Scam Shield: keep the fake-website blockers on'; Description='Fake Amazon, eBay, bank and "support" pages try to steal passwords and card numbers. This makes sure the blockers that come with Windows and your browsers are on: Windows SmartScreen and phishing protection, Defender blocking of unwanted programs, Edge SmartScreen and its look-alike address protection (amaz0n, ebay-help...), Chrome Safe Browsing and the Firefox fake-site blocker. Anything that is already on is left alone, and nothing is ever turned off. Your files, passwords, logins and bookmarks are not touched. Edge and Chrome may show "Managed by your organization": that is this protection.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='security.remote-check'; Category='Security'; Name='Scam Shield: look for remote-control programs'; Description='Fake Amazon, eBay, bank or "Microsoft support" callers ask you to install a program like TeamViewer or UltraViewer, then take over your PC and your accounts. This looks for those programs (installed, running, or downloaded) and tells you if a new one appears. It only looks: nothing is closed or removed. AnyDesk, which DRDirect uses to help you, is never reported.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
-        [pscustomobject]@{ Id='security.bad-extensions'; Category='Security'; Name='Block unwanted browser extensions'; Description='Some browser extensions (free weather, emoji keyboards, colour pickers, "unblock" VPNs, volume boosters...) were found by security researchers to spy on everything you do online and send you to fake pages. This blocks the known bad ones in Chrome, Edge and Brave, and turns them off if they are already there, so they cannot come back. Your other extensions keep working, and you can still add new ones. Your passwords, logins and bookmarks are not touched. The browser may show "Managed by your organization": that is this protection.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
+        [pscustomobject]@{ Id='security.bad-extensions'; Category='Security'; Name='Block unwanted browser extensions'; Description='Some browser extensions (free weather, emoji keyboards, colour pickers, "unblock" VPNs, volume boosters...) were found by security researchers to spy on everything you do online and send you to fake pages. This blocks the known bad ones in Chrome, Edge and Brave, and turns them off if they are already there, so they cannot come back. It also blocks tracking cookies from other companies in Chrome and Edge, so they cannot follow you from site to site. Your other extensions keep working, and you can still add new ones. Your passwords, logins and bookmarks are not touched. The browser may show "Managed by your organization": that is this protection.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='security.stealer-shield'; Category='Security'; Name='Info-stealer shield: turn on the stronger Defender protection'; Description='Hidden "info-stealer" programs (often in cracked games, fake "free premium" programs, fake updates and email attachments) copy your saved logins so someone else can get into your accounts. This turns on the stronger protection already built into Microsoft Defender: new unknown programs are checked with Microsoft before they run, known hacker servers are blocked, and the tricks these programs use are stopped. Only what is off is turned on, nothing is ever turned off, and the programs you use keep working. The DRDirect programs, AnyDesk and New World Scheduler are not affected. When another antivirus is in charge, nothing is changed. If Windows ever says "blocked by your organization" or "your IT administrator", that is this protection.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
 
         [pscustomobject]@{ Id='health.chkdsk'; Category='Repair'; Name='CHKDSK disk check (deep drive test)'; Description='Checks the C: file system for corruption while Windows keeps running. Reports what it finds, repairs what is safe to repair, and never schedules a restart.'; Risk='Safe'; Duration='5-30 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$true ; CloudService=$null }
@@ -1050,7 +1050,7 @@ function Get-DRAnalysis {
                 'cleanup.cookies' {
                     $matches = @(if ($TestRoot) { @(Get-Item -LiteralPath $TestRoot) } else { @(Get-DRPatternMatches (Get-DRWebTracePatterns)) })
                     foreach ($match in $matches) { $bytes += Get-DRPathSize $match.FullName; $items++ }
-                    $detail = 'Erases history, cookies and site data in every browser; passwords and bookmarks stay; signs you out'
+                    $detail = 'Erases history, tracking cookies and site data in every browser; email and account sign-ins, passwords and bookmarks stay'
                 }
                 'cleanup.prefetch' {
                     $path = if ($TestRoot) { $TestRoot } else { Join-Path $env:WINDIR 'Prefetch' }
@@ -4341,6 +4341,24 @@ function Set-DRBadExtensionBlock {
         }
     }
 
+    # Third-party cookies are what companies use to follow people from site to site. Chrome and Edge are told to block
+    # them (Brave already does). Nobody is signed out and nothing is erased by this; it only stops new tracking.
+    $tpBlocked = @()
+    foreach ($b in $present) {
+        if ($b.Name -eq 'Brave') { continue }
+        try {
+            $cur = $null
+            if (Test-Path -LiteralPath $b.Policy) { $cur = (Get-Item -LiteralPath $b.Policy -ErrorAction SilentlyContinue).GetValue('BlockThirdPartyCookies') }
+            if ($cur -ne 1) {
+                if (-not (Test-Path -LiteralPath $b.Policy)) { New-Item -Path $b.Policy -Force -ErrorAction Stop | Out-Null }
+                New-ItemProperty -LiteralPath $b.Policy -Name 'BlockThirdPartyCookies' -Value 1 -PropertyType DWord -Force -ErrorAction Stop | Out-Null
+            }
+            $tpBlocked += $b.Name
+        } catch { }
+    }
+    if ($tpBlocked.Count) {
+        New-DREvent -TaskId $TaskId -State Information -Message ('Tracking cookies from other companies are blocked in {0}. You stay signed in to your websites.' -f ($tpBlocked -join ', '))
+    }
     if ($found.Count) {
         New-DREvent -TaskId $TaskId -State Warning -Message ('Unwanted extension found and turned off: {0}. The browser removes it within a few minutes, or straight away when it is restarted.' -f ($found -join ', '))
     } else {
@@ -6406,8 +6424,12 @@ function Get-DRWebTracePatterns {
         foreach ($name in $files) { $patterns.Add("$root\$name") }
         $patterns.Add("$root\Sessions")
     }
-    foreach ($pattern in (@(Get-DRCookiePatterns) + @(Get-DRBrowserCachePatterns))) { $patterns.Add($pattern) }
-    foreach ($name in 'cookies.sqlite', 'cookies.sqlite-wal', 'formhistory.sqlite', 'formhistory.sqlite-wal', 'sessionstore.jsonlz4', 'sessionstore-backups') {
+    # The cookie databases and the website storage are not deleted whole: Clear-DRWebTraces erases every site's cookies
+    # and per-site storage except the email and account sites (Google, Microsoft, Apple, Yahoo), so saved passwords stay
+    # visible and email stays open. Local Storage, Session Storage and service workers are one shared store for all sites
+    # in Chromium browsers, so they are kept (Outlook keeps part of its sign-in there).
+    foreach ($pattern in (@(Get-DRCookiePatterns | Where-Object { $_ -notmatch '\\Network\\Cookies(-journal)?$|\\cookies\.sqlite(-wal|-shm)?$|\\Local Storage$|\\Session Storage$|\\IndexedDB$|\\Service Worker\\(Database|ScriptCache)$|\\serviceworker$|\\storage\\default$|\\webappsstore\.sqlite$' }) + @(Get-DRBrowserCachePatterns))) { $patterns.Add($pattern) }
+    foreach ($name in 'formhistory.sqlite', 'formhistory.sqlite-wal', 'sessionstore.jsonlz4', 'sessionstore-backups') {
         $patterns.Add("$env:APPDATA\Mozilla\Firefox\Profiles\*\$name")
     }
     return @($patterns | Select-Object -Unique)
@@ -6470,6 +6492,67 @@ function Clear-DRWebTraces {
         try { Remove-DRSafeItem -LiteralPath $item.FullName -AllowedRoot $allowed | Out-Null; $removed++ }
         catch { $skipped++ }
         New-DREvent -TaskId $TaskId -State Progress -Message ('Erased website trace {0} of {1}.' -f $index, $found.Count) -Percent ([int](80 * $index / [Math]::Max(1, $found.Count)))
+    }
+    # Cookies: every cookie goes except the email and account sign-ins, so the person stays signed in to Gmail/Google,
+    # Outlook/Microsoft, iCloud and Yahoo, and the passwords saved in the browser stay visible.
+    $keep = @('google.com','gmail.com','youtube.com','microsoft.com','live.com','microsoftonline.com','outlook.com','office.com','hotmail.com','apple.com','icloud.com','yahoo.com')
+    function Get-DRKeepCookieSql([string]$Column) {
+        $parts = foreach ($d in $keep) { "$Column = '$d' OR $Column = '.$d' OR $Column LIKE '%.$d'" }
+        return '(' + ($parts -join ' OR ') + ')'
+    }
+    $cookieDbs = @()
+    foreach ($root in @("$env:LOCALAPPDATA\Google\Chrome\User Data", "$env:LOCALAPPDATA\Microsoft\Edge\User Data", "$env:LOCALAPPDATA\BraveSoftware\Brave-Browser\User Data", "$env:LOCALAPPDATA\Vivaldi\User Data", "$env:LOCALAPPDATA\Chromium\User Data")) {
+        if (-not (Test-Path -LiteralPath $root -PathType Container)) { continue }
+        foreach ($p in @(Get-ChildItem -LiteralPath $root -Directory -Force -ErrorAction SilentlyContinue)) {
+            $db = Join-Path $p.FullName 'Network\Cookies'
+            if (Test-Path -LiteralPath $db -PathType Leaf) { $cookieDbs += [pscustomobject]@{ Path = $db; Sql = 'DELETE FROM cookies WHERE NOT ' + (Get-DRKeepCookieSql 'host_key') + ';' } }
+        }
+    }
+    $operaDb = "$env:APPDATA\Opera Software\Opera Stable\Network\Cookies"
+    if (Test-Path -LiteralPath $operaDb -PathType Leaf) { $cookieDbs += [pscustomobject]@{ Path = $operaDb; Sql = 'DELETE FROM cookies WHERE NOT ' + (Get-DRKeepCookieSql 'host_key') + ';' } }
+    $ffRoot = Join-Path $env:APPDATA 'Mozilla\Firefox\Profiles'
+    if (Test-Path -LiteralPath $ffRoot -PathType Container) {
+        foreach ($p in @(Get-ChildItem -LiteralPath $ffRoot -Directory -Force -ErrorAction SilentlyContinue)) {
+            $db = Join-Path $p.FullName 'cookies.sqlite'
+            if (Test-Path -LiteralPath $db -PathType Leaf) { $cookieDbs += [pscustomobject]@{ Path = $db; Sql = 'DELETE FROM moz_cookies WHERE NOT ' + (Get-DRKeepCookieSql 'host') + ';' } }
+        }
+    }
+    # Per-site website storage: each site has its own folder, so only the sites that are not kept are erased.
+    function Test-DRKeptHost([string]$HostName) {
+        foreach ($d in $keep) { if ($HostName -eq $d -or $HostName -like "*.$d") { return $true } }
+        return $false
+    }
+    $siteFolders = @()
+    foreach ($root in @("$env:LOCALAPPDATA\Google\Chrome\User Data", "$env:LOCALAPPDATA\Microsoft\Edge\User Data", "$env:LOCALAPPDATA\BraveSoftware\Brave-Browser\User Data", "$env:LOCALAPPDATA\Vivaldi\User Data", "$env:LOCALAPPDATA\Chromium\User Data")) {
+        if (-not (Test-Path -LiteralPath $root -PathType Container)) { continue }
+        foreach ($p in @(Get-ChildItem -LiteralPath $root -Directory -Force -ErrorAction SilentlyContinue)) {
+            $idb = Join-Path $p.FullName 'IndexedDB'
+            if (Test-Path -LiteralPath $idb -PathType Container) { $siteFolders += @(Get-ChildItem -LiteralPath $idb -Force -ErrorAction SilentlyContinue) }
+        }
+    }
+    $operaIdb = "$env:APPDATA\Opera Software\Opera Stable\IndexedDB"
+    if (Test-Path -LiteralPath $operaIdb -PathType Container) { $siteFolders += @(Get-ChildItem -LiteralPath $operaIdb -Force -ErrorAction SilentlyContinue) }
+    if (Test-Path -LiteralPath $ffRoot -PathType Container) {
+        foreach ($p in @(Get-ChildItem -LiteralPath $ffRoot -Directory -Force -ErrorAction SilentlyContinue)) {
+            $st = Join-Path $p.FullName 'storage\default'
+            if (Test-Path -LiteralPath $st -PathType Container) { $siteFolders += @(Get-ChildItem -LiteralPath $st -Directory -Force -ErrorAction SilentlyContinue) }
+        }
+    }
+    foreach ($f in $siteFolders) {
+        # Chromium: https_outlook.live.com_0.indexeddb.leveldb   Firefox: https+++outlook.live.com (^extra)
+        $siteHost = $null
+        if ($f.Name -match '^https?_(.+?)_\d+\.indexeddb') { $siteHost = $Matches[1] }
+        elseif ($f.Name -match '^https?\+\+\+([^\^+]+)') { $siteHost = $Matches[1] }
+        if (-not $siteHost -or (Test-DRKeptHost $siteHost)) { continue }
+        $allowed = Get-DRAllowedRootForPath $f.FullName
+        if (-not $allowed) { $skipped++; continue }
+        try { Remove-DRSafeItem -LiteralPath $f.FullName -AllowedRoot $allowed | Out-Null; $removed++ } catch { $skipped++ }
+    }
+    foreach ($c in $cookieDbs) {
+        if ((Test-DRSqliteFile $c.Path) -and (Invoke-DRSqliteSql $c.Path $c.Sql)) { [void](Invoke-DRSqliteVacuum $c.Path); $removed++ } else { $skipped++ }
+    }
+    if ($cookieDbs.Count) {
+        New-DREvent -TaskId $TaskId -State Information -Message 'Tracking cookies were erased. Your email and account sign-ins (Google, Microsoft, Apple, Yahoo) were kept, so your saved passwords stay in your browser.'
     }
     # Firefox: history and bookmarks share places.sqlite, so only the history rows go.
     $firefoxRoot = Join-Path $env:APPDATA 'Mozilla\Firefox\Profiles'
@@ -6972,7 +7055,23 @@ function Invoke-DRTask {
             'repair.component-cleanup' { Invoke-DRDism -TaskId $TaskId -Arguments @('/Online','/Cleanup-Image','/StartComponentCleanup') -Label 'DISM component cleanup' -TestRoot $TestRoot }
             'repair.sfc' { Invoke-DRSfc -TaskId $TaskId -TestRoot $TestRoot }
             'repair.font-cache' { Invoke-DRFontCacheReset -TaskId $TaskId -TestRoot $TestRoot }
-            'repair.windows-update' { Invoke-DRWindowsUpdateReset -TaskId $TaskId -TestRoot $TestRoot }
+            'repair.windows-update' {
+                # Only repairs when it is needed. A working Windows Update is left alone: the reset empties its cache and
+                # resets Winsock, which can upset VPNs and makes updates download again, for nothing.
+                $wuNeeded = $true; $wuWhy = ''
+                if (-not $TestRoot) {
+                    $wuState = $null; try { $wuState = Get-DRWindowsUpdateState } catch { }
+                    $wuInstaller = Get-Service -Name TrustedInstaller -ErrorAction SilentlyContinue
+                    $wuReboot = Test-Path -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired'
+                    if (($wuInstaller -and $wuInstaller.Status -eq 'Running') -or $wuReboot) {
+                        $wuNeeded = $false; $wuWhy = 'Windows Update is installing or waiting for a restart, so it was not reset now. Nothing was changed.'
+                    } elseif ($wuState -and -not $wuState.ServiceDisabled -and $wuState.LastInstalled -and ((Get-Date) - $wuState.LastInstalled).TotalDays -le 30) {
+                        $wuNeeded = $false; $wuWhy = ('Windows Update is working (last update installed {0}), so nothing needed repairing. Nothing was changed.' -f $wuState.LastInstalled.ToString('d MMMM yyyy'))
+                    }
+                }
+                if ($wuNeeded) { Invoke-DRWindowsUpdateReset -TaskId $TaskId -TestRoot $TestRoot }
+                else { New-DREvent -TaskId $TaskId -State Information -Message $wuWhy }
+            }
             'repair.network-reset' { Invoke-DRNetworkReset -TaskId $TaskId -TestRoot $TestRoot }
             'security.defender-update' { Invoke-DRExternalCommand -TaskId $TaskId -FilePath (Find-DRMpCmdRun) -Arguments @('-SignatureUpdate') -TestRoot $TestRoot | Out-Null }
             'security.quick-scan' { Invoke-DRDefenderScan -TaskId $TaskId -Which 'Quick' -TestRoot $TestRoot }

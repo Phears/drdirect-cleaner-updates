@@ -1,7 +1,7 @@
 {
-  "version": "1.4.566",
-  "notes": "New protection in Safe, Medium and Advanced: blocks known spy browser extensions, and turns on Defender's stronger protection against programs that steal logins. The DRDirect icon by the clock now asks before keeping Avast, AVG, McAfee and similar programs that install themselves.",
-  "published": "2026-12-14T12:10:21.4411894-05:00",
+  "version": "1.4.567",
+  "notes": "Cookies and website traces is now ticked on Advanced and keeps your email and account sign-ins (Google, Microsoft, Apple, Yahoo), so saved passwords stay. Tracking cookies from other companies are blocked in Chrome and Edge.",
+  "published": "2026-12-14T14:21:08.0523932-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,13 +10,13 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "7D4D002E1AA3229DDF50BEB92BF6B04C6392169C30C081AF65C5875A88EC0699",
-      "size": 1823622
+      "sha256": "C7BF2037346C242A3D409DA94EEC079B2E50E8A28E126D3D1F2CB0C5DCE9300E",
+      "size": 1828075
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
-      "sha256": "97E66C7AA6AEE470F8F9BDF1F2B5618719DC2B58E07EC75277459C7858E852C9",
-      "size": 484418
+      "sha256": "3361F5E0BBA7B0DC4E050D09B012BEE6C3E5CCC841863290F43E07CC6C41D2C1",
+      "size": 492851
     },
     {
       "name": "DRDirect Updater.ps1",
