@@ -3195,33 +3195,6 @@ The button could not be changed: {0}	Le bouton n’a pas pu être changé : {0}
 Adds or removes this button on your Desktop	Ajoute ou enlève ce bouton sur votre Bureau
 Fun Extras	Extras amusants
 Click to see the fun extras	Cliquez pour voir les extras amusants
-# Unwanted browser extensions (Dec 2026)
-Block unwanted browser extensions	Bloquer les extensions de navigateur indésirables
-Some browser extensions (free weather, emoji keyboards, colour pickers, "unblock" VPNs, volume boosters...) were found by security researchers to spy on everything you do online and send you to fake pages. This blocks the known bad ones in Chrome, Edge and Brave, and turns them off if they are already there, so they cannot come back. Your other extensions keep working, and you can still add new ones. Your passwords, logins and bookmarks are not touched. The browser may show "Managed by your organization": that is this protection.	Des chercheurs en sécurité ont découvert que certaines extensions de navigateur (météo gratuite, claviers d’émojis, pipettes de couleur, VPN « débloquer », amplificateurs de son...) espionnent tout ce que vous faites en ligne et vous envoient vers de faux sites. Ceci bloque les mauvaises extensions connues dans Chrome, Edge et Brave, et les désactive si elles sont déjà là, pour qu’elles ne puissent pas revenir. Vos autres extensions continuent de fonctionner, et vous pouvez toujours en ajouter de nouvelles. Vos mots de passe, connexions et favoris ne sont pas touchés. Le navigateur peut afficher « Géré par votre organisation » : c’est cette protection.
-TEST MODE: the browser extensions were not changed.	MODE TEST : les extensions de navigateur n’ont pas été changées.
-Chrome, Edge and Brave are not on this PC, so there is nothing to change.	Chrome, Edge et Brave ne sont pas sur ce PC : il n’y a rien à changer.
-Unwanted extension found and turned off: {0}. The browser removes it within a few minutes, or straight away when it is restarted.	Extension indésirable trouvée et désactivée : {0}. Le navigateur l’enlève dans quelques minutes, ou tout de suite quand il est redémarré.
-No unwanted extension was found. Your other extensions were not touched.	Aucune extension indésirable n’a été trouvée. Vos autres extensions n’ont pas été touchées.
-Known unwanted extensions are now blocked in {0}, so they cannot be installed. Your other extensions keep working, and you can still add new ones.	Les extensions indésirables connues sont maintenant bloquées dans {0} : elles ne peuvent plus être installées. Vos autres extensions continuent de fonctionner, et vous pouvez toujours en ajouter de nouvelles.
-Known unwanted extensions were already blocked in {0}. Nothing was changed.	Les extensions indésirables connues étaient déjà bloquées dans {0}. Rien n’a été changé.
-Windows would not let the unwanted extensions be blocked in {0}. Nothing else was affected.	Windows n’a pas permis de bloquer les extensions indésirables dans {0}. Rien d’autre n’a été touché.
-# Info-stealer shield (Dec 2026)
-Info-stealer shield: turn on the stronger Defender protection	Bouclier anti-vol de données : activer la protection renforcée de Defender
-Hidden "info-stealer" programs (often in cracked games, fake "free premium" programs, fake updates and email attachments) copy your saved logins so someone else can get into your accounts. This turns on the stronger protection already built into Microsoft Defender: new unknown programs are checked with Microsoft before they run, known hacker servers are blocked, and the tricks these programs use are stopped. Only what is off is turned on, nothing is ever turned off, and the programs you use keep working. The DRDirect programs and AnyDesk are always allowed. When another antivirus is in charge, nothing is changed. If Windows ever says "blocked by your organization" or "your IT administrator", that is this protection.	Des programmes cachés « voleurs de données » (souvent dans des jeux piratés, de faux programmes « premium gratuits », de fausses mises à jour et des pièces jointes) copient vos connexions enregistrées pour que quelqu’un d’autre entre dans vos comptes. Ceci active la protection renforcée déjà intégrée à Microsoft Defender : les nouveaux programmes inconnus sont vérifiés auprès de Microsoft avant de s’ouvrir, les serveurs de pirates connus sont bloqués, et les ruses de ces programmes sont arrêtées. Seul ce qui est désactivé est activé, rien n’est jamais désactivé, et les programmes que vous utilisez continuent de fonctionner. Les programmes DRDirect et AnyDesk sont toujours autorisés. Quand un autre antivirus est en charge, rien n’est changé. Si Windows dit un jour « bloqué par votre organisation » ou « votre administrateur informatique », c’est cette protection.
-TEST MODE: Defender was not changed.	MODE TEST : Defender n’a pas été changé.
-Microsoft Defender is not the antivirus in charge on this PC (another antivirus is), so nothing was changed. That antivirus protects this PC instead.	Microsoft Defender n’est pas l’antivirus en charge sur ce PC (un autre antivirus l’est) : rien n’a été changé. C’est cet antivirus qui protège ce PC.
-Windows would not let Defender's settings be read. Nothing was changed.	Windows n’a pas permis de lire les réglages de Defender. Rien n’a été changé.
-Info-stealer shield turned these on: {0}.	Le bouclier anti-vol de données a activé : {0}.
-Your PC now has Defender's stronger protection against programs that steal logins. The DRDirect programs and AnyDesk are allowed.	Votre PC a maintenant la protection renforcée de Defender contre les programmes qui volent les connexions. Les programmes DRDirect et AnyDesk sont autorisés.
-Defender cloud protection	la protection cloud de Defender
-Block at first sight	le blocage à première vue
-Cloud check set to high	la vérification cloud réglée sur élevée
-Network protection	la protection réseau
-Network protection (blocks known hacker servers)	la protection réseau (bloque les serveurs de pirates connus)
-Defender attack rules	les règles anti-attaque de Defender
-Defender attack rules ({0} of {1})	les règles anti-attaque de Defender ({0} sur {1})
-You are protected from login thieves	Vous êtes protégé contre les voleurs de connexions
-New: Info-stealer shield. Your scans now also turn on the stronger protection built into Microsoft Defender, against hidden programs that steal your logins.\n\nYou do not need to do anything. It works quietly in the background.\n\nIf Windows ever shows a message saying something was "blocked by your organization" or "your IT administrator has blocked this action", that is this protection keeping you safe. Do nothing, or call DRDirect if you are not sure.\n\nThis message is shown once.	Nouveau : bouclier anti-vol de données. Vos analyses activent aussi la protection renforcée intégrée à Microsoft Defender, contre les programmes cachés qui volent vos connexions.\n\nVous n’avez rien à faire. Elle travaille discrètement en arrière-plan.\n\nSi Windows affiche un jour un message disant que quelque chose a été « bloqué par votre organisation » ou que « votre administrateur informatique a bloqué cette action », c’est cette protection qui vous garde en sécurité. Ne faites rien, ou appelez DRDirect si vous avez un doute.\n\nCe message n’est affiché qu’une fois.
 # Scam Shield (Dec 2026)
 It only looks. Nothing is ever closed or removed.	Il ne fait que regarder. Rien n’est jamais fermé ni supprimé.
 Scam Shield: keep the fake-website blockers on	Bouclier anti-arnaque : garder les bloqueurs de faux sites activés
@@ -4715,7 +4688,7 @@ $script:driverPanel = $null
 $script:DRAIStatus = @()
 # These only look, or only open a page for the customer to finish, so a run of
 # nothing but these never needs Windows to restart.
-$script:DRNoRestartTaskIds = @('security.scam-shield','security.bad-extensions','security.stealer-shield','security.remote-check','health.chkdsk','health.drive-check','health.pc-checkup','health.ram-check','health.power-heat-check','health.ram-test','health.boost-memory','health.startup-apps','health.large-files','health.php-check','security.checkup','cleanup.hibernate-off','cleanup.hibernate-on','ai.check','ai.gmail','ai.office-copilot','ai.edge-button','ai.edge-bing','ai.copilot-key','ai.remove-models','ai.adobe','ai.adobe.on','ai.zoom','ai.zoom.on',
+$script:DRNoRestartTaskIds = @('security.scam-shield','security.remote-check','health.chkdsk','health.drive-check','health.pc-checkup','health.ram-check','health.power-heat-check','health.ram-test','health.boost-memory','health.startup-apps','health.large-files','health.php-check','security.checkup','cleanup.hibernate-off','cleanup.hibernate-on','ai.check','ai.gmail','ai.office-copilot','ai.edge-button','ai.edge-bing','ai.copilot-key','ai.remove-models','ai.adobe','ai.adobe.on','ai.zoom','ai.zoom.on',
     'ai.gmail.on','ai.office-copilot.on','ai.edge-button.on','ai.edge-bing.on','ai.copilot-key.on',
     'ai.copilot-app.on','ai.m365-app.on','ai.chatgpt-app.on','ai.claude-app.on',
     'ai.edge.uninstall','ai.chrome.uninstall','ai.brave.uninstall','ai.firefox.uninstall',
@@ -5059,11 +5032,7 @@ function Test-TaskInOrderedPreset {
         # Scam Shield: keeps the fake-website blockers on (only turns on what was off) and looks for remote-control
         # programs that fake Amazon / eBay / "support" callers install. AnyDesk is never reported.
         'security.scam-shield',
-        'security.remote-check',
-        # Blocks the extensions security researchers found spying on people (only those IDs; other extensions keep working).
-        'security.bad-extensions',
-        # Info-stealer shield: Defender's stronger built-in protection (only turns on what is off; DRDirect and AnyDesk allowed).
-        'security.stealer-shield'
+        'security.remote-check'
     )
     # The cloud caches are safe and only ever appear for a service that is
     # installed, so a full cleanup should take them too.
@@ -6069,7 +6038,7 @@ function Get-VisibleTasksForCategory {
         # sees each item, ticked, and can read what it does. SSDs are expensive.
         $scanIds += @('health.amd-ssd-writes-off', 'health.acrobat-chrome-off', 'health.browser-background-off',
             'health.delivery-sharing-off', 'health.firefox-tab-saves', 'health.fast-startup-off-desktop',
-            'security.scam-shield', 'security.remote-check', 'security.bad-extensions', 'security.stealer-shield')
+            'security.scam-shield', 'security.remote-check')
         $tasks = @($tasks) + @($catalog | Where-Object { $scanIds -contains $_.Id })
     }
 
@@ -7411,21 +7380,6 @@ function Start-RunPlan {
             try {
                 if (-not (Test-Path -LiteralPath $noticeKey)) { New-Item -Path $noticeKey -Force | Out-Null }
                 Set-ItemProperty -LiteralPath $noticeKey -Name 'ScamShieldNoticeShown' -Value 1 -Type DWord
-            } catch { }
-        }
-    }
-    # The Info-stealer shield is explained once (per Windows user), so a Windows "blocked by your organization" message
-    # later on is not a worry: it is this protection.
-    if (@($selected | Where-Object { [string]$_.Id -eq 'security.stealer-shield' }).Count) {
-        $noticeKey = 'HKCU:\Software\DRDirect\PC Cleaner'
-        $shown = $false
-        try { $shown = [bool](Get-ItemProperty -LiteralPath $noticeKey -Name 'StealerShieldNoticeShown' -ErrorAction Stop).StealerShieldNoticeShown } catch { }
-        if (-not $shown) {
-            $stealerText = "New: Info-stealer shield. Your scans now also turn on the stronger protection built into Microsoft Defender, against hidden programs that steal your logins.`n`nYou do not need to do anything. It works quietly in the background.`n`nIf Windows ever shows a message saying something was `"blocked by your organization`" or `"your IT administrator has blocked this action`", that is this protection keeping you safe. Do nothing, or call DRDirect if you are not sure.`n`nThis message is shown once."
-            [void][DRDirect.MsgBox]::Show($stealerText, 'You are protected from login thieves', [Windows.MessageBoxButton]::OK, [Windows.MessageBoxImage]::Information)
-            try {
-                if (-not (Test-Path -LiteralPath $noticeKey)) { New-Item -Path $noticeKey -Force | Out-Null }
-                Set-ItemProperty -LiteralPath $noticeKey -Name 'StealerShieldNoticeShown' -Value 1 -Type DWord
             } catch { }
         }
     }
@@ -15368,114 +15322,6 @@ function Update-Tray {
     }
 }
 
-# Antivirus watch. Avast, AVG, McAfee, Norton, Avira, TotalAV and the like often install themselves together with
-# another program (a pre-ticked box in a free installer) or come pre-installed on a new laptop. When one appears,
-# the end user is asked once, in plain words, whether to remove it and keep Windows' own free protection.
-# Nothing is ever removed without their Yes. No is remembered for that product, so they are not asked again.
-# The removal is the company's own uninstaller (from Windows' list of programs). Afterwards Windows Defender is
-# checked; if it is not back on yet, they are told to restart the PC.
-$avKeptFile = Join-Path $root 'av_kept.txt'
-$script:AvAsked = @{}
-$script:AvPatterns = @(
-    '^Avast (Free Antivirus|Premium Security|Antivirus|One|Internet Security|Ultimate)',
-    '^AVG (AntiVirus|Internet Security|Ultimate|Protection)',
-    '^McAfee',
-    '^Norton (360|AntiVirus|Security|Internet Security)',
-    '^Avira (Security|Antivirus|Free Antivirus|Prime)',
-    '^Total ?AV',
-    '^(SAntivirus|Segurazo)'
-)
-function Get-TrayFrench {
-    try { return ([string](Get-ItemProperty -LiteralPath 'HKCU:\Software\DRDirect\PC Cleaner' -Name 'Language' -ErrorAction Stop).Language -eq 'fr') } catch { return $false }
-}
-function Get-SneakyAntivirus {
-    $found = @()
-    $keys = @('HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*',
-              'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*',
-              'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*')
-    foreach ($item in @(Get-ItemProperty -Path $keys -ErrorAction SilentlyContinue)) {
-        $name = [string]$item.DisplayName
-        if (-not $name -or -not $item.UninstallString) { continue }
-        if ([int]$item.SystemComponent -eq 1) { continue }
-        foreach ($p in $script:AvPatterns) {
-            if ($name -match $p) { $found += [pscustomobject]@{ Name = $name.Trim(); Uninstall = [string]$item.UninstallString }; break }
-        }
-    }
-    return @($found | Sort-Object Name -Unique)
-}
-function Test-AvProtecting {
-    # Windows Security Center: is this antivirus switched on and up to date? $null when it cannot tell.
-    param([string]$Name)
-    try {
-        foreach ($p in @(Get-CimInstance -Namespace 'root\SecurityCenter2' -ClassName AntiVirusProduct -ErrorAction Stop)) {
-            $first = ($Name -split ' ')[0]
-            if ([string]$p.displayName -like "$first*") {
-                $state = [int]$p.productState
-                return ((($state -shr 12) -band 0xF) -eq 1 -and (($state -shr 4) -band 0xF) -eq 0)
-            }
-        }
-    } catch { }
-    return $null
-}
-function Test-DefenderOn {
-    try { $s = Get-MpComputerStatus -ErrorAction Stop; return ([string]$s.AMRunningMode -eq 'Normal' -and [bool]$s.RealTimeProtectionEnabled) } catch { return $false }
-}
-function Invoke-AvWatch {
-    $kept = @(if (Test-Path -LiteralPath $avKeptFile) { Get-Content -LiteralPath $avKeptFile -ErrorAction SilentlyContinue })
-    foreach ($av in @(Get-SneakyAntivirus)) {
-        if ($kept -contains $av.Name -or $script:AvAsked.ContainsKey($av.Name)) { continue }
-        $script:AvAsked[$av.Name] = $true
-        $fr = Get-TrayFrench
-        $protecting = Test-AvProtecting $av.Name
-        if ($fr) {
-            $why = if ($protecting -eq $false) { "Il ne vous protège plus (essai expiré ou désactivé), mais il garde quand même la protection gratuite de Windows éteinte.`n`n" } else { '' }
-            $text = "$($av.Name) est sur votre PC. Il s’installe souvent tout seul avec un autre programme, ou vient déjà installé sur les PC neufs.`n`n$why" + "Voulez-vous l’enlever et garder la protection gratuite de Windows (Microsoft Defender) ?`n`nSi vous avez payé pour ce programme et voulez le garder, cliquez sur Non : on ne vous le redemandera plus."
-            $title = 'DRDirect PC Cleaner - protection'
-        } else {
-            $why = if ($protecting -eq $false) { "It is no longer protecting you (expired trial or switched off), but it still keeps Windows' own free protection switched off.`n`n" } else { '' }
-            $text = "$($av.Name) is on your PC. It often installs itself together with another program, or comes already installed on new PCs.`n`n$why" + "Do you want to remove it and keep Windows' own free protection (Microsoft Defender)?`n`nIf you paid for this program and want to keep it, click No: you will not be asked again."
-            $title = 'DRDirect PC Cleaner - protection'
-        }
-        $answer = [Windows.Forms.MessageBox]::Show($text, $title, 'YesNo', 'Question', 'Button2')
-        if ($answer -ne 'Yes') {
-            try { Add-Content -LiteralPath $avKeptFile -Value $av.Name } catch { }
-            Write-TrayLog ("antivirus kept by the user: " + $av.Name)
-            continue
-        }
-        Write-TrayLog ("antivirus removal started: " + $av.Name)
-        try {
-            # The company's own uninstaller. An MSI entry is turned from "install/repair" (/I) into "remove" (/X).
-            $cmd = $av.Uninstall.Trim()
-            if ($cmd -match '^(?i)"?msiexec(\.exe)?"?\s+/[IX]\s*(\{[0-9A-F-]+\})') { $file = 'msiexec.exe'; $argText = "/X $($Matches[2])" }
-            elseif ($cmd -match '^"([^"]+)"\s*(.*)$') { $file = $Matches[1]; $argText = $Matches[2] }
-            elseif ($cmd -match '^(.+?\.exe)\s*(.*)$') { $file = $Matches[1]; $argText = $Matches[2] }
-            else { $file = $cmd; $argText = '' }
-            $proc = if ($argText) { Start-Process -FilePath $file -ArgumentList $argText -Verb RunAs -PassThru } else { Start-Process -FilePath $file -Verb RunAs -PassThru }
-            if ($proc) { $proc.WaitForExit() }
-        } catch {
-            $msg = if ($fr) { "La désinstallation n’a pas démarré. Vous pouvez l’enlever dans Paramètres > Applications. Rien d’autre n’a été changé." } else { "The removal did not start. You can remove it in Settings > Apps. Nothing else was changed." }
-            [void][Windows.Forms.MessageBox]::Show($msg, $title, 'OK', 'Warning')
-            $script:AvAsked.Remove($av.Name)
-            continue
-        }
-        # Never leave the PC without protection: check that Defender is back on.
-        Start-Sleep -Seconds 5
-        $stillThere = @(Get-SneakyAntivirus | Where-Object { $_.Name -eq $av.Name }).Count -gt 0
-        if (Test-DefenderOn) {
-            $msg = if ($fr) { "C’est fait. Windows Defender protège maintenant votre PC gratuitement. La prochaine analyse DRDirect activera aussi le bouclier anti-vol de données." } else { "Done. Windows Defender now protects your PC for free. Your next DRDirect scan also turns on the Info-stealer shield." }
-            [void][Windows.Forms.MessageBox]::Show($msg, $title, 'OK', 'Information')
-        } elseif ($stillThere) {
-            $msg = if ($fr) { "$($av.Name) est encore là (la désinstallation a été annulée ou n’est pas finie). Rien d’autre n’a été changé." } else { "$($av.Name) is still there (the removal was cancelled or did not finish). Nothing else was changed." }
-            [void][Windows.Forms.MessageBox]::Show($msg, $title, 'OK', 'Information')
-            $script:AvAsked.Remove($av.Name)
-        } else {
-            $msg = if ($fr) { "C’est enlevé. Redémarrez votre PC maintenant : Windows Defender se rallume au redémarrage pour protéger votre PC." } else { "It is removed. Please restart your PC now: Windows Defender switches back on at the restart to protect your PC." }
-            [void][Windows.Forms.MessageBox]::Show($msg, $title, 'OK', 'Warning')
-        }
-        Write-TrayLog ("antivirus removal finished: " + $av.Name + "; Defender on: " + (Test-DefenderOn))
-    }
-}
-
 $timer = New-Object Windows.Forms.Timer
 $timer.Interval = 5000
 $timer.Add_Tick({
@@ -15488,8 +15334,6 @@ $timer.Add_Tick({
             if ($answer) { $script:OfferedVersion = $answer }
             else { Write-TrayLog 'version check failed (no network or GitHub limit); keeping the last answer' }
         }
-        # The antivirus watch: a minute after start, then every 5 minutes. Never while a question is already open.
-        if ($script:Ticks % 5 -eq 1 -and -not $script:AvBusy) { $script:AvBusy = $true; try { Invoke-AvWatch } finally { $script:AvBusy = $false } }
         $script:Ticks++
         Update-Tray
     } catch { }

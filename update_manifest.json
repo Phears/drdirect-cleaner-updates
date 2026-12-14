@@ -1,7 +1,7 @@
 {
-  "version": "1.4.564",
-  "notes": "New protection in Safe, Medium and Advanced: blocks known spy browser extensions, and turns on Defender's stronger protection against programs that steal logins. The DRDirect icon by the clock now asks before keeping Avast, AVG, McAfee and similar programs that install themselves.",
-  "published": "2026-12-14T11:51:30.8493930-05:00",
+  "version": "1.4.565",
+  "notes": "Fix: the scans work again (back to how they were in 1.4.563).",
+  "published": "2026-12-14T11:56:06.3397893-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,13 +10,13 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "B37A0EFF12E12AE3DE8E24F06E5192A3FE6B269548E4145FB58DDAEF109A4304",
-      "size": 1822724
+      "sha256": "320DA96771A920E0527972A58F0D7C6A5A33E234760AF8B86BC9B725CBA9A2FC",
+      "size": 1805614
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
-      "sha256": "C4DFB43143DCC73BBDBEB860461EA34DF241EB3A2E46FBB4ACF6C7BC5D4B0891",
-      "size": 486213
+      "sha256": "D5611CDB678DE764DCF3466D355F009B5E583836DFC30308D5CDCE95C8B2AE71",
+      "size": 466335
     },
     {
       "name": "DRDirect Updater.ps1",
