@@ -207,6 +207,8 @@ function Get-DRTaskCatalog {
         [pscustomobject]@{ Id='security.sweep'; Category='Security'; Name='Spyware and adware sweep'; Description='Looks for signs of spyware and adware that Defender may not call a virus: changed browser home pages and search engines, forced browser extensions, proxy and hosts-file changes, odd startup programs and scheduled tasks, and well-known junk programs. It only looks and shows a list. Nothing is changed or removed, because some of these can be normal on your PC.'; Risk='Safe'; Duration='1-3 min'; RequiresAdmin=$false; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='security.scam-shield'; Category='Security'; Name='Scam Shield: keep the fake-website blockers on'; Description='Fake Amazon, eBay, bank and "support" pages try to steal passwords and card numbers. This makes sure the blockers that come with Windows and your browsers are on: Windows SmartScreen and phishing protection, Defender blocking of unwanted programs, Edge SmartScreen and its look-alike address protection (amaz0n, ebay-help...), Chrome Safe Browsing and the Firefox fake-site blocker. Anything that is already on is left alone, and nothing is ever turned off. Your files, passwords, logins and bookmarks are not touched. Edge and Chrome may show "Managed by your organization": that is this protection.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='security.remote-check'; Category='Security'; Name='Scam Shield: look for remote-control programs'; Description='Fake Amazon, eBay, bank or "Microsoft support" callers ask you to install a program like TeamViewer or UltraViewer, then take over your PC and your accounts. This looks for those programs (installed, running, or downloaded) and tells you if a new one appears. It only looks: nothing is closed or removed. AnyDesk, which DRDirect uses to help you, is never reported.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
+        [pscustomobject]@{ Id='security.bad-extensions'; Category='Security'; Name='Block unwanted browser extensions'; Description='Some browser extensions (free weather, emoji keyboards, colour pickers, "unblock" VPNs, volume boosters...) were found by security researchers to spy on everything you do online and send you to fake pages. This blocks the known bad ones in Chrome, Edge and Brave, and turns them off if they are already there, so they cannot come back. Your other extensions keep working, and you can still add new ones. Your passwords, logins and bookmarks are not touched. The browser may show "Managed by your organization": that is this protection.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
+        [pscustomobject]@{ Id='security.stealer-shield'; Category='Security'; Name='Info-stealer shield: turn on the stronger Defender protection'; Description='Hidden "info-stealer" programs (often in cracked games, fake "free premium" programs, fake updates and email attachments) copy your saved logins so someone else can get into your accounts. This turns on the stronger protection already built into Microsoft Defender: new unknown programs are checked with Microsoft before they run, known hacker servers are blocked, and the tricks these programs use are stopped. Only what is off is turned on, nothing is ever turned off, and the programs you use keep working. The DRDirect programs and AnyDesk are always allowed. When another antivirus is in charge, nothing is changed. If Windows ever says "blocked by your organization" or "your IT administrator", that is this protection.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
 
         [pscustomobject]@{ Id='health.chkdsk'; Category='Repair'; Name='CHKDSK disk check (deep drive test)'; Description='Checks the C: file system for corruption while Windows keeps running. Reports what it finds, repairs what is safe to repair, and never schedules a restart.'; Risk='Safe'; Duration='5-30 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$true ; CloudService=$null }
         [pscustomobject]@{ Id='health.drive-check'; Category='Health'; Name='Drive health check'; Description='Reads the health information your drives report about themselves, including estimated life left and read errors. Nothing is changed or deleted.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$true; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
@@ -4208,6 +4210,261 @@ function Set-DRAcrobatChromeBlock {
     }
 }
 
+function Set-DRBadExtensionBlock {
+    # Blocks browser extensions that security researchers found spying on people and hijacking their searches.
+    # Chrome, Edge and Brave each get the IDs added to their own ExtensionInstallBlocklist policy: the browser then
+    # turns the extension off if it is there and will not let it be installed again. Only the IDs below are blocked;
+    # every other extension keeps working and new ones can still be added. Nothing is ever deleted by hand from a
+    # profile folder - the browser does it itself. Passwords, logins, cookies and bookmarks are not touched.
+    # Every ID was checked against two published copies of the researchers' list before it was added here.
+    param([string]$TaskId)
+
+    $bad = [ordered]@{
+        # RedDirection campaign (Koi Security, July 2025) - Chrome Web Store
+        'kgmeffmlnkfnjpgmdndccklfigfhajen' = 'Emoji keyboard online'
+        'dpdibkjjgbaadnnjhkmmnenkmbnhpobj' = 'Free Weather Forecast'
+        'gaiceihehajjahakcglkhmdbbdclbnlf' = 'Video Speed Controller - Video manager'
+        'mlgbkfnjdmaoldgagamcnommbbnhfnhf' = 'Unlock Discord - VPN Proxy'
+        'eckokfcjbjbgjifpcbdmengnabecdakp' = 'Dark Theme - Dark Reader for Chrome'
+        'mgbhdehiapbjamfgekfpebmhmnmcmemg' = 'Volume Max - Ultimate Sound Booster'
+        'cbajickflblmpjodnjoldpiicfmecmif' = 'Unblock TikTok'
+        'pdbfcnhlobhoahcamoefbfodpmklgmjm' = 'Unlock YouTube VPN'
+        'eokjikchkppnkdipbiggnmlkahcdkikp' = 'Color Picker, Eyedropper - Geco colorpick'
+        'ihbiedpeaicgipncdnnkikeehnjiddck' = 'Weather'
+        # RedDirection campaign - Microsoft Edge Add-ons
+        'jjdajogomggcjifnjgkpghcijgkbcjdi' = 'Unlock TikTok'
+        'mmcnmppeeghenglmidpmjkaiamcacmgm' = 'Volume Booster - Increase your sound'
+        'ojdkklpgpacpicaobnhankbalkkgaafp' = 'Web Sound Equalizer'
+        'lodeighbngipjjedfelnboplhgediclp' = 'Header Value'
+        'hkjagicdaogfgdifaklcgajmgefjllmd' = 'Flash Player - games emulator'
+        'gflkbgebojohihfnnplhbdakoipdbpdm' = 'Youtube Unblocked'
+        'kpilmncnoafddjpnbhepaiilgkdcieaf' = 'SearchGPT - ChatGPT for Search Engine'
+        'caibdnkmpnjhjdfnomfhijhmebigcelo' = 'Unlock Discord'
+    }
+    # Antivirus browser add-ons that install themselves with bundled offers (McAfee WebAdvisor, Avast/AVG/Avira/Norton
+    # web shields). Each ID was checked on its Chrome Web Store page. They are only blocked when that company's
+    # antivirus is NOT on this PC: someone who kept (or paid for) Norton keeps Norton's own add-on.
+    $avAddOns = @(
+        @{ Id = 'fheoggkfdfchfphceeifdbepaooicaho'; Name = 'McAfee WebAdvisor';             Vendor = '^McAfee (Total|LiveSafe|AntiVirus|Internet|Security|\+|Plus)' }
+        @{ Id = 'gomekmidlodglbbmalcneegieacbdmki'; Name = 'Avast Online Security & Privacy'; Vendor = '^Avast (Free Antivirus|Premium Security|Antivirus|One|Internet Security|Ultimate)' }
+        @{ Id = 'nbmoafcmbajniiapeidgficgifbfmjfo'; Name = 'AVG Online Security';           Vendor = '^AVG (AntiVirus|Internet Security|Ultimate|Protection)' }
+        @{ Id = 'flliilndjeohchalpbbcdekjklbdgfkk'; Name = 'Avira Browser Safety';          Vendor = '^Avira (Security|Antivirus|Free Antivirus|Prime)' }
+        @{ Id = 'fnpbeacklnhmkkilekogeiekaglbmmka'; Name = 'Norton Safe Web';               Vendor = '^Norton (360|AntiVirus|Security|Internet Security)' }
+    )
+    $programs = @(Get-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue | ForEach-Object { [string]$_.DisplayName } | Where-Object { $_ })
+    $unblock = @()
+    foreach ($addOn in $avAddOns) {
+        if (@($programs | Where-Object { $_ -match $addOn.Vendor }).Count) { $unblock += $addOn.Id; continue }
+        $bad[$addOn.Id] = $addOn.Name
+    }
+    # A wrong ID could block a good extension, so anything that is not a real extension ID is never written.
+    $ids = @($bad.Keys | Where-Object { $_ -cmatch '^[a-p]{32}$' })
+
+    $browsers = @(
+        @{ Name = 'Google Chrome';  Policy = 'HKLM:\SOFTWARE\Policies\Google\Chrome';        Data = 'AppData\Local\Google\Chrome\User Data';                Vendor = 'Google\Chrome' }
+        @{ Name = 'Microsoft Edge'; Policy = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge';       Data = 'AppData\Local\Microsoft\Edge\User Data';               Vendor = 'Microsoft\Edge' }
+        @{ Name = 'Brave';          Policy = 'HKLM:\SOFTWARE\Policies\BraveSoftware\Brave';  Data = 'AppData\Local\BraveSoftware\Brave-Browser\User Data';  Vendor = 'BraveSoftware\Brave-Browser' }
+    )
+    $users = @(Get-ChildItem -LiteralPath (Join-Path $env:SystemDrive 'Users') -Directory -ErrorAction SilentlyContinue)
+
+    $present = @(); $found = New-Object System.Collections.Generic.List[string]
+    foreach ($b in $browsers) {
+        $profilesWithData = @()
+        foreach ($user in $users) {
+            $userData = Join-Path $user.FullName $b.Data
+            if (-not (Test-Path -LiteralPath $userData -PathType Container)) { continue }
+            $profilesWithData += $userData
+            foreach ($profileDir in @(Get-ChildItem -LiteralPath $userData -Directory -ErrorAction SilentlyContinue)) {
+                foreach ($id in $ids) {
+                    if (Test-Path -LiteralPath (Join-Path $profileDir.FullName "Extensions\$id") -PathType Container) {
+                        $found.Add(('{0} ({1}, {2})' -f $bad[$id], $b.Name, $user.Name))
+                    }
+                }
+            }
+        }
+        if ($profilesWithData.Count) { $present += $b }
+    }
+    if (-not $present.Count) {
+        New-DREvent -TaskId $TaskId -State Information -Message 'Chrome, Edge and Brave are not on this PC, so there is nothing to change.'
+        return
+    }
+
+    $added = @(); $already = @(); $failed = @()
+    foreach ($b in $present) {
+        $key = Join-Path $b.Policy 'ExtensionInstallBlocklist'
+        $names = @(); $values = @()
+        if (Test-Path -LiteralPath $key) {
+            $item = Get-Item -LiteralPath $key -ErrorAction SilentlyContinue
+            if ($item) { $names = @($item.GetValueNames()); $values = @($names | ForEach-Object { [string]$item.GetValue($_) }) }
+        }
+        # That company's antivirus is on this PC now (kept or bought later): its own add-on is allowed again.
+        foreach ($n in @($names)) {
+            if ($unblock -contains [string](Get-Item -LiteralPath $key -ErrorAction SilentlyContinue).GetValue($n)) {
+                try { Remove-ItemProperty -LiteralPath $key -Name $n -Force -ErrorAction Stop } catch { }
+            }
+        }
+        $missing = @($ids | Where-Object { $values -notcontains $_ })
+        if (-not $missing.Count) { $already += $b.Name; continue }
+        try {
+            if (-not (Test-Path -LiteralPath $key)) { New-Item -Path $key -Force -ErrorAction Stop | Out-Null }
+            # The browser reads the list as values named 1, 2, 3 ...; only free numbers are used, so the Acrobat
+            # block and anything else already in the list stay as they are.
+            $next = 1
+            foreach ($id in $missing) {
+                while ($names -contains [string]$next) { $next++ }
+                New-ItemProperty -LiteralPath $key -Name ([string]$next) -Value $id -PropertyType String -Force -ErrorAction Stop | Out-Null
+                $names += [string]$next
+            }
+        } catch { }
+        # Check again instead of trusting the commands.
+        $item = Get-Item -LiteralPath $key -ErrorAction SilentlyContinue
+        $now = @(if ($item) { @($item.GetValueNames()) | ForEach-Object { [string]$item.GetValue($_) } })
+        if (@($ids | Where-Object { $now -notcontains $_ }).Count) { $failed += $b.Name } else { $added += $b.Name }
+
+        # Adware also tells the browser to install its extension from the registry or forces it with a policy.
+        # Only entries for the bad IDs are removed; anything else there is left alone.
+        foreach ($root in 'HKLM:\SOFTWARE', 'HKLM:\SOFTWARE\WOW6432Node', 'HKCU:\SOFTWARE') {
+            foreach ($id in $ids) {
+                $ext = "$root\$($b.Vendor)\Extensions\$id"
+                if (Test-Path -LiteralPath $ext) { try { Remove-Item -LiteralPath $ext -Recurse -Force -ErrorAction Stop } catch { } }
+            }
+        }
+        $force = Join-Path $b.Policy 'ExtensionInstallForcelist'
+        if (Test-Path -LiteralPath $force) {
+            $fitem = Get-Item -LiteralPath $force -ErrorAction SilentlyContinue
+            if ($fitem) {
+                foreach ($n in @($fitem.GetValueNames())) {
+                    $v = [string]$fitem.GetValue($n)
+                    if ($ids -contains (($v -split ';')[0]).Trim()) { try { Remove-ItemProperty -LiteralPath $force -Name $n -Force -ErrorAction Stop } catch { } }
+                }
+            }
+        }
+    }
+
+    if ($found.Count) {
+        New-DREvent -TaskId $TaskId -State Warning -Message ('Unwanted extension found and turned off: {0}. The browser removes it within a few minutes, or straight away when it is restarted.' -f ($found -join ', '))
+    } else {
+        New-DREvent -TaskId $TaskId -State Information -Message 'No unwanted extension was found. Your other extensions were not touched.'
+    }
+    if ($added.Count) {
+        New-DREvent -TaskId $TaskId -State Information -Message ('Known unwanted extensions are now blocked in {0}, so they cannot be installed. Your other extensions keep working, and you can still add new ones.' -f ($added -join ', '))
+    }
+    if ($already.Count) {
+        New-DREvent -TaskId $TaskId -State Information -Message ('Known unwanted extensions were already blocked in {0}. Nothing was changed.' -f ($already -join ', '))
+    }
+    if ($failed.Count) {
+        New-DREvent -TaskId $TaskId -State Warning -Message ('Windows would not let the unwanted extensions be blocked in {0}. Nothing else was affected.' -f ($failed -join ', '))
+    }
+}
+
+function Set-DRStealerShield {
+    # Info-stealer shield: turns on the stronger protection that comes with Microsoft Defender, so a hidden program that
+    # copies saved logins and cookies is much harder to get running. Only done when Defender is the antivirus in charge.
+    # Like Scam Shield, only what is off is turned on; nothing is ever turned off.
+    # Attack surface reduction (ASR) rules: only the quiet ones. The rules that block "rare or new" programs, USB programs,
+    # PsExec/WMI and the ransomware prevalence check are left out on purpose: they also stop good programs, the DRDirect
+    # tools among them. ASR works on Windows Home too (Microsoft's ASR rules reference).
+    # The DRDirect folders, AnyDesk and New World Scheduler are always allowed, as the person asked.
+    param([string]$TaskId)
+
+    try { $status = Get-MpComputerStatus -ErrorAction Stop } catch { $status = $null }
+    if (-not $status -or [string]$status.AMRunningMode -ne 'Normal') {
+        New-DREvent -TaskId $TaskId -State Information -Message 'Microsoft Defender is not the antivirus in charge on this PC (another antivirus is), so nothing was changed. That antivirus protects this PC instead.'
+        return
+    }
+    try { $pref = Get-MpPreference -ErrorAction Stop } catch {
+        New-DREvent -TaskId $TaskId -State Warning -Message 'Windows would not let Defender''s settings be read. Nothing was changed.'
+        return
+    }
+
+    $fixed = New-Object System.Collections.Generic.List[string]
+    $alreadyOn = New-Object System.Collections.Generic.List[string]
+    $failed = New-Object System.Collections.Generic.List[string]
+
+    # 1. The DRDirect folders and AnyDesk are always allowed: first, so nothing below can ever hold them back.
+    $drFolders = @(Join-Path $env:ProgramFiles 'DRDirect PC Cleaner')
+    foreach ($user in @(Get-ChildItem -LiteralPath (Join-Path $env:SystemDrive 'Users') -Directory -ErrorAction SilentlyContinue)) {
+        $local = Join-Path $user.FullName 'AppData\Local\DRDirect PC Cleaner'
+        if (Test-Path -LiteralPath $local -PathType Container) { $drFolders += $local }
+    }
+    $anyDesk = @(
+        (Join-Path ${env:ProgramFiles(x86)} 'AnyDesk\AnyDesk.exe'),
+        (Join-Path $env:ProgramFiles 'AnyDesk\AnyDesk.exe')
+    ) | Where-Object { $_ }
+    # New World Scheduler (NWS Desktop) must never be held back either: its folders are found where it is installed.
+    # JW Library comes from the Microsoft Store (signed and widely used), so the attack rules do not touch it.
+    $nwsRoots = @($env:ProgramFiles, ${env:ProgramFiles(x86)}) + @(Get-ChildItem -LiteralPath (Join-Path $env:SystemDrive 'Users') -Directory -ErrorAction SilentlyContinue | ForEach-Object { Join-Path $_.FullName 'AppData\Local\Programs'; Join-Path $_.FullName 'AppData\Local' })
+    foreach ($root in @($nwsRoots | Where-Object { $_ -and (Test-Path -LiteralPath $_ -PathType Container) })) {
+        foreach ($dir in @(Get-ChildItem -LiteralPath $root -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -match 'New World Scheduler|^NWS' })) {
+            $anyDesk += $dir.FullName
+        }
+    }
+    try {
+        $have = @($pref.ExclusionPath | Where-Object { $_ })
+        $add = @($drFolders | Where-Object { $have -notcontains $_ })
+        if ($add.Count) { Add-MpPreference -ExclusionPath $add -ErrorAction Stop }
+        $haveAsr = @($pref.AttackSurfaceReductionOnlyExclusions | Where-Object { $_ })
+        $addAsr = @(@($drFolders) + @($anyDesk) | Where-Object { $haveAsr -notcontains $_ })
+        if ($addAsr.Count) { Add-MpPreference -AttackSurfaceReductionOnlyExclusions $addAsr -ErrorAction Stop }
+    } catch { }
+
+    # 2. Cloud protection: new, unknown programs are checked with Microsoft before they run.
+    try {
+        if ([int]$pref.MAPSReporting -ge 1) { $alreadyOn.Add('Defender cloud protection') }
+        else { Set-MpPreference -MAPSReporting Advanced -ErrorAction Stop; if ([int](Get-MpPreference).MAPSReporting -ge 1) { $fixed.Add('Defender cloud protection') } else { $failed.Add('Defender cloud protection') } }
+    } catch { $failed.Add('Defender cloud protection') }
+    try {
+        if (-not [bool]$pref.DisableBlockAtFirstSeen) { $alreadyOn.Add('Block at first sight') }
+        else { Set-MpPreference -DisableBlockAtFirstSeen $false -ErrorAction Stop; $fixed.Add('Block at first sight') }
+    } catch { $failed.Add('Block at first sight') }
+    try {
+        if ([int]$pref.CloudBlockLevel -ge 2) { $alreadyOn.Add('Cloud check set to high') }
+        else { Set-MpPreference -CloudBlockLevel High -ErrorAction Stop; $fixed.Add('Cloud check set to high') }
+    } catch { $failed.Add('Cloud check set to high') }
+
+    # 3. Network protection: stops a stealer sending what it took to known hacker servers.
+    try {
+        if ([int]$pref.EnableNetworkProtection -eq 1) { $alreadyOn.Add('Network protection') }
+        else { Set-MpPreference -EnableNetworkProtection Enabled -ErrorAction Stop; $fixed.Add('Network protection (blocks known hacker servers)') }
+    } catch { $failed.Add('Network protection') }
+
+    # 4. The quiet ASR rules. A rule set to "Warn" (6) by someone is left as it is.
+    $rules = [ordered]@{
+        'be9ba2d9-53ea-4cdc-84e5-9b1eeee46550' = 'email attachments that run programs'
+        'd3e037e1-3eb8-44c8-a917-57927947596d' = 'downloaded scripts that start programs'
+        '5beb7efe-fd9a-4556-801d-275e5ffc04cc' = 'hidden (scrambled) scripts'
+        '9e6c4e1f-7d60-472f-ba1a-a39ef669e4b2' = 'stealing Windows passwords from memory'
+        '56a863a9-875e-4185-98a7-b882c64b5ce5' = 'dangerous old drivers'
+        '92e97fa1-2edf-4476-bdd6-9dd0b4dddc7b' = 'Office macros calling Windows'
+        '3b576869-a4ec-4529-8536-b80a7769e899' = 'Office creating programs'
+        '75668c1f-73b5-4cf0-bb93-3ecf5cb7cc84' = 'Office injecting code into other programs'
+        'e6db77e5-3df2-4cf1-b95a-636979351e5b' = 'hidden programs that restart themselves'
+    }
+    $ids = @($pref.AttackSurfaceReductionRules_Ids)
+    $acts = @($pref.AttackSurfaceReductionRules_Actions)
+    $toTurnOn = @()
+    foreach ($id in $rules.Keys) {
+        $at = -1
+        for ($k = 0; $k -lt $ids.Count; $k++) { if ([string]$ids[$k] -eq $id) { $at = $k } }
+        $act = if ($at -ge 0 -and $at -lt $acts.Count) { [int]$acts[$at] } else { 0 }
+        if ($act -notin 1, 6) { $toTurnOn += $id }
+    }
+    if (-not $toTurnOn.Count) { $alreadyOn.Add('Defender attack rules') }
+    else {
+        try {
+            Add-MpPreference -AttackSurfaceReductionRules_Ids $toTurnOn -AttackSurfaceReductionRules_Actions (@('Enabled') * $toTurnOn.Count) -ErrorAction Stop
+            $fixed.Add(('Defender attack rules ({0} of {1})' -f $toTurnOn.Count, $rules.Count))
+        } catch { $failed.Add('Defender attack rules') }
+    }
+
+    if ($fixed.Count) { New-DREvent -TaskId $TaskId -State Information -Message ('Info-stealer shield turned these on: {0}.' -f ($fixed -join ', ')) }
+    if ($alreadyOn.Count) { New-DREvent -TaskId $TaskId -State Information -Message ('Already on, nothing changed: {0}.' -f ($alreadyOn -join ', ')) }
+    if ($failed.Count) { New-DREvent -TaskId $TaskId -State Warning -Message ('Windows would not let these be turned on: {0}. Nothing else was affected.' -f ($failed -join ', ')) }
+    if (-not $failed.Count) {
+        New-DREvent -TaskId $TaskId -State Information -Message 'Your PC now has Defender''s stronger protection against programs that steal logins. The DRDirect programs and AnyDesk are allowed.'
+    }
+}
+
 function Set-DRScamShield {
     # Scam Shield: makes sure the scam and fake-website blockers that come with Windows and the browsers are on, so a
     # fake Amazon, eBay, bank or "support" page is stopped before the person types a password or card number into it.
@@ -6840,6 +7097,14 @@ function Invoke-DRTask {
             'health.intel-ssd-writes-on' {
                 if ($TestRoot) { New-DREvent -TaskId $TaskId -State Information -Message 'TEST MODE: the Intel shader service was not changed.' }
                 else { Set-DRIntelShaderService -TaskId $TaskId -Enable $true }
+            }
+            'security.bad-extensions' {
+                if ($TestRoot) { New-DREvent -TaskId $TaskId -State Information -Message 'TEST MODE: the browser extensions were not changed.' }
+                else { Set-DRBadExtensionBlock -TaskId $TaskId }
+            }
+            'security.stealer-shield' {
+                if ($TestRoot) { New-DREvent -TaskId $TaskId -State Information -Message 'TEST MODE: Defender was not changed.' }
+                else { Set-DRStealerShield -TaskId $TaskId }
             }
             'security.scam-shield' {
                 if ($TestRoot) { New-DREvent -TaskId $TaskId -State Information -Message 'TEST MODE: the scam blockers were not changed.' }

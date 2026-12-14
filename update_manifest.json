@@ -1,7 +1,7 @@
 {
   "version": "1.4.563",
   "notes": "Update my apps: apps installed for your Windows user only go straight to the second window, with no red error line.",
-  "published": "2026-12-12T23:45:37.3014422-05:00",
+  "published": "2026-12-14T11:50:13.0481398-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,13 +10,13 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "320DA96771A920E0527972A58F0D7C6A5A33E234760AF8B86BC9B725CBA9A2FC",
-      "size": 1805614
+      "sha256": "B37A0EFF12E12AE3DE8E24F06E5192A3FE6B269548E4145FB58DDAEF109A4304",
+      "size": 1822724
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
-      "sha256": "D5611CDB678DE764DCF3466D355F009B5E583836DFC30308D5CDCE95C8B2AE71",
-      "size": 466335
+      "sha256": "C4DFB43143DCC73BBDBEB860461EA34DF241EB3A2E46FBB4ACF6C7BC5D4B0891",
+      "size": 486213
     },
     {
       "name": "DRDirect Updater.ps1",
