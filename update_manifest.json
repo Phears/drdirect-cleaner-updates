@@ -1,7 +1,7 @@
 {
-  "version": "1.4.563",
-  "notes": "Update my apps: apps installed for your Windows user only go straight to the second window, with no red error line.",
-  "published": "2026-12-14T11:50:13.0481398-05:00",
+  "version": "1.4.564",
+  "notes": "New protection in Safe, Medium and Advanced: blocks known spy browser extensions, and turns on Defender's stronger protection against programs that steal logins. The DRDirect icon by the clock now asks before keeping Avast, AVG, McAfee and similar programs that install themselves.",
+  "published": "2026-12-14T11:51:30.8493930-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
