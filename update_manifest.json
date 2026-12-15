@@ -1,7 +1,7 @@
 {
-  "version": "1.4.571",
-  "notes": "Owner tools: a Clear this note button under the red Scans refused note.",
-  "published": "2026-12-15T15:21:32.2994429-05:00",
+  "version": "1.4.572",
+  "notes": "Duplicate Finder and Uninstaller: hold Ctrl and turn the mouse wheel (or Ctrl + / Ctrl -) to make the window bigger or smaller, Ctrl 0 to reset. The size is remembered.",
+  "published": "2026-12-15T15:23:22.0192636-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "B8991E92B6BE702E3BB11B6A9CE4F51DDE592D5E5237951E8154A045F4DD506C",
-      "size": 1897066
+      "sha256": "AF248FFEEBF2B6E08259F9A4B4CBC2DBDDAF8570D8D13FC71D37C9C3372A7080",
+      "size": 1897974
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
