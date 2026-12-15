@@ -1,7 +1,7 @@
 {
-  "version": "1.4.568",
-  "notes": "Bigger gold numbers on the menu, with Page 1 / Page 2 on the orange button. New 3D pictures on Windows Update, Check my drives, Check my RAM and Check power and heat. Scan reminders no longer overlap: week 4 is the Medium scan and month 2 is the Advanced scan.",
-  "published": "2026-12-14T19:53:55.9454284-05:00",
+  "version": "1.4.569",
+  "notes": "Puts back the warning before New World Scheduler or JW Library is uninstalled (No is the default), together with everything from 1.4.568.",
+  "published": "2026-12-14T20:05:15.7852797-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,13 +10,13 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "64FBD3A5A23176CEAB021175CDE9BCFB9DD522570EEB3CA9C5E79C5A7138D971",
-      "size": 1867370
+      "sha256": "5A94C7F9DB6C6160B91C7EFD9D90609C7D76D088887E831506D3C34D77A7DA55",
+      "size": 1891622
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
-      "sha256": "3361F5E0BBA7B0DC4E050D09B012BEE6C3E5CCC841863290F43E07CC6C41D2C1",
-      "size": 492851
+      "sha256": "8393F8D3A316FC06ECDBEEBDEC6576F5E1C130BACB1A35BCADB710485B31EBE6",
+      "size": 520576
     },
     {
       "name": "DRDirect Updater.ps1",
