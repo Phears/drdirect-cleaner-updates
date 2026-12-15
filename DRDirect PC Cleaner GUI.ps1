@@ -1055,6 +1055,8 @@ Clear all filters	Effacer tous les filtres
 Clear all history	Effacer tout l’historique
 Clear it now?	L’effacer maintenant ?
 Clear my ticks	Effacer mes coches
+Clear the record of refused scans on this PC? The red note will go away until a scan is refused again.	Effacer le registre des analyses refusées sur ce PC ? La note rouge disparaîtra jusqu’à ce qu’une analyse soit de nouveau refusée.
+Clear this note	Effacer cette note
 Cleared browser cache {0} of {1}.	Cache de navigateur {0} sur {1} vidé.
 Cleared {0} developer cache folder(s).	{0} dossier(s) de cache de développement vidé(s).
 Cleared {0} game launcher cache folder(s).	{0} dossier(s) de cache de lanceurs de jeux vidé(s).
@@ -8258,6 +8260,11 @@ function Add-DRRefusalLedger {
         Set-ItemProperty -LiteralPath $key -Name 'ScanRefusals' -Value ([string[]]($old + $line)) -Type MultiString
     } catch { }
 }
+# Owner tools > Clear this note: empties both copies of the refusal record. The refusal notes in Reports are not touched.
+function Clear-DRRefusalLedger {
+    try { Remove-Item -LiteralPath (Join-Path $env:ProgramData 'DRDirect\scan-refusals.log') -Force -ErrorAction Stop } catch { }
+    try { Remove-ItemProperty -LiteralPath 'HKCU:\Software\DRDirect\PC Cleaner' -Name 'ScanRefusals' -ErrorAction Stop } catch { }
+}
 function Get-DRRefusalLedger {
     # Every refusal either record knows about; each line only once.
     $lines = @()
@@ -14111,6 +14118,17 @@ function Show-DROwnerMenu {
             $warn.Text = "Scans refused in the last 30 days: $($recent.Count) (quick $quickCount, full $fullCount). Last: " + ($recent | Sort-Object Time | Select-Object -Last 1).Time.ToString('d MMMM, h:mm tt') + '.'
             if ($missing.Count) { $warn.Text += "`n$($missing.Count) of these notes were removed from the Cleaning history." }
             [void]$panel.Children.Add($warn)
+            # Owner only: empty the refusal record (both copies), so the red note goes away.
+            $clearNote = New-Object Windows.Controls.Button
+            $clearNote.Content = 'Clear this note'
+            $clearNote.Padding = '14,6'; $clearNote.Margin = '0,0,0,12'; $clearNote.HorizontalAlignment = 'Left'
+            $clearNote.Foreground = [Windows.Media.Brushes]::Red; $clearNote.FontWeight = 'Bold'
+            $clearNote.Add_Click({
+                if ([DRDirect.MsgBox]::Show($menu, 'Clear the record of refused scans on this PC? The red note will go away until a scan is refused again.', 'Owner tools', [Windows.MessageBoxButton]::YesNo, [Windows.MessageBoxImage]::Warning, [Windows.MessageBoxResult]::No) -ne [Windows.MessageBoxResult]::Yes) { return }
+                Clear-DRRefusalLedger
+                $menu.Close(); Show-DROwnerMenu
+            })
+            [void]$panel.Children.Add($clearNote)
         }
     } catch { }
     $items = @(

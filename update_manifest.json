@@ -1,7 +1,7 @@
 {
-  "version": "1.4.570",
-  "notes": "Owner tools: the Cleaning record now has a Delete button on each cleaning and a Delete all button.",
-  "published": "2026-12-14T20:16:45.3523005-05:00",
+  "version": "1.4.571",
+  "notes": "Owner tools: a Clear this note button under the red Scans refused note.",
+  "published": "2026-12-14T21:30:53.2612226-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "502394B9460AC006FBD940881A2F15F9D73802D48318056E4E66CE0FCE328FF7",
-      "size": 1895430
+      "sha256": "B8991E92B6BE702E3BB11B6A9CE4F51DDE592D5E5237951E8154A045F4DD506C",
+      "size": 1897066
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
