@@ -5825,7 +5825,7 @@ function New-TaskRow {
     # SAFE / MEDIUM / ADVANCED buttons above the list, so a row read out over the
     # phone carries which level it came from.
     $numberInk = switch ($script:cleanupLevel) {
-        'Safe'     { '#0F9A40' }
+        'Safe'     { '#00FF66' }
         'Medium'   { '#0057D9' }
         'Advanced' { '#FF1744' }
         default    { '#667085' }
@@ -5835,9 +5835,7 @@ function New-TaskRow {
         [void]$name.Inlines.Add((New-Object Windows.Documents.Run -Property @{
             Text = ('{0}.  ' -f $Number)
             Foreground = (New-Object Windows.Media.BrushConverter).ConvertFromString($numberInk)
-            FontWeight = 'Black'
-            FontSize = 26
-            BaselineAlignment = 'Center'
+            FontWeight = 'Bold'
         }))
     }
     [void]$name.Inlines.Add((New-Object Windows.Documents.Run -Property @{ Text = [string]$Task.Name }))
@@ -5855,9 +5853,7 @@ function New-TaskRow {
             [void]$name.Inlines.Add((New-Object Windows.Documents.Run -Property @{
                 Text = ('{0}.  ' -f $Number)
                 Foreground = (New-Object Windows.Media.BrushConverter).ConvertFromString($numberInk)
-                FontWeight = 'Black'
-                FontSize = 26
-                BaselineAlignment = 'Center'
+                FontWeight = 'Bold'
             }))
         }
         if ($brand) {
@@ -5903,9 +5899,7 @@ function New-TaskRow {
                 [void]$name.Inlines.Add((New-Object Windows.Documents.Run -Property @{
                     Text = ('{0}.  ' -f $Number)
                     Foreground = (New-Object Windows.Media.BrushConverter).ConvertFromString($numberInk)
-                    FontWeight = 'Black'
-                    FontSize = 26
-                    BaselineAlignment = 'Center'
+                    FontWeight = 'Bold'
                 }))
             }
             [void]$name.Inlines.Add((New-Object Windows.Documents.Run -Property @{
