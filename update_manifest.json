@@ -1,7 +1,7 @@
 {
   "version": "1.4.567",
   "notes": "Cookies and website traces is now ticked on Advanced and keeps your email and account sign-ins (Google, Microsoft, Apple, Yahoo), so saved passwords stay. Tracking cookies from other companies are blocked in Chrome and Edge.",
-  "published": "2026-12-14T19:34:12.6011074-05:00",
+  "published": "2026-12-14T19:34:53.3192342-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
