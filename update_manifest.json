@@ -1,7 +1,7 @@
 {
-  "version": "1.4.569",
-  "notes": "Puts back the warning before New World Scheduler or JW Library is uninstalled (No is the default), together with everything from 1.4.568.",
-  "published": "2026-12-14T20:05:15.7852797-05:00",
+  "version": "1.4.570",
+  "notes": "Owner tools: the Cleaning record now has a Delete button on each cleaning and a Delete all button.",
+  "published": "2026-12-14T20:16:45.3523005-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "5A94C7F9DB6C6160B91C7EFD9D90609C7D76D088887E831506D3C34D77A7DA55",
-      "size": 1891622
+      "sha256": "502394B9460AC006FBD940881A2F15F9D73802D48318056E4E66CE0FCE328FF7",
+      "size": 1895430
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",

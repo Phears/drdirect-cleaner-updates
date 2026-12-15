@@ -766,6 +766,9 @@ TEST MODE: Hibernate was not changed.	MODE TEST : la veille prolongée n’a pas
 Cleaning record	Registre des nettoyages
 Removed from their Cleaning history	Retiré de leur historique des nettoyages
 No cleanings recorded yet.	Aucun nettoyage enregistré pour l’instant.
+Delete the whole cleaning record on this PC?	Supprimer tout le registre des nettoyages de ce PC ?
+Delete this cleaning from the record?	Supprimer ce nettoyage du registre ?
+←  Back to Owner tools	←  Retour aux Outils du propriétaire
 A MUCH DEEPER, BETTER CLEANING. It reduces how much companies and websites can track and check up on what you do on this PC.	UN NETTOYAGE BEAUCOUP PLUS PROFOND ET MEILLEUR. Il réduit ce que les entreprises et les sites Web peuvent suivre et surveiller de ce que vous faites sur ce PC.
 A PHP program on this PC has a known security gap that has a free fix.	Un programme PHP sur ce PC a une faille de sécurité connue, avec un correctif gratuit.
 A Windows restore point is saved first when possible, and the Cleaner keeps backups of the settings it changes. Your files, passwords and logins are not touched.	Un point de restauration Windows est créé d’abord quand c’est possible, et le Cleaner garde une copie des réglages qu’il change. Vos fichiers, mots de passe et connexions ne sont pas touchés.
@@ -13959,6 +13962,11 @@ function Update-DRServiceRecord {
         if (Test-Path -LiteralPath $file -PathType Leaf) {
             foreach ($line in [IO.File]::ReadAllLines($file)) { $name = ($line -split "`t")[0]; if ($name) { [void]$known.Add($name) } }
         }
+        # Cleanings the owner deleted from the record are never added back, even if their report is still there.
+        $gone = Join-Path $dir 'deleted_by_owner.txt'
+        if (Test-Path -LiteralPath $gone -PathType Leaf) {
+            foreach ($line in [IO.File]::ReadAllLines($gone)) { if ($line) { [void]$known.Add($line.Trim()) } }
+        }
         $new = New-Object System.Collections.Generic.List[string]
         foreach ($report in @(Get-ChildItem -LiteralPath $reportRoot -Filter 'Maintenance_Report_*.txt' -File -ErrorAction SilentlyContinue | Sort-Object LastWriteTime)) {
             if ($known.Contains($report.Name)) { continue }
@@ -13969,6 +13977,17 @@ function Update-DRServiceRecord {
         }
         if ($new.Count) { [IO.File]::AppendAllLines($file, [string[]]$new.ToArray(), [Text.UTF8Encoding]::new($false)) }
     } catch { }
+}
+function Remove-DRServiceRecordEntry {
+    # Owner only (behind the owner password): takes cleanings off the record. Pass nothing to empty the whole record.
+    param([string[]]$Names)
+    $file = Get-DRServiceRecordPath
+    if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { return }
+    $lines = @([IO.File]::ReadAllLines($file))
+    $drop = if ($Names) { $Names } else { @($lines | ForEach-Object { ($_ -split "`t")[0] } | Where-Object { $_ }) }
+    $keep = @($lines | Where-Object { ($_ -split "`t")[0] -notin $drop })
+    [IO.File]::WriteAllLines($file, [string[]]$keep, [Text.UTF8Encoding]::new($false))
+    [IO.File]::AppendAllLines((Join-Path (Split-Path -Parent $file) 'deleted_by_owner.txt'), [string[]]$drop, [Text.UTF8Encoding]::new($false))
 }
 function Show-DRCleaningRecord {
     Update-DRServiceRecord
@@ -13991,6 +14010,12 @@ function Show-DRCleaningRecord {
     try { $win.Owner = $window } catch { }
     $outer = New-Object Windows.Controls.DockPanel
     $outer.Margin = '18'
+    $back = New-Object Windows.Controls.Button
+    $back.Content = [string][char]0x2190 + '  Back to Owner tools'
+    $back.Padding = '14,6'; $back.Margin = '0,0,0,14'; $back.HorizontalAlignment = 'Left'; $back.FontWeight = 'Bold'
+    $back.Add_Click({ $win.Close() })
+    [Windows.Controls.DockPanel]::SetDock($back, 'Top')
+    [void]$outer.Children.Add($back)
     $head = New-Object Windows.Controls.TextBlock
     $removed = @($rows | Where-Object { -not (Test-Path -LiteralPath (Join-Path $reportRoot $_.Name) -PathType Leaf) }).Count
     $head.Text = "Every cleaning done on this PC: $($rows.Count)." + $(if ($removed) { "`n$removed of them were removed from their Cleaning history." } else { '' })
@@ -13998,6 +14023,19 @@ function Show-DRCleaningRecord {
     if ($removed) { $head.Foreground = [Windows.Media.Brushes]::Red }
     [Windows.Controls.DockPanel]::SetDock($head, 'Top')
     [void]$outer.Children.Add($head)
+    if ($rows.Count) {
+        $all = New-Object Windows.Controls.Button
+        $all.Content = 'Delete all'
+        $all.Padding = '14,6'; $all.Margin = '0,0,0,12'; $all.HorizontalAlignment = 'Left'
+        $all.Foreground = [Windows.Media.Brushes]::Red; $all.FontWeight = 'Bold'
+        $all.Add_Click({
+            if ([DRDirect.MsgBox]::Show($win, 'Delete the whole cleaning record on this PC?', 'Cleaning record', [Windows.MessageBoxButton]::YesNo, [Windows.MessageBoxImage]::Warning, [Windows.MessageBoxResult]::No) -ne [Windows.MessageBoxResult]::Yes) { return }
+            Remove-DRServiceRecordEntry
+            $win.Close(); Show-DRCleaningRecord
+        })
+        [Windows.Controls.DockPanel]::SetDock($all, 'Top')
+        [void]$outer.Children.Add($all)
+    }
     $scroll = New-Object Windows.Controls.ScrollViewer
     $scroll.VerticalScrollBarVisibility = 'Auto'
     $list = New-Object Windows.Controls.StackPanel
@@ -14020,7 +14058,24 @@ function Show-DRCleaningRecord {
             [void]$t.Inlines.Add((New-Object Windows.Documents.LineBreak))
             [void]$t.Inlines.Add((New-Object Windows.Documents.Run -Property @{ Text = 'Removed from their Cleaning history'; FontWeight = 'Bold'; Foreground = [Windows.Media.Brushes]::Red }))
         }
-        $card.Child = $t
+        $rowGrid = New-Object Windows.Controls.Grid
+        [void]$rowGrid.ColumnDefinitions.Add((New-Object Windows.Controls.ColumnDefinition -Property @{ Width = [Windows.GridLength]::new(1, 'Star') }))
+        [void]$rowGrid.ColumnDefinitions.Add((New-Object Windows.Controls.ColumnDefinition -Property @{ Width = [Windows.GridLength]::Auto }))
+        [void]$rowGrid.Children.Add($t)
+        $del = New-Object Windows.Controls.Button
+        $del.Content = 'Delete'
+        $del.Padding = '12,4'; $del.VerticalAlignment = 'Center'
+        $del.Foreground = [Windows.Media.Brushes]::Red
+        $del.Tag = $r.Name
+        $del.Add_Click({
+            param($sender, $e)
+            if ([DRDirect.MsgBox]::Show($win, 'Delete this cleaning from the record?', 'Cleaning record', [Windows.MessageBoxButton]::YesNo, [Windows.MessageBoxImage]::Question, [Windows.MessageBoxResult]::No) -ne [Windows.MessageBoxResult]::Yes) { return }
+            Remove-DRServiceRecordEntry -Names @([string]$sender.Tag)
+            $win.Close(); Show-DRCleaningRecord
+        })
+        [Windows.Controls.Grid]::SetColumn($del, 1)
+        [void]$rowGrid.Children.Add($del)
+        $card.Child = $rowGrid
         [void]$list.Children.Add($card)
     }
     $scroll.Content = $list
@@ -14093,7 +14148,8 @@ function Show-DROwnerMenu {
     $record.Padding = '14,8'
     $record.Margin = '0,8,0,0'
     $record.HorizontalContentAlignment = 'Left'
-    $record.Add_Click({ $menu.Close(); Show-DRCleaningRecord })
+    # Closing the Cleaning record comes back to Owner tools, without the password again.
+    $record.Add_Click({ $menu.Close(); Show-DRCleaningRecord; Show-DROwnerMenu })
     [void]$panel.Children.Add($record)
     $menu.Content = $panel
     [void]$menu.ShowDialog()
