@@ -4481,6 +4481,53 @@ try {
     }
 } catch { }
 
+# Ctrl + mouse wheel (or Ctrl + / Ctrl -) makes the whole window bigger or smaller, like the Cleaner;
+# Ctrl 0 puts it back. The size is kept the moment it changes, so it is the same next time.
+$script:DRZoom = 1.0
+$script:DRZoomBase = 1.0
+$script:DRZoomWin = $win
+try {
+    $t = $script:DRZoomWin.Content.LayoutTransform
+    if ($t -is [Windows.Media.ScaleTransform]) { $script:DRZoomBase = [double]$t.ScaleX }
+} catch { }
+function Set-DRPageZoom {
+    param([double]$Zoom, [switch]$NoSave)
+    $script:DRZoom = [Math]::Round([Math]::Max(0.5, [Math]::Min(2.0, $Zoom)), 2)
+    $s = $script:DRZoomBase * $script:DRZoom
+    $script:DRZoomWin.Content.LayoutTransform = New-Object Windows.Media.ScaleTransform($s, $s)
+    if (-not $NoSave -and -not ($TestMode -or $NoShow)) {
+        try {
+            $zk = 'HKCU:\Software\DRDirect\PC Cleaner'
+            if (-not (Test-Path -LiteralPath $zk)) { New-Item -Path $zk -Force | Out-Null }
+            Set-ItemProperty -LiteralPath $zk -Name 'FinderZoom' -Value ([string]$script:DRZoom.ToString([Globalization.CultureInfo]::InvariantCulture)) -Type String
+        } catch { }
+    }
+}
+if (-not ($TestMode -or $NoShow)) {
+    try {
+        $zSaved = (Get-ItemProperty -LiteralPath 'HKCU:\Software\DRDirect\PC Cleaner' -Name 'FinderZoom' -ErrorAction Stop).'FinderZoom'
+        $zValue = 0.0
+        if ([double]::TryParse([string]$zSaved, [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$zValue) -and $zValue -ge 0.5 -and $zValue -le 2.0) {
+            Set-DRPageZoom $zValue -NoSave
+        }
+    } catch { }
+}
+$script:DRZoomWin.Add_PreviewKeyDown({
+    param($sender, $e)
+    if (([Windows.Input.Keyboard]::Modifiers -band [Windows.Input.ModifierKeys]::Control) -eq 0) { return }
+    switch ([string]$e.Key) {
+        { $_ -in 'OemPlus','Add' }       { Set-DRPageZoom ($script:DRZoom + 0.1); $e.Handled = $true }
+        { $_ -in 'OemMinus','Subtract' } { Set-DRPageZoom ($script:DRZoom - 0.1); $e.Handled = $true }
+        { $_ -in 'D0','NumPad0' }        { Set-DRPageZoom 1.0; $e.Handled = $true }
+    }
+})
+$script:DRZoomWin.Add_PreviewMouseWheel({
+    param($sender, $e)
+    if (([Windows.Input.Keyboard]::Modifiers -band [Windows.Input.ModifierKeys]::Control) -eq 0) { return }
+    Set-DRPageZoom ($script:DRZoom + $(if ($e.Delta -gt 0) { 0.1 } else { -0.1 }))
+    $e.Handled = $true
+})
+
 
 # As the compiled exe the taskbar icon comes from the exe; as the updated script
 # (hosted by powershell.exe) nothing sets one, so Windows shows the PowerShell

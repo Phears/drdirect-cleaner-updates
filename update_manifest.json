@@ -1,12 +1,12 @@
 {
   "version": "1.4.571",
   "notes": "Owner tools: a Clear this note button under the red Scans refused note.",
-  "published": "2026-12-14T21:30:53.2612226-05:00",
+  "published": "2026-12-15T15:19:50.2409999-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
-      "sha256": "0F625AB2F904B070474198BEBAD42D896A1D0FFB8BBF5E6641A0AEE5BA541251",
-      "size": 509526
+      "sha256": "06CAFF21EA08A5F6FCE6F38019013833C63B74E4522DCD7D11C5BF5A887D43F0",
+      "size": 511949
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
