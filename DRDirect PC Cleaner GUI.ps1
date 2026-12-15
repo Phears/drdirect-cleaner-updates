@@ -762,6 +762,10 @@ TEST MODE: Hibernate was not changed.	MODE TEST : la veille prolongée n’a pas
 3D look	Effet 3D
 4.  Health report  -  60-second check, warnings at the top	4.  Rapport de santé  -  vérification de 60 secondes, avertissements en haut
 5.  Reset Reliability Monitor...	5.  Réinitialiser le Moniteur de fiabilité...
+6.  Cleaning record  -  every cleaning, even deleted ones	6.  Registre des nettoyages  -  chaque nettoyage, même ceux supprimés
+Cleaning record	Registre des nettoyages
+Removed from their Cleaning history	Retiré de leur historique des nettoyages
+No cleanings recorded yet.	Aucun nettoyage enregistré pour l’instant.
 A MUCH DEEPER, BETTER CLEANING. It reduces how much companies and websites can track and check up on what you do on this PC.	UN NETTOYAGE BEAUCOUP PLUS PROFOND ET MEILLEUR. Il réduit ce que les entreprises et les sites Web peuvent suivre et surveiller de ce que vous faites sur ce PC.
 A PHP program on this PC has a known security gap that has a free fix.	Un programme PHP sur ce PC a une faille de sécurité connue, avec un correctif gratuit.
 A Windows restore point is saved first when possible, and the Cleaner keeps backups of the settings it changes. Your files, passwords and logins are not touched.	Un point de restauration Windows est créé d’abord quand c’est possible, et le Cleaner garde une copie des réglages qu’il change. Vos fichiers, mots de passe et connexions ne sont pas touchés.
@@ -4137,7 +4141,7 @@ $ErrorActionPreference = 'Stop'
                 <!-- Scrolls on short screens (small laptops), so the last menu items never hide behind the Activate button -->
 <!-- Dashboard and the 1st/2nd window button stay in place; only the menu below them scrolls -->
 <DockPanel Grid.Row="1"><StackPanel x:Name="NavPinned" DockPanel.Dock="Top">
-                    <Button x:Name="NavDashboard" Style="{StaticResource NavButton}" Foreground="#FFE600" Tag="Active"><Grid HorizontalAlignment="Stretch"><TextBlock Text="⌂   Dashboard" VerticalAlignment="Center" HorizontalAlignment="Left" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/><Viewbox Width="46" Height="46" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,-10,0,-10" IsHitTestVisible="False"><Canvas Width="64" Height="64"><Canvas.Resources><LinearGradientBrush x:Key="DbChrome" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FFFFFF" Offset="0"/><GradientStop Color="#A9B8CF" Offset="0.2"/><GradientStop Color="#4A5A73" Offset="0.45"/><GradientStop Color="#E8EEF8" Offset="0.65"/><GradientStop Color="#6B7A92" Offset="0.85"/><GradientStop Color="#C9D5E8" Offset="1"/></LinearGradientBrush><RadialGradientBrush x:Key="DbOrb" GradientOrigin="0.32,0.25" Center="0.4,0.4" RadiusX="0.75" RadiusY="0.75"><GradientStop Color="#E4F3FF" Offset="0"/><GradientStop Color="#6FAEFF" Offset="0.25"/><GradientStop Color="#1F5FE0" Offset="0.65"/><GradientStop Color="#061F66" Offset="1"/></RadialGradientBrush><LinearGradientBrush x:Key="DbGold" StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FFF4B8" Offset="0"/><GradientStop Color="#F2B91C" Offset="0.45"/><GradientStop Color="#9A6000" Offset="1"/></LinearGradientBrush><LinearGradientBrush x:Key="DbGloss" StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#E6FFFFFF" Offset="0"/><GradientStop Color="#1AFFFFFF" Offset="0.6"/><GradientStop Color="#00FFFFFF" Offset="1"/></LinearGradientBrush></Canvas.Resources><Canvas.Effect><DropShadowEffect BlurRadius="7" ShadowDepth="4" Direction="270" Opacity="0.6"/></Canvas.Effect><Ellipse Canvas.Left="5" Canvas.Top="9" Width="54" Height="54" Fill="#2A3548"/><Ellipse Canvas.Left="5" Canvas.Top="5" Width="54" Height="54" Fill="{StaticResource DbChrome}"/><Ellipse Canvas.Left="10" Canvas.Top="10" Width="44" Height="44" Fill="{StaticResource DbOrb}" Stroke="#8FE6FF" StrokeThickness="1"/><Path Data="M32,15 L14,31 h5 v14 h10 v-9 h6 v9 h10 v-14 h5 z" Fill="#7A4A00"><Path.RenderTransform><TranslateTransform Y="3"/></Path.RenderTransform></Path><Path Data="M32,15 L14,31 h5 v14 h10 v-9 h6 v9 h10 v-14 h5 z" Fill="{StaticResource DbGold}" Stroke="#FFF6B8" StrokeThickness="1.2" StrokeLineJoin="Round"/><Path Data="M32,15 L14,31 h8 l10,-9 l10,9 h8 z" Fill="{StaticResource DbGloss}" Opacity="0.7"/><Ellipse Canvas.Left="11" Canvas.Top="11" Width="26" Height="12" Fill="{StaticResource DbGloss}"><Ellipse.RenderTransform><RotateTransform Angle="-25" CenterX="13" CenterY="6"/></Ellipse.RenderTransform></Ellipse></Canvas></Viewbox></Grid></Button>
+                    <Button x:Name="NavDashboard" Style="{StaticResource NavButton}" Foreground="#FFE600" Tag="Active"><Grid HorizontalAlignment="Stretch"><Grid VerticalAlignment="Center" HorizontalAlignment="Left" Margin="-8,0,0,0" IsHitTestVisible="False"><TextBlock Text="Dashboard" FontSize="22" FontWeight="ExtraBold" Foreground="#000820" Opacity="0.7"><TextBlock.RenderTransform><TranslateTransform X="5" Y="5"/></TextBlock.RenderTransform><TextBlock.Effect><BlurEffect Radius="3"/></TextBlock.Effect></TextBlock><TextBlock Text="Dashboard" FontSize="22" FontWeight="ExtraBold" Foreground="#5A3A00"><TextBlock.RenderTransform><TranslateTransform X="3" Y="3"/></TextBlock.RenderTransform></TextBlock><TextBlock Text="Dashboard" FontSize="22" FontWeight="ExtraBold" Foreground="#8A5A00"><TextBlock.RenderTransform><TranslateTransform X="2" Y="2"/></TextBlock.RenderTransform></TextBlock><TextBlock Text="Dashboard" FontSize="22" FontWeight="ExtraBold" Foreground="#C98A00"><TextBlock.RenderTransform><TranslateTransform X="1" Y="1"/></TextBlock.RenderTransform></TextBlock><TextBlock Text="Dashboard" FontSize="22" FontWeight="ExtraBold"><TextBlock.Foreground><LinearGradientBrush StartPoint="0,0" EndPoint="1,0.4"><GradientStop Color="#FFE24A" Offset="0"/><GradientStop Color="#FFF6B0" Offset="-0.25"/><GradientStop Color="#FFFFFF" Offset="-0.15"/><GradientStop Color="#FFF6B0" Offset="-0.05"/><GradientStop Color="#FFC400" Offset="1"/></LinearGradientBrush></TextBlock.Foreground><TextBlock.Effect><DropShadowEffect Color="#FFD24A" ShadowDepth="0" BlurRadius="6" Opacity="0.6"/></TextBlock.Effect><TextBlock.Triggers><EventTrigger RoutedEvent="Loaded"><BeginStoryboard><Storyboard RepeatBehavior="Forever"><DoubleAnimation Storyboard.TargetProperty="(TextBlock.Foreground).(LinearGradientBrush.GradientStops)[1].(GradientStop.Offset)" From="-0.25" To="1.05" Duration="0:0:1.1" BeginTime="0:0:0.8"/><DoubleAnimation Storyboard.TargetProperty="(TextBlock.Foreground).(LinearGradientBrush.GradientStops)[2].(GradientStop.Offset)" From="-0.15" To="1.15" Duration="0:0:1.1" BeginTime="0:0:0.8"/><DoubleAnimation Storyboard.TargetProperty="(TextBlock.Foreground).(LinearGradientBrush.GradientStops)[3].(GradientStop.Offset)" From="-0.05" To="1.25" Duration="0:0:1.1" BeginTime="0:0:0.8"/><DoubleAnimation Storyboard.TargetProperty="(UIElement.Effect).(DropShadowEffect.BlurRadius)" From="6" To="14" Duration="0:0:0.6" AutoReverse="True" BeginTime="0:0:1.2"/></Storyboard></BeginStoryboard></EventTrigger></TextBlock.Triggers></TextBlock></Grid><Viewbox Width="48" Height="48" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,-11,0,-11" IsHitTestVisible="False" RenderTransformOrigin="0.5,1"><Viewbox.RenderTransform><TransformGroup><ScaleTransform/><TranslateTransform/></TransformGroup></Viewbox.RenderTransform><Viewbox.Triggers><EventTrigger RoutedEvent="Loaded"><BeginStoryboard><Storyboard RepeatBehavior="Forever"><DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[1].(TranslateTransform.Y)"><EasingDoubleKeyFrame KeyTime="0:0:0" Value="0"/><EasingDoubleKeyFrame KeyTime="0:0:0.3" Value="-6"><EasingDoubleKeyFrame.EasingFunction><QuadraticEase EasingMode="EaseOut"/></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame><EasingDoubleKeyFrame KeyTime="0:0:0.75" Value="0"><EasingDoubleKeyFrame.EasingFunction><BounceEase Bounces="2" Bounciness="3" EasingMode="EaseOut"/></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame><EasingDoubleKeyFrame KeyTime="0:0:2.4" Value="0"/></DoubleAnimationUsingKeyFrames><DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleY)"><EasingDoubleKeyFrame KeyTime="0:0:0" Value="0.9"/><EasingDoubleKeyFrame KeyTime="0:0:0.15" Value="1.06"/><EasingDoubleKeyFrame KeyTime="0:0:0.75" Value="0.94"/><EasingDoubleKeyFrame KeyTime="0:0:0.9" Value="1"/><EasingDoubleKeyFrame KeyTime="0:0:2.4" Value="1"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></EventTrigger></Viewbox.Triggers><Canvas Width="64" Height="64"><Canvas.Resources><LinearGradientBrush x:Key="DbChrome" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FFFFFF" Offset="0"/><GradientStop Color="#A9B8CF" Offset="0.2"/><GradientStop Color="#4A5A73" Offset="0.45"/><GradientStop Color="#E8EEF8" Offset="0.65"/><GradientStop Color="#6B7A92" Offset="0.85"/><GradientStop Color="#C9D5E8" Offset="1"/></LinearGradientBrush><RadialGradientBrush x:Key="DbOrb" GradientOrigin="0.32,0.25" Center="0.4,0.4" RadiusX="0.75" RadiusY="0.75"><GradientStop Color="#E4F3FF" Offset="0"/><GradientStop Color="#6FAEFF" Offset="0.25"/><GradientStop Color="#1F5FE0" Offset="0.65"/><GradientStop Color="#061F66" Offset="1"/></RadialGradientBrush><LinearGradientBrush x:Key="DbGold" StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FFF4B8" Offset="0"/><GradientStop Color="#F2B91C" Offset="0.45"/><GradientStop Color="#9A6000" Offset="1"/></LinearGradientBrush><LinearGradientBrush x:Key="DbGloss" StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#E6FFFFFF" Offset="0"/><GradientStop Color="#1AFFFFFF" Offset="0.6"/><GradientStop Color="#00FFFFFF" Offset="1"/></LinearGradientBrush></Canvas.Resources><Canvas.Effect><DropShadowEffect BlurRadius="7" ShadowDepth="4" Direction="270" Opacity="0.6"/></Canvas.Effect><Ellipse Canvas.Left="5" Canvas.Top="9" Width="54" Height="54" Fill="#2A3548"/><Ellipse Canvas.Left="5" Canvas.Top="5" Width="54" Height="54" Fill="{StaticResource DbChrome}"/><Ellipse Canvas.Left="10" Canvas.Top="10" Width="44" Height="44" Fill="{StaticResource DbOrb}" Stroke="#8FE6FF" StrokeThickness="1"/><Path Data="M32,15 L14,31 h5 v14 h10 v-9 h6 v9 h10 v-14 h5 z" Fill="#7A4A00"><Path.RenderTransform><TranslateTransform Y="3"/></Path.RenderTransform></Path><Path Data="M32,15 L14,31 h5 v14 h10 v-9 h6 v9 h10 v-14 h5 z" Fill="{StaticResource DbGold}" Stroke="#FFF6B8" StrokeThickness="1.2" StrokeLineJoin="Round"/><Path Data="M32,15 L14,31 h8 l10,-9 l10,9 h8 z" Fill="{StaticResource DbGloss}" Opacity="0.7"/><Ellipse Canvas.Left="11" Canvas.Top="11" Width="26" Height="12" Fill="{StaticResource DbGloss}"><Ellipse.RenderTransform><RotateTransform Angle="-25" CenterX="13" CenterY="6"/></Ellipse.RenderTransform></Ellipse></Canvas></Viewbox></Grid></Button>
                     <Button x:Name="NavModeToggle" Style="{StaticResource HeroGreenButton}" Margin="10,4,10,10" Padding="14,11" FontSize="15" FontWeight="Bold" ToolTip="Switch between the simple view and every tool"><Button.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FFC04D" Offset="0"/><GradientStop Color="#F08200" Offset="1"/></LinearGradientBrush></Button.Background><Grid HorizontalAlignment="Stretch"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,-12,6,-16" IsHitTestVisible="False"><TextBlock Text="Page" HorizontalAlignment="Center" FontSize="13" FontWeight="ExtraBold" Foreground="White" Margin="0,0,0,-9"><TextBlock.Effect><DropShadowEffect Color="#3A1A00" Direction="300" ShadowDepth="1.5" BlurRadius="2" Opacity="0.9"/></TextBlock.Effect></TextBlock><TextBlock x:Name="NavModeNum" Text="1" FontSize="46" FontWeight="Black" HorizontalAlignment="Center"><TextBlock.Foreground><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#8FD8FF" Offset="0"/><GradientStop Color="#1E7BFF" Offset="0.5"/><GradientStop Color="#0039B8" Offset="1"/></LinearGradientBrush></TextBlock.Foreground><TextBlock.Effect><DropShadowEffect Color="#3A1A00" Direction="300" ShadowDepth="3" BlurRadius="3" Opacity="0.9"/></TextBlock.Effect></TextBlock></StackPanel><TextBlock Grid.Column="1" x:Name="NavModeText" Text="＋  Show all tools" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/><Viewbox Grid.Column="2" Width="46" Height="46" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="4,-12,4,-12" IsHitTestVisible="False"><Canvas Width="64" Height="64"><Canvas.Resources><LinearGradientBrush x:Key="MtBlue" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#DDF0FF" Offset="0"/><GradientStop Color="#6FAEFF" Offset="0.2"/><GradientStop Color="#1F5FE0" Offset="0.55"/><GradientStop Color="#0B3AA8" Offset="0.8"/><GradientStop Color="#4F8CF0" Offset="1"/></LinearGradientBrush><LinearGradientBrush x:Key="MtGold" StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FFF4B8" Offset="0"/><GradientStop Color="#F2B91C" Offset="0.45"/><GradientStop Color="#9A6000" Offset="1"/></LinearGradientBrush></Canvas.Resources><Canvas.Effect><DropShadowEffect Color="#3A1A00" BlurRadius="7" ShadowDepth="4" Direction="270" Opacity="0.65"/></Canvas.Effect><Path Canvas.Left="4" Canvas.Top="7.7" Data="M28,4 h8 l2,6 l5,2 l6,-3 l6,6 l-3,6 l2,5 l6,2 v8 l-6,2 l-2,5 l3,6 l-6,6 l-6,-3 l-5,2 l-2,6 h-8 l-2,-6 l-5,-2 l-6,3 l-6,-6 l3,-6 l-2,-5 l-6,-2 v-8 l6,-2 l2,-5 l-3,-6 l6,-6 l6,3 l5,-2 z" Fill="#05215E"><Path.RenderTransform><TransformGroup><RotateTransform x:Name="GearBlueShadow" Angle="0" CenterX="32" CenterY="32"/><ScaleTransform ScaleX="0.62" ScaleY="0.62"/></TransformGroup></Path.RenderTransform></Path><Path Canvas.Left="4" Canvas.Top="4" Data="M28,4 h8 l2,6 l5,2 l6,-3 l6,6 l-3,6 l2,5 l6,2 v8 l-6,2 l-2,5 l3,6 l-6,6 l-6,-3 l-5,2 l-2,6 h-8 l-2,-6 l-5,-2 l-6,3 l-6,-6 l3,-6 l-2,-5 l-6,-2 v-8 l6,-2 l2,-5 l-3,-6 l6,-6 l6,3 l5,-2 z" Fill="{StaticResource MtBlue}" Stroke="#CFF3FF" StrokeThickness="2.5" StrokeLineJoin="Round"><Path.RenderTransform><TransformGroup><RotateTransform x:Name="GearBlue" Angle="0" CenterX="32" CenterY="32"/><ScaleTransform ScaleX="0.62" ScaleY="0.62"/></TransformGroup></Path.RenderTransform></Path><Ellipse Canvas.Left="16.4" Canvas.Top="16.4" Width="14.9" Height="14.9" Fill="#0A2E8A" Stroke="#7FEBFF" StrokeThickness="1.3"/><Path Canvas.Left="26" Canvas.Top="27.7" Data="M28,4 h8 l2,6 l5,2 l6,-3 l6,6 l-3,6 l2,5 l6,2 v8 l-6,2 l-2,5 l3,6 l-6,6 l-6,-3 l-5,2 l-2,6 h-8 l-2,-6 l-5,-2 l-6,3 l-6,-6 l3,-6 l-2,-5 l-6,-2 v-8 l6,-2 l2,-5 l-3,-6 l6,-6 l6,3 l5,-2 z" Fill="#7A4A00"><Path.RenderTransform><TransformGroup><RotateTransform x:Name="GearGoldShadow" Angle="0" CenterX="32" CenterY="32"/><ScaleTransform ScaleX="0.62" ScaleY="0.62"/></TransformGroup></Path.RenderTransform></Path><Path Canvas.Left="26" Canvas.Top="24" Data="M28,4 h8 l2,6 l5,2 l6,-3 l6,6 l-3,6 l2,5 l6,2 v8 l-6,2 l-2,5 l3,6 l-6,6 l-6,-3 l-5,2 l-2,6 h-8 l-2,-6 l-5,-2 l-6,3 l-6,-6 l3,-6 l-2,-5 l-6,-2 v-8 l6,-2 l2,-5 l-3,-6 l6,-6 l6,3 l5,-2 z" Fill="{StaticResource MtGold}" Stroke="#FFF6B8" StrokeThickness="2.5" StrokeLineJoin="Round"><Path.RenderTransform><TransformGroup><RotateTransform x:Name="GearGold" Angle="0" CenterX="32" CenterY="32"/><ScaleTransform ScaleX="0.62" ScaleY="0.62"/></TransformGroup></Path.RenderTransform></Path><Ellipse Canvas.Left="38.4" Canvas.Top="36.4" Width="14.9" Height="14.9" Fill="#7A4A00" Stroke="#FFF6B8" StrokeThickness="1.3"/></Canvas></Viewbox></Grid></Button>
 </StackPanel>
                 <ScrollViewer x:Name="NavScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
@@ -9387,6 +9391,7 @@ function Show-History {
     if (-not (Test-Path -LiteralPath $reportRoot -PathType Container)) {
         [void][System.IO.Directory]::CreateDirectory($reportRoot)
     }
+    Update-DRServiceRecord
 
     $files = @(
         Get-ChildItem `
@@ -9521,6 +9526,7 @@ function Show-History {
                 return
             }
 
+            Update-DRServiceRecord
             $answer = [DRDirect.MsgBox]::Show("Delete this report?`n`n$([IO.Path]::GetFileName($target))", 'DRDirect PC Cleaner', 'YesNo', 'Warning')
             if ($answer -ne 'Yes') { return }
 
@@ -13855,6 +13861,96 @@ function Invoke-DRBackupToMe {
     Show-DRDriveCopy -Mode 'create'
 }
 
+# Service record: every cleaning is also written to a record the owner keeps, in ProgramData (hidden, admin only).
+# Clearing or deleting reports only empties the end user's own list; the record keeps every cleaning that was done.
+function Get-DRServiceRecordPath {
+    $root = Join-Path $env:ProgramData 'DRDirect PC Cleaner\Service Record'
+    return (Join-Path $root 'cleaning_record.txt')
+}
+function Update-DRServiceRecord {
+    try {
+        if ([string]::IsNullOrWhiteSpace($env:LOCALAPPDATA) -or [string]::IsNullOrWhiteSpace($env:ProgramData)) { return }
+        $reportRoot = Join-Path $env:LOCALAPPDATA 'DRDirect PC Cleaner\Reports'
+        if (-not (Test-Path -LiteralPath $reportRoot -PathType Container)) { return }
+        $file = Get-DRServiceRecordPath
+        $dir = Split-Path -Parent $file
+        if (-not (Test-Path -LiteralPath $dir -PathType Container)) {
+            $null = New-Item -ItemType Directory -Path $dir -Force
+            try { (Get-Item -LiteralPath $dir -Force).Attributes = 'Directory, Hidden' } catch { }
+        }
+        $known = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+        if (Test-Path -LiteralPath $file -PathType Leaf) {
+            foreach ($line in [IO.File]::ReadAllLines($file)) { $name = ($line -split "`t")[0]; if ($name) { [void]$known.Add($name) } }
+        }
+        $new = New-Object System.Collections.Generic.List[string]
+        foreach ($report in @(Get-ChildItem -LiteralPath $reportRoot -Filter 'Maintenance_Report_*.txt' -File -ErrorAction SilentlyContinue | Sort-Object LastWriteTime)) {
+            if ($known.Contains($report.Name)) { continue }
+            $level = ''; $took = ''
+            try { $l = Get-DRReportLevel $report; if ($l) { $level = [string]$l.Text } } catch { }
+            try { $took = [string](Get-DRReportDuration $report) } catch { }
+            $new.Add(($report.Name, $report.LastWriteTime.ToString('o'), $level, $took) -join "`t")
+        }
+        if ($new.Count) { [IO.File]::AppendAllLines($file, [string[]]$new.ToArray(), [Text.UTF8Encoding]::new($false)) }
+    } catch { }
+}
+function Show-DRCleaningRecord {
+    Update-DRServiceRecord
+    $file = Get-DRServiceRecordPath
+    $reportRoot = Join-Path $env:LOCALAPPDATA 'DRDirect PC Cleaner\Reports'
+    $rows = @()
+    if (Test-Path -LiteralPath $file -PathType Leaf) {
+        foreach ($line in [IO.File]::ReadAllLines($file)) {
+            $f = $line -split "`t"
+            if ($f.Count -lt 2) { continue }
+            $when = $null; try { $when = [datetime]::Parse($f[1], [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::RoundtripKind) } catch { continue }
+            $rows += [pscustomobject]@{ Name = $f[0]; When = $when; Level = $(if ($f.Count -gt 2) { $f[2] } else { '' }); Took = $(if ($f.Count -gt 3) { $f[3] } else { '' }) }
+        }
+    }
+    $win = New-Object Windows.Window
+    $win.Title = 'Cleaning record'
+    $win.Width = 620; $win.Height = 560
+    $win.WindowStartupLocation = 'CenterOwner'
+    Set-DRNoCapture $win
+    try { $win.Owner = $window } catch { }
+    $outer = New-Object Windows.Controls.DockPanel
+    $outer.Margin = '18'
+    $head = New-Object Windows.Controls.TextBlock
+    $removed = @($rows | Where-Object { -not (Test-Path -LiteralPath (Join-Path $reportRoot $_.Name) -PathType Leaf) }).Count
+    $head.Text = "Every cleaning done on this PC: $($rows.Count)." + $(if ($removed) { "`n$removed of them were removed from their Cleaning history." } else { '' })
+    $head.FontWeight = 'Bold'; $head.FontSize = 15; $head.TextWrapping = 'Wrap'; $head.Margin = '0,0,0,12'
+    if ($removed) { $head.Foreground = [Windows.Media.Brushes]::Red }
+    [Windows.Controls.DockPanel]::SetDock($head, 'Top')
+    [void]$outer.Children.Add($head)
+    $scroll = New-Object Windows.Controls.ScrollViewer
+    $scroll.VerticalScrollBarVisibility = 'Auto'
+    $list = New-Object Windows.Controls.StackPanel
+    if (-not $rows.Count) {
+        $none = New-Object Windows.Controls.TextBlock
+        $none.Text = 'No cleanings recorded yet.'
+        [void]$list.Children.Add($none)
+    }
+    foreach ($r in @($rows | Sort-Object When -Descending)) {
+        $card = New-Object Windows.Controls.Border
+        $card.BorderBrush = '#D0D5DD'; $card.BorderThickness = '1'; $card.CornerRadius = '8'; $card.Padding = '12,8'; $card.Margin = '0,0,0,8'
+        $t = New-Object Windows.Controls.TextBlock
+        $t.TextWrapping = 'Wrap'
+        [void]$t.Inlines.Add((New-Object Windows.Documents.Run -Property @{ Text = $r.When.ToString('ddd d MMM yyyy  ·  h:mm tt'); FontWeight = 'SemiBold'; FontSize = 14 }))
+        [void]$t.Inlines.Add((New-Object Windows.Documents.LineBreak))
+        $color = switch -Wildcard ($r.Level) { '*Safe*' { '#0F9A40' } '*Medium*' { '#0057D9' } '*Advanced*' { '#D32020' } default { '#475467' } }
+        [void]$t.Inlines.Add((New-Object Windows.Documents.Run -Property @{ Text = $(if ($r.Level) { $r.Level.ToUpperInvariant() } else { 'CLEANING' }); FontWeight = 'Bold'; Foreground = (New-Object Windows.Media.BrushConverter).ConvertFromString($color) }))
+        if ($r.Took) { [void]$t.Inlines.Add((New-Object Windows.Documents.Run -Property @{ Text = '      ' + $r.Took; FontWeight = 'SemiBold' })) }
+        if (-not (Test-Path -LiteralPath (Join-Path $reportRoot $r.Name) -PathType Leaf)) {
+            [void]$t.Inlines.Add((New-Object Windows.Documents.LineBreak))
+            [void]$t.Inlines.Add((New-Object Windows.Documents.Run -Property @{ Text = 'Removed from their Cleaning history'; FontWeight = 'Bold'; Foreground = [Windows.Media.Brushes]::Red }))
+        }
+        $card.Child = $t
+        [void]$list.Children.Add($card)
+    }
+    $scroll.Content = $list
+    [void]$outer.Children.Add($scroll)
+    $win.Content = $outer
+    [void]$win.ShowDialog()
+}
 # The owner's menu, shown only after the password: the Windows monitors used when helping a customer, and the reset.
 function Show-DROwnerMenu {
     $menu = New-Object Windows.Window
@@ -13914,13 +14010,14 @@ function Show-DROwnerMenu {
     $reset.HorizontalContentAlignment = 'Left'
     $reset.Add_Click({ Invoke-DRReliabilityReset })
     [void]$panel.Children.Add($reset)
-    $backupMe = New-Object Windows.Controls.Button
-    $backupMe.Content = '6.  Back up this PC to DRDirect Main PC  -  with their permission'
-    $backupMe.Padding = '14,8'
-    $backupMe.Margin = '0,8,0,0'
-    $backupMe.HorizontalContentAlignment = 'Left'
-    $backupMe.Add_Click({ $menu.Close(); Invoke-DRBackupToMe })
-    [void]$panel.Children.Add($backupMe)
+    # 6 used to be "Back up this PC to DRDirect Main PC"; it was taken off the menu (Invoke-DRBackupToMe is kept).
+    $record = New-Object Windows.Controls.Button
+    $record.Content = '6.  Cleaning record  -  every cleaning, even deleted ones'
+    $record.Padding = '14,8'
+    $record.Margin = '0,8,0,0'
+    $record.HorizontalContentAlignment = 'Left'
+    $record.Add_Click({ $menu.Close(); Show-DRCleaningRecord })
+    [void]$panel.Children.Add($record)
     $menu.Content = $panel
     [void]$menu.ShowDialog()
 }
@@ -14935,7 +15032,8 @@ $ui.ClearHistoryButton.Add_Click({
         return
     }
 
-    $answer = [DRDirect.MsgBox]::Show("Permanently delete all $($all.Count) maintenance report(s)?`n`nThis only removes the report files. It does not undo any maintenance that was already run.", 'DRDirect PC Cleaner', 'YesNo', 'Warning')
+    Update-DRServiceRecord
+    $answer = [DRDirect.MsgBox]::Show("Permanently delete all $($all.Count) maintenance report(s)?`n`nThis only removes the report files. It does not undo any maintenance that was already run.`n`nDRDirect keeps a service record of your cleanings so we can support your PC.", 'DRDirect PC Cleaner', 'YesNo', 'Warning')
     if ($answer -ne 'Yes') { return }
 
     $failed = 0

@@ -1,7 +1,7 @@
 {
   "version": "1.4.568",
   "notes": "Bigger gold numbers on the menu, with Page 1 / Page 2 on the orange button. New 3D pictures on Windows Update, Check my drives, Check my RAM and Check power and heat. Scan reminders no longer overlap: week 4 is the Medium scan and month 2 is the Advanced scan.",
-  "published": "2026-12-14T19:38:49.0672086-05:00",
+  "published": "2026-12-14T19:48:54.8904853-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "E1564B7FC0E0D79E7C143B4024BFA39ADAD108F5FAAAC3743F00D2EAD7226BDF",
-      "size": 1857310
+      "sha256": "64FBD3A5A23176CEAB021175CDE9BCFB9DD522570EEB3CA9C5E79C5A7138D971",
+      "size": 1867370
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
