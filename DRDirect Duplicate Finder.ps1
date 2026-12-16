@@ -4065,7 +4065,7 @@ Onto:    {0}	Hacia:    {0}
 Onto:  {0}	Hacia:  {0}
 Open	Abrir
 Open Clean my PC now?	¿Abrir Limpiar mi PC ahora?
-Open Clone & Backup: SmartCopy, Secure, Restore and Rescue USB	Abrir Clonar y respaldar: SmartCopy, Secure, Restore y USB de rescate
+Open Clone & Backup: SmartCopy, Secure, Restore and Rescue USB	Abrir Clonar y respaldar: Copia inteligente, Respaldo, Restaurar y USB de rescate
 Open DRDirect PC Cleaner	Abrir DRDirect PC Cleaner
 Open DRDirect PC Cleaner from its shortcut instead. Don't have it? Contact DRDirect.	Abra DRDirect PC Cleaner desde su acceso directo. ¿No lo tiene? Contacte a DRDirect.
 Open Duplicate Finder	Abrir el Duplicate Finder
@@ -4410,9 +4410,9 @@ Search AI items (Copilot, Edge...)	Buscar elementos de IA (Copilot, Edge...)
 Search engine used in the address bar	Motor de búsqueda que se usa en la barra de direcciones
 Search for this board's drivers	Buscar los controladores de esta placa
 Seconds spent (the threads overlap, so these do not add up to the total):	Segundos usados (los hilos se solapan, así que no suman el total):
-Secure	Secure
-Secure can take a long time, and if the battery runs out the image is lost. Please plug in the charger and keep the lid open until it is done.	Secure puede tardar mucho, y si se acaba la batería se pierde la imagen. Conecte el cargador y deje la tapa abierta hasta que termine.
-Secure {0} into:	Secure {0} en:
+Secure	Respaldo
+Secure can take a long time, and if the battery runs out the image is lost. Please plug in the charger and keep the lid open until it is done.	Respaldo puede tardar mucho, y si se acaba la batería se pierde la imagen. Conecte el cargador y deje la tapa abierta hasta que termine.
+Secure {0} into:	Respaldo {0} en:
 Security	Seguridad
 Security alert - PHP	Alerta de seguridad - PHP
 Security checkup	Revisión de seguridad
@@ -4483,8 +4483,8 @@ Skipped: Windows cannot make a restore point in Safe Mode. Restart Windows norma
 Slowest part:	Parte más lenta:
 Smallest file  -  slower	Archivo más pequeño  -  más lento
 Smart App Control	Control inteligente de aplicaciones
-SmartCopy	SmartCopy
-SmartCopy, Secure, Restore and Rescue USB: copy or back up a whole drive	SmartCopy, Secure, Restore y USB de rescate: copiar o guardar un disco entero
+SmartCopy	Copia inteligente
+SmartCopy, Secure, Restore and Rescue USB: copy or back up a whole drive	Copia inteligente, Respaldo, Restaurar y USB de rescate: copiar o guardar un disco entero
 So if a PC still crawls after a clean, it is nobody's fault. It may simply be ready to retire to a quiet life on a shelf, with a gold watch and a farewell cake. Give it a good send-off, and when the new one arrives, I will keep that one running nicely too.	Así que si una PC sigue lentísima después de una limpieza, no es culpa de nadie. Puede que simplemente esté lista para jubilarse a una vida tranquila en un estante, con un reloj de oro y un pastel de despedida. Despídala como se merece, y cuando llegue la nueva, también la mantendré funcionando bien.
 Software	Software
 Some apps could not be removed:	Algunas aplicaciones no se pudieron quitar:
@@ -4734,7 +4734,7 @@ There are no exclusions. Defender scans everything.	No hay exclusiones. Defender
 There are no reports to delete.	No hay informes que borrar.
 There is a new update	Hay una nueva actualización
 There is no AI app or browser here that can be uninstalled.	Aquí no hay ninguna aplicación de IA ni navegador que se pueda desinstalar.
-There is no other drive to save the backup on. Plug in an external drive (USB), then come back to Secure.	No hay otro disco donde guardar la copia de seguridad. Conecte un disco externo (USB) y vuelva a Secure.
+There is no other drive to save the backup on. Plug in an external drive (USB), then come back to Secure.	No hay otro disco donde guardar la copia de seguridad. Conecte un disco externo (USB) y vuelva a Respaldo.
 There is no previous Windows installation on this PC (Windows.old). Nothing was changed.	No hay ninguna instalación anterior de Windows en esta PC (Windows.old). No se cambió nada.
 There is nothing to undo. A removal can only be undone for {0} hours.	No hay nada que deshacer. Una desinstalación solo se puede deshacer durante {0} horas.
 There was nothing to put back: the Cleaner has not changed any AI settings on this PC.	No había nada que volver a poner: el Cleaner no ha cambiado ningún ajuste de IA en esta PC.
@@ -4756,7 +4756,7 @@ This PC does not report any usable ID, so images cannot be locked to it.	Esta PC
 This PC is activated. Everything is unlocked.	Esta PC está activada. Todo está desbloqueado.
 This PC runs Windows 11 version {0}. Microsoft stopped sending security updates for this version on {1}, so Windows Update can get stuck on old updates.	Esta PC tiene Windows 11 versión {0}. Microsoft dejó de enviar actualizaciones de seguridad para esta versión el {1}, así que Windows Update puede quedarse trabado en actualizaciones viejas.
 This backup cannot be put on a smaller drive: {0} Use a drive as big as the one it was made from.	Esta copia de seguridad no se puede poner en un disco más pequeño: {0} Use un disco tan grande como aquel de donde salió.
-This backup does not fit on this drive. Its biggest partition is {0} and the drive is {1}. Make the backup again with Secure and answer Yes to "fit a smaller drive", or use a bigger drive.	Esta copia de seguridad no cabe en este disco. Su partición más grande tiene {0} y el disco {1}. Vuelva a hacer la copia con Secure y conteste Sí a "caber en un disco más pequeño", o use un disco más grande.
+This backup does not fit on this drive. Its biggest partition is {0} and the drive is {1}. Make the backup again with Secure and answer Yes to "fit a smaller drive", or use a bigger drive.	Esta copia de seguridad no cabe en este disco. Su partición más grande tiene {0} y el disco {1}. Vuelva a hacer la copia con Respaldo y conteste Sí a "caber en un disco más pequeño", o use un disco más grande.
 This backup was made by an older version and cannot be put on a smaller drive.	Esta copia de seguridad la hizo una versión más vieja y no se puede poner en un disco más pequeño.
 This battery does not tell Windows how worn it is.	Esta batería no le dice a Windows cuánto desgaste tiene.
 This can take a few minutes. Please wait...	Esto puede tardar unos minutos. Espere por favor...

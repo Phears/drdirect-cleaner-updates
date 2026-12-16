@@ -1,17 +1,17 @@
 {
   "version": "1.4.575",
-  "notes": "Spanish fixes: Clone & Backup is called Clonar y respaldar and PC Cleaner Limpiador de PC in Spanish, the Clone & Backup buttons fit the window, Back to top and Page are translated.",
-  "published": "2026-12-16T06:44:23.7783406-05:00",
+  "notes": "Spanish fixes: Clone & Backup is called Clonar y respaldar PC Cleaner Limpiador de PC, SmartCopy Copia inteligente and Secure Respaldo in Spanish, the Clone & Backup buttons fit the window, Back to top and Page are translated.",
+  "published": "2026-12-16T06:46:29.5159812-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
-      "sha256": "4F2CF8453D6B4748E398BF7BE6B7B92EE3682E4D41BFD8363D8ED2A3CD670C27",
-      "size": 771653
+      "sha256": "8CC504AB082656E7FFA30D400EB40230E110D085494912A5D8D34716333C9C2F",
+      "size": 771695
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "B51C5D36606DB584B8E3FD462131B17A125CA97C5FB6A7ABD8E05409ADA29059",
-      "size": 2339217
+      "sha256": "B5953277B8CFA512A948D78C829EE3587F318412DB1088683F1369003D6E2991",
+      "size": 2339303
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
