@@ -1,7 +1,7 @@
 {
-  "version": "1.4.583",
-  "notes": "If a Safe, Medium or Advanced cleaning is cut off (PC shut down, power cut, battery empty, Cleaner closed or frozen), the Cleaner says what happened and which step it stopped on, and asks if you want to continue it. Cut-off cleanings are also kept in the owner Cleaning record.",
-  "published": "2026-12-16T07:42:06.2875583-05:00",
+  "version": "1.4.584",
+  "notes": "The Please read first note now also lists how the Cleaner protects the PC and why to do the cleanings, in English, French and Spanish.",
+  "published": "2026-12-16T07:56:45.9824206-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "6F750CEFBAF611A25BDBFA7D280DE185D37CBD329863037A6E57FAD82F0A22A2",
-      "size": 2370778
+      "sha256": "00A6D32B284D4B1F598CB99A189DA05237741BD3C63F367A1291E1A16A8DF971",
+      "size": 2378476
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
