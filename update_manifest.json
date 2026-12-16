@@ -1,7 +1,7 @@
 {
-  "version": "1.4.585",
+  "version": "1.4.586",
   "notes": "The Please read first note: how the Cleaner protects the PC, why to do the cleanings, and saved passwords and e-mail sign-ins, in English, French and Spanish. Bigger Please read first buttons.",
-  "published": "2026-12-16T08:16:37.7769685-05:00",
+  "published": "2026-12-16T11:11:20.5555217-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,13 +10,13 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "46B1DEFD729692FEC44208883404B9E2E690153D1A1429688325E8474E4B266D",
-      "size": 2379961
+      "sha256": "7B5AA6F1D1043FB8AA0C161550D313F0F6951050861DD3A5A390E56161084217",
+      "size": 2399937
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
-      "sha256": "6FC1BFECEAF1B7C447A41E973C81C71B4DD6763544BC8532C56997702FB78BB3",
-      "size": 527676
+      "sha256": "94E92A195B91B4E921169F3BC7E0970CCAAB41B5DBF1CAECC37FE6DD72A4F864",
+      "size": 550396
     },
     {
       "name": "DRDirect Updater.ps1",

@@ -211,6 +211,8 @@ function Get-DRTaskCatalog {
         [pscustomobject]@{ Id='security.stealer-shield'; Category='Security'; Name='Info-stealer shield: turn on the stronger Defender protection'; Description='Hidden "info-stealer" programs (often in cracked games, fake "free premium" programs, fake updates and email attachments) copy your saved logins so someone else can get into your accounts. This turns on the stronger protection already built into Microsoft Defender: new unknown programs are checked with Microsoft before they run, known hacker servers are blocked, and the tricks these programs use are stopped. Only what is off is turned on, nothing is ever turned off, and the programs you use keep working. The DRDirect programs, AnyDesk and New World Scheduler are not affected. When another antivirus is in charge, nothing is changed. If Windows ever says "blocked by your organization" or "your IT administrator", that is this protection.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='security.rdp-off'; Category='Security'; Name='Remote Desktop off: close the Windows remote door'; Description='Hackers and fake "support" callers try to get into PCs through Windows Remote Desktop. This turns it off and closes its door in the firewall. AnyDesk is a different program and keeps working, so DRDirect can still help you. On Windows Home it is already off and nothing is changed. If you need Remote Desktop, untick this box, then turn it back on in Settings > System > Remote Desktop.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='security.office-macros-block'; Category='Security'; Name='Block Office macros from the internet'; Description='Fake invoices and parcel notices arrive as Word or Excel files with hidden "macros" that install viruses. This makes Word, Excel and PowerPoint block macros in files that came from the internet or email. Your own documents, and files you made yourself, open and work as before. When Office is not installed, nothing is changed.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
+        [pscustomobject]@{ Id='security.scam-popups'; Category='Security'; Name='Stop fake virus warnings from websites'; Description='Scam websites get people to click "Allow" on a notifications box. After that, fake "Windows Security - Your PC might be at risk" or "Windows system is damaged" pop-ups appear all day, to sell a fake antivirus or a fake "support" call. This stops every website from asking to send pop-ups, stops the ones already allowed, and blocks the known scam sites. Facebook, Messenger, Gmail, Outlook, Teams and WhatsApp keep sending notifications. Nothing is erased: no history, passwords or bookmarks. The browser will show "Managed by your organization" because of this block.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
+        [pscustomobject]@{ Id='security.bing-block'; Category='Security'; Name='Stop Bing taking over Chrome'; Description='Some free programs, Bing Wallpaper and some Office installs add a Bing extension to Chrome that changes the search engine, home page and new tab to Bing, and it comes back after being removed. This blocks those Bing extensions in Chrome and Brave so they cannot come back, and removes any lock that keeps Bing as the search engine. Your own search engine comes back. Microsoft Edge is not changed: Bing is its normal search. Nothing is erased: no history, passwords, bookmarks or other extensions.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
 
         [pscustomobject]@{ Id='health.chkdsk'; Category='Repair'; Name='CHKDSK disk check (deep drive test)'; Description='Checks the C: file system for corruption while Windows keeps running. Reports what it finds, repairs what is safe to repair, and never schedules a restart.'; Risk='Safe'; Duration='5-30 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$true ; CloudService=$null }
         [pscustomobject]@{ Id='health.drive-check'; Category='Health'; Name='Drive health check'; Description='Reads the health information your drives report about themselves, including estimated life left and read errors. Nothing is changed or deleted.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$true; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
@@ -4645,6 +4647,321 @@ function Set-DRBadExtensionBlock {
     }
 }
 
+function Get-DRNotificationSitesAllowed {
+    # Reads (never changes) one browser profile's Preferences file and returns the websites the person allowed to send
+    # notifications (the "Allowed to send notifications" list in the browser's settings). Plain text search, so a very
+    # large or damaged file can never break the cleaning; on any problem an empty list comes back.
+    param([string]$PreferencesFile)
+    $sites = New-Object System.Collections.Generic.List[string]
+    try {
+        if (-not (Test-Path -LiteralPath $PreferencesFile -PathType Leaf)) { return @() }
+        $text = [IO.File]::ReadAllText($PreferencesFile)
+        $ex = $text.IndexOf('"exceptions":')
+        if ($ex -lt 0) { return @() }
+        $m = [regex]::Match($text.Substring($ex), '"notifications":\{')
+        if (-not $m.Success) { return @() }
+        $start = $ex + $m.Index + $m.Length - 1
+        $depth = 0; $end = -1
+        for ($i = $start; $i -lt $text.Length; $i++) {
+            $c = $text[$i]
+            if ($c -eq '{') { $depth++ } elseif ($c -eq '}') { $depth--; if ($depth -eq 0) { $end = $i; break } }
+        }
+        if ($end -lt 0) { return @() }
+        $block = $text.Substring($start, $end - $start + 1)
+        foreach ($e in [regex]::Matches($block, '"(https?://[^",]+?)(?::\d+)?,\*":\{[^{}]*?"setting":1[,}]')) {
+            $h = ([string]$e.Groups[1].Value) -replace '^https?://', ''
+            if ($h -and -not $sites.Contains($h)) { $sites.Add($h) }
+        }
+    } catch { }
+    return @($sites)
+}
+
+function Set-DRScamPopupBlock {
+    # Fake virus warnings (Dec 2026): scam websites (codeconnecttide.co.in, feesvr.co.in and new names every week) get
+    # someone to click "Allow" on a notifications box. After that, Windows shows their fake "Windows Security / Your PC
+    # might be at risk / Windows system is damaged" pop-ups all day, even with the browser closed, to sell a fake
+    # antivirus or a fake "support" call. The names change all the time, so blocking names alone is not enough.
+    # This uses the browsers' own policies:
+    #   - no website may ask to send notifications any more (DefaultNotificationsSetting = 2), which also stops every
+    #     site that was already allowed, so the pop-ups stop at once;
+    #   - a short safe list keeps working: Facebook, Messenger, Gmail, Google Calendar, Outlook, Teams, WhatsApp, JW.org;
+    #   - the known scam sites, and any other site that was allowed, are put on the "Not allowed" list, so the person
+    #     can see in the browser's settings which sites they are protected from.
+    # Chrome, Edge and Brave; Firefox is told to refuse new notification requests. Nothing is erased: no history,
+    # no passwords, no bookmarks. There is no "back on" item on purpose. A site can be added to $safe below.
+    param([string]$TaskId)
+
+    $safe = @('[*.]facebook.com', '[*.]messenger.com', 'mail.google.com', 'calendar.google.com', 'chat.google.com',
+        'outlook.live.com', 'outlook.office.com', 'outlook.office365.com', 'teams.microsoft.com', 'teams.live.com',
+        'web.whatsapp.com', '[*.]jw.org')
+    $safeFirefox = @('https://www.facebook.com', 'https://www.messenger.com', 'https://mail.google.com',
+        'https://calendar.google.com', 'https://outlook.live.com', 'https://outlook.office.com', 'https://web.whatsapp.com')
+    # Known fake-virus-warning sites (every sub-name of them is blocked).
+    $knownScam = @('codeconnecttide.co.in', 'feesvr.co.in')
+
+    $browsers = @(
+        @{ Name = 'Google Chrome';  Policy = 'HKLM:\SOFTWARE\Policies\Google\Chrome';        Data = 'AppData\Local\Google\Chrome\User Data' }
+        @{ Name = 'Microsoft Edge'; Policy = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge';       Data = 'AppData\Local\Microsoft\Edge\User Data' }
+        @{ Name = 'Brave';          Policy = 'HKLM:\SOFTWARE\Policies\BraveSoftware\Brave';  Data = 'AppData\Local\BraveSoftware\Brave-Browser\User Data' }
+    )
+    $users = @(Get-ChildItem -LiteralPath (Join-Path $env:SystemDrive 'Users') -Directory -ErrorAction SilentlyContinue)
+
+    # Adds strings to a browser policy list (values named 1, 2, 3 ...), using only free numbers so anything already in
+    # the list stays as it is. Returns $true when every wanted entry is really there afterwards.
+    $addToList = {
+        param([string]$Key, [string[]]$Wanted)
+        $names = @(); $values = @()
+        if (Test-Path -LiteralPath $Key) {
+            $item = Get-Item -LiteralPath $Key -ErrorAction SilentlyContinue
+            if ($item) { $names = @($item.GetValueNames()); $values = @($names | ForEach-Object { [string]$item.GetValue($_) }) }
+        }
+        $missing = @($Wanted | Where-Object { $values -notcontains $_ })
+        if ($missing.Count) {
+            try {
+                if (-not (Test-Path -LiteralPath $Key)) { New-Item -Path $Key -Force -ErrorAction Stop | Out-Null }
+                $next = 1
+                foreach ($w in $missing) {
+                    while ($names -contains [string]$next) { $next++ }
+                    New-ItemProperty -LiteralPath $Key -Name ([string]$next) -Value $w -PropertyType String -Force -ErrorAction Stop | Out-Null
+                    $names += [string]$next
+                }
+            } catch { }
+        }
+        $item = Get-Item -LiteralPath $Key -ErrorAction SilentlyContinue
+        $now = @(if ($item) { @($item.GetValueNames()) | ForEach-Object { [string]$item.GetValue($_) } })
+        return (-not @($Wanted | Where-Object { $now -notcontains $_ }).Count)
+    }
+
+    $present = @(); $scamFound = New-Object System.Collections.Generic.List[string]; $otherFound = New-Object System.Collections.Generic.List[string]
+    $blockPatterns = New-Object System.Collections.Generic.List[string]
+    foreach ($k in $knownScam) { $blockPatterns.Add("[*.]$k") }
+    foreach ($b in $browsers) {
+        $hasData = $false
+        foreach ($user in $users) {
+            $userData = Join-Path $user.FullName $b.Data
+            if (-not (Test-Path -LiteralPath $userData -PathType Container)) { continue }
+            $hasData = $true
+            foreach ($profileDir in @(Get-ChildItem -LiteralPath $userData -Directory -ErrorAction SilentlyContinue)) {
+                foreach ($h in @(Get-DRNotificationSitesAllowed -PreferencesFile (Join-Path $profileDir.FullName 'Preferences'))) {
+                    $isSafe = $false
+                    foreach ($s in $safe) {
+                        $base = $s -replace '^\[\*\.\]', ''
+                        if ($h -eq $base -or ($s.StartsWith('[*.]') -and $h.EndsWith(".$base"))) { $isSafe = $true; break }
+                    }
+                    if ($isSafe) { continue }
+                    $isScam = @($knownScam | Where-Object { $h -eq $_ -or $h.EndsWith(".$_") }).Count -gt 0
+                    $label = '{0} ({1})' -f $h, $b.Name
+                    if ($isScam) { if (-not $scamFound.Contains($label)) { $scamFound.Add($label) } }
+                    else {
+                        if (-not $otherFound.Contains($label)) { $otherFound.Add($label) }
+                        if (-not $blockPatterns.Contains($h)) { $blockPatterns.Add($h) }
+                    }
+                }
+            }
+        }
+        if ($hasData) { $present += $b }
+    }
+
+    $done = @(); $already = @(); $failed = @()
+    foreach ($b in $present) {
+        $wasOn = (Test-DRDwordPolicy $b.Policy 'DefaultNotificationsSetting' 2)
+        $ok = Set-DRDwordPolicy $b.Policy 'DefaultNotificationsSetting' 2
+        $okAllow = & $addToList (Join-Path $b.Policy 'NotificationsAllowedForUrls') $safe
+        $okBlock = & $addToList (Join-Path $b.Policy 'NotificationsBlockedForUrls') @($blockPatterns)
+        if (-not ($ok -and $okAllow -and $okBlock)) { $failed += $b.Name }
+        elseif ($wasOn) { $already += $b.Name }
+        else { $done += $b.Name }
+    }
+
+    # Firefox: refuse new notification requests (sites already allowed in Firefox keep their choice).
+    $firefoxDone = $false
+    $firefoxHere = @(
+        (Join-Path $env:ProgramFiles 'Mozilla Firefox\firefox.exe'),
+        (Join-Path ${env:ProgramFiles(x86)} 'Mozilla Firefox\firefox.exe')
+    ) | Where-Object { $_ -and (Test-Path -LiteralPath $_) }
+    if (@($firefoxHere).Count) {
+        $ffKey = 'HKLM:\SOFTWARE\Policies\Mozilla\Firefox\Permissions\Notifications'
+        if ((Set-DRDwordPolicy $ffKey 'BlockNewRequests' 1) -and (& $addToList (Join-Path $ffKey 'Allow') $safeFirefox)) { $firefoxDone = $true }
+    }
+
+    if (-not $present.Count -and -not $firefoxDone) {
+        New-DREvent -TaskId $TaskId -State Information -Message 'Chrome, Edge, Brave and Firefox are not on this PC, so there is nothing to change.'
+        return
+    }
+    if ($scamFound.Count) {
+        New-DREvent -TaskId $TaskId -State Warning -Message ('Fake virus warning sites were found and are now blocked: {0}. Their pop-ups stop within a few minutes, or straight away when the browser is restarted. Never click their buttons and never call a number they show.' -f ($scamFound -join ', '))
+    }
+    if ($otherFound.Count) {
+        New-DREvent -TaskId $TaskId -State Information -Message ('These websites were allowed to send pop-ups and are now blocked: {0}.' -f ($otherFound -join ', '))
+    }
+    if ($done.Count) {
+        New-DREvent -TaskId $TaskId -State Information -Message ('You are now protected from fake virus warnings in {0}: websites can no longer ask to send pop-ups. Facebook, Messenger, Gmail, Outlook and WhatsApp keep sending notifications. You can see the blocked sites in the browser settings, under "Not allowed to send notifications".' -f ($done -join ', '))
+    }
+    if ($already.Count) {
+        New-DREvent -TaskId $TaskId -State Information -Message ('You were already protected from fake virus warnings in {0}. The list of blocked sites was checked and kept up to date.' -f ($already -join ', '))
+    }
+    if ($firefoxDone) {
+        New-DREvent -TaskId $TaskId -State Information -Message 'Firefox no longer lets websites ask to send pop-ups.'
+    }
+    if ($failed.Count) {
+        New-DREvent -TaskId $TaskId -State Warning -Message ('Windows would not let the fake virus warning block be set in {0}. Nothing else was affected.' -f ($failed -join ', '))
+    }
+}
+
+function Set-DRBingHijackBlock {
+    # Bing hijack block (Dec 2026): "Microsoft Bing Search for Chrome" and similar extensions (added by Bing Wallpaper,
+    # some Office installs and free-program bundles) take over Chrome's search engine, home page and new tab and set them
+    # to Bing, and come back after being removed. This blocks those extensions in Chrome and Brave with the browsers' own
+    # list (the same ExtensionInstallBlocklist as the bad-extension block), so they are removed and cannot come back.
+    # When the extension goes, Chrome puts back the search engine the person had before; nothing is forced on them.
+    # Adware can also lock Bing in with a browser policy: only search/home-page policies that point at bing.com are
+    # removed. Microsoft Edge is left alone: Bing is Edge's own normal search. Every ID was checked on its Chrome Web
+    # Store page. Bing Wallpaper itself (a Microsoft app some people like) is not uninstalled, only reported.
+    # No history, passwords, bookmarks or other extensions are touched. There is no "back on" item on purpose.
+    param([string]$TaskId)
+
+    $bing = [ordered]@{
+        'hkecabaloghleaicfhefejdijblljpco' = 'Microsoft Bing Search for Chrome'
+        'ddojnmkongaimkdddgmcccldlfhokcfb' = 'Microsoft Bing Homepage & Search for Chrome'
+        'fbgcedjacmlbgleddnoacbnijgmiolem' = 'Microsoft Bing Search with Rewards'
+        'jhikancdgcieieaapcjmbpjflikjgkpn' = 'MSN + Bing for Chrome'
+        'obdappnhkfoejojnmcohppfnoeagadna' = 'Microsoft Search in Bing (added by Office)'
+        'dheeaedbndbecfdpmbcolpfoclkbcddo' = 'Bing new tab page'
+        'poechimcablfflpdhiamobbkgjpbgmnp' = 'Bing Search For Chrome'
+        'hhfebpoggffknnkkpmdpmidcoiopbgdd' = 'Bing Search (Biclick)'
+    }
+    # A wrong ID could block a good extension, so anything that is not a real extension ID is never written.
+    $ids = @($bing.Keys | Where-Object { $_ -cmatch '^[a-p]{32}$' })
+
+    $browsers = @(
+        @{ Name = 'Google Chrome'; Policy = 'HKLM:\SOFTWARE\Policies\Google\Chrome';       Data = 'AppData\Local\Google\Chrome\User Data';               Vendor = 'Google\Chrome' }
+        @{ Name = 'Brave';         Policy = 'HKLM:\SOFTWARE\Policies\BraveSoftware\Brave'; Data = 'AppData\Local\BraveSoftware\Brave-Browser\User Data'; Vendor = 'BraveSoftware\Brave-Browser' }
+    )
+    $users = @(Get-ChildItem -LiteralPath (Join-Path $env:SystemDrive 'Users') -Directory -ErrorAction SilentlyContinue)
+
+    $present = @(); $found = New-Object System.Collections.Generic.List[string]
+    foreach ($b in $browsers) {
+        $hasData = $false
+        foreach ($user in $users) {
+            $userData = Join-Path $user.FullName $b.Data
+            if (-not (Test-Path -LiteralPath $userData -PathType Container)) { continue }
+            $hasData = $true
+            foreach ($profileDir in @(Get-ChildItem -LiteralPath $userData -Directory -ErrorAction SilentlyContinue)) {
+                foreach ($id in $ids) {
+                    if (Test-Path -LiteralPath (Join-Path $profileDir.FullName "Extensions\$id") -PathType Container) {
+                        $label = '{0} ({1}, {2})' -f $bing[$id], $b.Name, $user.Name
+                        if (-not $found.Contains($label)) { $found.Add($label) }
+                    }
+                }
+            }
+        }
+        if ($hasData) { $present += $b }
+    }
+    if (-not $present.Count) {
+        New-DREvent -TaskId $TaskId -State Information -Message 'Chrome and Brave are not on this PC, so there is nothing to change. Microsoft Edge uses Bing by itself; that is normal.'
+        return
+    }
+
+    $added = @(); $already = @(); $failed = @(); $unlocked = @()
+    foreach ($b in $present) {
+        $key = Join-Path $b.Policy 'ExtensionInstallBlocklist'
+        $names = @(); $values = @()
+        if (Test-Path -LiteralPath $key) {
+            $item = Get-Item -LiteralPath $key -ErrorAction SilentlyContinue
+            if ($item) { $names = @($item.GetValueNames()); $values = @($names | ForEach-Object { [string]$item.GetValue($_) }) }
+        }
+        $missing = @($ids | Where-Object { $values -notcontains $_ })
+        if ($missing.Count) {
+            try {
+                if (-not (Test-Path -LiteralPath $key)) { New-Item -Path $key -Force -ErrorAction Stop | Out-Null }
+                # Only free numbers are used, so the bad-extension and Acrobat blocks already in the list stay as they are.
+                $next = 1
+                foreach ($id in $missing) {
+                    while ($names -contains [string]$next) { $next++ }
+                    New-ItemProperty -LiteralPath $key -Name ([string]$next) -Value $id -PropertyType String -Force -ErrorAction Stop | Out-Null
+                    $names += [string]$next
+                }
+            } catch { }
+        }
+        # Check again instead of trusting the commands.
+        $item = Get-Item -LiteralPath $key -ErrorAction SilentlyContinue
+        $now = @(if ($item) { @($item.GetValueNames()) | ForEach-Object { [string]$item.GetValue($_) } })
+        if (@($ids | Where-Object { $now -notcontains $_ }).Count) { $failed += $b.Name }
+        elseif ($missing.Count) { $added += $b.Name }
+        else { $already += $b.Name }
+
+        # Installers tell the browser to add the extension from the registry, or force it with a policy.
+        # Only entries for these Bing IDs are removed; anything else there is left alone.
+        foreach ($root in 'HKLM:\SOFTWARE', 'HKLM:\SOFTWARE\WOW6432Node', 'HKCU:\SOFTWARE') {
+            foreach ($id in $ids) {
+                $ext = "$root\$($b.Vendor)\Extensions\$id"
+                if (Test-Path -LiteralPath $ext) { try { Remove-Item -LiteralPath $ext -Recurse -Force -ErrorAction Stop } catch { } }
+            }
+        }
+        $force = Join-Path $b.Policy 'ExtensionInstallForcelist'
+        if (Test-Path -LiteralPath $force) {
+            $fitem = Get-Item -LiteralPath $force -ErrorAction SilentlyContinue
+            if ($fitem) {
+                foreach ($n in @($fitem.GetValueNames())) {
+                    $v = [string]$fitem.GetValue($n)
+                    if ($ids -contains (($v -split ';')[0]).Trim()) { try { Remove-ItemProperty -LiteralPath $force -Name $n -Force -ErrorAction Stop } catch { } }
+                }
+            }
+        }
+
+        # Adware that locks Bing in with a policy (the setting shows a building icon and cannot be changed).
+        # Only policies that point at bing.com are removed, so the person can pick their search engine again.
+        $pol = Get-Item -LiteralPath $b.Policy -ErrorAction SilentlyContinue
+        if ($pol) {
+            $searchUrl = [string]$pol.GetValue('DefaultSearchProviderSearchURL')
+            if ($searchUrl -match '(?i)bing\.com') {
+                foreach ($n in @($pol.GetValueNames() | Where-Object { $_ -like 'DefaultSearchProvider*' })) {
+                    try { Remove-ItemProperty -LiteralPath $b.Policy -Name $n -Force -ErrorAction Stop } catch { }
+                }
+                $unlocked += $b.Name
+            }
+            foreach ($n in 'HomepageLocation', 'NewTabPageLocation') {
+                if ([string]$pol.GetValue($n) -match '(?i)bing\.com') {
+                    try { Remove-ItemProperty -LiteralPath $b.Policy -Name $n -Force -ErrorAction Stop; if ($unlocked -notcontains $b.Name) { $unlocked += $b.Name } } catch { }
+                }
+            }
+            $startKey = Join-Path $b.Policy 'RestoreOnStartupURLs'
+            $sitem = Get-Item -LiteralPath $startKey -ErrorAction SilentlyContinue
+            if ($sitem) {
+                foreach ($n in @($sitem.GetValueNames())) {
+                    if ([string]$sitem.GetValue($n) -match '(?i)bing\.com') {
+                        try { Remove-ItemProperty -LiteralPath $startKey -Name $n -Force -ErrorAction Stop; if ($unlocked -notcontains $b.Name) { $unlocked += $b.Name } } catch { }
+                    }
+                }
+            }
+        }
+    }
+
+    $wallpaper = @(Get-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*','HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue |
+        Where-Object { $_.PSObject.Properties['DisplayName'] -and [string]$_.DisplayName -match '(?i)^Bing Wallpaper' }).Count
+
+    if ($found.Count) {
+        New-DREvent -TaskId $TaskId -State Warning -Message ('Bing extension found and turned off: {0}. The browser removes it within a few minutes, or straight away when it is restarted, and your own search engine comes back.' -f ($found -join ', '))
+    } else {
+        New-DREvent -TaskId $TaskId -State Information -Message 'No Bing extension was found in Chrome or Brave. Your other extensions were not touched.'
+    }
+    if ($unlocked.Count) {
+        New-DREvent -TaskId $TaskId -State Warning -Message ('Bing was locked in as the search engine or home page in {0}. That lock is removed: you can pick your own search engine again in the browser settings.' -f ($unlocked -join ', '))
+    }
+    if ($added.Count) {
+        New-DREvent -TaskId $TaskId -State Information -Message ('You are now protected from Bing taking over {0}: the Bing extensions are blocked and cannot come back. Your other extensions keep working.' -f ($added -join ', '))
+    }
+    if ($already.Count) {
+        New-DREvent -TaskId $TaskId -State Information -Message ('You were already protected from Bing taking over {0}. Nothing was changed.' -f ($already -join ', '))
+    }
+    if ($wallpaper) {
+        New-DREvent -TaskId $TaskId -State Information -Message 'Bing Wallpaper is installed. It was not removed, but it can no longer change your browser. If you do not want it, uninstall it in Settings > Apps.'
+    }
+    if ($failed.Count) {
+        New-DREvent -TaskId $TaskId -State Warning -Message ('Windows would not let the Bing extensions be blocked in {0}. Nothing else was affected.' -f ($failed -join ', '))
+    }
+}
+
 function Set-DRRemoteDesktopOff {
     # Remote Desktop off (Dec 2026): Windows Remote Desktop (port 3389) is a door that hackers and fake "support"
     # callers try to use. This turns it off the same way Settings > System > Remote Desktop does (fDenyTSConnections = 1,
@@ -7576,6 +7893,14 @@ function Invoke-DRTask {
             'security.rdp-off' {
                 if ($TestRoot) { New-DREvent -TaskId $TaskId -State Information -Message 'TEST MODE: Remote Desktop was not changed.' }
                 else { Set-DRRemoteDesktopOff -TaskId $TaskId }
+            }
+            'security.bing-block' {
+                if ($TestRoot) { New-DREvent -TaskId $TaskId -State Information -Message 'TEST MODE: the Bing extensions were not changed.' }
+                else { Set-DRBingHijackBlock -TaskId $TaskId }
+            }
+            'security.scam-popups' {
+                if ($TestRoot) { New-DREvent -TaskId $TaskId -State Information -Message 'TEST MODE: the browser notification settings were not changed.' }
+                else { Set-DRScamPopupBlock -TaskId $TaskId }
             }
             'security.office-macros-block' {
                 if ($TestRoot) { New-DREvent -TaskId $TaskId -State Information -Message 'TEST MODE: Office was not changed.' }
