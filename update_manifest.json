@@ -1,7 +1,7 @@
 {
-  "version": "1.4.587",
+  "version": "1.4.588",
   "notes": "French and Spanish: the progress bar during a cleaning, and the Stop and Update buttons, now show in your language. The Cleaner window always fits on small screens.",
-  "published": "2026-12-16T16:33:08.7436117-05:00",
+  "published": "2026-12-16T16:33:25.6378153-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
