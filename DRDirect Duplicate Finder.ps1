@@ -3712,7 +3712,7 @@ $xaml = @'
         Title="DRDirect Duplicate Finder" Width="960" Height="640"
         MinWidth="820" MinHeight="540"
         WindowStartupLocation="CenterScreen"
-        FontFamily="Segoe UI" FontSize="14" TextOptions.TextFormattingMode="Ideal">
+        FontFamily="Segoe UI" FontSize="15" TextOptions.TextFormattingMode="Ideal">
   <Window.Background>
     <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
       <GradientStop Color="#EEF3FB" Offset="0"/>
@@ -3941,7 +3941,7 @@ $xaml = @'
           </Rectangle.Triggers>
         </Rectangle>
 
-        <Grid Margin="30,24,30,26">
+        <Grid Margin="26,10,26,10">
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="Auto"/>
             <ColumnDefinition Width="*"/>
@@ -3949,7 +3949,8 @@ $xaml = @'
           </Grid.ColumnDefinitions>
 
           <!-- two stacked sheets with a magnifier over them -->
-          <Grid Grid.Column="0" Width="74" Height="74" Margin="0,0,22,0" VerticalAlignment="Center">
+          <Grid Grid.Column="0" Width="74" Height="74" Margin="0,0,16,0" VerticalAlignment="Center">
+            <Grid.LayoutTransform><ScaleTransform ScaleX="0.75" ScaleY="0.75"/></Grid.LayoutTransform>
             <Border Width="40" Height="50" CornerRadius="5" Background="#8FE3B8"
                     HorizontalAlignment="Left" VerticalAlignment="Top" Margin="4,2,0,0" Opacity="0.75"/>
             <Border Width="40" Height="50" CornerRadius="5" Background="White"
@@ -3973,38 +3974,40 @@ $xaml = @'
           </Grid>
 
           <StackPanel Grid.Column="1" VerticalAlignment="Center">
-            <TextBlock Foreground="White" FontSize="34" FontWeight="Bold"><Run Text="DRDirect" Foreground="#9DBBFF"/><Run Text=" Duplicate Finder"/></TextBlock>
+            <TextBlock Foreground="White" FontSize="28" FontWeight="Bold"><Run Text="DRDirect" Foreground="#9DBBFF"/><Run Text=" Duplicate Finder"/></TextBlock>
             <Border x:Name="TrialBadge" Background="#FFD166" CornerRadius="4" Padding="10,3"
                     HorizontalAlignment="Left" Margin="0,6,0,0" Visibility="Collapsed">
-              <TextBlock x:Name="TrialBadgeText" Text="FREE TRY" Foreground="#7A4A00" FontSize="11" FontWeight="Bold"/>
+              <TextBlock x:Name="TrialBadgeText" Text="FREE TRY" Foreground="#7A4A00" FontSize="13" FontWeight="Bold"/>
             </Border>
-            <TextBlock Foreground="#E8F1FF" FontSize="16" Margin="0,6,0,0"><Run Text="Only files that are 100% identical."/><Run Text="  One copy is always kept." Foreground="#9DBBFF" FontSize="24" FontWeight="Bold"/></TextBlock>
-            <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-              <Image x:Name="DRLogo" Width="48" Height="48" RenderOptions.BitmapScalingMode="HighQuality"/>
+            <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+            <TextBlock Foreground="#E8F1FF" FontSize="16" VerticalAlignment="Center"><Run Text="Only files that are 100% identical."/><Run Text="  One copy is always kept." Foreground="#9DBBFF" FontSize="20" FontWeight="Bold"/></TextBlock>
+            <StackPanel Orientation="Horizontal" Margin="18,0,0,0" VerticalAlignment="Center">
+              <Image x:Name="DRLogo" Width="30" Height="30" RenderOptions.BitmapScalingMode="HighQuality"/>
               <TextBlock x:Name="VersionText" Foreground="#FFE14D" FontSize="14" FontWeight="SemiBold"
                          VerticalAlignment="Center" Margin="8,0,0,0"/>
+            </StackPanel>
             </StackPanel>
           </StackPanel>
 
           <!-- the three checks that earn the word 'identical' -->
           <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
             <Border Background="#33FFFFFF" BorderBrush="#55FFFFFF" BorderThickness="1"
-                    CornerRadius="8" Padding="14,10" Margin="0,0,10,0">
+                    CornerRadius="8" Padding="12,6" Margin="0,0,10,0">
               <StackPanel>
-                <TextBlock Text="STEP 1" Foreground="#9DBBFF" FontSize="10" FontWeight="Bold"/>
+                <TextBlock Text="STEP 1" Foreground="#9DBBFF" FontSize="12" FontWeight="Bold"/>
                 <TextBlock Text="Same size" Foreground="White" FontSize="15" FontWeight="SemiBold"/>
               </StackPanel>
             </Border>
             <Border Background="#33FFFFFF" BorderBrush="#55FFFFFF" BorderThickness="1"
-                    CornerRadius="8" Padding="14,10" Margin="0,0,10,0">
+                    CornerRadius="8" Padding="12,6" Margin="0,0,10,0">
               <StackPanel>
-                <TextBlock Text="STEP 2" Foreground="#9DBBFF" FontSize="10" FontWeight="Bold"/>
+                <TextBlock Text="STEP 2" Foreground="#9DBBFF" FontSize="12" FontWeight="Bold"/>
                 <TextBlock Text="Same SHA-256" Foreground="White" FontSize="15" FontWeight="SemiBold"/>
               </StackPanel>
             </Border>
-            <Border Background="#FFD98A" CornerRadius="8" Padding="14,10">
+            <Border Background="#FFD98A" CornerRadius="8" Padding="12,6">
               <StackPanel>
-                <TextBlock Text="STEP 3" Foreground="#8A5A0B" FontSize="10" FontWeight="Bold"/>
+                <TextBlock Text="STEP 3" Foreground="#8A5A0B" FontSize="12" FontWeight="Bold"/>
                 <TextBlock Text="Byte-for-byte" Foreground="#5C3B00" FontSize="15" FontWeight="Bold"/>
               </StackPanel>
             </Border>
@@ -4014,7 +4017,7 @@ $xaml = @'
     </Border>
 
     <!-- controls -->
-    <Border Grid.Row="1" Background="White" BorderBrush="#DEE5F0" BorderThickness="0,0,0,1" Padding="22,14">
+    <Border Grid.Row="1" Background="White" BorderBrush="#DEE5F0" BorderThickness="0,0,0,1" Padding="22,10">
       <StackPanel>
         <Grid>
           <Grid.ColumnDefinitions>
@@ -4036,15 +4039,18 @@ $xaml = @'
           <Button x:Name="BtnUpdate" Grid.Column="5" Content="Check for updates" Style="{StaticResource GhostBtn}" Margin="10,0,0,0"/>
           <Button x:Name="BtnActivate" Grid.Column="6" Content="Activate" Style="{StaticResource GhostBtn}" Margin="10,0,0,0"/>
         </Grid>
-        <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
           <CheckBox x:Name="ChkSub" Content="Include subfolders" IsChecked="True" VerticalAlignment="Center" Foreground="#344054"/>
           <TextBlock Text="Ignore files smaller than" VerticalAlignment="Center" Margin="24,0,8,0" Foreground="#344054"/>
           <ComboBox x:Name="CmbMin" Width="170" VerticalContentAlignment="Center" SelectedIndex="0">
             <ComboBoxItem Content="100 KB (recommended)"/>
             <ComboBoxItem Content="Any size"/>
           </ComboBox>
+          <TextBlock Text="Also scan drives" VerticalAlignment="Center" FontWeight="SemiBold"
+                     Foreground="#344054" Margin="28,0,12,0"/>
+          <WrapPanel x:Name="DrivePanel" VerticalAlignment="Center"/>
         </StackPanel>
-        <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
           <TextBlock Text="Include cloud files from" VerticalAlignment="Center" FontWeight="SemiBold"
                      Foreground="#344054" Margin="0,0,12,0"/>
           <CheckBox x:Name="ChkCloudICloud"   Content="iCloud"    VerticalAlignment="Center" Margin="0,0,14,0" Foreground="#344054"/>
@@ -4052,14 +4058,9 @@ $xaml = @'
           <CheckBox x:Name="ChkCloudOneDrive" Content="OneDrive"  VerticalAlignment="Center" Margin="0,0,14,0" Foreground="#344054"/>
           <CheckBox x:Name="ChkCloudDropbox"  Content="Dropbox"   VerticalAlignment="Center" Margin="0,0,14,0" Foreground="#344054"/>
           <CheckBox x:Name="ChkCloudMega"     Content="MEGA"      VerticalAlignment="Center" Margin="0,0,14,0" Foreground="#344054"/>
-          <TextBlock x:Name="LblCloudHint" VerticalAlignment="Center" Foreground="#96500A" FontSize="12" TextWrapping="Wrap" MaxWidth="420"/>
+          <TextBlock x:Name="LblCloudHint" VerticalAlignment="Center" Foreground="#96500A" FontSize="14" TextWrapping="Wrap" MaxWidth="420"/>
         </StackPanel>
-        <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
-          <TextBlock Text="Also scan drives" VerticalAlignment="Center" FontWeight="SemiBold"
-                     Foreground="#344054" Margin="0,0,12,0"/>
-          <WrapPanel x:Name="DrivePanel" VerticalAlignment="Center"/>
-        </StackPanel>
-        <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
           <TextBlock Text="Look for" VerticalAlignment="Center" FontWeight="SemiBold"
                      Foreground="#344054" Margin="0,0,12,0"/>
           <ToggleButton x:Name="ChipAll" Style="{StaticResource Chip}" Content="Everything"/>
@@ -4069,7 +4070,7 @@ $xaml = @'
           <ToggleButton x:Name="ChipDoc" Style="{StaticResource Chip}" Content="Documents"/>
           <ToggleButton x:Name="ChipArc" Style="{StaticResource Chip}" Content="Archives"/>
           <TextBlock x:Name="LblChips" VerticalAlignment="Center" Margin="8,0,0,0"
-                     Foreground="#667085" FontSize="12"/>
+                     Foreground="#667085" FontSize="14"/>
         </StackPanel>
 
         <Border x:Name="CloudNote" Background="#FFF4E3" BorderBrush="#F0C88A" BorderThickness="1"
@@ -4081,7 +4082,7 @@ $xaml = @'
 
     <!-- results -->
     <Grid Grid.Row="2">
-      <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" Padding="22,18">
+      <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" Padding="18,10">
         <StackPanel>
 
           <!-- Result of a clean-up: how much room you got back. -->
@@ -4117,7 +4118,7 @@ $xaml = @'
               <Border Grid.Column="2" Background="#16835B" CornerRadius="6" Padding="14,10"
                       VerticalAlignment="Center">
                 <StackPanel>
-                  <TextBlock Text="TOTAL THIS SESSION" Foreground="#C7EBDC" FontSize="10" FontWeight="Bold"/>
+                  <TextBlock Text="TOTAL THIS SESSION" Foreground="#C7EBDC" FontSize="12" FontWeight="Bold"/>
                   <TextBlock x:Name="SavedSession" Text="0 bytes" Foreground="White"
                              FontSize="17" FontWeight="Bold" HorizontalAlignment="Right"/>
                 </StackPanel>
@@ -4126,12 +4127,13 @@ $xaml = @'
           </Border>
 
           <!-- A quiet 'done' beat when a scan finishes: the tick draws itself in. -->
-          <Border x:Name="ScanDone" Visibility="Collapsed" Opacity="0" Margin="0,0,0,14"
-                  Padding="16,13" Background="#F3FAF6" BorderBrush="#BCE3D0" BorderThickness="1" CornerRadius="12"
+          <Border x:Name="ScanDone" Visibility="Collapsed" Opacity="0" Margin="0,0,0,8"
+                  Padding="14,6" Background="#F3FAF6" BorderBrush="#BCE3D0" BorderThickness="1" CornerRadius="12"
                   RenderTransformOrigin="0.5,0.5">
             <Border.RenderTransform><ScaleTransform x:Name="ScanDoneScale" ScaleX="1" ScaleY="1"/></Border.RenderTransform>
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
               <Grid Width="34" Height="34" Margin="0,0,13,0">
+                <Grid.LayoutTransform><ScaleTransform ScaleX="0.8" ScaleY="0.8"/></Grid.LayoutTransform>
                 <Ellipse Stroke="#16835B" StrokeThickness="2.5"/>
                 <Path x:Name="ScanDoneTick" Stroke="#16835B" StrokeThickness="3"
                       StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
@@ -4139,34 +4141,34 @@ $xaml = @'
               </Grid>
               <StackPanel VerticalAlignment="Center">
                 <TextBlock Text="Scan complete" Foreground="#16835B" FontSize="14" FontWeight="SemiBold"/>
-                <TextBlock x:Name="ScanDoneSub" Foreground="#667085" FontSize="12"/>
+                <TextBlock x:Name="ScanDoneSub" Foreground="#667085" FontSize="14"/>
               </StackPanel>
             </StackPanel>
           </Border>
 
-          <UniformGrid x:Name="StatStrip" Columns="3" Margin="0,0,0,4" Visibility="Collapsed">
-            <Border Background="White" CornerRadius="12" BorderBrush="#7C5CD6" BorderThickness="5,1,1,1" Padding="18" Margin="0,0,12,0">
+          <UniformGrid x:Name="StatStrip" Columns="3" Margin="0,0,0,8" Visibility="Collapsed">
+            <Border Background="White" CornerRadius="12" BorderBrush="#7C5CD6" BorderThickness="5,1,1,1" Padding="16,8" Margin="0,0,12,0">
               <Border.Effect><DropShadowEffect Color="#6B82A6" BlurRadius="22" ShadowDepth="4" Direction="270" Opacity="0.20"/></Border.Effect>
               <StackPanel>
-                <TextBlock Text="DUPLICATE SETS" Foreground="#7C5CD6" FontSize="11" FontWeight="Bold"/>
-                <TextBlock x:Name="StatSets" Text="0" FontSize="27" FontWeight="SemiBold" Margin="0,8,0,0"/>
-                <TextBlock Text="Groups of identical files" Foreground="#667085" FontSize="12"/>
+                <TextBlock Text="DUPLICATE SETS" Foreground="#7C5CD6" FontSize="13" FontWeight="Bold"/>
+                <TextBlock x:Name="StatSets" Text="0" FontSize="22" FontWeight="SemiBold" Margin="0,2,0,0"/>
+                <TextBlock Text="Groups of identical files" Foreground="#667085" FontSize="14"/>
               </StackPanel>
             </Border>
-            <Border Background="White" CornerRadius="12" BorderBrush="#0E9C86" BorderThickness="5,1,1,1" Padding="18" Margin="0,0,12,0">
+            <Border Background="White" CornerRadius="12" BorderBrush="#0E9C86" BorderThickness="5,1,1,1" Padding="16,8" Margin="0,0,12,0">
               <Border.Effect><DropShadowEffect Color="#6B82A6" BlurRadius="22" ShadowDepth="4" Direction="270" Opacity="0.20"/></Border.Effect>
               <StackPanel>
-                <TextBlock Text="FILES TICKED" Foreground="#0E9C86" FontSize="11" FontWeight="Bold"/>
-                <TextBlock x:Name="StatFiles" Text="0" FontSize="27" FontWeight="SemiBold" Margin="0,8,0,0"/>
-                <TextBlock Text="Copies marked to remove" Foreground="#667085" FontSize="12"/>
+                <TextBlock Text="FILES TICKED" Foreground="#0E9C86" FontSize="13" FontWeight="Bold"/>
+                <TextBlock x:Name="StatFiles" Text="0" FontSize="22" FontWeight="SemiBold" Margin="0,2,0,0"/>
+                <TextBlock Text="Copies marked to remove" Foreground="#667085" FontSize="14"/>
               </StackPanel>
             </Border>
-            <Border Background="White" CornerRadius="12" BorderBrush="#D97706" BorderThickness="5,1,1,1" Padding="18">
+            <Border Background="White" CornerRadius="12" BorderBrush="#D97706" BorderThickness="5,1,1,1" Padding="16,8">
               <Border.Effect><DropShadowEffect Color="#6B82A6" BlurRadius="22" ShadowDepth="4" Direction="270" Opacity="0.20"/></Border.Effect>
               <StackPanel>
-                <TextBlock Text="SPACE TO FREE" Foreground="#D97706" FontSize="11" FontWeight="Bold"/>
-                <TextBlock x:Name="StatSpace" Text="0 bytes" FontSize="27" FontWeight="SemiBold" Margin="0,8,0,0"/>
-                <TextBlock Text="Recovered once removed" Foreground="#667085" FontSize="12"/>
+                <TextBlock Text="SPACE TO FREE" Foreground="#D97706" FontSize="13" FontWeight="Bold"/>
+                <TextBlock x:Name="StatSpace" Text="0 bytes" FontSize="22" FontWeight="SemiBold" Margin="0,2,0,0"/>
+                <TextBlock Text="Recovered once removed" Foreground="#667085" FontSize="14"/>
               </StackPanel>
             </Border>
           </UniformGrid>
@@ -4193,7 +4195,7 @@ $xaml = @'
               <Border Background="#EAF7F0" BorderBrush="#BCE3D0" BorderThickness="1" CornerRadius="20"
                       Padding="16,8" Margin="0,22,0,0" HorizontalAlignment="Center">
                 <TextBlock Text="Nothing is ever deleted without your say-so" Foreground="#0F5F42"
-                           FontSize="12" FontWeight="SemiBold"/>
+                           FontSize="14" FontWeight="SemiBold"/>
               </Border>
             </StackPanel>
           </Border>
@@ -4225,10 +4227,10 @@ $xaml = @'
             <ItemsControl.ItemTemplate>
               <DataTemplate>
                 <Border Background="White" CornerRadius="10" BorderBrush="#F0B4B4" BorderThickness="2"
-                        Margin="0,0,0,16">
+                        Margin="0,0,0,10">
                   <Border.Effect><DropShadowEffect Color="#6B82A6" BlurRadius="22" ShadowDepth="4" Direction="270" Opacity="0.20"/></Border.Effect>
                   <StackPanel>
-                    <Border Background="#FDECEC" CornerRadius="8,8,0,0" Padding="16,12">
+                    <Border Background="#FDECEC" CornerRadius="8,8,0,0" Padding="14,6">
                       <Grid>
                         <Grid.ColumnDefinitions>
                           <ColumnDefinition Width="Auto"/>
@@ -4237,7 +4239,7 @@ $xaml = @'
                         </Grid.ColumnDefinitions>
 
                         <!-- what the file actually is -->
-                        <Border Grid.Column="0" Width="76" Height="76" CornerRadius="6" Background="White"
+                        <Border Grid.Column="0" Width="54" Height="54" CornerRadius="6" Background="White"
                                 BorderBrush="#F0B4B4" BorderThickness="1" Margin="0,0,14,0">
                           <Grid>
                             <Image Source="{Binding Preview}" Stretch="Uniform" Margin="3"
@@ -4251,7 +4253,7 @@ $xaml = @'
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
                           <TextBlock Text="{Binding HeaderText}" FontSize="17" FontWeight="Bold" Foreground="#990F17"/>
                           <TextBlock Text="{Binding KindText}" FontSize="13" Foreground="#96500A" Margin="0,2,0,0"/>
-                          <TextBlock Text="{Binding HashText}" FontSize="11" Foreground="#A86412"
+                          <TextBlock Text="{Binding HashText}" FontSize="13" Foreground="#A86412"
                                      FontFamily="Consolas" Margin="0,4,0,0"/>
                         </StackPanel>
                         <Border Grid.Column="2" Background="#C63C3C" CornerRadius="5" Padding="12,6" VerticalAlignment="Center">
@@ -4260,10 +4262,10 @@ $xaml = @'
                       </Grid>
                     </Border>
 
-                    <ItemsControl ItemsSource="{Binding Files}" Margin="0,4,0,6">
+                    <ItemsControl ItemsSource="{Binding Files}" Margin="0,3,0,4">
                       <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                          <Border x:Name="row" Padding="16,10" Margin="8,2" CornerRadius="6" Background="#FFF9F9">
+                          <Border x:Name="row" Padding="12,5" Margin="8,2" CornerRadius="6" Background="#FFF9F9">
                             <Grid>
                               <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
@@ -4290,32 +4292,41 @@ $xaml = @'
                                     <ScaleTransform x:Name="badgeScale" ScaleX="1" ScaleY="1"/>
                                   </Border.RenderTransform>
                                   <TextBlock Text="{Binding RoleText}" Foreground="White"
-                                             FontSize="11" FontWeight="Bold"/>
+                                             FontSize="13" FontWeight="Bold"/>
                                 </Border>
                               </Grid>
 
                               <StackPanel Grid.Column="2" Margin="14,0,0,0">
                                 <TextBlock Text="{Binding FileName}" FontWeight="SemiBold" Foreground="#1D2939"
                                            TextTrimming="CharacterEllipsis"/>
-                                <TextBlock Text="{Binding Folder}" FontSize="12" Foreground="#667085"
+                                <TextBlock Text="{Binding Folder}" FontSize="14" Foreground="#667085"
                                            TextTrimming="CharacterEllipsis"/>
                               </StackPanel>
 
-                              <StackPanel Grid.Column="3" HorizontalAlignment="Right">
-                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,4">
-                                  <Button x:Name="btnView" Tag="view" Content="Open file"
-                                          Style="{StaticResource TinyBtn}" Margin="0,0,6,0"
-                                          ToolTip="Open this file so you can see exactly what it is"/>
-                                  <Button x:Name="btnFolder" Tag="folder" Content="Show in folder"
-                                          Style="{StaticResource TinyBtn}"
-                                          ToolTip="Open the containing folder with this file highlighted"/>
+                              <StackPanel Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <StackPanel Margin="0,0,14,0" VerticalAlignment="Center" MinWidth="120">
+                                  <TextBlock Text="{Binding SizeText}" HorizontalAlignment="Right"
+                                             Foreground="#344054" FontWeight="SemiBold"/>
+                                  <TextBlock Text="{Binding Modified}" HorizontalAlignment="Right"
+                                             FontSize="14" Foreground="#667085"/>
+                                  <TextBlock Text="{Binding RowNote}" HorizontalAlignment="Right"
+                                             FontSize="14" Foreground="#16835B" FontWeight="SemiBold">
+                                    <TextBlock.Style>
+                                      <Style TargetType="TextBlock">
+                                        <Style.Triggers>
+                                          <Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger>
+                                          <Trigger Property="Text" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></Trigger>
+                                        </Style.Triggers>
+                                      </Style>
+                                    </TextBlock.Style>
+                                  </TextBlock>
                                 </StackPanel>
-                                <TextBlock Text="{Binding SizeText}" HorizontalAlignment="Right"
-                                           Foreground="#344054" FontWeight="SemiBold"/>
-                                <TextBlock Text="{Binding Modified}" HorizontalAlignment="Right"
-                                           FontSize="12" Foreground="#667085"/>
-                                <TextBlock Text="{Binding RowNote}" HorizontalAlignment="Right"
-                                           FontSize="12" Foreground="#16835B" FontWeight="SemiBold"/>
+                                <Button x:Name="btnView" Tag="view" Content="Open file"
+                                        Style="{StaticResource TinyBtn}" Margin="0,0,6,0" VerticalAlignment="Center"
+                                        ToolTip="Open this file so you can see exactly what it is"/>
+                                <Button x:Name="btnFolder" Tag="folder" Content="Show in folder"
+                                        Style="{StaticResource TinyBtn}" VerticalAlignment="Center"
+                                        ToolTip="Open the containing folder with this file highlighted"/>
                               </StackPanel>
                             </Grid>
                           </Border>
@@ -4471,7 +4482,7 @@ Set-DR3DFromCleaner $win
 # a window bigger than the screen. Big screens are left exactly as they were.
 try {
     $drArea = [Windows.SystemParameters]::WorkArea
-    $drFit = [Math]::Max(0.6, [Math]::Min(1.0, [Math]::Min($drArea.Height / 900.0, $drArea.Width / 1300.0)))
+    $drFit = [Math]::Max(0.6, [Math]::Min(1.0, [Math]::Min($drArea.Height / 640.0, $drArea.Width / 1000.0)))
     if ($drFit -lt 0.99) {
         $win.Content.LayoutTransform = New-Object Windows.Media.ScaleTransform($drFit, $drFit)
         $win.MinWidth = [Math]::Floor($win.MinWidth * $drFit)

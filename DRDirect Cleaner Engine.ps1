@@ -209,6 +209,8 @@ function Get-DRTaskCatalog {
         [pscustomobject]@{ Id='security.remote-check'; Category='Security'; Name='Scam Shield: look for remote-control programs'; Description='Fake Amazon, eBay, bank or "Microsoft support" callers ask you to install a program like TeamViewer or UltraViewer, then take over your PC and your accounts. This looks for those programs (installed, running, or downloaded) and tells you if a new one appears. It only looks: nothing is closed or removed. AnyDesk, which DRDirect uses to help you, is never reported.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='security.bad-extensions'; Category='Security'; Name='Block unwanted browser extensions'; Description='Some browser extensions (free weather, emoji keyboards, colour pickers, "unblock" VPNs, volume boosters...) were found by security researchers to spy on everything you do online and send you to fake pages. This blocks the known bad ones in Chrome, Edge and Brave, and turns them off if they are already there, so they cannot come back. It also blocks tracking cookies from other companies in Chrome and Edge, so they cannot follow you from site to site. Your other extensions keep working, and you can still add new ones. Your passwords, logins and bookmarks are not touched. The browser may show "Managed by your organization": that is this protection.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='security.stealer-shield'; Category='Security'; Name='Info-stealer shield: turn on the stronger Defender protection'; Description='Hidden "info-stealer" programs (often in cracked games, fake "free premium" programs, fake updates and email attachments) copy your saved logins so someone else can get into your accounts. This turns on the stronger protection already built into Microsoft Defender: new unknown programs are checked with Microsoft before they run, known hacker servers are blocked, and the tricks these programs use are stopped. Only what is off is turned on, nothing is ever turned off, and the programs you use keep working. The DRDirect programs, AnyDesk and New World Scheduler are not affected. When another antivirus is in charge, nothing is changed. If Windows ever says "blocked by your organization" or "your IT administrator", that is this protection.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
+        [pscustomobject]@{ Id='security.rdp-off'; Category='Security'; Name='Remote Desktop off: close the Windows remote door'; Description='Hackers and fake "support" callers try to get into PCs through Windows Remote Desktop. This turns it off and closes its door in the firewall. AnyDesk is a different program and keeps working, so DRDirect can still help you. On Windows Home it is already off and nothing is changed. If you need Remote Desktop, untick this box, then turn it back on in Settings > System > Remote Desktop.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
+        [pscustomobject]@{ Id='security.office-macros-block'; Category='Security'; Name='Block Office macros from the internet'; Description='Fake invoices and parcel notices arrive as Word or Excel files with hidden "macros" that install viruses. This makes Word, Excel and PowerPoint block macros in files that came from the internet or email. Your own documents, and files you made yourself, open and work as before. When Office is not installed, nothing is changed.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
 
         [pscustomobject]@{ Id='health.chkdsk'; Category='Repair'; Name='CHKDSK disk check (deep drive test)'; Description='Checks the C: file system for corruption while Windows keeps running. Reports what it finds, repairs what is safe to repair, and never schedules a restart.'; Risk='Safe'; Duration='5-30 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$true ; CloudService=$null }
         [pscustomobject]@{ Id='health.drive-check'; Category='Health'; Name='Drive health check'; Description='Reads the health information your drives report about themselves, including estimated life left and read errors. Nothing is changed or deleted.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$true; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
@@ -4638,6 +4640,74 @@ function Set-DRBadExtensionBlock {
     }
 }
 
+function Set-DRRemoteDesktopOff {
+    # Remote Desktop off (Dec 2026): Windows Remote Desktop (port 3389) is a door that hackers and fake "support"
+    # callers try to use. This turns it off the same way Settings > System > Remote Desktop does (fDenyTSConnections = 1,
+    # not a policy), so the person can turn it back on there any time after unticking this item.
+    # AnyDesk is a separate program and is not touched. Windows Home cannot accept Remote Desktop, so it is already off.
+    # If someone is connected through Remote Desktop right now, nothing is changed, so they are never cut off.
+    param([string]$TaskId)
+
+    $tsKey = 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server'
+    $rdpNow = $false
+    try { if ([string]$env:SESSIONNAME -match '(?i)^rdp-') { $rdpNow = $true } } catch { }
+    try { if (@(Get-CimInstance -ClassName Win32_LogonSession -Filter 'LogonType = 10' -ErrorAction Stop | Where-Object { @(Get-CimAssociatedInstance -InputObject $_ -ResultClassName Win32_Process -ErrorAction SilentlyContinue).Count }).Count) { $rdpNow = $true } } catch { }
+    if ($rdpNow) {
+        New-DREvent -TaskId $TaskId -State Information -Message 'Someone is connected to this PC through Windows Remote Desktop right now, so it was left on. It will be turned off at the next cleaning.'
+        return
+    }
+
+    $wasOff = Test-DRDwordPolicy $tsKey 'fDenyTSConnections' 1
+    if (-not $wasOff) {
+        if (-not (Set-DRDwordPolicy $tsKey 'fDenyTSConnections' 1)) {
+            New-DREvent -TaskId $TaskId -State Warning -Message 'Windows would not let Remote Desktop be turned off. Nothing else was affected.'
+            return
+        }
+    }
+    # Close its door in the Windows firewall too (the built-in "Remote Desktop" rules). Settings opens it again
+    # by itself if the person turns Remote Desktop back on.
+    try { Get-NetFirewallRule -Group '@FirewallAPI.dll,-28752' -ErrorAction Stop | Where-Object { "$($_.Enabled)" -eq 'True' } | Disable-NetFirewallRule -ErrorAction Stop } catch { }
+
+    if ($wasOff) { New-DREvent -TaskId $TaskId -State Information -Message 'Windows Remote Desktop was already off. Nothing was changed. AnyDesk keeps working.' }
+    else { New-DREvent -TaskId $TaskId -State Information -Message 'Windows Remote Desktop is now off, so hackers cannot use it to get in. AnyDesk keeps working, so DRDirect can still help you.' }
+}
+
+function Set-DROfficeMacroBlock {
+    # Block Office macros from the internet (Dec 2026): Word, Excel and PowerPoint block macros in files that carry
+    # the "came from the internet" mark (downloads and email attachments). Office's own policy
+    # (blockcontentexecutionfrominternet = 1), set for the person signed in (HKCU is their hive here).
+    # Their own documents have no such mark and keep their macros. Only Office versions on the PC are set.
+    # Only turns on; nothing is ever turned off.
+    param([string]$TaskId)
+
+    $versions = New-Object System.Collections.Generic.List[string]
+    foreach ($v in '16.0', '15.0', '14.0') {
+        $here = $false
+        foreach ($k in @("HKLM:\SOFTWARE\Microsoft\Office\$v\Common\InstallRoot", "HKLM:\SOFTWARE\WOW6432Node\Microsoft\Office\$v\Common\InstallRoot", "HKCU:\Software\Microsoft\Office\$v\Common")) {
+            if (Test-Path -LiteralPath $k) { $here = $true; break }
+        }
+        if ($v -eq '16.0' -and (Test-Path -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Office\ClickToRun\Configuration')) { $here = $true }
+        if ($here) { $versions.Add($v) }
+    }
+    if (-not $versions.Count) {
+        New-DREvent -TaskId $TaskId -State Information -Message 'Microsoft Office is not installed on this PC, so nothing was changed.'
+        return
+    }
+
+    $changed = 0; $already = 0; $failed = 0
+    foreach ($v in $versions) {
+        foreach ($app in 'word', 'excel', 'powerpoint') {
+            $key = "HKCU:\Software\Policies\Microsoft\Office\$v\$app\security"
+            if (Test-DRDwordPolicy $key 'blockcontentexecutionfrominternet' 1) { $already++ }
+            elseif (Set-DRDwordPolicy $key 'blockcontentexecutionfrominternet' 1) { $changed++ }
+            else { $failed++ }
+        }
+    }
+    if ($failed) { New-DREvent -TaskId $TaskId -State Warning -Message 'Windows would not let the Office macro block be set for every Office program. Nothing else was affected.' }
+    if ($changed) { New-DREvent -TaskId $TaskId -State Information -Message 'Word, Excel and PowerPoint now block macros in files from the internet and email. Your own documents work as before.' }
+    elseif (-not $failed) { New-DREvent -TaskId $TaskId -State Information -Message 'Office macros from the internet were already blocked. Nothing was changed.' }
+}
+
 function Set-DRStealerShield {
     # Info-stealer shield: turns on the stronger protection that comes with Microsoft Defender, so a hidden program that
     # copies saved logins and cookies is much harder to get running. Only done when Defender is the antivirus in charge.
@@ -7497,6 +7567,14 @@ function Invoke-DRTask {
             'security.bad-extensions' {
                 if ($TestRoot) { New-DREvent -TaskId $TaskId -State Information -Message 'TEST MODE: the browser extensions were not changed.' }
                 else { Set-DRBadExtensionBlock -TaskId $TaskId }
+            }
+            'security.rdp-off' {
+                if ($TestRoot) { New-DREvent -TaskId $TaskId -State Information -Message 'TEST MODE: Remote Desktop was not changed.' }
+                else { Set-DRRemoteDesktopOff -TaskId $TaskId }
+            }
+            'security.office-macros-block' {
+                if ($TestRoot) { New-DREvent -TaskId $TaskId -State Information -Message 'TEST MODE: Office was not changed.' }
+                else { Set-DROfficeMacroBlock -TaskId $TaskId }
             }
             'security.stealer-shield' {
                 if ($TestRoot) { New-DREvent -TaskId $TaskId -State Information -Message 'TEST MODE: Defender was not changed.' }

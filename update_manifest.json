@@ -1,22 +1,22 @@
 {
-  "version": "1.4.572",
-  "notes": "Duplicate Finder and Uninstaller: hold Ctrl and turn the mouse wheel (or Ctrl + / Ctrl -) to make the window bigger or smaller, Ctrl 0 to reset. The size is remembered.",
-  "published": "2026-12-15T15:23:22.0192636-05:00",
+  "version": "1.4.573",
+  "notes": "New protection against hackers: Windows Remote Desktop is turned off (AnyDesk keeps working) and Office macros in files from the internet or email are blocked, ticked in Safe, Medium and Advanced. Duplicate Finder: bigger writing and a smaller top, so many more duplicates fit on the screen. Uninstaller: bigger writing, and it no longer opens taller than the screen. Ctrl + mouse wheel still makes either one bigger or smaller.",
+  "published": "2026-12-16T06:02:33.8328353-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
-      "sha256": "06CAFF21EA08A5F6FCE6F38019013833C63B74E4522DCD7D11C5BF5A887D43F0",
-      "size": 511949
+      "sha256": "F2ECA134B45EF469B47DD4860651626FD4F3D4BDC28401AC8BEA1A3EE59F65ED",
+      "size": 512972
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "AF248FFEEBF2B6E08259F9A4B4CBC2DBDDAF8570D8D13FC71D37C9C3372A7080",
-      "size": 1897974
+      "sha256": "73644613439B7325445E5E9270A90211D4604483C0FC602EEDB697961503EB25",
+      "size": 1905040
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
-      "sha256": "8393F8D3A316FC06ECDBEEBDEC6576F5E1C130BACB1A35BCADB710485B31EBE6",
-      "size": 520576
+      "sha256": "72FE0C56ECF3DC22CDA784555EC72E873F80AA39F1E0A30B3E97203C7324FA30",
+      "size": 527185
     },
     {
       "name": "DRDirect Updater.ps1",
