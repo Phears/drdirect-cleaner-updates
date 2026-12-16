@@ -1,7 +1,7 @@
 {
-  "version": "1.4.584",
-  "notes": "The Please read first note now also lists how the Cleaner protects the PC and why to do the cleanings, in English, French and Spanish.",
-  "published": "2026-12-16T08:14:52.2970770-05:00",
+  "version": "1.4.585",
+  "notes": "The Please read first note: how the Cleaner protects the PC, why to do the cleanings, and saved passwords and e-mail sign-ins, in English, French and Spanish. Bigger Please read first buttons.",
+  "published": "2026-12-16T08:16:37.7769685-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
