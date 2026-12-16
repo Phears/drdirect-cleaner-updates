@@ -3290,6 +3290,15 @@ You are protected from scams	Vous êtes protégé contre les arnaques
 New: Scam Shield. Your scans now also protect you from fake Amazon, eBay and bank websites, and from fake "support" callers.\n\nThe Cleaner now:\n• keeps the fake-website blockers in Windows, Edge, Chrome and Firefox switched on\n• tells you if a remote-control program (like TeamViewer or UltraViewer) appears on your PC\n\nThe best protection for your accounts is two-step verification: even with your password, nobody can get in without the code sent to your phone. Please turn it on for Amazon, eBay and your email:\n• Amazon: Your Account > Login & security > 2-Step Verification\n• eBay: Account settings > Sign in and security > 2-step verification\n\nSigns of a fake page or email:\n• the address is not amazon.ca, amazon.com, ebay.ca or ebay.com\n• it rushes you: "account locked", "verify within 24 hours"\n• it asks for your card number, SIN or password from a link\n• someone phones you and asks you to install a program\n\nNever click the link: type amazon.ca or ebay.ca yourself. If in doubt, call DRDirect.\n\nThis message is shown once.	Nouveau : le bouclier anti-arnaque. Vos analyses vous protègent maintenant aussi contre les faux sites d’Amazon, d’eBay et des banques, et contre les faux appels de « soutien technique ».\n\nLe nettoyeur maintenant :\n• garde activés les bloqueurs de faux sites de Windows, Edge, Chrome et Firefox\n• vous avertit si un programme de prise de contrôle à distance (comme TeamViewer ou UltraViewer) apparaît sur votre PC\n\nLa meilleure protection pour vos comptes est la vérification en deux étapes : même avec votre mot de passe, personne ne peut entrer sans le code envoyé à votre téléphone. Activez-la pour Amazon, eBay et votre courriel :\n• Amazon : Votre compte > Connexion et sécurité > Vérification en deux étapes\n• eBay : Paramètres du compte > Connexion et sécurité > Vérification en deux étapes\n\nSignes d’une fausse page ou d’un faux courriel :\n• l’adresse n’est pas amazon.ca, amazon.com, ebay.ca ou ebay.com\n• on vous presse : « compte bloqué », « vérifiez dans les 24 heures »\n• on vous demande votre numéro de carte, votre NAS ou votre mot de passe par un lien\n• quelqu’un vous appelle et vous demande d’installer un programme\n\nNe cliquez jamais sur le lien : tapez vous-même amazon.ca ou ebay.ca. En cas de doute, appelez DRDirect.\n\nCe message n’est affiché qu’une fois.
 installed on this PC	installé sur ce PC
 running right now	en marche en ce moment
+A Safe cleaning is running.\n\nYes: update now. The cleaning stops after the step running now, and when the Cleaner opens again it asks if you want to continue the Safe cleaning.\n\nNo: the update waits until the cleaning is finished, then installs by itself.	Un nettoyage Sûr est en cours.\n\nOui : mettre à jour maintenant. Le nettoyage s’arrête après l’étape en cours, et quand le Nettoyeur se rouvre il vous demande si vous voulez continuer le nettoyage Sûr.\n\nNon : la mise à jour attend la fin du nettoyage, puis s’installe toute seule.
+The Cleaner was updated in the middle of your Safe cleaning.\n\nWould you like to continue the Safe cleaning? Only the steps not done yet will run.	Le Nettoyeur a été mis à jour au milieu de votre nettoyage Sûr.\n\nVoulez-vous continuer le nettoyage Sûr ? Seules les étapes pas encore faites seront faites.
+A Medium cleaning is running.\n\nYes: update now. The cleaning stops after the step running now, and when the Cleaner opens again it asks if you want to continue the Medium cleaning.\n\nNo: the update waits until the cleaning is finished, then installs by itself.	Un nettoyage Moyen est en cours.\n\nOui : mettre à jour maintenant. Le nettoyage s’arrête après l’étape en cours, et quand le Nettoyeur se rouvre il vous demande si vous voulez continuer le nettoyage Moyen.\n\nNon : la mise à jour attend la fin du nettoyage, puis s’installe toute seule.
+The Cleaner was updated in the middle of your Medium cleaning.\n\nWould you like to continue the Medium cleaning? Only the steps not done yet will run.	Le Nettoyeur a été mis à jour au milieu de votre nettoyage Moyen.\n\nVoulez-vous continuer le nettoyage Moyen ? Seules les étapes pas encore faites seront faites.
+An Advanced cleaning is running.\n\nYes: update now. The cleaning stops after the step running now, and when the Cleaner opens again it asks if you want to continue the Advanced cleaning.\n\nNo: the update waits until the cleaning is finished, then installs by itself.	Un nettoyage Avancé est en cours.\n\nOui : mettre à jour maintenant. Le nettoyage s’arrête après l’étape en cours, et quand le Nettoyeur se rouvre il vous demande si vous voulez continuer le nettoyage Avancé.\n\nNon : la mise à jour attend la fin du nettoyage, puis s’installe toute seule.
+The Cleaner was updated in the middle of your Advanced cleaning.\n\nWould you like to continue the Advanced cleaning? Only the steps not done yet will run.	Le Nettoyeur a été mis à jour au milieu de votre nettoyage Avancé.\n\nVoulez-vous continuer le nettoyage Avancé ? Seules les étapes pas encore faites seront faites.
+A cleaning is running.\n\nYes: update now. The cleaning stops after the step running now, and when the Cleaner opens again it asks if you want to continue the cleaning.\n\nNo: the update waits until the cleaning is finished, then installs by itself.	Un nettoyage est en cours.\n\nOui : mettre à jour maintenant. Le nettoyage s’arrête après l’étape en cours, et quand le Nettoyeur se rouvre il vous demande si vous voulez continuer le nettoyage.\n\nNon : la mise à jour attend la fin du nettoyage, puis s’installe toute seule.
+The Cleaner was updated in the middle of your cleaning.\n\nWould you like to continue the cleaning? Only the steps not done yet will run.	Le Nettoyeur a été mis à jour au milieu de votre nettoyage.\n\nVoulez-vous continuer le nettoyage ? Seules les étapes pas encore faites seront faites.
+A cleaning is running right now, so the update will wait. Your cleaning keeps going.\n\nAs soon as it has finished, the update installs by itself and the Cleaner opens again.	Un nettoyage est en cours, alors la mise à jour attend. Votre nettoyage continue.\n\nDès qu’il est terminé, la mise à jour s’installe toute seule et le Nettoyeur se rouvre.
 A kind and respectful request: if possible, please write down the e-mail address and password you use for every website or service you sign up with, and keep them in a safe place. Recovering a lost account is not always possible. This is important. Thank you.	Une demande gentille et respectueuse : si possible, notez l’adresse courriel et le mot de passe que vous utilisez pour chaque site ou service où vous vous inscrivez, et gardez-les dans un endroit sûr. Récupérer un compte perdu n’est pas toujours possible. C’est important. Merci.
 UNDO	ANNULER
 ▲▲   Back to top	▲▲   Retour en haut
@@ -5971,6 +5980,15 @@ You are protected from scams	Está protegido contra las estafas
 New: Scam Shield. Your scans now also protect you from fake Amazon, eBay and bank websites, and from fake "support" callers.\n\nThe Cleaner now:\n• keeps the fake-website blockers in Windows, Edge, Chrome and Firefox switched on\n• tells you if a remote-control program (like TeamViewer or UltraViewer) appears on your PC\n\nThe best protection for your accounts is two-step verification: even with your password, nobody can get in without the code sent to your phone. Please turn it on for Amazon, eBay and your email:\n• Amazon: Your Account > Login & security > 2-Step Verification\n• eBay: Account settings > Sign in and security > 2-step verification\n\nSigns of a fake page or email:\n• the address is not amazon.ca, amazon.com, ebay.ca or ebay.com\n• it rushes you: "account locked", "verify within 24 hours"\n• it asks for your card number, SIN or password from a link\n• someone phones you and asks you to install a program\n\nNever click the link: type amazon.ca or ebay.ca yourself. If in doubt, call DRDirect.\n\nThis message is shown once.	Nuevo: escudo contra estafas. Sus análisis ahora también lo protegen contra los sitios falsos de Amazon, eBay y bancos, y contra las llamadas falsas de "soporte técnico".\n\nEl Cleaner ahora:\n• mantiene activados los bloqueadores de sitios falsos de Windows, Edge, Chrome y Firefox\n• le avisa si aparece en su PC un programa de control remoto (como TeamViewer o UltraViewer)\n\nLa mejor protección para sus cuentas es la verificación en dos pasos: aunque tengan su contraseña, nadie puede entrar sin el código que se envía a su teléfono. Actívela para Amazon, eBay y su correo:\n• Amazon: Su cuenta > Inicio de sesión y seguridad > Verificación en dos pasos\n• eBay: Configuración de la cuenta > Inicio de sesión y seguridad > Verificación en dos pasos\n\nSeñales de una página o un correo falso:\n• la dirección no es amazon.ca, amazon.com, ebay.ca ni ebay.com\n• lo apura: "cuenta bloqueada", "verifique en 24 horas"\n• le pide su número de tarjeta, su número de seguro social o su contraseña desde un enlace\n• alguien lo llama y le pide que instale un programa\n\nNunca haga clic en el enlace: escriba usted mismo amazon.ca o ebay.ca. Si tiene dudas, llame a DRDirect.\n\nEste mensaje se muestra una sola vez.
 installed on this PC	instalado en esta PC
 running right now	funcionando ahora mismo
+A Safe cleaning is running.\n\nYes: update now. The cleaning stops after the step running now, and when the Cleaner opens again it asks if you want to continue the Safe cleaning.\n\nNo: the update waits until the cleaning is finished, then installs by itself.	Hay una limpieza Segura en marcha.\n\nSí: actualizar ahora. La limpieza se detiene después del paso que se está haciendo, y cuando el Cleaner se vuelva a abrir le pregunta si quiere continuar la limpieza Segura.\n\nNo: la actualización espera a que termine la limpieza y después se instala sola.
+The Cleaner was updated in the middle of your Safe cleaning.\n\nWould you like to continue the Safe cleaning? Only the steps not done yet will run.	El Cleaner se actualizó en medio de su limpieza Segura.\n\n¿Quiere continuar la limpieza Segura? Solo se harán los pasos que todavía no se hicieron.
+A Medium cleaning is running.\n\nYes: update now. The cleaning stops after the step running now, and when the Cleaner opens again it asks if you want to continue the Medium cleaning.\n\nNo: the update waits until the cleaning is finished, then installs by itself.	Hay una limpieza Media en marcha.\n\nSí: actualizar ahora. La limpieza se detiene después del paso que se está haciendo, y cuando el Cleaner se vuelva a abrir le pregunta si quiere continuar la limpieza Media.\n\nNo: la actualización espera a que termine la limpieza y después se instala sola.
+The Cleaner was updated in the middle of your Medium cleaning.\n\nWould you like to continue the Medium cleaning? Only the steps not done yet will run.	El Cleaner se actualizó en medio de su limpieza Media.\n\n¿Quiere continuar la limpieza Media? Solo se harán los pasos que todavía no se hicieron.
+An Advanced cleaning is running.\n\nYes: update now. The cleaning stops after the step running now, and when the Cleaner opens again it asks if you want to continue the Advanced cleaning.\n\nNo: the update waits until the cleaning is finished, then installs by itself.	Hay una limpieza Avanzada en marcha.\n\nSí: actualizar ahora. La limpieza se detiene después del paso que se está haciendo, y cuando el Cleaner se vuelva a abrir le pregunta si quiere continuar la limpieza Avanzada.\n\nNo: la actualización espera a que termine la limpieza y después se instala sola.
+The Cleaner was updated in the middle of your Advanced cleaning.\n\nWould you like to continue the Advanced cleaning? Only the steps not done yet will run.	El Cleaner se actualizó en medio de su limpieza Avanzada.\n\n¿Quiere continuar la limpieza Avanzada? Solo se harán los pasos que todavía no se hicieron.
+A cleaning is running.\n\nYes: update now. The cleaning stops after the step running now, and when the Cleaner opens again it asks if you want to continue the cleaning.\n\nNo: the update waits until the cleaning is finished, then installs by itself.	Hay una limpieza en marcha.\n\nSí: actualizar ahora. La limpieza se detiene después del paso que se está haciendo, y cuando el Cleaner se vuelva a abrir le pregunta si quiere continuar la limpieza.\n\nNo: la actualización espera a que termine la limpieza y después se instala sola.
+The Cleaner was updated in the middle of your cleaning.\n\nWould you like to continue the cleaning? Only the steps not done yet will run.	El Cleaner se actualizó en medio de su limpieza.\n\n¿Quiere continuar la limpieza? Solo se harán los pasos que todavía no se hicieron.
+A cleaning is running right now, so the update will wait. Your cleaning keeps going.\n\nAs soon as it has finished, the update installs by itself and the Cleaner opens again.	Hay una limpieza en marcha, así que la actualización va a esperar. Su limpieza sigue.\n\nEn cuanto termine, la actualización se instala sola y el Cleaner se vuelve a abrir.
 A kind and respectful request: if possible, please write down the e-mail address and password you use for every website or service you sign up with, and keep them in a safe place. Recovering a lost account is not always possible. This is important. Thank you.	Una petición amable y respetuosa: si es posible, anote la dirección de correo y la contraseña que usa en cada sitio web o servicio donde se registra, y guárdelas en un lugar seguro. Recuperar una cuenta perdida no siempre es posible. Esto es importante. Gracias.
 UNDO	DESHACER
 ▲▲   Back to top	▲▲   Volver arriba
@@ -10581,6 +10599,8 @@ function Write-DRSafeRunReport {
 
 function Complete-RunPlan {
     $script:DRPaused = $false; $script:DRPauseWanted = $false
+    # A stopped run leaves its unstarted steps in the queue; empty it so the Cleaner no longer counts as busy.
+    try { $runQueue.Clear() } catch { }
     # The startup programs paused for an Advanced scan are started again first, whether it finished or was stopped.
     try {
         $drResumedApps = @(Resume-DRStartupApps)
@@ -17779,6 +17799,8 @@ $ui.UpdateBannerButton.Add_Click({
 })
 
 $script:DRUpdateRunning = $false
+$script:DRUpdatePendingManifest = $null
+$script:DRUpdateWaitTimer = $null
 
 function Get-DRLauncherPath {
     # The locked exe starts this script, so it is this PowerShell's parent. Gives
@@ -17966,6 +17988,66 @@ $ui.CheckUpdatesButton.Add_Click({
         $answer = [DRDirect.MsgBox]::Show($prompt, 'DRDirect PC Cleaner',
             [Windows.MessageBoxButton]::YesNo, [Windows.MessageBoxImage]::Question)
         if ($answer -ne [Windows.MessageBoxResult]::Yes) { return }
+
+        # A cleaning or check is running (Dec 2026): installing now would close the Cleaner and the cleaning would
+        # be lost and start over. The update waits, and installs by itself as soon as the cleaning has finished.
+        $drBusyNow = $false
+        try { $drBusyNow = [bool](Test-DRRunBusy) } catch { }
+        if ($drBusyNow) {
+            $script:DRUpdatePendingManifest = $check.Manifest
+            # Yes: stop after the step running now, update, and when the Cleaner opens again it asks to continue the
+            # same Safe, Medium or Advanced cleaning (only the steps not done yet). No: the cleaning finishes first.
+            $drLv = [string]$script:DRRunStartPreset
+            if ($drLv -notin @('Safe','Medium','Advanced')) { $drLv = 'Custom' }
+            $drAsk = switch ($drLv) {
+                'Safe'     { "A Safe cleaning is running.`n`nYes: update now. The cleaning stops after the step running now, and when the Cleaner opens again it asks if you want to continue the Safe cleaning.`n`nNo: the update waits until the cleaning is finished, then installs by itself." }
+                'Medium'   { "A Medium cleaning is running.`n`nYes: update now. The cleaning stops after the step running now, and when the Cleaner opens again it asks if you want to continue the Medium cleaning.`n`nNo: the update waits until the cleaning is finished, then installs by itself." }
+                'Advanced' { "An Advanced cleaning is running.`n`nYes: update now. The cleaning stops after the step running now, and when the Cleaner opens again it asks if you want to continue the Advanced cleaning.`n`nNo: the update waits until the cleaning is finished, then installs by itself." }
+                default    { "A cleaning is running.`n`nYes: update now. The cleaning stops after the step running now, and when the Cleaner opens again it asks if you want to continue the cleaning.`n`nNo: the update waits until the cleaning is finished, then installs by itself." }
+            }
+            $drNow = [DRDirect.MsgBox]::Show($drAsk, 'DRDirect PC Cleaner', [Windows.MessageBoxButton]::YesNo, [Windows.MessageBoxImage]::Question, [Windows.MessageBoxResult]::No)
+            if ($drNow -eq [Windows.MessageBoxResult]::Yes) {
+                # Remember what is still to do (the step running now finishes first), then stop after it.
+                try {
+                    $drLeft = @($runQueue | ForEach-Object { [string]$_ })
+                    $k = 'HKCU:\Software\DRDirect\PC Cleaner'
+                    if (-not (Test-Path -LiteralPath $k)) { New-Item -Path $k -Force | Out-Null }
+                    if ($drLeft.Count) {
+                        New-ItemProperty -LiteralPath $k -Name 'ResumeTasks' -Value ([string[]]$drLeft) -PropertyType MultiString -Force | Out-Null
+                        Set-ItemProperty -LiteralPath $k -Name 'ResumeLevel' -Value $drLv
+                    }
+                } catch { }
+                Set-Variable -Name cancelAfterTask -Value $true -Scope Script
+                $script:DRPauseWanted = $false
+                if ($script:DRPaused) { try { Start-NextTask } catch { } }
+            } else {
+                [DRDirect.MsgBox]::Show('A cleaning is running right now, so the update will wait. Your cleaning keeps going.' + [Environment]::NewLine + [Environment]::NewLine +
+                    'As soon as it has finished, the update installs by itself and the Cleaner opens again.', 'DRDirect PC Cleaner',
+                    [Windows.MessageBoxButton]::OK, [Windows.MessageBoxImage]::Information) | Out-Null
+            }
+            if (-not $script:DRUpdateWaitTimer) {
+                $script:DRUpdateWaitTimer = New-Object Windows.Threading.DispatcherTimer
+                $script:DRUpdateWaitTimer.Interval = [TimeSpan]::FromSeconds(5)
+                $script:DRUpdateWaitTimer.Add_Tick({
+                    $busy = $true
+                    try { $busy = [bool](Test-DRRunBusy) -or [bool]$script:restartCountdownTimer } catch { }
+                    if ($busy -or -not $script:DRUpdatePendingManifest) { return }
+                    $script:DRUpdateWaitTimer.Stop()
+                    $m = $script:DRUpdatePendingManifest
+                    $script:DRUpdatePendingManifest = $null
+                    $ui.CheckUpdatesButton.IsEnabled = $false
+                    $ui.CheckUpdatesButton.Content = 'Updating...'
+                    if (Start-DRUpdateInstall -Manifest $m) { $script:DRUpdateRunning = $true }
+                    else {
+                        Complete-DRUpdateInstall (Install-DRUpdate -Manifest $m)
+                        $ui.CheckUpdatesButton.IsEnabled = $true
+                        $ui.CheckUpdatesButton.Content = 'Update this program'
+                    }
+                })
+            }
+            $script:DRUpdateWaitTimer.Start()
+            return
+        }
 
         $ui.CheckUpdatesButton.Content = 'Updating...'
         if (Start-DRUpdateInstall -Manifest $check.Manifest) {
@@ -18257,6 +18339,43 @@ if ($NoShow) {
             'DRDirect PC Cleaner', [Windows.MessageBoxButton]::OK, [Windows.MessageBoxImage]::Warning) | Out-Null
     }
     try { Start-DRQuietUpdateCheck } catch { }
+    # A cleaning stopped for an update (Dec 2026): ask to continue the same Safe, Medium or Advanced cleaning.
+    # Only the steps not done yet run. Asked once; No forgets it.
+    try {
+        $drRk = 'HKCU:\Software\DRDirect\PC Cleaner'
+        $drResume = @(); $drResumeLv = ''
+        try { $drResume = @((Get-ItemProperty -LiteralPath $drRk -Name 'ResumeTasks' -ErrorAction Stop).ResumeTasks) } catch { }
+        try { $drResumeLv = [string](Get-ItemProperty -LiteralPath $drRk -Name 'ResumeLevel' -ErrorAction Stop).ResumeLevel } catch { }
+        if ($drResume.Count) {
+            Remove-ItemProperty -LiteralPath $drRk -Name 'ResumeTasks' -ErrorAction SilentlyContinue
+            Remove-ItemProperty -LiteralPath $drRk -Name 'ResumeLevel' -ErrorAction SilentlyContinue
+            $script:DRResumeIds = @($drResume | Where-Object { $id = $_; @($catalog | Where-Object { $_.Id -eq $id }).Count })
+            $script:DRResumeLevel = $drResumeLv
+            if ($script:DRResumeIds.Count -and -not $TestMode) {
+                $script:DRResumeTimer = New-Object Windows.Threading.DispatcherTimer
+                $script:DRResumeTimer.Interval = [TimeSpan]::FromSeconds(2)
+                $script:DRResumeTimer.Add_Tick({
+                    $script:DRResumeTimer.Stop()
+                    try { if (Test-DRRunBusy) { return } } catch { }
+                    $q = switch ($script:DRResumeLevel) {
+                        'Safe'     { "The Cleaner was updated in the middle of your Safe cleaning.`n`nWould you like to continue the Safe cleaning? Only the steps not done yet will run." }
+                        'Medium'   { "The Cleaner was updated in the middle of your Medium cleaning.`n`nWould you like to continue the Medium cleaning? Only the steps not done yet will run." }
+                        'Advanced' { "The Cleaner was updated in the middle of your Advanced cleaning.`n`nWould you like to continue the Advanced cleaning? Only the steps not done yet will run." }
+                        default    { "The Cleaner was updated in the middle of your cleaning.`n`nWould you like to continue the cleaning? Only the steps not done yet will run." }
+                    }
+                    $a = [DRDirect.MsgBox]::Show($q, 'DRDirect PC Cleaner', [Windows.MessageBoxButton]::YesNo, [Windows.MessageBoxImage]::Question, [Windows.MessageBoxResult]::Yes)
+                    if ($a -ne [Windows.MessageBoxResult]::Yes) { return }
+                    try {
+                        if ($script:DRResumeLevel -in @('Safe','Medium','Advanced')) { $script:cleanupPreset = $script:DRResumeLevel }
+                        foreach ($key in @($selection.Keys)) { $selection[$key] = $false }
+                        foreach ($id in $script:DRResumeIds) { $selection[$id] = $true }
+                        Start-RunPlan
+                    } catch { }
+                })
+                $script:DRResumeTimer.Start()
+            }
+        }
+    } catch { }
     try { Start-DRHealthCheck } catch { }
     try { Set-DRLastCleanCard } catch { }
     try { Set-DRScanLines } catch { }

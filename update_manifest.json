@@ -1,7 +1,7 @@
 {
-  "version": "1.4.579",
-  "notes": "The Please read first note is now fully in French and Spanish, including the request to write down e-mail addresses and passwords.",
-  "published": "2026-12-16T07:14:43.4468427-05:00",
+  "version": "1.4.580",
+  "notes": "Updating during a cleaning: choose to update now (the step running now finishes first, then after the update the Cleaner asks to continue the same Safe, Medium or Advanced cleaning) or let the update wait until the cleaning is done. The Please read first note is fully in French and Spanish.",
+  "published": "2026-12-16T07:23:55.8437484-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "F38AA87B3E772CB78ADD4D70DF2F96A3505CDCDC896F9730EC5113D08ECE45EF",
-      "size": 2344862
+      "sha256": "602A21411F68BF18DA647D6A717BA8DE7755838D4DEA7F4C1CCCE213C22593A7",
+      "size": 2360642
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
