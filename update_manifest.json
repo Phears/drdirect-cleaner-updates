@@ -1,7 +1,7 @@
 {
   "version": "1.4.584",
   "notes": "The Please read first note now also lists how the Cleaner protects the PC and why to do the cleanings, in English, French and Spanish.",
-  "published": "2026-12-16T07:56:45.9824206-05:00",
+  "published": "2026-12-16T07:59:20.6070947-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "00A6D32B284D4B1F598CB99A189DA05237741BD3C63F367A1291E1A16A8DF971",
-      "size": 2378476
+      "sha256": "41526F2A63BC4E301AEB8EC9A9A43356FFEC4AABE47CD5FB1642FEDBEC615C5E",
+      "size": 2378584
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
