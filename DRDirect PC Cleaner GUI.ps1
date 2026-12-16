@@ -3290,6 +3290,21 @@ You are protected from scams	Vous êtes protégé contre les arnaques
 New: Scam Shield. Your scans now also protect you from fake Amazon, eBay and bank websites, and from fake "support" callers.\n\nThe Cleaner now:\n• keeps the fake-website blockers in Windows, Edge, Chrome and Firefox switched on\n• tells you if a remote-control program (like TeamViewer or UltraViewer) appears on your PC\n\nThe best protection for your accounts is two-step verification: even with your password, nobody can get in without the code sent to your phone. Please turn it on for Amazon, eBay and your email:\n• Amazon: Your Account > Login & security > 2-Step Verification\n• eBay: Account settings > Sign in and security > 2-step verification\n\nSigns of a fake page or email:\n• the address is not amazon.ca, amazon.com, ebay.ca or ebay.com\n• it rushes you: "account locked", "verify within 24 hours"\n• it asks for your card number, SIN or password from a link\n• someone phones you and asks you to install a program\n\nNever click the link: type amazon.ca or ebay.ca yourself. If in doubt, call DRDirect.\n\nThis message is shown once.	Nouveau : le bouclier anti-arnaque. Vos analyses vous protègent maintenant aussi contre les faux sites d’Amazon, d’eBay et des banques, et contre les faux appels de « soutien technique ».\n\nLe nettoyeur maintenant :\n• garde activés les bloqueurs de faux sites de Windows, Edge, Chrome et Firefox\n• vous avertit si un programme de prise de contrôle à distance (comme TeamViewer ou UltraViewer) apparaît sur votre PC\n\nLa meilleure protection pour vos comptes est la vérification en deux étapes : même avec votre mot de passe, personne ne peut entrer sans le code envoyé à votre téléphone. Activez-la pour Amazon, eBay et votre courriel :\n• Amazon : Votre compte > Connexion et sécurité > Vérification en deux étapes\n• eBay : Paramètres du compte > Connexion et sécurité > Vérification en deux étapes\n\nSignes d’une fausse page ou d’un faux courriel :\n• l’adresse n’est pas amazon.ca, amazon.com, ebay.ca ou ebay.com\n• on vous presse : « compte bloqué », « vérifiez dans les 24 heures »\n• on vous demande votre numéro de carte, votre NAS ou votre mot de passe par un lien\n• quelqu’un vous appelle et vous demande d’installer un programme\n\nNe cliquez jamais sur le lien : tapez vous-même amazon.ca ou ebay.ca. En cas de doute, appelez DRDirect.\n\nCe message n’est affiché qu’une fois.
 installed on this PC	installé sur ce PC
 running right now	en marche en ce moment
+Your Safe cleaning did not finish.	Votre nettoyage Sûr ne s’est pas terminé.
+Your Medium cleaning did not finish.	Votre nettoyage Moyen ne s’est pas terminé.
+Your Advanced cleaning did not finish.	Votre nettoyage Avancé ne s’est pas terminé.
+Would you like to continue the Safe cleaning?	Voulez-vous continuer le nettoyage Sûr ?
+Would you like to continue the Medium cleaning?	Voulez-vous continuer le nettoyage Moyen ?
+Would you like to continue the Advanced cleaning?	Voulez-vous continuer le nettoyage Avancé ?
+The step that was cut off starts again, then the rest.	L’étape qui a été coupée recommence, puis le reste.
+What happened: {0}	Ce qui s’est passé : {0}
+It stopped during: {0}	Il s’est arrêté pendant : {0}
+The Cleaner was closed or stopped before the end.	Le Nettoyeur a été fermé ou arrêté avant la fin.
+The PC turned off suddenly (power cut, empty battery, or it froze).	Le PC s’est éteint d’un coup (panne de courant, batterie vide, ou il a gelé).
+The PC was shut down or restarted.	Le PC a été éteint ou redémarré.
+Your Safe cleaning did not finish (the PC or the Cleaner was closed before the end).\n\nWould you like to continue the Safe cleaning? The step that was cut off starts again, then the rest.	Votre nettoyage Sûr ne s’est pas terminé (le PC ou le Nettoyeur a été fermé avant la fin).\n\nVoulez-vous continuer le nettoyage Sûr ? L’étape qui a été coupée recommence, puis le reste.
+Your Medium cleaning did not finish (the PC or the Cleaner was closed before the end).\n\nWould you like to continue the Medium cleaning? The step that was cut off starts again, then the rest.	Votre nettoyage Moyen ne s’est pas terminé (le PC ou le Nettoyeur a été fermé avant la fin).\n\nVoulez-vous continuer le nettoyage Moyen ? L’étape qui a été coupée recommence, puis le reste.
+Your Advanced cleaning did not finish (the PC or the Cleaner was closed before the end).\n\nWould you like to continue the Advanced cleaning? The step that was cut off starts again, then the rest.	Votre nettoyage Avancé ne s’est pas terminé (le PC ou le Nettoyeur a été fermé avant la fin).\n\nVoulez-vous continuer le nettoyage Avancé ? L’étape qui a été coupée recommence, puis le reste.
 A Safe cleaning is running.\n\nYes: update now. The cleaning stops after the step running now, and when the Cleaner opens again it asks if you want to continue the Safe cleaning.\n\nNo: the update waits until the cleaning is finished, then installs by itself.	Un nettoyage Sûr est en cours.\n\nOui : mettre à jour maintenant. Le nettoyage s’arrête après l’étape en cours, et quand le Nettoyeur se rouvre il vous demande si vous voulez continuer le nettoyage Sûr.\n\nNon : la mise à jour attend la fin du nettoyage, puis s’installe toute seule.
 The Cleaner was updated in the middle of your Safe cleaning.\n\nWould you like to continue the Safe cleaning? Only the steps not done yet will run.	Le Nettoyeur a été mis à jour au milieu de votre nettoyage Sûr.\n\nVoulez-vous continuer le nettoyage Sûr ? Seules les étapes pas encore faites seront faites.
 A Medium cleaning is running.\n\nYes: update now. The cleaning stops after the step running now, and when the Cleaner opens again it asks if you want to continue the Medium cleaning.\n\nNo: the update waits until the cleaning is finished, then installs by itself.	Un nettoyage Moyen est en cours.\n\nOui : mettre à jour maintenant. Le nettoyage s’arrête après l’étape en cours, et quand le Nettoyeur se rouvre il vous demande si vous voulez continuer le nettoyage Moyen.\n\nNon : la mise à jour attend la fin du nettoyage, puis s’installe toute seule.
@@ -5980,6 +5995,21 @@ You are protected from scams	Está protegido contra las estafas
 New: Scam Shield. Your scans now also protect you from fake Amazon, eBay and bank websites, and from fake "support" callers.\n\nThe Cleaner now:\n• keeps the fake-website blockers in Windows, Edge, Chrome and Firefox switched on\n• tells you if a remote-control program (like TeamViewer or UltraViewer) appears on your PC\n\nThe best protection for your accounts is two-step verification: even with your password, nobody can get in without the code sent to your phone. Please turn it on for Amazon, eBay and your email:\n• Amazon: Your Account > Login & security > 2-Step Verification\n• eBay: Account settings > Sign in and security > 2-step verification\n\nSigns of a fake page or email:\n• the address is not amazon.ca, amazon.com, ebay.ca or ebay.com\n• it rushes you: "account locked", "verify within 24 hours"\n• it asks for your card number, SIN or password from a link\n• someone phones you and asks you to install a program\n\nNever click the link: type amazon.ca or ebay.ca yourself. If in doubt, call DRDirect.\n\nThis message is shown once.	Nuevo: escudo contra estafas. Sus análisis ahora también lo protegen contra los sitios falsos de Amazon, eBay y bancos, y contra las llamadas falsas de "soporte técnico".\n\nEl Cleaner ahora:\n• mantiene activados los bloqueadores de sitios falsos de Windows, Edge, Chrome y Firefox\n• le avisa si aparece en su PC un programa de control remoto (como TeamViewer o UltraViewer)\n\nLa mejor protección para sus cuentas es la verificación en dos pasos: aunque tengan su contraseña, nadie puede entrar sin el código que se envía a su teléfono. Actívela para Amazon, eBay y su correo:\n• Amazon: Su cuenta > Inicio de sesión y seguridad > Verificación en dos pasos\n• eBay: Configuración de la cuenta > Inicio de sesión y seguridad > Verificación en dos pasos\n\nSeñales de una página o un correo falso:\n• la dirección no es amazon.ca, amazon.com, ebay.ca ni ebay.com\n• lo apura: "cuenta bloqueada", "verifique en 24 horas"\n• le pide su número de tarjeta, su número de seguro social o su contraseña desde un enlace\n• alguien lo llama y le pide que instale un programa\n\nNunca haga clic en el enlace: escriba usted mismo amazon.ca o ebay.ca. Si tiene dudas, llame a DRDirect.\n\nEste mensaje se muestra una sola vez.
 installed on this PC	instalado en esta PC
 running right now	funcionando ahora mismo
+Your Safe cleaning did not finish.	Su limpieza Segura no terminó.
+Your Medium cleaning did not finish.	Su limpieza Media no terminó.
+Your Advanced cleaning did not finish.	Su limpieza Avanzada no terminó.
+Would you like to continue the Safe cleaning?	¿Quiere continuar la limpieza Segura?
+Would you like to continue the Medium cleaning?	¿Quiere continuar la limpieza Media?
+Would you like to continue the Advanced cleaning?	¿Quiere continuar la limpieza Avanzada?
+The step that was cut off starts again, then the rest.	El paso que se cortó empieza otra vez, y después el resto.
+What happened: {0}	Qué pasó: {0}
+It stopped during: {0}	Se detuvo durante: {0}
+The Cleaner was closed or stopped before the end.	El Cleaner se cerró o se detuvo antes del final.
+The PC turned off suddenly (power cut, empty battery, or it froze).	La PC se apagó de golpe (corte de corriente, batería vacía, o se congeló).
+The PC was shut down or restarted.	La PC se apagó o se reinició.
+Your Safe cleaning did not finish (the PC or the Cleaner was closed before the end).\n\nWould you like to continue the Safe cleaning? The step that was cut off starts again, then the rest.	Su limpieza Segura no terminó (la PC o el Cleaner se cerró antes del final).\n\n¿Quiere continuar la limpieza Segura? El paso que se cortó empieza otra vez, y después el resto.
+Your Medium cleaning did not finish (the PC or the Cleaner was closed before the end).\n\nWould you like to continue the Medium cleaning? The step that was cut off starts again, then the rest.	Su limpieza Media no terminó (la PC o el Cleaner se cerró antes del final).\n\n¿Quiere continuar la limpieza Media? El paso que se cortó empieza otra vez, y después el resto.
+Your Advanced cleaning did not finish (the PC or the Cleaner was closed before the end).\n\nWould you like to continue the Advanced cleaning? The step that was cut off starts again, then the rest.	Su limpieza Avanzada no terminó (la PC o el Cleaner se cerró antes del final).\n\n¿Quiere continuar la limpieza Avanzada? El paso que se cortó empieza otra vez, y después el resto.
 A Safe cleaning is running.\n\nYes: update now. The cleaning stops after the step running now, and when the Cleaner opens again it asks if you want to continue the Safe cleaning.\n\nNo: the update waits until the cleaning is finished, then installs by itself.	Hay una limpieza Segura en marcha.\n\nSí: actualizar ahora. La limpieza se detiene después del paso que se está haciendo, y cuando el Cleaner se vuelva a abrir le pregunta si quiere continuar la limpieza Segura.\n\nNo: la actualización espera a que termine la limpieza y después se instala sola.
 The Cleaner was updated in the middle of your Safe cleaning.\n\nWould you like to continue the Safe cleaning? Only the steps not done yet will run.	El Cleaner se actualizó en medio de su limpieza Segura.\n\n¿Quiere continuar la limpieza Segura? Solo se harán los pasos que todavía no se hicieron.
 A Medium cleaning is running.\n\nYes: update now. The cleaning stops after the step running now, and when the Cleaner opens again it asks if you want to continue the Medium cleaning.\n\nNo: the update waits until the cleaning is finished, then installs by itself.	Hay una limpieza Media en marcha.\n\nSí: actualizar ahora. La limpieza se detiene después del paso que se está haciendo, y cuando el Cleaner se vuelva a abrir le pregunta si quiere continuar la limpieza Media.\n\nNo: la actualización espera a que termine la limpieza y después se instala sola.
@@ -10250,6 +10280,7 @@ function Start-RunPlan {
     }
 
     Stop-DRRestartCountdown
+    $script:DRStopForUpdate = $false
     # The person's choice of how long to wait before the restart. A plan started from an AI
     # button never shows the box, so it keeps the 3 hour default.
     $script:restartDelaySeconds = 0
@@ -10467,10 +10498,34 @@ function Enter-DRRunPaused {
     if ($ui.PauseRunButton) { $ui.PauseRunButton.Content = ([string][char]0x25B6 + '  Start'); $ui.PauseRunButton.IsEnabled = $true }
 }
 
+function Save-DRResumePoint {
+    # Dec 2026: what is left of a Safe, Medium or Advanced cleaning, so the next start can offer to continue it
+    # after a shutdown, a power cut, a frozen or closed Cleaner, or an update.
+    param([string[]]$Ids, [string]$Reason)
+    if ($TestRoot -or $TestMode) { return }
+    $lv = [string]$script:DRRunStartPreset
+    if ($lv -notin @('Safe','Medium','Advanced')) { return }
+    try {
+        $k = 'HKCU:\Software\DRDirect\PC Cleaner'
+        if (-not (Test-Path -LiteralPath $k)) { New-Item -Path $k -Force | Out-Null }
+        $left = @($Ids | Where-Object { $_ })
+        if (-not $left.Count) { Clear-DRResumePoint; return }
+        New-ItemProperty -LiteralPath $k -Name 'ResumeTasks' -Value ([string[]]$left) -PropertyType MultiString -Force | Out-Null
+        Set-ItemProperty -LiteralPath $k -Name 'ResumeLevel' -Value $lv
+        Set-ItemProperty -LiteralPath $k -Name 'ResumeReason' -Value $Reason
+        Set-ItemProperty -LiteralPath $k -Name 'ResumeTime' -Value ((Get-Date).ToString('o'))
+    } catch { }
+}
+function Clear-DRResumePoint {
+    $k = 'HKCU:\Software\DRDirect\PC Cleaner'
+    foreach ($n in 'ResumeTasks','ResumeLevel','ResumeReason','ResumeTime') { Remove-ItemProperty -LiteralPath $k -Name $n -ErrorAction SilentlyContinue }
+}
+
 function Start-NextTask {
     if ($cancelAfterTask -or $runQueue.Count -eq 0) { Complete-RunPlan; return }
     if ($script:DRPauseWanted) { Enter-DRRunPaused; return }
     $activeTaskId = $runQueue.Dequeue(); Set-Variable -Name activeTaskId -Value $activeTaskId -Scope Script
+    Save-DRResumePoint -Ids (@([string]$activeTaskId) + @($runQueue | ForEach-Object { [string]$_ })) -Reason 'interrupted'
     $task = $catalog | Where-Object Id -eq $activeTaskId | Select-Object -First 1
     Set-Variable -Name activeTaskStartedAt -Value (Get-Date) -Scope Script
     if ($ui.CleaningCaption) { $ui.CleaningCaption.Text = $task.Name }
@@ -10601,6 +10656,8 @@ function Complete-RunPlan {
     $script:DRPaused = $false; $script:DRPauseWanted = $false
     # A stopped run leaves its unstarted steps in the queue; empty it so the Cleaner no longer counts as busy.
     try { $runQueue.Clear() } catch { }
+    # Finished, or stopped on purpose: nothing to continue next time. Stopped for an update: keep it.
+    if (-not $script:DRStopForUpdate) { try { Clear-DRResumePoint } catch { } }
     # The startup programs paused for an Advanced scan are started again first, whether it finished or was stopped.
     try {
         $drResumedApps = @(Resume-DRStartupApps)
@@ -16797,6 +16854,24 @@ function Update-DRServiceRecord {
         if ($new.Count) { [IO.File]::AppendAllLines($file, [string[]]$new.ToArray(), [Text.UTF8Encoding]::new($false)) }
     } catch { }
 }
+function Add-DRServiceRecordCutOff {
+    # Dec 2026: a cleaning that did not finish (PC turned off, shut down, Cleaner closed, or stopped for an update)
+    # goes into the owner's record too: when, which cleaning, the step it stopped on and what happened.
+    param([datetime]$When, [string]$Level, [string]$Step, [string]$What)
+    try {
+        if ([string]::IsNullOrWhiteSpace($env:ProgramData)) { return }
+        $file = Get-DRServiceRecordPath
+        $dir = Split-Path -Parent $file
+        if (-not (Test-Path -LiteralPath $dir -PathType Container)) {
+            $null = New-Item -ItemType Directory -Path $dir -Force
+            try { (Get-Item -LiteralPath $dir -Force).Attributes = 'Directory, Hidden' } catch { }
+        }
+        $lvText = if ($Level -in @('Safe','Medium','Advanced')) { $Level + ' scan' } else { 'Cleaning' }
+        $note = 'NOT FINISHED - ' + $What + $(if ($Step) { '  Stopped during: ' + $Step } else { '' })
+        $line = (('CutOff_' + $When.ToString('yyyyMMdd_HHmmss')), $When.ToString('o'), $lvText, '', ($note -replace "`t", ' ')) -join "`t"
+        [IO.File]::AppendAllLines($file, [string[]]@($line), [Text.UTF8Encoding]::new($false))
+    } catch { }
+}
 function Remove-DRServiceRecordEntry {
     # Owner only (behind the owner password): takes cleanings off the record. Pass nothing to empty the whole record.
     param([string[]]$Names)
@@ -16818,7 +16893,7 @@ function Show-DRCleaningRecord {
             $f = $line -split "`t"
             if ($f.Count -lt 2) { continue }
             $when = $null; try { $when = [datetime]::Parse($f[1], [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::RoundtripKind) } catch { continue }
-            $rows += [pscustomobject]@{ Name = $f[0]; When = $when; Level = $(if ($f.Count -gt 2) { $f[2] } else { '' }); Took = $(if ($f.Count -gt 3) { $f[3] } else { '' }) }
+            $rows += [pscustomobject]@{ Name = $f[0]; When = $when; Level = $(if ($f.Count -gt 2) { $f[2] } else { '' }); Took = $(if ($f.Count -gt 3) { $f[3] } else { '' }); Note = $(if ($f.Count -gt 4) { $f[4] } else { '' }) }
         }
     }
     $win = New-Object Windows.Window
@@ -16836,7 +16911,7 @@ function Show-DRCleaningRecord {
     [Windows.Controls.DockPanel]::SetDock($back, 'Top')
     [void]$outer.Children.Add($back)
     $head = New-Object Windows.Controls.TextBlock
-    $removed = @($rows | Where-Object { -not (Test-Path -LiteralPath (Join-Path $reportRoot $_.Name) -PathType Leaf) }).Count
+    $removed = @($rows | Where-Object { -not $_.Note -and -not (Test-Path -LiteralPath (Join-Path $reportRoot $_.Name) -PathType Leaf) }).Count
     $head.Text = "Every cleaning done on this PC: $($rows.Count)." + $(if ($removed) { "`n$removed of them were removed from their Cleaning history." } else { '' })
     $head.FontWeight = 'Bold'; $head.FontSize = 15; $head.TextWrapping = 'Wrap'; $head.Margin = '0,0,0,12'
     if ($removed) { $head.Foreground = [Windows.Media.Brushes]::Red }
@@ -16873,7 +16948,11 @@ function Show-DRCleaningRecord {
         $color = switch -Wildcard ($r.Level) { '*Safe*' { '#0F9A40' } '*Medium*' { '#0057D9' } '*Advanced*' { '#D32020' } default { '#475467' } }
         [void]$t.Inlines.Add((New-Object Windows.Documents.Run -Property @{ Text = $(if ($r.Level) { $r.Level.ToUpperInvariant() } else { 'CLEANING' }); FontWeight = 'Bold'; Foreground = (New-Object Windows.Media.BrushConverter).ConvertFromString($color) }))
         if ($r.Took) { [void]$t.Inlines.Add((New-Object Windows.Documents.Run -Property @{ Text = '      ' + $r.Took; FontWeight = 'SemiBold' })) }
-        if (-not (Test-Path -LiteralPath (Join-Path $reportRoot $r.Name) -PathType Leaf)) {
+        if ($r.Note) {
+            [void]$t.Inlines.Add((New-Object Windows.Documents.LineBreak))
+            [void]$t.Inlines.Add((New-Object Windows.Documents.Run -Property @{ Text = $r.Note; FontWeight = 'Bold'; Foreground = (New-Object Windows.Media.BrushConverter).ConvertFromString('#C2410C') }))
+        }
+        elseif (-not (Test-Path -LiteralPath (Join-Path $reportRoot $r.Name) -PathType Leaf)) {
             [void]$t.Inlines.Add((New-Object Windows.Documents.LineBreak))
             [void]$t.Inlines.Add((New-Object Windows.Documents.Run -Property @{ Text = 'Removed from their Cleaning history'; FontWeight = 'Bold'; Foreground = [Windows.Media.Brushes]::Red }))
         }
@@ -17800,6 +17879,7 @@ $ui.UpdateBannerButton.Add_Click({
 
 $script:DRUpdateRunning = $false
 $script:DRUpdatePendingManifest = $null
+$script:DRStopForUpdate = $false
 $script:DRUpdateWaitTimer = $null
 
 function Get-DRLauncherPath {
@@ -18008,15 +18088,8 @@ $ui.CheckUpdatesButton.Add_Click({
             $drNow = [DRDirect.MsgBox]::Show($drAsk, 'DRDirect PC Cleaner', [Windows.MessageBoxButton]::YesNo, [Windows.MessageBoxImage]::Question, [Windows.MessageBoxResult]::No)
             if ($drNow -eq [Windows.MessageBoxResult]::Yes) {
                 # Remember what is still to do (the step running now finishes first), then stop after it.
-                try {
-                    $drLeft = @($runQueue | ForEach-Object { [string]$_ })
-                    $k = 'HKCU:\Software\DRDirect\PC Cleaner'
-                    if (-not (Test-Path -LiteralPath $k)) { New-Item -Path $k -Force | Out-Null }
-                    if ($drLeft.Count) {
-                        New-ItemProperty -LiteralPath $k -Name 'ResumeTasks' -Value ([string[]]$drLeft) -PropertyType MultiString -Force | Out-Null
-                        Set-ItemProperty -LiteralPath $k -Name 'ResumeLevel' -Value $drLv
-                    }
-                } catch { }
+                $script:DRStopForUpdate = $true
+                Save-DRResumePoint -Ids @($runQueue | ForEach-Object { [string]$_ }) -Reason 'update'
                 Set-Variable -Name cancelAfterTask -Value $true -Scope Script
                 $script:DRPauseWanted = $false
                 if ($script:DRPaused) { try { Start-NextTask } catch { } }
@@ -18346,9 +18419,31 @@ if ($NoShow) {
         $drResume = @(); $drResumeLv = ''
         try { $drResume = @((Get-ItemProperty -LiteralPath $drRk -Name 'ResumeTasks' -ErrorAction Stop).ResumeTasks) } catch { }
         try { $drResumeLv = [string](Get-ItemProperty -LiteralPath $drRk -Name 'ResumeLevel' -ErrorAction Stop).ResumeLevel } catch { }
+        $drResumeWhy = 'update'
+        try { $drResumeWhy = [string](Get-ItemProperty -LiteralPath $drRk -Name 'ResumeReason' -ErrorAction Stop).ResumeReason } catch { }
+        $drResumeAt = $null
+        try { $drResumeAt = [datetime]::Parse([string](Get-ItemProperty -LiteralPath $drRk -Name 'ResumeTime' -ErrorAction Stop).ResumeTime) } catch { }
         if ($drResume.Count) {
-            Remove-ItemProperty -LiteralPath $drRk -Name 'ResumeTasks' -ErrorAction SilentlyContinue
-            Remove-ItemProperty -LiteralPath $drRk -Name 'ResumeLevel' -ErrorAction SilentlyContinue
+            try { Clear-DRResumePoint } catch { }
+            $script:DRResumeWhy = $drResumeWhy
+            # What happened (only looks at Windows' own records): a sudden power-off, a normal shut down or
+            # restart, or only the Cleaner was closed. And which step was cut off.
+            $script:DRResumeWhat = 'The Cleaner was closed or stopped before the end.'
+            if ($drResumeWhy -eq 'interrupted' -and $drResumeAt) {
+                try {
+                    $boot = (Get-CimInstance Win32_OperatingSystem -ErrorAction Stop).LastBootUpTime
+                    if ($boot -gt $drResumeAt) {
+                        $sudden = @(Get-WinEvent -FilterHashtable @{ LogName = 'System'; Id = 41, 6008; StartTime = $drResumeAt } -MaxEvents 1 -ErrorAction SilentlyContinue)
+                        $script:DRResumeWhat = if ($sudden.Count) { 'The PC turned off suddenly (power cut, empty battery, or it froze).' } else { 'The PC was shut down or restarted.' }
+                    }
+                } catch { }
+            }
+            $script:DRResumeStep = ''
+            try { $script:DRResumeStep = [string](@($catalog | Where-Object { $_.Id -eq [string]$drResume[0] }) | Select-Object -First 1).Name } catch { }
+            # The owner's hidden Cleaning record keeps it too (always in English, like the rest of that record).
+            $drWhatRec = if ($drResumeWhy -eq 'update') { 'Stopped for an update.' } else { $script:DRResumeWhat }
+            $drStepRec = if ($drResumeWhy -eq 'update') { '' } else { $script:DRResumeStep }
+            try { Add-DRServiceRecordCutOff -When $(if ($drResumeAt) { $drResumeAt } else { Get-Date }) -Level $drResumeLv -Step $drStepRec -What $drWhatRec } catch { }
             $script:DRResumeIds = @($drResume | Where-Object { $id = $_; @($catalog | Where-Object { $_.Id -eq $id }).Count })
             $script:DRResumeLevel = $drResumeLv
             if ($script:DRResumeIds.Count -and -not $TestMode) {
@@ -18357,12 +18452,19 @@ if ($NoShow) {
                 $script:DRResumeTimer.Add_Tick({
                     $script:DRResumeTimer.Stop()
                     try { if (Test-DRRunBusy) { return } } catch { }
-                    $q = switch ($script:DRResumeLevel) {
+                    $q = if ($script:DRResumeWhy -eq 'interrupted') {
+                        $l1 = switch ($script:DRResumeLevel) { 'Safe' { 'Your Safe cleaning did not finish.' } 'Medium' { 'Your Medium cleaning did not finish.' } default { 'Your Advanced cleaning did not finish.' } }
+                        $l4 = switch ($script:DRResumeLevel) { 'Safe' { 'Would you like to continue the Safe cleaning?' } 'Medium' { 'Would you like to continue the Medium cleaning?' } default { 'Would you like to continue the Advanced cleaning?' } }
+                        $lines = @($l1, '', ('What happened: ' + [DRDirect.Lang]::T($script:DRResumeWhat)))
+                        if ($script:DRResumeStep) { $lines += ('It stopped during: ' + [DRDirect.Lang]::T($script:DRResumeStep)) }
+                        $lines += @('', $l4, 'The step that was cut off starts again, then the rest.')
+                        ($lines | ForEach-Object { [DRDirect.Lang]::T($_) }) -join "`n"
+                    } else { switch ($script:DRResumeLevel) {
                         'Safe'     { "The Cleaner was updated in the middle of your Safe cleaning.`n`nWould you like to continue the Safe cleaning? Only the steps not done yet will run." }
                         'Medium'   { "The Cleaner was updated in the middle of your Medium cleaning.`n`nWould you like to continue the Medium cleaning? Only the steps not done yet will run." }
                         'Advanced' { "The Cleaner was updated in the middle of your Advanced cleaning.`n`nWould you like to continue the Advanced cleaning? Only the steps not done yet will run." }
                         default    { "The Cleaner was updated in the middle of your cleaning.`n`nWould you like to continue the cleaning? Only the steps not done yet will run." }
-                    }
+                    } }
                     $a = [DRDirect.MsgBox]::Show($q, 'DRDirect PC Cleaner', [Windows.MessageBoxButton]::YesNo, [Windows.MessageBoxImage]::Question, [Windows.MessageBoxResult]::Yes)
                     if ($a -ne [Windows.MessageBoxResult]::Yes) { return }
                     try {
