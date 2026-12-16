@@ -1,7 +1,7 @@
 {
-  "version": "1.4.576",
-  "notes": "Spanish: SmartCopy is now Copia inteligente and Secure is now Respaldo.",
-  "published": "2026-12-16T06:49:01.3494076-05:00",
+  "version": "1.4.577",
+  "notes": "Switch off AI page: the Show each item button is now a big 3D button. UNDO is translated in French and Spanish.",
+  "published": "2026-12-16T06:51:07.3428665-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "B5953277B8CFA512A948D78C829EE3587F318412DB1088683F1369003D6E2991",
-      "size": 2339303
+      "sha256": "D335F60D788821E7B5354FD86EB0939288C83508E8C288C619A6AB77C13DF2BF",
+      "size": 2341202
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
