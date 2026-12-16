@@ -1,7 +1,7 @@
 {
-  "version": "1.4.581",
+  "version": "1.4.582",
   "notes": "Small update: checks that a cleaning can continue after an update.",
-  "published": "2026-12-16T07:26:47.2023604-05:00",
+  "published": "2026-12-16T07:29:13.6445169-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
