@@ -2995,7 +2995,7 @@ your Windows drive	votre disque Windows
 '@
 # Spanish (Latin American, Dec 2026): one "English<TAB>Spanish" pair per line, same rules as the French table.
 $script:DRLangDataEs = @'
-"DRDirect Clone & Backup is done. Your PC will {0} in 60 seconds."	"DRDirect Clone & Backup terminó. Su PC va a {0} en 60 segundos."
+"DRDirect Clone & Backup is done. Your PC will {0} in 60 seconds."	"DRDirect Clonar y respaldar terminó. Su PC va a {0} en 60 segundos."
 "Turn everything back on" is also picked, so it runs last and undoes the AI settings you turned off. Pick one or the other.	"Volver a activar todo" también está elegido, así que se ejecuta al final y deshace los ajustes de IA que usted desactivó. Elija uno o el otro.
 'Show available updates' only lists what is out of date. 'Update all apps' runs winget upgrade --all after you confirm. Progress is shown in a console window.	'Mostrar actualizaciones disponibles' solo enumera lo que está desactualizado. 'Actualizar todas las aplicaciones' ejecuta winget upgrade --all después de que usted confirme. El avance se muestra en una ventana de consola.
 '{0}' did not match its published checksum and was discarded.	'{0}' no coincidía con su suma de comprobación publicada y se descartó.
@@ -3364,9 +3364,9 @@ Click to go to the progress page	Haga clic para ir a la página de avance
 Click to read a short, friendly note	Haga clic para leer una nota corta y amigable
 Click to see how long each scan takes on this PC	Haga clic para ver cuánto tarda cada análisis en esta PC
 Clipboard	Portapapeles
-Clone & Backup	Clone & Backup
-Clone & Backup could not open that screen:	Clone & Backup no pudo abrir esa pantalla:
-Clone & Backup is not included in this copy of the Cleaner.	Clone & Backup no está incluido en esta copia del Cleaner.
+Clone & Backup	Clonar y respaldar
+Clone & Backup could not open that screen:	Clonar y respaldar no pudo abrir esa pantalla:
+Clone & Backup is not included in this copy of the Cleaner.	Clonar y respaldar no está incluido en esta copia del Cleaner.
 Close	Cerrar
 Close Chrome and Edge before running, so the AI model they downloaded can be deleted.	Cierre Chrome y Edge antes de ejecutarlo, para que se pueda borrar el modelo de IA que descargaron.
 Close and reopen the program to start using it. No PC restart is needed.	Cierre y vuelva a abrir el programa para empezar a usarlo. No hace falta reiniciar la PC.
@@ -3471,11 +3471,11 @@ DISM RestoreHealth	DISM RestoreHealth
 DISM component cleanup	Limpieza de componentes DISM
 DNG RAW photo	Foto RAW DNG
 DRDirect App Updater	DRDirect App Updater
-DRDirect Clone & Backup	DRDirect Clone & Backup
+DRDirect Clone & Backup	DRDirect Clonar y respaldar
 DRDirect Imager - timing of this image	DRDirect Imager - tiempos de esta imagen
 DRDirect PC Cleaner	DRDirect PC Cleaner
 DRDirect PC Cleaner - Before Maintenance	DRDirect PC Cleaner - Antes del mantenimiento
-DRDirect PC Cleaner - Clone & Backup	DRDirect PC Cleaner - Clone & Backup
+DRDirect PC Cleaner - Clone & Backup	DRDirect PC Cleaner - Clonar y respaldar
 DRDirect PC Cleaner - Maintenance Report	DRDirect PC Cleaner - Informe de mantenimiento
 DRDirect PC Cleaner - Scan refused	DRDirect PC Cleaner - Análisis rechazado
 DRDirect PC Cleaner - Windows install USB	DRDirect PC Cleaner - USB de instalación de Windows
@@ -4065,7 +4065,7 @@ Onto:    {0}	Hacia:    {0}
 Onto:  {0}	Hacia:  {0}
 Open	Abrir
 Open Clean my PC now?	¿Abrir Limpiar mi PC ahora?
-Open Clone & Backup: SmartCopy, Secure, Restore and Rescue USB	Abrir Clone & Backup: SmartCopy, Secure, Restore y USB de rescate
+Open Clone & Backup: SmartCopy, Secure, Restore and Rescue USB	Abrir Clonar y respaldar: SmartCopy, Secure, Restore y USB de rescate
 Open DRDirect PC Cleaner	Abrir DRDirect PC Cleaner
 Open DRDirect PC Cleaner from its shortcut instead. Don't have it? Contact DRDirect.	Abra DRDirect PC Cleaner desde su acceso directo. ¿No lo tiene? Contacte a DRDirect.
 Open Duplicate Finder	Abrir el Duplicate Finder
@@ -4116,7 +4116,7 @@ Other things you can do	Otras cosas que puede hacer
 Owner	Propietario
 Owner password	Contraseña del propietario
 Owner tools	Herramientas del propietario
-PC Cleaner	PC Cleaner
+PC Cleaner	Limpiador de PC
 PC checkup	Revisión de la PC
 PDF document	Documento PDF
 PHP on this PC needs a security update	PHP en esta PC necesita una actualización de seguridad
@@ -4156,7 +4156,7 @@ Please leave this window open - it is working.	Deje esta ventana abierta - está
 Please read first	Lea esto primero
 Please read first  :)	Lea esto primero  :)
 Please restart Windows manually from the Start menu.	Reinicie Windows a mano desde el menú Inicio.
-Please wait until the cleaning is finished, then open Clone & Backup.	Espere a que termine la limpieza y después abra Clone & Backup.
+Please wait until the cleaning is finished, then open Clone & Backup.	Espere a que termine la limpieza y después abra Clonar y respaldar.
 Please wait, I am analyzing your system for better performance, to make DRDirect run better for you...	Espere por favor, estoy analizando su sistema para un mejor rendimiento, para que DRDirect le funcione mejor...
 Please wait...	Espere por favor...
 Plug in a USB flash drive you do not need.	Conecte una memoria USB que no necesite.
@@ -4751,7 +4751,7 @@ These programs are still running from the files being removed:	Estos programas t
 These {0} files will be moved to the Recycle Bin:	Estos {0} archivos se moverán a la Papelera de reciclaje:
 They go to the Recycle Bin, so you can restore any of them.	Van a la Papelera de reciclaje, así que puede restaurar cualquiera de ellos.
 This PC	Esta PC
-This PC does not have the Rescue system yet. Clone & Backup makes it first, from Microsoft's free Windows ADK and Windows PE add-on (downloaded from Microsoft, needs the internet), then erases and formats the USB and makes the Rescue USB.	Esta PC todavía no tiene el sistema de rescate. Clone & Backup lo hace primero, con el Windows ADK y el complemento Windows PE gratis de Microsoft (descargados desde Microsoft, necesita Internet), después borra y formatea la USB y hace la USB de rescate.
+This PC does not have the Rescue system yet. Clone & Backup makes it first, from Microsoft's free Windows ADK and Windows PE add-on (downloaded from Microsoft, needs the internet), then erases and formats the USB and makes the Rescue USB.	Esta PC todavía no tiene el sistema de rescate. Clonar y respaldar lo hace primero, con el Windows ADK y el complemento Windows PE gratis de Microsoft (descargados desde Microsoft, necesita Internet), después borra y formatea la USB y hace la USB de rescate.
 This PC does not report any usable ID, so images cannot be locked to it.	Esta PC no informa ningún identificador que se pueda usar, así que las imágenes no se pueden bloquear a ella.
 This PC is activated. Everything is unlocked.	Esta PC está activada. Todo está desbloqueado.
 This PC runs Windows 11 version {0}. Microsoft stopped sending security updates for this version on {1}, so Windows Update can get stuck on old updates.	Esta PC tiene Windows 11 versión {0}. Microsoft dejó de enviar actualizaciones de seguridad para esta versión el {1}, así que Windows Update puede quedarse trabado en actualizaciones viejas.
@@ -4818,10 +4818,10 @@ Tip: Windows is running from {0}, so it is copied while in use. For a perfect co
 Tip: Windows is running from {0}, so the image is made while it is in use. For a perfect image, make it from the Rescue USB.	Consejo: Windows está funcionando desde {0}, así que la imagen se hace mientras está en uso. Para una imagen perfecta, hágala desde la USB de rescate.
 Tip: remove the program with the normal Remove button first, then use this to clean up what is left.	Consejo: quite primero el programa con el botón Quitar normal, y después use esto para limpiar lo que quede.
 To check those disks, open the RAID controller program (for example Intel Rapid Storage, MegaRAID or the motherboard RAID tool).	Para revisar esos discos, abra el programa del controlador RAID (por ejemplo Intel Rapid Storage, MegaRAID o la herramienta RAID de la placa base).
-To make another Rescue USB, use the Rescue USB button in DRDirect Clone & Backup. Copying these files is not enough.	Para hacer otra USB de rescate, use el botón USB de rescate en DRDirect Clone & Backup. Copiar estos archivos no basta.
+To make another Rescue USB, use the Rescue USB button in DRDirect Clone & Backup. Copying these files is not enough.	Para hacer otra USB de rescate, use el botón USB de rescate en DRDirect Clonar y respaldar. Copiar estos archivos no basta.
 To make it fit, Windows first makes {0} smaller ({1} to {2}). Nothing is deleted. This can take a few minutes. When the copy is done, {3} is put back to its full size.{4}	Para que quepa, Windows primero hace {0} más pequeño ({1} a {2}). No se borra nada. Esto puede tardar unos minutos. Cuando termina la copia, {3} vuelve a su tamaño completo.{4}
 To remove this program completely later, click "Remove tracked install" and choose this record:	Para quitar este programa por completo más tarde, haga clic en "Quitar la instalación con seguimiento" y elija este registro:
-To start a rescue, restart the PC from this USB. To use the app inside Windows, open DRDirect Clone & Backup.bat.	Para empezar un rescate, reinicie la PC desde esta USB. Para usar la aplicación dentro de Windows, abra DRDirect Clone & Backup.bat.
+To start a rescue, restart the PC from this USB. To use the app inside Windows, open DRDirect Clone & Backup.bat.	Para empezar un rescate, reinicie la PC desde esta USB. Para usar la aplicación dentro de Windows, abra DRDirect Clonar y respaldar.bat.
 To turn any off, use Windows Settings > Apps > Startup. Nothing was changed.	Para desactivar alguno, use Configuración de Windows > Aplicaciones > Inicio. No se cambió nada.
 Today	Hoy
 Too small:	Demasiado pequeño:
@@ -5311,7 +5311,7 @@ your Windows drive	su disco de Windows
 ↺  Turn all back on	↺  Volver a activar todo
 ↺  Undo all AI changes	↺  Deshacer todos los cambios de IA
 ↻  Check again	↻  Revisar otra vez
-⇄   Clone & Backup	⇄   Clone & Backup
+⇄   Clone & Backup	⇄   Clonar y respaldar
 ⊘   Switch On or Off AI	⊘   Activar o desactivar la IA
 ⌂   Dashboard	⌂   Panel principal
 ⌂  Back to the Cleaner	⌂  Volver al Cleaner

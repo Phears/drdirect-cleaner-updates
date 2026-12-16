@@ -1,17 +1,17 @@
 {
-  "version": "1.4.574",
-  "notes": "Spanish: the whole Cleaner, the Duplicate Finder and the DRDirect Uninstaller can now be shown in Spanish. The language button on the Dashboard opens a list: English, Francais, Espanol.",
-  "published": "2026-12-16T06:36:48.1380310-05:00",
+  "version": "1.4.575",
+  "notes": "Spanish fixes: Clone & Backup is called Clonar y respaldar and PC Cleaner Limpiador de PC in Spanish, the Clone & Backup buttons fit the window, Back to top and Page are translated.",
+  "published": "2026-12-16T06:44:23.7783406-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
-      "sha256": "7506594E3EDCA2E32B1A425FE7426DDE9D3FD73D0808E88D7CCE3A3B0E705446",
-      "size": 771600
+      "sha256": "4F2CF8453D6B4748E398BF7BE6B7B92EE3682E4D41BFD8363D8ED2A3CD670C27",
+      "size": 771653
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "0C04F5EC49C7F6CD5BFB9F08F396C101689404EA0F4A8B8D1FE46DDFBC8CE6D1",
-      "size": 2339001
+      "sha256": "B51C5D36606DB584B8E3FD462131B17A125CA97C5FB6A7ABD8E05409ADA29059",
+      "size": 2339217
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
