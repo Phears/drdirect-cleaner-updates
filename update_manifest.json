@@ -1,22 +1,22 @@
 {
-  "version": "1.4.573",
-  "notes": "New protection against hackers: Windows Remote Desktop is turned off (AnyDesk keeps working) and Office macros in files from the internet or email are blocked, ticked in Safe, Medium and Advanced. Duplicate Finder: bigger writing and a smaller top, so many more duplicates fit on the screen. Uninstaller: bigger writing, and it no longer opens taller than the screen. Ctrl + mouse wheel still makes either one bigger or smaller.",
-  "published": "2026-12-16T06:02:33.8328353-05:00",
+  "version": "1.4.574",
+  "notes": "Spanish: the whole Cleaner, the Duplicate Finder and the DRDirect Uninstaller can now be shown in Spanish. The language button on the Dashboard opens a list: English, Francais, Espanol.",
+  "published": "2026-12-16T06:36:48.1380310-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
-      "sha256": "F2ECA134B45EF469B47DD4860651626FD4F3D4BDC28401AC8BEA1A3EE59F65ED",
-      "size": 512972
+      "sha256": "7506594E3EDCA2E32B1A425FE7426DDE9D3FD73D0808E88D7CCE3A3B0E705446",
+      "size": 771600
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "73644613439B7325445E5E9270A90211D4604483C0FC602EEDB697961503EB25",
-      "size": 1905040
+      "sha256": "0C04F5EC49C7F6CD5BFB9F08F396C101689404EA0F4A8B8D1FE46DDFBC8CE6D1",
+      "size": 2339001
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
-      "sha256": "72FE0C56ECF3DC22CDA784555EC72E873F80AA39F1E0A30B3E97203C7324FA30",
-      "size": 527185
+      "sha256": "6FC1BFECEAF1B7C447A41E973C81C71B4DD6763544BC8532C56997702FB78BB3",
+      "size": 527676
     },
     {
       "name": "DRDirect Updater.ps1",

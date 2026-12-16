@@ -972,8 +972,13 @@ if (-not $orig) { exit 1 }
 $fr = $false
 try { $fr = ([string](Get-ItemProperty -LiteralPath 'HKCU:\Software\DRDirect\PC Cleaner' -Name 'Language' -ErrorAction Stop).Language) -eq 'fr' }
 catch { try { $fr = (Get-UICulture).TwoLetterISOLanguageName -eq 'fr' } catch { } }
+$es = $false
+try { $es = ([string](Get-ItemProperty -LiteralPath 'HKCU:\Software\DRDirect\PC Cleaner' -Name 'Language' -ErrorAction Stop).Language) -eq 'es' } catch { }
 $nl = [Environment]::NewLine
-if ($fr) {
+if ($es) {
+    $title = 'DRDirect PC Cleaner - Cuidado'
+    $text = "Cuidado: esto es $name." + $nl + $nl + "Quitarlo puede hacerle perder el acceso a sus reuniones, horarios y plantillas." + $nl + "Quítelo solo si de verdad lo quiere, o si DRDirect se lo pidió." + $nl + $nl + "¿De verdad quiere quitarlo?"
+} elseif ($fr) {
     $title = 'DRDirect PC Cleaner - Attention'
     $text = "Attention : ceci est $name." + $nl + $nl + "Le supprimer peut vous faire perdre l'accès à vos réunions, horaires et modèles." + $nl + "Supprimez-le seulement si vous le voulez vraiment, ou si DRDirect vous l'a demandé." + $nl + $nl + "Voulez-vous vraiment le supprimer ?"
 } else {

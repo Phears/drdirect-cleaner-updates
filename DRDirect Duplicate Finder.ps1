@@ -241,20 +241,31 @@ namespace DRDirect
     // French (or English) of it, so the language can be changed back and forth at any time.
     public static class Lang
     {
+        // French and Spanish (Dec 2026: Spanish added as the third language). Only one is shown at a time.
         public static bool French;
-        static readonly Dictionary<string, string> exact = new Dictionary<string, string>(StringComparer.Ordinal);
-        static readonly Dictionary<string, string> exactLoose = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        static readonly List<Pat> pats = new List<Pat>();
-        static readonly List<KeyValuePair<string, string>> frags = new List<KeyValuePair<string, string>>();
+        public static bool Spanish;
+        public static string Code { get { return Spanish ? "es" : (French ? "fr" : "en"); } }
+        class Tbl
+        {
+            public readonly Dictionary<string, string> exact = new Dictionary<string, string>(StringComparer.Ordinal);
+            public readonly Dictionary<string, string> exactLoose = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            public readonly List<Pat> pats = new List<Pat>();
+            public readonly List<KeyValuePair<string, string>> frags = new List<KeyValuePair<string, string>>();
+            public bool fragsSorted;
+        }
+        static readonly Tbl frT = new Tbl();
+        static readonly Tbl esT = new Tbl();
+        static Tbl Cur { get { return Spanish ? esT : frT; } }
         static readonly Dictionary<string, string> cache = new Dictionary<string, string>(StringComparer.Ordinal);
         static readonly object gate = new object();
-        static bool fragsSorted;
 
         class Pat { public Regex Re; public string Fr; public int N; public string Lead; }
 
         // data: one "English<TAB>French" pair per line; \n inside a text is written as the two characters \n.
         // {0} {1} ... in the English mark parts that change (numbers, names); the French puts them where they belong.
-        public static void Load(string data)
+        public static void Load(string data) { LoadInto(frT, data); }
+        public static void LoadEs(string data) { LoadInto(esT, data); }
+        static void LoadInto(Tbl tb, string data)
         {
             if (string.IsNullOrEmpty(data)) return;
             foreach (string raw in data.Split('\n'))
@@ -263,7 +274,7 @@ namespace DRDirect
                 if (line.Length == 0 || line.StartsWith("#")) continue;
                 int t = line.IndexOf('\t');
                 if (t <= 0 || t == line.Length - 1) continue;
-                Add(line.Substring(0, t).Replace("\\n", "\n"), line.Substring(t + 1).Replace("\\n", "\n"));
+                AddTo(tb, line.Substring(0, t).Replace("\\n", "\n"), line.Substring(t + 1).Replace("\\n", "\n"));
             }
         }
 
@@ -273,7 +284,8 @@ namespace DRDirect
         static readonly Regex units = new Regex(@"(\d\s?|\d\u00A0)(KB|MB|GB|TB|bytes)\b");
         static string UnitFr(string u) { switch (u) { case "KB": return "Ko"; case "MB": return "Mo"; case "GB": return "Go"; case "TB": return "To"; default: return "octets"; } }
 
-        public static void Add(string en, string fr)
+        public static void Add(string en, string fr) { AddTo(frT, en, fr); }
+        static void AddTo(Tbl tb, string en, string fr)
         {
             lock (gate)
             {
@@ -298,13 +310,13 @@ namespace DRDirect
                     p.Fr = fr; p.N = n;
                     Match lead = holder.Match(en);
                     p.Lead = lead.Index > 0 ? en.Substring(0, Math.Min(lead.Index, 6)) : null;
-                    pats.Add(p);
+                    tb.pats.Add(p);
                 }
                 else
                 {
-                    exact[en] = fr;
-                    exactLoose[en] = fr;
-                    if (en.Length >= 12 && en.IndexOf('\n') < 0) { frags.Add(new KeyValuePair<string, string>(en, fr)); fragsSorted = false; }
+                    tb.exact[en] = fr;
+                    tb.exactLoose[en] = fr;
+                    if (en.Length >= 12 && en.IndexOf('\n') < 0) { tb.frags.Add(new KeyValuePair<string, string>(en, fr)); tb.fragsSorted = false; }
                 }
             }
         }
@@ -312,14 +324,14 @@ namespace DRDirect
         // The text to show for an English text (the text itself when English is chosen or nothing matches).
         public static string T(string s)
         {
-            if (!French || string.IsNullOrEmpty(s)) return s;
+            if (!(French || Spanish) || string.IsNullOrEmpty(s)) return s;
             if (!hasWords.IsMatch(s)) return s;   // numbers, sizes, times: nothing to translate
             lock (gate)
             {
                 string r;
                 if (cache.TryGetValue(s, out r)) return r;
                 r = Translate(s, 0);
-                r = units.Replace(r, delegate (Match m) { return m.Groups[1].Value + UnitFr(m.Groups[2].Value); });
+                if (!Spanish) r = units.Replace(r, delegate (Match m) { return m.Groups[1].Value + UnitFr(m.Groups[2].Value); });
                 if (cache.Count > 20000) cache.Clear();
                 cache[s] = r;
                 return r;
@@ -355,21 +367,22 @@ namespace DRDirect
             int li = s.IndexOf(core, StringComparison.Ordinal);
             string lead = s.Substring(0, li), trail = s.Substring(li + core.Length);
             string fr;
-            if (exact.TryGetValue(core, out fr)) { r = lead + fr + trail; return true; }
-            if (exactLoose.TryGetValue(core, out fr))
+            Tbl tb = Cur;
+            if (tb.exact.TryGetValue(core, out fr)) { r = lead + fr + trail; return true; }
+            if (tb.exactLoose.TryGetValue(core, out fr))
             {
-                // the same words in capitals (titles, buttons): the French in capitals too
-                if (core == core.ToUpperInvariant() && Regex.IsMatch(core, "[A-Z]")) fr = fr.ToUpper(CultureInfo.GetCultureInfo("fr-CA"));
+                // the same words in capitals (titles, buttons): the French (or Spanish) in capitals too
+                if (core == core.ToUpperInvariant() && Regex.IsMatch(core, "[A-Z]")) fr = fr.ToUpper(CultureInfo.GetCultureInfo(Spanish ? "es-ES" : "fr-CA"));
                 r = lead + fr + trail; return true;
             }
             // a text ending in ... or : or . that is otherwise known
             foreach (string end in new string[] { "...", ":", ".", "?", "!" })
             {
-                if (core.Length > end.Length + 2 && core.EndsWith(end) && exact.TryGetValue(core.Substring(0, core.Length - end.Length).TrimEnd(), out fr))
+                if (core.Length > end.Length + 2 && core.EndsWith(end) && tb.exact.TryGetValue(core.Substring(0, core.Length - end.Length).TrimEnd(), out fr))
                 { r = lead + fr + (fr.EndsWith(end) ? "" : (end == ":" || end == "?" || end == "!" ? " " + end : end)) + trail; return true; }
             }
             if (depth > 2) return false;
-            foreach (Pat p in pats)
+            foreach (Pat p in tb.pats)
             {
                 if (p.Lead != null && !core.StartsWith(p.Lead, StringComparison.Ordinal)) continue;
                 Match m = p.Re.Match(core);
@@ -394,9 +407,10 @@ namespace DRDirect
             r = s;
             if (s.Length < 12) return false;
             if (s.IndexOf(":\\", StringComparison.Ordinal) >= 0 || s.IndexOf("\\", StringComparison.Ordinal) >= 0) return false;   // a file or folder path stays as it is
-            if (!fragsSorted) { frags.Sort(delegate (KeyValuePair<string, string> a, KeyValuePair<string, string> b) { return b.Key.Length.CompareTo(a.Key.Length); }); fragsSorted = true; }
+            Tbl tb = Cur;
+            if (!tb.fragsSorted) { tb.frags.Sort(delegate (KeyValuePair<string, string> a, KeyValuePair<string, string> b) { return b.Key.Length.CompareTo(a.Key.Length); }); tb.fragsSorted = true; }
             string o = s; bool any = false;
-            foreach (KeyValuePair<string, string> kv in frags)
+            foreach (KeyValuePair<string, string> kv in tb.frags)
             {
                 if (kv.Key.Length > o.Length) continue;
                 if (o.IndexOf(kv.Key, StringComparison.Ordinal) >= 0) { o = o.Replace(kv.Key, kv.Value); any = true; }
@@ -544,16 +558,18 @@ namespace DRDirect
             Dictionary<DependencyProperty, Rec> map = recs.GetOrCreateValue(d);
             Rec rec; map.TryGetValue(dp, out rec);
             string orig = (rec != null && cur == rec.Shown) ? rec.Orig : cur;
-            string want = French ? T(orig) : orig;
+            string want = (French || Spanish) ? T(orig) : orig;
             if (rec == null) { rec = new Rec(); map[dp] = rec; }
             rec.Orig = orig; rec.Shown = want;
             if (!string.Equals(want, cur, StringComparison.Ordinal)) d.SetCurrentValue(dp, want);
         }
 
         // Change the language now: every text already on screen follows at once.
-        public static void Set(bool french)
+        public static void Set(bool french) { SetCode(french ? "fr" : "en"); }
+        public static void SetCode(string code)
         {
-            French = french;
+            French = code == "fr";
+            Spanish = code == "es";
             lock (gate) { cache.Clear(); }
             List<KeyValuePair<WeakReference, DependencyProperty>> copy;
             lock (live) { live.RemoveAll(delegate (KeyValuePair<WeakReference, DependencyProperty> k) { return !k.Key.IsAlive; }); copy = new List<KeyValuePair<WeakReference, DependencyProperty>>(live); }
@@ -2977,17 +2993,2429 @@ your Windows drive	votre disque Windows
 🧹  Remove tracked install	🧹  Retirer une installation suivie
 🪟  Windows Store apps	🪟  Applications du Windows Store
 '@
+# Spanish (Latin American, Dec 2026): one "English<TAB>Spanish" pair per line, same rules as the French table.
+$script:DRLangDataEs = @'
+"DRDirect Clone & Backup is done. Your PC will {0} in 60 seconds."	"DRDirect Clone & Backup terminó. Su PC va a {0} en 60 segundos."
+"Turn everything back on" is also picked, so it runs last and undoes the AI settings you turned off. Pick one or the other.	"Volver a activar todo" también está elegido, así que se ejecuta al final y deshace los ajustes de IA que usted desactivó. Elija uno o el otro.
+'Show available updates' only lists what is out of date. 'Update all apps' runs winget upgrade --all after you confirm. Progress is shown in a console window.	'Mostrar actualizaciones disponibles' solo enumera lo que está desactualizado. 'Actualizar todas las aplicaciones' ejecuta winget upgrade --all después de que usted confirme. El avance se muestra en una ventana de consola.
+'{0}' did not match its published checksum and was discarded.	'{0}' no coincidía con su suma de comprobación publicada y se descartó.
+(3 choices)	(3 opciones)
+(Test mode: nothing is read or written. This only shows the animation.)	(Modo de prueba: no se lee ni se escribe nada. Esto solo muestra la animación.)
+(becomes the Rescue USB)	(se convierte en la USB de rescate)
+(every block is tested)	(se prueba cada bloque)
+(from the Rescue USB {0})	(desde la USB de rescate {0})
+(gets the copy)	(recibe la copia)
+(gets the image back)	(recibe la imagen de vuelta)
+(made first on this PC, from Microsoft's downloads)	(se hace primero en esta PC, con las descargas de Microsoft)
+(one file, opens only on this PC)	(un solo archivo, se abre solo en esta PC)
+(only read, nothing changes)	(solo se lee, no cambia nada)
+(starts this PC without Windows)	(inicia esta PC sin Windows)
+(the dock or case hides it)	(la base o la caja lo oculta)
+(what you saved before)	(lo que guardó antes)
+(you choose)	(usted elige)
+, {0} could not be erased	, no se pudo borrar {0}
+-  Do not unplug the USB stick or turn off the PC while it is being made.	-  No desconecte la memoria USB ni apague la PC mientras se está haciendo.
+-  Only USB sticks are offered. Your Windows drive and other drives inside the PC are never touched.	-  Solo se ofrecen memorias USB. Nunca se toca su disco de Windows ni los otros discos de dentro de la PC.
+-  Use an empty USB stick, or copy anything you want to keep off it first.	-  Use una memoria USB vacía, o copie antes lo que quiera conservar.
+-  Windows drive	-  Disco de Windows
+-  {0} could not be removed (in use or protected)	-  No se pudo quitar {0} (en uso o protegido)
+-  {0} skipped as Windows or program files	-  Se omitió {0} por ser de Windows o de programas
+- In bad cases Windows may have trouble starting.	- En casos graves, Windows puede tener problemas para arrancar.
+- No description was published for this version.	- No se publicó ninguna descripción para esta versión.
+- The PC gets slower, and programs can freeze or crash.	- La PC se pone más lenta, y los programas pueden congelarse o cerrarse solos.
+- The program: {0}	- El programa: {0}
+- Windows updates can fail to install, so the PC misses security fixes.	- Las actualizaciones de Windows pueden fallar al instalarse, y la PC se queda sin los arreglos de seguridad.
+- YOU COULD LOSE DATA: files you are saving can fail to save or be damaged, and a crash while the drive is full can lose work you have not saved.	- PODRÍA PERDER DATOS: los archivos que está guardando pueden no guardarse o dañarse, y un fallo con el disco lleno puede hacerle perder el trabajo que no ha guardado.
+- now on	- ahora activado
+... (output truncated)	... (salida recortada)
+...and {0} more	...y {0} más
+0 bytes	0 bytes
+0 selected	0 seleccionados
+1 day	1 día
+1 day left	Queda 1 día
+1 days ago	hace 1 día
+1 hour	1 hora
+1 min to start	1 min para empezar
+1 thing needs attention	1 cosa necesita atención
+1.  Performance Monitor  -  live line graphs	1.  Monitor de rendimiento  -  gráficas de líneas en vivo
+1.  Pick the USB stick	1.  Elija la memoria USB
+1.  Pick the backup file	1.  Elija el archivo de copia de seguridad
+1.  Pick the backup file to check	1.  Elija el archivo de copia de seguridad que quiere revisar
+1.  Pick the drive to copy	1.  Elija el disco que quiere copiar
+1.  Pick the drive to save	1.  Elija el disco que quiere guardar
+1. Accept Microsoft's licence terms.	1. Acepte los términos de licencia de Microsoft.
+100 KB (recommended)	100 KB (recomendado)
+14 days left	Quedan 14 días
+1st window	1.ª ventana
+2.  Pick the drive that gets the copy	2.  Elija el disco que recibe la copia
+2.  Pick the drive to put it back on	2.  Elija el disco donde se vuelve a poner
+2.  Resource Monitor  -  what is slowing the PC down	2.  Monitor de recursos  -  qué está poniendo lenta la PC
+2.  Where the backup goes (picked for you - Browse only to change it)	2.  Dónde va la copia de seguridad (ya elegido para usted - use Examinar solo para cambiarlo)
+2.  Yes, make the Rescue USB on {0}	2.  Sí, hacer la USB de rescate en {0}
+2.  Yes, make the Rescue system, erase and format {0} and make the Rescue USB	2.  Sí, hacer el sistema de rescate, borrar y formatear {0} y hacer la USB de rescate
+2. Choose USB flash drive.	2. Elija la unidad flash USB.
+2nd window	2.ª ventana
+3.  Reliability Monitor  -  day-by-day crash chart	3.  Monitor de confiabilidad  -  gráfica de fallos día por día
+3.  Yes, put it back on {0}	3.  Sí, volver a ponerlo en {0}
+3.  Yes, put the copy on {0}	3.  Sí, poner la copia en {0}
+3. Pick your USB stick.	3. Elija su memoria USB.
+3D look	Aspecto 3D
+4.  Health report  -  60-second check, warnings at the top	4.  Informe de salud  -  revisión de 60 segundos, avisos arriba
+5.  Reset Reliability Monitor...	5.  Restablecer el Monitor de confiabilidad...
+A MUCH DEEPER, BETTER CLEANING. It reduces how much companies and websites can track and check up on what you do on this PC.	UNA LIMPIEZA MUCHO MÁS PROFUNDA Y MEJOR. Reduce lo que las empresas y los sitios web pueden rastrear y vigilar de lo que usted hace en esta PC.
+A PHP program on this PC has a known security gap that has a free fix.	Un programa PHP de esta PC tiene una falla de seguridad conocida que tiene un arreglo gratis.
+A Windows restore point is saved first when possible, and the Cleaner keeps backups of the settings it changes. Your files, passwords and logins are not touched.	Primero se guarda un punto de restauración de Windows cuando es posible, y el Cleaner guarda copias de los ajustes que cambia. Sus archivos, contraseñas e inicios de sesión no se tocan.
+A Windows restore point was saved before any change.	Se guardó un punto de restauración de Windows antes de cualquier cambio.
+A chosen drive is no longer there.	Un disco elegido ya no está.
+A deep drive test is a long test. Windows keeps running, but the PC may feel slower. Only tick it if you are ready to wait.	Una prueba a fondo del disco es una prueba larga. Windows sigue funcionando, pero la PC puede sentirse más lenta. Márquela solo si está listo para esperar.
+A drive reports a problem	Un disco informa de un problema
+A new version of DRDirect PC Cleaner is ready	Hay una nueva versión de DRDirect PC Cleaner lista
+A partition does not fit on the target drive, so nothing was copied.	Una partición no cabe en el disco de destino, así que no se copió nada.
+A partition would land on an uneven place on the target, so nothing was copied.	Una partición quedaría en un lugar desigual del destino, así que no se copió nada.
+A proxy server is switched on: {0}. Normal at some workplaces, but spyware also uses this to watch your traffic.	Hay un servidor proxy activado: {0}. Es normal en algunos trabajos, pero los programas espía también lo usan para vigilar su tráfico.
+A restart is a good idea.	Es buena idea reiniciar.
+A restart is needed to finish. Click Restart now when you are ready. Windows will not restart by itself.	Hace falta reiniciar para terminar. Haga clic en Reiniciar ahora cuando esté listo. Windows no se reiniciará solo.
+A restart is waiting to finish installing updates.	Hay un reinicio pendiente para terminar de instalar actualizaciones.
+A restart is waiting to finish updates	Hay un reinicio pendiente para terminar las actualizaciones
+A search is still running.	Todavía hay una búsqueda en curso.
+A separate program. Contact DRDirect for a copy.	Un programa aparte. Pida una copia a DRDirect.
+AAC audio	Audio AAC
+ADVANCED SCAN	ANÁLISIS AVANZADO
+AI is now off in Firefox. Close Firefox completely and open it again.	La IA ya está desactivada en Firefox. Cierre Firefox por completo y vuelva a abrirlo.
+AI is still on	La IA sigue activada
+AI is turned off	La IA está desactivada
+AI model downloaded by {0}: {1}	Modelo de IA descargado por {0}: {1}
+AI models are still on this PC	Todavía hay modelos de IA en esta PC
+AI settings are back to how they were for: {0}. Close and reopen those browsers. Removed apps come back with their own "Reinstall" button.	Los ajustes de IA volvieron a como estaban para: {0}. Cierre y vuelva a abrir esos navegadores. Las aplicaciones quitadas vuelven con su propio botón "Reinstalar".
+AI websites are blocked	Los sitios web de IA están bloqueados
+AI websites are still open in	Los sitios web de IA siguen abiertos en
+AI websites in	Sitios web de IA en
+AI websites: blocked in every browser	Sitios web de IA: bloqueados en todos los navegadores
+AI websites: open in {0}	Sitios web de IA: abiertos en {0}
+AIFF audio	Audio AIFF
+ALAC audio	Audio ALAC
+AND MORE!	¡Y MÁS!
+APE audio	Audio APE
+ASF video	Video ASF
+ASKS FIRST	PREGUNTA ANTES
+AVI video	Video AVI
+About	Acerca de
+About my PC	Acerca de mi PC
+About the DRDirect Uninstaller	Acerca del DRDirect Uninstaller
+About {0} to copy.{1}	Aproximadamente {0} para copiar.{1}
+Accept and install	Aceptar e instalar
+Activate	Activar
+Activated	Activado
+Activated until {0}.	Activado hasta {0}.
+Activated. Close and reopen the Duplicate Finder.	Activado. Cierre y vuelva a abrir el Duplicate Finder.
+Activated. Reopen the Duplicate Finder to use every category.	Activado. Vuelva a abrir el Duplicate Finder para usar todas las categorías.
+Activated. Restart the Cleaner to lift the limits.	Activado. Reinicie el Cleaner para quitar los límites.
+Activated. Restart the Cleaner to lift the trial limits.	Activado. Reinicie el Cleaner para quitar los límites de la prueba.
+Activation code	Código de activación
+Activation is not available in this copy.	La activación no está disponible en esta copia.
+Active	Activo
+Adapter	Adaptador
+Add	Agregar
+Added: {0}	Agregado: {0}
+Adding Windows install or repair to the start-up menu...	Agregando la instalación o reparación de Windows al menú de inicio...
+Administrator	Administrador
+Administrator permission is required to restart Windows.	Hace falta permiso de administrador para reiniciar Windows.
+Adobe Acrobat AI Assistant: {0}	Asistente de IA de Adobe Acrobat: {0}
+Adobe Acrobat: turn AI Assistant back on	Adobe Acrobat: volver a activar el Asistente de IA
+Adobe Acrobat: turn off AI Assistant	Adobe Acrobat: desactivar el Asistente de IA
+Advanced	Avanzado
+Advanced removal	Desinstalación avanzada
+Advanced removal of the ticked program	Desinstalación avanzada del programa marcado
+Advanced removal...	Desinstalación avanzada...
+Advanced; Explorer restarts to rebuild it	Avanzado; el Explorador se reinicia para reconstruirla
+Advanced; Windows rebuilds this cache	Avanzado; Windows reconstruye esta caché
+After the Recycle Bin is emptied, wipes the free space on SSD and NVMe drives so deleted files cannot be brought back, even with recovery programs. Files you still have are not touched. Hard drives are skipped.	Después de vaciar la Papelera de reciclaje, borra el espacio libre de los discos SSD y NVMe para que los archivos eliminados no se puedan recuperar, ni siquiera con programas de recuperación. Los archivos que todavía tiene no se tocan. Los discos duros se omiten.
+Age in use: about {0} of running time ({1} hours).	Tiempo de uso: aproximadamente {0} funcionando ({1} horas).
+Agree	Estoy de acuerdo
+All	Todo
+All Activated	Todo activado
+All Windows system files are fine. Nothing needed repairing.	Todos los archivos de sistema de Windows están bien. No hacía falta reparar nada.
+All checks finished. Nothing was changed. Click View results to choose what to clean.	Terminaron todas las revisiones. No se cambió nada. Haga clic en Ver resultados para elegir qué limpiar.
+All good. You can check again any time.	Todo bien. Puede revisar otra vez cuando quiera.
+All network components were reset successfully. One last step: please save your work and restart Windows. The new Winsock and TCP/IP settings only become active after a restart.	Todos los componentes de red se restablecieron bien. Un último paso: guarde su trabajo y reinicie Windows. Los nuevos ajustes de Winsock y TCP/IP solo se activan después de reiniciar.
+All protection is on. Nothing was changed.	Toda la protección está activada. No se cambió nada.
+All users	Todos los usuarios
+All {0} drive(s) are in great health	Los {0} disco(s) están en muy buen estado
+Allow the DRDirect Uninstaller through Controlled folder access?	¿Permitir el DRDirect Uninstaller en el Acceso controlado a carpetas?
+Already installed.	Ya está instalado.
+Already off: the Claude website is blocked.	Ya está desactivado: el sitio web de Claude está bloqueado.
+Already on - the Cleaner has not turned it off on this PC.	Ya está activado - el Cleaner no lo ha desactivado en esta PC.
+Already on - the Cleaner has not turned it off.	Ya está activado - el Cleaner no lo ha desactivado.
+Already removed from this PC.	Ya se quitó de esta PC.
+Already uninstalled. Use Reinstall to put it back.	Ya está desinstalado. Use Reinstalar para volver a ponerlo.
+Already-installed update installers	Instaladores de actualizaciones ya instaladas
+Also delete my Duplicate Finder licence	Borrar también mi licencia del Duplicate Finder
+Also delete my reports, licence and safe copies	Borrar también mis informes, mi licencia y las copias de seguridad
+Also put {0} install or repair on this Rescue USB?	¿Poner también la instalación o reparación de {0} en esta USB de rescate?
+Also scan drives	Analizar también los discos
+Also: {0} install or repair, from {1}. Copying Windows takes a while.	También: instalación o reparación de {0}, desde {1}. Copiar Windows tarda un rato.
+An automatic proxy script is set: {0}	Hay un script de proxy automático configurado: {0}
+An error occurred	Ocurrió un error
+Analysis complete	Análisis terminado
+Analysis unavailable	Análisis no disponible
+Analyzing this PC	Analizando esta PC
+Another Windows repair ({0}) was still running after {1} minutes, so System File Checker was not started. Restart the PC and run it again.	Otra reparación de Windows ({0}) seguía funcionando después de {1} minutos, así que no se inició el Comprobador de archivos de sistema. Reinicie la PC y vuelva a ejecutarlo.
+Another Windows repair ({0}) was still running after {1} minutes, so {2} was not started. Restart the PC and run it again.	Otra reparación de Windows ({0}) seguía funcionando después de {1} minutos, así que no se inició {2}. Reinicie la PC y vuelva a ejecutarlo.
+Another free try: one cleanup run and one duplicate category.	Otra prueba gratis: una limpieza y una categoría de duplicados.
+Any of the Windows firewall, Microsoft Defender real-time protection and Windows Update that is off will be switched back on.	Lo que esté desactivado del firewall de Windows, la protección en tiempo real de Microsoft Defender y Windows Update se volverá a activar.
+Any size	Cualquier tamaño
+App and PowerShell logs	Registros de aplicaciones y de PowerShell
+App caches	Cachés de aplicaciones
+App caches (Discord, Spotify, Slack, Teams, Steam)	Cachés de aplicaciones (Discord, Spotify, Slack, Teams, Steam)
+App is installed	La aplicación está instalada
+App is removed	La aplicación está quitada
+Archives	Archivos comprimidos
+Ask DRDirect for a new build.{0}	Pida a DRDirect una versión nueva.{0}
+Asking Microsoft what drivers are available for this PC. This can take up to a minute.	Preguntando a Microsoft qué controladores hay para esta PC. Puede tardar hasta un minuto.
+Asking Windows nicely to behave...	Pidiéndole a Windows con cariño que se porte bien...
+Asks Windows to release idle memory held by running programs, like PC Manager Boost. Nothing is closed and no data is lost; programs reload what they need.	Le pide a Windows que libere la memoria sin usar de los programas abiertos, como PC Manager Boost. No se cierra nada ni se pierden datos; los programas vuelven a cargar lo que necesitan.
+At the same rate of use: very little wear so far, so many years left. Too early to give a closer figure.	Al mismo ritmo de uso: muy poco desgaste hasta ahora, así que le quedan muchos años. Es muy pronto para dar una cifra más exacta.
+At the same rate of use: {0}. This is only a rough guess.	Al mismo ritmo de uso: {0}. Es solo un cálculo aproximado.
+Attention	Atención
+Audiobook	Audiolibro
+Auto	Automático
+Automatic restart failed:	Falló el reinicio automático:
+Available	Disponible
+Average speed:   {0}/s	Velocidad media:   {0}/s
+BACKUP	COPIA DE SEGURIDAD
+BACKUP FILE	ARCHIVO DE COPIA DE SEGURIDAD
+BIOS version	Versión del BIOS
+Back	Atrás
+Back to simple view	Volver a la vista sencilla
+Back to the Cleaner	Volver al Cleaner
+Back to the top of the menu	Volver al principio del menú
+Back to top	Volver arriba
+Backup file	Archivo de copia de seguridad
+Backup file back onto a drive	Archivo de copia de seguridad de vuelta a un disco
+Backup file saved:	Archivo de copia de seguridad guardado:
+Battery	Batería
+Battery health	Salud de la batería
+Bitmap image	Imagen de mapa de bits
+Block AI websites	Bloquear sitios web de IA
+Blocks the ChatGPT, Gemini, Copilot, Perplexity, DeepSeek, Grok and Meta AI websites in Edge, Chrome, Brave and Firefox. Claude is left open. Only browsers that are signed in are changed (Brave has no sign-in). The browsers will show "Managed by your organization" while this is on.	Bloquea los sitios web de ChatGPT, Gemini, Copilot, Perplexity, DeepSeek, Grok y Meta AI en Edge, Chrome, Brave y Firefox. Claude se deja abierto. Solo se cambian los navegadores con la sesión iniciada (Brave no tiene inicio de sesión). Los navegadores mostrarán "Administrado por su organización" mientras esto esté activado.
+Blocks the Claude website (claude.ai) in Edge, Chrome, Brave and Firefox. The Claude app stays installed and is never touched. Only browsers that are signed in are changed (Brave has no sign-in). Turn it back on any time.	Bloquea el sitio web de Claude (claude.ai) en Edge, Chrome, Brave y Firefox. La aplicación de Claude se queda instalada y nunca se toca. Solo se cambian los navegadores con la sesión iniciada (Brave no tiene inicio de sesión). Vuelva a activarlo cuando quiera.
+Brave: turn Leo AI back on	Brave: volver a activar Leo AI
+Brave: turn off Leo AI	Brave: desactivar Leo AI
+Brave: uninstall completely	Brave: desinstalar por completo
+Broadcast video	Video de transmisión
+Broken programs only	Solo programas dañados
+Browse	Examinar
+Browse for  ▾	Buscar en  ▾
+Browse...	Examinar...
+Browser Assistant	Asistente del navegador
+Browser caches	Cachés de los navegadores
+Browser home page, search engine and forced extensions: nothing unusual.	Página de inicio, buscador y extensiones forzadas del navegador: nada raro.
+Button error:	Error del botón:
+Byte-for-byte	Byte por byte
+CAN BE UNDONE	SE PUEDE DESHACER
+CHECK IT	REVÍSELO
+CHKDSK could not complete the scan of C:. This usually means the volume is unavailable or the disk is failing. Check Event Viewer and the drive health before relying on this result.	CHKDSK no pudo terminar el análisis de C:. Esto suele querer decir que el volumen no está disponible o que el disco está fallando. Revise el Visor de eventos y la salud del disco antes de confiar en este resultado.
+CHKDSK disk check (deep drive test)	Revisión de disco CHKDSK (prueba a fondo del disco)
+CHKDSK finished but did not report a result. This normally means the check was stopped before it ended. The report above, if present, still shows what it found.	CHKDSK terminó pero no dio ningún resultado. Normalmente esto quiere decir que la revisión se detuvo antes de acabar. El informe de arriba, si está, muestra igual lo que encontró.
+CHKDSK finished with an unexpected result code ({0}). The report above, if present, shows what it found.	CHKDSK terminó con un código de resultado inesperado ({0}). El informe de arriba, si está, muestra lo que encontró.
+CHKDSK found no file system problems on C:.	CHKDSK no encontró problemas en el sistema de archivos de C:.
+CHKDSK found problems on C: and repaired them online. No restart is needed.	CHKDSK encontró problemas en C: y los reparó en línea. No hace falta reiniciar.
+CHKDSK found problems on C: that it cannot repair while Windows is running. They have been logged for offline repair. Run "chkdsk C: /spotfix" from an administrator command prompt and restart when prompted.	CHKDSK encontró problemas en C: que no puede reparar mientras Windows está funcionando. Quedaron anotados para repararlos sin conexión. Ejecute "chkdsk C: /spotfix" desde un símbolo del sistema de administrador y reinicie cuando se lo pida.
+CHKDSK reported:	CHKDSK informó:
+CHOOSE A FOLDER	ELIJA UNA CARPETA
+CLEANING THIS PC	LIMPIANDO ESTA PC
+COPY FROM	COPIAR DESDE
+COPY ONTO	COPIAR EN
+CSV data	Datos CSV
+CUSTOM SCAN	ANÁLISIS PERSONALIZADO
+Cache and logs only; synced files are not touched	Solo caché y registros; los archivos sincronizados no se tocan
+Cache only; passwords, cookies, and sessions preserved	Solo caché; se conservan contraseñas, cookies y sesiones
+Camcorder video	Video de videocámara
+Cancel	Cancelar
+Cancel shut down	Cancelar el apagado
+Cancellation requested. The current Windows operation will finish safely.	Se pidió cancelar. La operación actual de Windows terminará de forma segura.
+Cancelled - your PC stays on.	Cancelado - su PC se queda encendida.
+Cannot move on the source drive (error	No se puede mover en el disco de origen (error
+Cannot move on the target drive (error	No se puede mover en el disco de destino (error
+Cannot read the source drive at	No se puede leer el disco de origen en
+Cannot read the used-space map (error	No se puede leer el mapa del espacio usado (error
+Cannot tell - check it yourself	No se puede saber - revíselo usted mismo
+Cannot write the image file (error	No se puede escribir el archivo de imagen (error
+Cannot write the target drive at	No se puede escribir el disco de destino en
+Canon RAW photo	Foto RAW de Canon
+Capacity	Capacidad
+Caution	Precaución
+Certificate	Certificado
+Certificate check:	Revisión del certificado:
+ChatGPT app	Aplicación de ChatGPT
+ChatGPT app: uninstall completely	Aplicación de ChatGPT: desinstalar por completo
+ChatGPT, Gemini, Copilot and other AI websites are now blocked in {0}, and Claude is left open. Close and reopen the browser. It will show "Managed by your organization" - that is what keeps them blocked. "Turn back on" removes it.	ChatGPT, Gemini, Copilot y otros sitios web de IA ya están bloqueados en {0}, y Claude se deja abierto. Cierre y vuelva a abrir el navegador. Mostrará "Administrado por su organización" - eso es lo que los mantiene bloqueados. "Volver a activar" lo quita.
+Check	Revisar
+Check Defender exclusions	Revisar las exclusiones de Defender
+Check a backup	Revisar una copia de seguridad
+Check a backup file	Revisar un archivo de copia de seguridad
+Check again	Revisar otra vez
+Check all	Marcar todo
+Check complete	Revisión terminada
+Check for Windows updates and install them now?	¿Buscar actualizaciones de Windows e instalarlas ahora?
+Check for driver updates	Buscar actualizaciones de controladores
+Check for problems the next time I start my computer	Buscar problemas la próxima vez que inicie mi computadora
+Check for updates	Buscar actualizaciones
+Check my PC	Revisar mi PC
+Check my RAM	Revisar mi RAM
+Check my drives	Revisar mis discos
+Check my memory	Revisar mi memoria
+Check my security and privacy	Revisar mi seguridad y privacidad
+Check now	Revisar ahora
+Check off	Desmarcar
+Check power and heat	Revisar la energía y el calor
+Check that the internet is on, then try again.	Compruebe que Internet esté funcionando y vuelva a intentarlo.
+Checked today: all good. No need to check again for now.	Revisado hoy: todo bien. Por ahora no hace falta revisar otra vez.
+Checked today: something needs attention. Click to check again.	Revisado hoy: algo necesita atención. Haga clic para revisar otra vez.
+Checked: something needs attention. Click to check again.	Revisado: algo necesita atención. Haga clic para revisar otra vez.
+Checking	Revisando
+Checking Windows system files: {0}% done	Revisando los archivos de sistema de Windows: {0} % hecho
+Checking Windows system files…	Revisando los archivos de sistema de Windows…
+Checking behind the sofa for missing files...	Buscando archivos perdidos detrás del sofá...
+Checking for updates...	Buscando actualizaciones...
+Checking temporary files and browser caches…	Revisando los archivos temporales y las cachés de los navegadores…
+Checking temporary files, browser data, and maintenance settings. Nothing is being changed.	Revisando los archivos temporales, los datos de los navegadores y los ajustes de mantenimiento. No se está cambiando nada.
+Checking the download...	Revisando la descarga...
+Checking your RAM is a long test. Windows has to restart to run it, so save your work first. Only tick it if you are ready to wait. The Cleaner never restarts the PC by itself.	Revisar su RAM es una prueba larga. Windows tiene que reiniciarse para hacerla, así que guarde su trabajo primero. Márquela solo si está listo para esperar. El Cleaner nunca reinicia la PC por su cuenta.
+Checking…	Revisando…
+Checks for Windows 10/11 updates and installs them, in its own window. A restart may be needed afterwards.	Busca actualizaciones de Windows 10/11 y las instala, en su propia ventana. Puede hacer falta reiniciar después.
+Checks that the firewall, virus protection and Windows Update are all switched on. It only looks - nothing is changed.	Revisa que el firewall, la protección antivirus y Windows Update estén todos activados. Solo mira - no se cambia nada.
+Checks the C: file system for corruption while Windows keeps running. Reports what it finds, repairs what is safe to repair, and never schedules a restart.	Revisa si el sistema de archivos de C: está dañado mientras Windows sigue funcionando. Informa lo que encuentra, repara lo que es seguro reparar, y nunca programa un reinicio.
+Checks your drives (SSD and NVMe too), memory, processor, heat, security, spyware, startup apps and large files in one go. Nothing is changed.	Revisa de una vez sus discos (también SSD y NVMe), la memoria, el procesador, el calor, la seguridad, los programas espía, las aplicaciones de inicio y los archivos grandes. No se cambia nada.
+Checksum	Suma de comprobación
+Chipset, LAN, Wi-Fi, audio and BIOS drivers come from the maker, not Windows Update. This opens their page in your browser. Nothing is downloaded or installed.	Los controladores del chipset, la red LAN, el Wi-Fi, el audio y el BIOS vienen del fabricante, no de Windows Update. Esto abre su página en el navegador. No se descarga ni se instala nada.
+Choose No to do it later. Nothing changes unless you choose Yes.	Elija No para hacerlo más tarde. No cambia nada a menos que elija Sí.
+Choose No to restart later yourself. Nothing restarts unless you choose Yes.	Elija No para reiniciar usted mismo más tarde. No se reinicia nada a menos que elija Sí.
+Choose a drive to copy from and a drive to copy onto.	Elija un disco de donde copiar y un disco donde copiar.
+Choose a folder	Elija una carpeta
+Choose a folder, or tick a cloud service or a drive to scan.	Elija una carpeta, o marque un servicio en la nube o un disco para analizar.
+Choose a level, or select individual tasks below.	Elija un nivel, o seleccione tareas sueltas abajo.
+Choose cleanup level	Elija el nivel de limpieza
+Choose one of the program's files	Elija uno de los archivos del programa
+Choose programs	Elegir programas
+Choose the drive to restore onto.	Elija el disco donde restaurar.
+Choose the drive to secure.	Elija el disco que quiere proteger.
+Choose the folder of the program you want to remove	Elija la carpeta del programa que quiere quitar
+Choose the image file to restore.	Elija el archivo de imagen que quiere restaurar.
+Choose the installer of the program you want to install	Elija el instalador del programa que quiere instalar
+Choose the program's folder	Elija la carpeta del programa
+Choose the record of the program you want to remove completely	Elija el registro del programa que quiere quitar por completo
+Choose the {0} ISO file	Elija el archivo ISO de {0}
+Choose two different drives.	Elija dos discos distintos.
+Choose where to save the image.	Elija dónde guardar la imagen.
+Chrome: turn Gemini and AI Mode back on	Chrome: volver a activar Gemini y el Modo IA
+Chrome: turn off Gemini and AI Mode	Chrome: desactivar Gemini y el Modo IA
+Chrome: uninstall completely	Chrome: desinstalar por completo
+Claude app	Aplicación de Claude
+Claude app: uninstall completely	Aplicación de Claude: desinstalar por completo
+Claude is OFF - claude.ai blocked in your browsers	Claude está DESACTIVADO - claude.ai bloqueado en sus navegadores
+Claude is OFF - website blocked	Claude está DESACTIVADO - sitio web bloqueado
+Claude is ON - claude.ai is open in your browsers	Claude está ACTIVADO - claude.ai está abierto en sus navegadores
+Claude is ON - website open	Claude está ACTIVADO - sitio web abierto
+Claude is left alone. Bookmarks, passwords and chats stay in their accounts.	Claude se deja como está. Los marcadores, las contraseñas y los chats se quedan en sus cuentas.
+Claude website: turn back on	Sitio web de Claude: volver a activar
+Claude website: turn off	Sitio web de Claude: desactivar
+Clean	Limpiar
+Clean my PC	Limpiar mi PC
+Cleaning history	Historial de limpiezas
+Cleaning time - press here	Hora de limpiar - presione aquí
+Cleanup	Limpieza
+Clear ARP cache	Vaciar la caché ARP
+Clear WinHTTP proxy	Quitar el proxy de WinHTTP
+Clear all filters	Quitar todos los filtros
+Clear all history	Borrar todo el historial
+Clear it now?	¿Borrarlo ahora?
+Clear my ticks	Quitar mis marcas
+Cleared browser cache {0} of {1}.	Se vació la caché del navegador {0} de {1}.
+Cleared {0} developer cache folder(s).	Se vaciaron {0} carpeta(s) de caché de desarrollo.
+Cleared {0} game launcher cache folder(s).	Se vaciaron {0} carpeta(s) de caché de lanzadores de juegos.
+Cleared {0} graphics shader cache folder(s).	Se vaciaron {0} carpeta(s) de caché de sombreadores gráficos.
+Cleared {0} {1} cache location(s). Synced files were not touched.	Se vaciaron {0} ubicación(es) de caché de {1}. Los archivos sincronizados no se tocaron.
+Clears already-installed update installers cached under SoftwareDistribution\Download. Windows re-downloads only what it needs next time.	Borra los instaladores de actualizaciones ya instaladas guardados en SoftwareDistribution\Download. Windows vuelve a descargar solo lo que necesite la próxima vez.
+Clears cache files while preserving passwords, bookmarks, cookies, and active sessions.	Borra los archivos de caché y conserva contraseñas, marcadores, cookies y sesiones abiertas.
+Clears cached thumbnail images. Windows rebuilds them the next time you browse those files.	Borra las miniaturas guardadas. Windows las vuelve a crear la próxima vez que vea esos archivos.
+Clears saved graphics files from DirectX and the NVIDIA, AMD and Intel drivers. Games rebuild them by themselves, so the first launch afterwards can be choppy for a few seconds.	Borra los archivos gráficos guardados de DirectX y de los controladores de NVIDIA, AMD e Intel. Los juegos los vuelven a crear solos, así que el primer arranque después puede ir a saltos unos segundos.
+Clears taskbar jump lists and the Recent Items list. Files you pinned inside an app's jump list are removed too. Taskbar icons and Quick Access folders are kept.	Borra las listas de accesos directos de la barra de tareas y la lista de Elementos recientes. También se quitan los archivos que ancló dentro de la lista de una aplicación. Los iconos de la barra de tareas y las carpetas de Acceso rápido se conservan.
+Clears the Application and System event logs. Removes diagnostic history used for troubleshooting. The Security log is never touched.	Borra los registros de eventos de Aplicación y Sistema. Quita el historial de diagnóstico que se usa para resolver problemas. El registro de Seguridad nunca se toca.
+Clears the Microsoft Store and PowerShell logs, including the record of PowerShell commands that were run. Disk and driver logs are left alone so they can still help with troubleshooting.	Borra los registros de Microsoft Store y PowerShell, incluido el registro de los comandos de PowerShell que se ejecutaron. Los registros de discos y controladores se dejan, para que sigan ayudando a resolver problemas.
+Clears the Microsoft Store cache. This fixes a Store that will not open or update. Your apps and purchases are not touched.	Borra la caché de Microsoft Store. Esto arregla una Tienda que no abre o no se actualiza. Sus aplicaciones y compras no se tocan.
+Clears the Prefetch cache. Windows rebuilds it and app launches may initially be slower.	Borra la caché Prefetch. Windows la vuelve a crear y al principio las aplicaciones pueden abrir más lento.
+Clears the download caches of npm, pip, NuGet, Yarn and Go. Your projects and installed packages are not touched. The next install or build downloads again, so it is slower once.	Borra las cachés de descarga de npm, pip, NuGet, Yarn y Go. Sus proyectos y paquetes instalados no se tocan. La próxima instalación o compilación vuelve a descargar, así que esa vez va más lenta.
+Clears the icon cache and restarts Explorer to rebuild it. Fixes blank or wrong icons. The taskbar and desktop will flash off and back on and open folder windows will close. Do not run it while File Explorer is copying or moving files.	Borra la caché de iconos y reinicia el Explorador para volver a crearla. Arregla iconos en blanco o equivocados. La barra de tareas y el escritorio se apagarán y volverán a aparecer, y se cerrarán las ventanas de carpetas abiertas. No lo ejecute mientras el Explorador de archivos esté copiando o moviendo archivos.
+Clears the list Windows keeps of program names it has shown you. Windows rebuilds it by itself, and no program is removed.	Borra la lista que Windows guarda de los nombres de programas que le ha mostrado. Windows la vuelve a crear solo, y no se quita ningún programa.
+Clears the list of documents you opened recently. The documents themselves are kept.	Borra la lista de documentos que abrió hace poco. Los documentos se conservan.
+Clears the local cache and logs Dropbox leaves on this PC. Your synced files are not touched.	Borra la caché local y los registros que Dropbox deja en esta PC. Sus archivos sincronizados no se tocan.
+Clears the local cache and logs Google Drive leaves on this PC. Your synced files are not touched.	Borra la caché local y los registros que Google Drive deja en esta PC. Sus archivos sincronizados no se tocan.
+Clears the local cache and logs MEGA leaves on this PC. Your synced files are not touched.	Borra la caché local y los registros que MEGA deja en esta PC. Sus archivos sincronizados no se tocan.
+Clears the local cache and logs OneDrive leaves on this PC. Your synced files are not touched.	Borra la caché local y los registros que OneDrive deja en esta PC. Sus archivos sincronizados no se tocan.
+Clears the local cache and logs iCloud leaves on this PC. Your synced files are not touched.	Borra la caché local y los registros que iCloud deja en esta PC. Sus archivos sincronizados no se tocan.
+Clears the log of what Microsoft Defender found and scanned in the past. Defender stays on and keeps protecting this PC; only the history is removed.	Borra el registro de lo que Microsoft Defender encontró y analizó en el pasado. Defender sigue activado y sigue protegiendo esta PC; solo se quita el historial.
+Clears the peer-to-peer Windows Update cache. Windows rebuilds it as needed.	Borra la caché de Windows Update entre equipos. Windows la vuelve a crear cuando hace falta.
+Clears the temporary cache these apps keep on this PC. They rebuild it by themselves, so the first start afterwards can be a little slower. Logins, chats and downloaded music are not touched.	Borra la caché temporal que estas aplicaciones guardan en esta PC. La vuelven a crear solas, así que el primer arranque después puede ser un poco más lento. Los inicios de sesión, los chats y la música descargada no se tocan.
+Clears the web page caches kept by Steam and the Epic Games launcher. Games, saves and logins are not touched. The launchers rebuild these by themselves, so their store pages may load slowly once.	Borra las cachés de páginas web de Steam y del lanzador de Epic Games. Los juegos, las partidas guardadas y los inicios de sesión no se tocan. Los lanzadores las vuelven a crear solos, así que sus páginas de tienda pueden cargar lento una vez.
+Clears what you have typed into File Explorer's search box. Your files are untouched.	Borra lo que ha escrito en el cuadro de búsqueda del Explorador de archivos. Sus archivos no se tocan.
+Click here to see it working	Haga clic aquí para verlo funcionar
+Click to go to the progress page	Haga clic para ir a la página de avance
+Click to read a short, friendly note	Haga clic para leer una nota corta y amigable
+Click to see how long each scan takes on this PC	Haga clic para ver cuánto tarda cada análisis en esta PC
+Clipboard	Portapapeles
+Clone & Backup	Clone & Backup
+Clone & Backup could not open that screen:	Clone & Backup no pudo abrir esa pantalla:
+Clone & Backup is not included in this copy of the Cleaner.	Clone & Backup no está incluido en esta copia del Cleaner.
+Close	Cerrar
+Close Chrome and Edge before running, so the AI model they downloaded can be deleted.	Cierre Chrome y Edge antes de ejecutarlo, para que se pueda borrar el modelo de IA que descargaron.
+Close and reopen the program to start using it. No PC restart is needed.	Cierre y vuelva a abrir el programa para empezar a usarlo. No hace falta reiniciar la PC.
+Close first:	Cierre primero:
+Close them now? (Yes = close them, No = remove anyway, Cancel = stop)	¿Cerrarlos ahora? (Sí = cerrarlos, No = quitar de todos modos, Cancelar = detener)
+Close this icon	Cerrar este icono
+Close your browsers first. Saved passwords and bookmarks are kept. This cannot be undone. DRDirect is not responsible for any sign-in or password you cannot get back.	Cierre primero sus navegadores. Se conservan las contraseñas guardadas y los marcadores. Esto no se puede deshacer. DRDirect no es responsable de ningún inicio de sesión ni contraseña que usted no pueda recuperar.
+Close {0} first, then you can close the Cleaner.	Cierre {0} primero, y después podrá cerrar el Cleaner.
+Code	Código
+Color legend	Leyenda de colores
+Columns	Columnas
+Compact browser databases	Compactar las bases de datos de los navegadores
+Compacted {0} database(s), {1} MB smaller.	Se compactaron {0} base(s) de datos, {1} MB más pequeñas.
+Comparing {0} possible matches...	Comparando {0} posibles coincidencias...
+Completed	Terminado
+Completely removes a program you installed with tracking. Everything is backed up first.	Quita por completo un programa que usted instaló con seguimiento. Primero se hace copia de todo.
+Compressing	Comprimiendo
+Compressing and locking	Comprimiendo y bloqueando
+Confidence	Confianza
+Confidence rating	Nivel de confianza
+Confirm	Confirmar
+Confirm removal	Confirmar la desinstalación
+Confirm restart	Confirmar el reinicio
+Confirm shut down	Confirmar el apagado
+Contact DRDirect for a copy for this machine.	Pida a DRDirect una copia para esta máquina.
+Contact DRDirect for a key to unlock the {0} on this machine.	Pida a DRDirect una clave para desbloquear {0} en esta máquina.
+Contact DRDirect to be sent an activation code for this machine.	Pida a DRDirect que le envíe un código de activación para esta máquina.
+Contact DRDirect to buy it. They will send you the program and a code for this machine.	Contacte a DRDirect para comprarlo. Le enviarán el programa y un código para esta máquina.
+Contact DRDirect to continue using the {0} on this machine.	Contacte a DRDirect para seguir usando {0} en esta máquina.
+Continue	Continuar
+Continue?	¿Continuar?
+Controlled folder access	Acceso controlado a carpetas
+Cookie cleanup can end active website and webmail sessions.	Borrar las cookies puede cerrar las sesiones abiertas de sitios web y del correo web.
+Cookies and website traces	Cookies y rastros de sitios web
+Copied whole, because they cannot be mapped:	Copiado entero, porque no se puede mapear:
+Copies marked to remove	Copias marcadas para quitar
+Copilot app	Aplicación de Copilot
+Copilot app: uninstall completely	Aplicación de Copilot: desinstalar por completo
+Copilot is now off in Edge. Close Edge completely and open it again.	Copilot ya está desactivado en Edge. Cierre Edge por completo y vuelva a abrirlo.
+Copying	Copiando
+Copying Windows Setup failed (robocopy code {0}).	Falló la copia del Programa de instalación de Windows (código de robocopy {0}).
+Copying failed (robocopy code {0}). From: {1}  To: {2}	Falló la copia (código de robocopy {0}). Desde: {1}  Hacia: {2}
+Copying onto a smaller drive works only for drives with a GPT partition table (all Windows 11 PCs). This drive uses MBR.	Copiar a un disco más pequeño solo funciona con discos que tienen una tabla de particiones GPT (todas las PC con Windows 11). Este disco usa MBR.
+Copying the rescue system...	Copiando el sistema de rescate...
+Copying {0} (this takes a while)...	Copiando {0} (esto tarda un rato)...
+Copying {0} Setup...	Copiando el programa de instalación de {0}...
+Copying {0} in parts (this takes a while)...	Copiando {0} por partes (esto tarda un rato)...
+Copyright (c) 2026 DRDirect. All rights reserved.	Copyright (c) 2026 DRDirect. Todos los derechos reservados.
+Could not add Windows to the {0} start-up menu.	No se pudo agregar Windows al menú de inicio de {0}.
+Could not change Notepad's setting (code {0}).	No se pudo cambiar el ajuste del Bloc de notas (código {0}).
+Could not check	No se pudo revisar
+Could not check for updates: {0}	No se pudo buscar actualizaciones: {0}
+Could not clear the Defender history log: {0}	No se pudo borrar el registro del historial de Defender: {0}
+Could not clear {0}: {1}	No se pudo vaciar {0}: {1}
+Could not clear:	No se pudo vaciar:
+Could not delete	No se pudo borrar
+Could not delete the report.	No se pudo borrar el informe.
+Could not download the Setup Wizard:	No se pudo descargar el Asistente de instalación:
+Could not empty the clipboard: {0}	No se pudo vaciar el portapapeles: {0}
+Could not find the DRDirect Duplicate Finder beside the application.	No se encontró el DRDirect Duplicate Finder junto a la aplicación.
+Could not fully remove {0}: {1}	No se pudo quitar por completo {0}: {1}
+Could not get the update:	No se pudo obtener la actualización:
+Could not install winget:	No se pudo instalar winget:
+Could not list the SSD drives: {0}	No se pudo listar los discos SSD: {0}
+Could not open Notepad's settings (code {0}).	No se pudo abrir los ajustes del Bloc de notas (código {0}).
+Could not open Notepad's settings (code {0}). Close Notepad and try again.	No se pudo abrir los ajustes del Bloc de notas (código {0}). Cierre el Bloc de notas e inténtelo otra vez.
+Could not open Windows Security: {0}	No se pudo abrir Seguridad de Windows: {0}
+Could not open that file:	No se pudo abrir ese archivo:
+Could not open the DRDirect Uninstaller Program: {0}	No se pudo abrir el programa DRDirect Uninstaller: {0}
+Could not open the Microsoft Store: {0}	No se pudo abrir Microsoft Store: {0}
+Could not open the drive for direct copying.	No se pudo abrir el disco para la copia directa.
+Could not reach the update server. You are still running the version you have.	No se pudo llegar al servidor de actualizaciones. Sigue usando la versión que tiene.
+Could not read	No se pudo leer
+Could not read the Store apps:	No se pudo leer las aplicaciones de la Tienda:
+Could not read the programs:	No se pudo leer los programas:
+Could not read which parts of partition {0} hold data, so nothing was copied. ({1})	No se pudo leer qué partes de la partición {0} tienen datos, así que no se copió nada. ({1})
+Could not read which parts of partition {0} hold data, so nothing was copied. Open the Imager as administrator and try again. ({1})	No se pudo leer qué partes de la partición {0} tienen datos, así que no se copió nada. Abra el Imager como administrador e inténtelo otra vez. ({1})
+Could not read which parts of the drive hold data, so nothing was copied. ({0})	No se pudo leer qué partes del disco tienen datos, así que no se copió nada. ({0})
+Could not read {0}: {1}	No se pudo leer {0}: {1}
+Could not remove	No se pudo quitar
+Could not remove restore point '{0}' (code {1}).	No se pudo quitar el punto de restauración '{0}' (código {1}).
+Could not remove: {0}	No se pudo quitar: {0}
+Could not shred the free space on {0}: {1}	No se pudo triturar el espacio libre en {0}: {1}
+Could not start its uninstaller:	No se pudo iniciar su desinstalador:
+Could not start the Duplicate Finder: {0}	No se pudo iniciar el Duplicate Finder: {0}
+Could not start the installer:	No se pudo iniciar el instalador:
+Could not start the update window: {0}	No se pudo iniciar la ventana de actualización: {0}
+Could not start the winget install: {0}	No se pudo iniciar la instalación de winget: {0}
+Could not start winget: {0}	No se pudo iniciar winget: {0}
+Could not switch to the Cleaner: {0}	No se pudo pasar al Cleaner: {0}
+Crazy Nutty 3D	3D Loco Chiflado
+Create a Rescue USB	Crear una USB de rescate
+Create or replace a Rescue USB	Crear o reemplazar una USB de rescate
+Create restore point	Crear un punto de restauración
+Creates a Windows restore point before repair operations when System Protection is available.	Crea un punto de restauración de Windows antes de las reparaciones cuando la Protección del sistema está disponible.
+Current user	Usuario actual
+Custom	Personalizado
+Custom (items picked by hand)	Personalizado (elementos elegidos a mano)
+Custom selection. Security and drive-health operations remain manual.	Selección personalizada. Las operaciones de seguridad y de salud de los discos siguen siendo manuales.
+Customize Copilot key on keyboard	Personalizar la tecla Copilot del teclado
+DISM RestoreHealth	DISM RestoreHealth
+DISM component cleanup	Limpieza de componentes DISM
+DNG RAW photo	Foto RAW DNG
+DRDirect App Updater	DRDirect App Updater
+DRDirect Clone & Backup	DRDirect Clone & Backup
+DRDirect Imager - timing of this image	DRDirect Imager - tiempos de esta imagen
+DRDirect PC Cleaner	DRDirect PC Cleaner
+DRDirect PC Cleaner - Before Maintenance	DRDirect PC Cleaner - Antes del mantenimiento
+DRDirect PC Cleaner - Clone & Backup	DRDirect PC Cleaner - Clone & Backup
+DRDirect PC Cleaner - Maintenance Report	DRDirect PC Cleaner - Informe de mantenimiento
+DRDirect PC Cleaner - Scan refused	DRDirect PC Cleaner - Análisis rechazado
+DRDirect PC Cleaner - Windows install USB	DRDirect PC Cleaner - USB de instalación de Windows
+DRDirect PC Cleaner - safety point before changes	DRDirect PC Cleaner - punto de seguridad antes de los cambios
+DRDirect PC Cleaner maintenance completed. Restarting to finish Windows maintenance.	El mantenimiento de DRDirect PC Cleaner terminó. Reiniciando para terminar el mantenimiento de Windows.
+DRDirect PC Cleaner maintenance completed. Shutting down as you asked.	El mantenimiento de DRDirect PC Cleaner terminó. Apagando como usted pidió.
+DRDirect PC Cleaner update icon	Icono de actualización de DRDirect PC Cleaner
+DRDirect PC Cleaner will now close and open again by itself.	DRDirect PC Cleaner se va a cerrar y abrir otra vez solo.
+DRDirect PC Cleaner: update ready ({0})	DRDirect PC Cleaner: actualización lista ({0})
+DRDirect Pro Tech Uninstaller	DRDirect Pro Tech Uninstaller
+DRDirect Pro Tech\nUninstaller	DRDirect Pro Tech\nUninstaller
+DRDirect Rescue USB - Warning	DRDirect Rescue USB - Advertencia
+DRDirect Rescue system	Sistema de rescate DRDirect
+DRDirect Uninstaller	DRDirect Uninstaller
+DRDirect Uninstaller Program	Programa DRDirect Uninstaller
+DRDirect Uninstaller is removing {0}	DRDirect Uninstaller está quitando {0}
+DRDirect backup file (*.drimg)|*.drimg	Archivo de copia de seguridad DRDirect (*.drimg)|*.drimg
+DRDirect image (*.drimg)|*.drimg	Imagen DRDirect (*.drimg)|*.drimg
+DUPLICATE SETS	GRUPOS DE DUPLICADOS
+DVD video	Video DVD
+Danger	Peligro
+Dashboard	Panel principal
+Data read:       {0} (empty space is skipped)	Datos leídos:       {0} (el espacio vacío se omite)
+Deep scan: looks for all of the program's leftover files, folders, services and settings in the registry and on the hard drive. System folders and drives are never touched. The extra accounts option also checks the other accounts' AppData folders (files and folders only).	Análisis a fondo: busca todos los archivos, carpetas, servicios y ajustes que el programa dejó en el registro y en el disco duro. Las carpetas del sistema y los discos nunca se tocan. La opción de otras cuentas también revisa las carpetas AppData de las otras cuentas (solo archivos y carpetas).
+Deeper	Más a fondo
+Defender exclusions on this PC ({0}):	Exclusiones de Defender en esta PC ({0}):
+Defender exclusions: CHECK THESE	Exclusiones de Defender: REVÍSELAS
+Defender exclusions: NO PROBLEMS FOUND	Exclusiones de Defender: NO SE ENCONTRARON PROBLEMAS
+Defender full scan	Análisis completo de Defender
+Defender history cleared. Defender is still on and protecting this PC.	Se borró el historial de Defender. Defender sigue activado y protegiendo esta PC.
+Defender quick scan	Análisis rápido de Defender
+Delete	Borrar
+Delete downloaded AI models	Borrar los modelos de IA descargados
+Delete selected	Borrar lo seleccionado
+Delete this report?	¿Borrar este informe?
+Deleted files and cleared caches cannot be brought back.	Los archivos borrados y las cachés vaciadas no se pueden recuperar.
+Deletes older System Restore snapshots, keeping only the most recent one. Reduces how far back you can roll back Windows.	Borra las instantáneas más antiguas de Restaurar sistema y conserva solo la más reciente. Reduce cuánto tiempo atrás puede volver Windows.
+Deletes the AI model Chrome and Edge download in the background - often 2 to 4 GB. Close the browser first, and also pick "Turn off" on the Chrome or Edge row, or the browser downloads it again. Only browsers that are signed in are changed.	Borra el modelo de IA que Chrome y Edge descargan en segundo plano - a menudo de 2 a 4 GB. Cierre primero el navegador, y elija también "Desactivar" en la fila de Chrome o Edge, o el navegador lo vuelve a descargar. Solo se cambian los navegadores con la sesión iniciada.
+Delivery Optimization cache	Caché de Optimización de distribución
+Delivery Optimization cache cmdlet is not available on this system.	El comando de la caché de Optimización de distribución no está disponible en este sistema.
+Desktop	Escritorio
+Destructive actions always require final confirmation.	Las acciones que borran siempre piden una confirmación final.
+Details	Detalles
+Developer caches	Cachés de desarrollo
+Directional Aid for Users	Ayuda de orientación para los usuarios
+Disable TCP heuristics	Desactivar la heurística de TCP
+Disabled	Deshabilitado
+Disc image	Imagen de disco
+Disk {0}	Disco {0}
+Disk {0} is not a USB flash drive. Nothing was changed.	El disco {0} no es una memoria USB. No se cambió nada.
+Display adapter	Adaptador de pantalla
+DivX video	Video DivX
+Do you want to be able to put this backup back onto a SMALLER drive (for example a 500 GB)?	¿Quiere poder volver a poner esta copia de seguridad en un disco MÁS PEQUEÑO (por ejemplo, de 500 GB)?
+Do you want to continue?	¿Quiere continuar?
+Dock: {0} (the dock only passes the drive through; the drive inside is a separate disk)	Base: {0} (la base solo da paso al disco; el disco de dentro es un disco aparte)
+Docked drive	Disco en base
+Documents	Documentos
+Don't worry - this is often very easy to fix. A restart often sorts it.	No se preocupe - esto muchas veces es muy fácil de arreglar. Reiniciar muchas veces lo resuelve.
+Done	Listo
+Done! The installer added {0} files and {1} settings.	¡Listo! El instalador agregó {0} archivos y {1} ajustes.
+Done. No restart is needed.	Listo. No hace falta reiniciar.
+Done. Notepad will now open with an empty page.	Listo. El Bloc de notas ahora se abrirá con una página vacía.
+Done. Nothing was left behind.	Listo. No quedó nada.
+Done. Put back {0} items.	Listo. Se volvieron a poner {0} elementos.
+Done. Restart the PC, then open Reliability Monitor again. The chart can take up to 24 hours to redraw.	Listo. Reinicie la PC y vuelva a abrir el Monitor de confiabilidad. La gráfica puede tardar hasta 24 horas en volver a dibujarse.
+Done. The apps were removed.	Listo. Se quitaron las aplicaciones.
+Download and install it now?	¿Descargarlo e instalarlo ahora?
+Download caches; tools fetch again when needed	Cachés de descarga; las herramientas vuelven a descargar cuando hace falta
+Download now	Descargar ahora
+Downloading the Rescue system...	Descargando el sistema de rescate...
+Downloading the Rescue system... {0}%  ({1} of {2} MB)	Descargando el sistema de rescate... {0} %  ({1} de {2} MB)
+Downloading the Windows 11 Setup Wizard from Microsoft...	Descargando el Asistente de instalación de Windows 11 desde Microsoft...
+Downloading the new version. On a slow connection this can take a minute or two.	Descargando la nueva versión. Con una conexión lenta puede tardar uno o dos minutos.
+Downloading winget from Microsoft...	Descargando winget desde Microsoft...
+Downloads	Descargas
+Downloads the latest available Microsoft Defender security intelligence.	Descarga la inteligencia de seguridad más reciente de Microsoft Defender.
+Drive	Disco
+Drive health check	Revisión de la salud de los discos
+Drive health checks are read-only and do not schedule repairs or restarts.	Las revisiones de salud de los discos solo leen y no programan reparaciones ni reinicios.
+Drive into a backup file	Disco a un archivo de copia de seguridad
+Drive onto drive	Disco a disco
+Drive {0}: is not on disk {1} any more. Nothing was changed.	La unidad {0}: ya no está en el disco {1}. No se cambió nada.
+Driver	Controlador
+Driver updates	Actualizaciones de controladores
+Dropbox cache	Caché de Dropbox
+Duplicate Finder opened in its own window, running as your normal user rather than as administrator.	El Duplicate Finder se abrió en su propia ventana, como su usuario normal y no como administrador.
+Duplicate Finder opened in its own window.	El Duplicate Finder se abrió en su propia ventana.
+Duplicates	Duplicados
+Duplicates moved to the Recycle Bin.	Los duplicados se movieron a la Papelera de reciclaje.
+EVERYTHING on the USB stick you pick will be erased.	Se borrará TODO lo que haya en la memoria USB que elija.
+EXACT DUPLICATE	DUPLICADO EXACTO
+Easy	Fácil
+Edge is not signed in, so nothing was opened. Sign in to Edge first, then run this again.	Edge no tiene la sesión iniciada, así que no se abrió nada. Inicie sesión en Edge primero y vuelva a ejecutar esto.
+Edge is opening. Click the three dots at the top right, open Settings, search for "Copilot" and switch the Copilot button off.	Edge se está abriendo. Haga clic en los tres puntos de arriba a la derecha, abra Configuración, busque "Copilot" y desactive el botón de Copilot.
+Edge is opening. Click the three dots at the top right, open Settings, search for "Copilot" and switch the Copilot button on.	Edge se está abriendo. Haga clic en los tres puntos de arriba a la derecha, abra Configuración, busque "Copilot" y active el botón de Copilot.
+Edge is opening. Click the three dots at the top right, open Settings, search for "search engine" and pick Google under "Search engine used in the address bar".	Edge se está abriendo. Haga clic en los tres puntos de arriba a la derecha, abra Configuración, busque "motor de búsqueda" y elija Google en "Motor de búsqueda que se usa en la barra de direcciones".
+Edge is opening. Click the three dots at the top right, open Settings, search for "search engine" and pick Microsoft Bing under "Search engine used in the address bar".	Edge se está abriendo. Haga clic en los tres puntos de arriba a la derecha, abra Configuración, busque "motor de búsqueda" y elija Microsoft Bing en "Motor de búsqueda que se usa en la barra de direcciones".
+Edge was not found on this PC. Nothing was opened.	No se encontró Edge en esta PC. No se abrió nada.
+Edge: hide the Copilot button	Edge: ocultar el botón de Copilot
+Edge: show the Copilot button again	Edge: volver a mostrar el botón de Copilot
+Edge: turn Copilot back on	Edge: volver a activar Copilot
+Edge: turn off Copilot	Edge: desactivar Copilot
+Edge: uninstall completely	Edge: desinstalar por completo
+Edge: use Bing again	Edge: volver a usar Bing
+Edge: use Google instead of Bing	Edge: usar Google en vez de Bing
+Empties the drop-down list in the Windows Run box (Win+R). Your programs are untouched.	Vacía la lista desplegable del cuadro Ejecutar de Windows (Win+R). Sus programas no se tocan.
+Empties whatever you last copied. Nothing else is touched; copy again and it works as before.	Vacía lo último que copió. No se toca nada más; copie otra vez y funciona como antes.
+Enable network-file scanning	Activar el análisis de archivos de red
+Enabled	Habilitado
+Enables Microsoft Defender scanning of files accessed over the network.	Hace que Microsoft Defender analice los archivos que se abren por la red.
+Enter the code DRDirect sent you.	Escriba el código que le envió DRDirect.
+Enter the code first.	Escriba primero el código.
+Enter the owner password:	Escriba la contraseña del propietario:
+Entry	Entrada
+Erased website trace {0} of {1}.	Se borró el rastro de sitio web {0} de {1}.
+Erased {0} website trace item(s){1}. Saved passwords and bookmarks were kept.	Se borraron {0} rastro(s) de sitios web{1}. Se conservaron las contraseñas guardadas y los marcadores.
+Erases history, cookies and site data in every browser; passwords and bookmarks stay; signs you out	Borra el historial, las cookies y los datos de sitios en todos los navegadores; se quedan las contraseñas y los marcadores; cierra sus sesiones
+Erasing the USB flash drive...	Borrando la memoria USB...
+Error	Error
+Even deeper 3D: bigger shadows and thicker raised edges. Turns the 3D look on too.	3D todavía más profundo: sombras más grandes y bordes en relieve más gruesos. También activa el aspecto 3D.
+Every part of the image is read and tested.	Se lee y se prueba cada parte de la imagen.
+Everything	Todo
+Everything DRDirect has been removed from this PC. The program will close now.	Todo lo de DRDirect se quitó de esta PC. El programa se va a cerrar ahora.
+Everything in the Recycle Bin on your fixed drives	Todo lo que hay en la Papelera de reciclaje de sus discos fijos
+Everything known about the highlighted program	Todo lo que se sabe del programa resaltado
+Everything looks good. Nothing was changed on this PC.	Todo se ve bien. No se cambió nada en esta PC.
+Everything on that stick will be erased.	Se borrará todo lo que hay en esa memoria.
+Everything on the USB is erased. It starts this PC only.	Se borra todo lo de la USB. Solo arranca esta PC.
+Everything the Cleaner can switch on is already on. Nothing was changed.	Todo lo que el Cleaner puede activar ya está activado. No se cambió nada.
+Excel spreadsheet	Hoja de cálculo de Excel
+Exit	Salir
+Expert	Experto
+Expired	Vencido
+Export	Exportar
+Export the list	Exportar la lista
+Export the list...	Exportar la lista...
+Extended	Extendido
+FILES TICKED	ARCHIVOS MARCADOS
+FIX & PROTECT	ARREGLAR Y PROTEGER
+FIXING WINDOWS	ARREGLANDO WINDOWS
+FLAC audio	Audio FLAC
+FREE SPACE	ESPACIO LIBRE
+FREE TRY	PRUEBA GRATIS
+FREES SPACE	LIBERA ESPACIO
+Fail-safe with network	A prueba de fallos con red
+Failed	Falló
+Fallback report error:	Error del informe de respaldo:
+Feeding the hamsters that run Windows...	Dándoles comida a los hámsters que mueven Windows...
+File Explorer search history	Historial de búsqueda del Explorador de archivos
+File type	Tipo de archivo
+Files and passwords stay safe unless you tick them.	Los archivos y las contraseñas quedan a salvo a menos que los marque.
+Filtering	Filtrando
+Find duplicate files	Buscar archivos duplicados
+Find duplicate files, speed and space, security, drive and memory checks, Hibernate, app updates and more.	Buscar archivos duplicados, velocidad y espacio, seguridad, revisión de discos y memoria, Hibernación, actualizaciones de aplicaciones y más.
+Find large files	Buscar archivos grandes
+Finds files that are 100% identical - same size, same SHA-256, then verified byte-for-byte - and keeps one copy of each set.	Encuentra los archivos que son 100 % idénticos - mismo tamaño, mismo SHA-256, y después comprobados byte por byte - y conserva una copia de cada grupo.
+Finished. Click to see it	Terminado. Haga clic para verlo
+Finished. Removed {0} items.	Terminado. Se quitaron {0} elementos.
+Firefox: turn AI back on	Firefox: volver a activar la IA
+Firefox: turn off AI	Firefox: desactivar la IA
+Firefox: uninstall completely	Firefox: desinstalar por completo
+Firewall	Firewall
+Firewall: OFF for {0} networks.	Firewall: DESACTIVADO para las redes {0}.
+Firewall: Windows did not report whether its firewall is on.	Firewall: Windows no informó si su firewall está activado.
+Firewall: on for all networks.	Firewall: activado para todas las redes.
+Firewall: {0} is protecting this PC.	Firewall: {0} está protegiendo esta PC.
+First the Rescue system is made on this PC. Microsoft's Windows ADK and Windows PE add-on are downloaded from Microsoft (a big download - keep the internet on). Microsoft's own installers open: follow them and accept Microsoft's licence terms there. This happens only once on this PC.	Primero se hace el sistema de rescate en esta PC. El Windows ADK y el complemento Windows PE de Microsoft se descargan desde Microsoft (una descarga grande - mantenga Internet conectado). Se abren los instaladores de Microsoft: sígalos y acepte allí los términos de licencia de Microsoft. Esto pasa una sola vez en esta PC.
+Fix Windows	Arreglar Windows
+Fix Windows problems	Arreglar problemas de Windows
+Fixed	Arreglado
+Flash video	Video Flash
+Flush DNS resolver cache	Vaciar la caché de resolución DNS
+Folder	Carpeta
+Folder or file	Carpeta o archivo
+Follow the installer. When it has finished, this carries on by itself.	Siga el instalador. Cuando termine, esto sigue solo.
+Follow the steps in its own uninstaller if one opens.	Siga los pasos de su propio desinstalador si se abre uno.
+Font cache reset	Restablecimiento de la caché de fuentes
+Font cache reset ({0} file(s) removed). Restart Windows so every program picks up the fresh cache.	Caché de fuentes restablecida ({0} archivo(s) quitado(s)). Reinicie Windows para que todos los programas usen la caché nueva.
+For a program that is already gone, broken or will not uninstall. Type its name, then review the leftovers before anything is deleted.	Para un programa que ya no está, está dañado o no se deja desinstalar. Escriba su nombre y revise los restos antes de que se borre nada.
+For experts	Para expertos
+Force stop now	Detener a la fuerza ahora
+Forced	Forzado
+Forced Uninstall	Desinstalación forzada
+Forced uninstall...	Desinstalación forzada...
+Forced uninstaller	Desinstalador forzado
+Free space on {0} {1}% ({2} of {3})	Espacio libre en {0} {1} % ({2} de {3})
+Free try - pick one category, then press Scan.	Prueba gratis - elija una categoría y presione Analizar.
+Free try - this is the category you picked.	Prueba gratis - esta es la categoría que eligió.
+Free try - you picked this category already.	Prueba gratis - ya eligió esta categoría.
+Free up memory	Liberar memoria
+Free up memory (Boost)	Liberar memoria (Boost)
+Freed about {0} of memory from {1} program(s). Nothing was closed. Free memory is now {2} of {3}.	Se liberaron unos {0} de memoria de {1} programa(s). No se cerró nada. La memoria libre ahora es {2} de {3}.
+Freed {0} by deleting the AI model downloaded by {1}. If "turn off" is not also done for that browser, it downloads the model again.	Se liberaron {0} al borrar el modelo de IA descargado por {1}. Si no se hace también "desactivar" para ese navegador, vuelve a descargar el modelo.
+From:  {0}	Desde:  {0}
+From: {0}	Desde: {0}
+Full	Completo
+Full cleanup: Safe plus Windows Disk Cleanup and game launcher caches.	Limpieza completa: Seguro más el Liberador de espacio en disco de Windows y las cachés de lanzadores de juegos.
+Full path to program's file or folder:	Ruta completa al archivo o la carpeta del programa:
+Full scan	Análisis completo
+Full scan:	Análisis completo:
+Full scan: never - overdue	Análisis completo: nunca - atrasado
+Full scan: {0} - due in {1}	Análisis completo: {0} - toca en {1}
+Full scan: {0} - next in {1}	Análisis completo: {0} - el próximo en {1}
+Full scan: {0} - overdue by {1}	Análisis completo: {0} - atrasado por {1}
+GIF image	Imagen GIF
+Game launcher caches	Cachés de lanzadores de juegos
+Games rebuild these by themselves	Los juegos los vuelven a crear solos
+Gemini and AI Mode are now off in Chrome. Close Chrome completely and open it again.	Gemini y el Modo IA ya están desactivados en Chrome. Cierre Chrome por completo y vuelva a abrirlo.
+Gemini in Gmail, AI in Zoom, Copilot in Word and Excel, and the Edge Copilot button are settings the Cleaner cannot read, so they are not listed.	Gemini en Gmail, la IA en Zoom, Copilot en Word y Excel, y el botón Copilot de Edge son ajustes que el Cleaner no puede leer, así que no aparecen en la lista.
+Getting Microsoft's Windows ADK. Microsoft's installer opens - follow it (keep Deployment Tools ticked).	Obteniendo el Windows ADK de Microsoft. Se abre el instalador de Microsoft - sígalo (deje marcadas las Herramientas de implementación).
+Getting Microsoft's Windows PE add-on. Microsoft's installer opens - follow it.	Obteniendo el complemento Windows PE de Microsoft. Se abre el instalador de Microsoft - sígalo.
+Getting the new version of the DRDirect Uninstaller Program.	Obteniendo la nueva versión del programa DRDirect Uninstaller.
+Gmail settings are open in the web browser. Sign in if asked, tick the Smart features boxes, then click Save changes at the bottom of the page.	La configuración de Gmail está abierta en el navegador. Inicie sesión si se lo pide, marque las casillas de Funciones inteligentes y haga clic en Guardar cambios al final de la página.
+Gmail settings are open in the web browser. Sign in if asked, untick the Smart features boxes, then click Save changes at the bottom of the page.	La configuración de Gmail está abierta en el navegador. Inicie sesión si se lo pide, desmarque las casillas de Funciones inteligentes y haga clic en Guardar cambios al final de la página.
+Gmail, Zoom, Word and Excel and the Edge button cannot be read from here.	Gmail, Zoom, Word y Excel y el botón de Edge no se pueden leer desde aquí.
+Gmail: turn Gemini back on	Gmail: volver a activar Gemini
+Gmail: turn off Gemini	Gmail: desactivar Gemini
+Go	Ir
+Go all the way up to the top of the page	Subir hasta el principio de la página
+Go back	Volver
+Good	Bien
+Google Drive cache	Caché de Google Drive
+Graphics	Gráficos
+Graphics shader cache	Caché de sombreadores gráficos
+Group	Grupo
+Groups	Grupos
+Groups of identical files	Grupos de archivos idénticos
+Guided	Guiado
+HEIC photo	Foto HEIC
+HEIF photo	Foto HEIF
+HERE IS WHAT WILL CHANGE	ESTO ES LO QUE VA A CAMBIAR
+HISTORY & UNDO	HISTORIAL Y DESHACER
+Hardware	Hardware
+Health	Salud
+Health check	Revisión de salud
+Healthy	Saludable
+Help me write	Ayúdame a escribir
+Here is what will change. Nothing has run yet.	Esto es lo que va a cambiar. Todavía no se ha ejecutado nada.
+Hibernate	Hibernación
+Hibernate and Fast Startup are back on.	La Hibernación y el Inicio rápido están activados otra vez.
+Hibernate and Fast Startup are off and the hibernation file was removed. Sleep still works. Use "Turn Hibernate back on" to undo this.	La Hibernación y el Inicio rápido están desactivados y se quitó el archivo de hibernación. La Suspensión sigue funcionando. Use "Volver a activar la Hibernación" para deshacerlo.
+Hibernate is already off on this PC	La Hibernación ya está desactivada en esta PC
+Hibernate saves your session to a file on C: so Windows can start fast. Turn it off to free several GB, or back on again. Pick one: they undo each other.	La Hibernación guarda su sesión en un archivo en C: para que Windows arranque rápido. Desactívela para liberar varios GB, o vuelva a activarla. Elija una: se deshacen entre sí.
+Hibernate was NOT turned on. It needs about {0} free on {1}, and only {2} is free. Use Sleep instead (Start, Power, Sleep): it needs no disk space and wakes up fast.	La Hibernación NO se activó. Necesita unos {0} libres en {1}, y solo hay {2} libres. Use la Suspensión en su lugar (Inicio, Energía, Suspender): no necesita espacio en disco y despierta rápido.
+Hibernation file (frees several GB)	Archivo de hibernación (libera varios GB)
+Hidden Recycle Bin folders	Carpetas ocultas de la Papelera de reciclaje
+Hide programs published by Microsoft	Ocultar los programas publicados por Microsoft
+Hide published by Microsoft	Ocultar los publicados por Microsoft
+Highlight certified uninstallers	Resaltar los desinstaladores certificados
+Highlight certified, missing and special uninstallers	Resaltar los desinstaladores certificados, faltantes y especiales
+Highlight missing uninstallers	Resaltar los desinstaladores faltantes
+Highlight special uninstallers	Resaltar los desinstaladores especiales
+History	Historial
+History refresh warning: {0}	Aviso al actualizar el historial: {0}
+History, icons and autofill only - nothing is deleted	Solo historial, iconos y autorrelleno - no se borra nada
+Hitting it with a very small hammer...	Dándole con un martillito muy pequeño...
+Home	Inicio
+Hosts file blocks {0} site(s). That is normal if you or a blocker added them.	El archivo hosts bloquea {0} sitio(s). Es normal si usted o un bloqueador los agregó.
+Hosts file sends a site somewhere else: {0}	El archivo hosts manda un sitio a otro lugar: {0}
+Hosts file: no redirects to other addresses.	Archivo hosts: no hay redirecciones a otras direcciones.
+I clear the junk, fix what is broken and give your PC a good tune-up, and I really am trying to make it last longer. I am not perfect, you know, but I am doing my best to keep it alive. But sometimes I have to say what nobody wants to hear: an old PC can only do so much.	Yo quito la basura, arreglo lo que está roto y le doy a su PC un buen ajuste, y de verdad trato de que dure más. No soy perfecto, ¿sabe?, pero hago lo mejor que puedo para mantenerla viva. Pero a veces tengo que decir lo que nadie quiere oír: una PC vieja no puede dar más de lo que da.
+I have looked at these files and agree to remove the ticked duplicates	Revisé estos archivos y estoy de acuerdo en quitar los duplicados marcados
+I reviewed this plan and approve the selected changes.	Revisé este plan y apruebo los cambios seleccionados.
+I will restart myself, when I am ready	Yo mismo reiniciaré, cuando esté listo
+Icon cache	Caché de iconos
+If it did not do the job, or you want your PC spotless, use DRDirect PC Cleaner for a deeper clean-up.	Si no resolvió el problema, o quiere su PC impecable, use DRDirect PC Cleaner para una limpieza más a fondo.
+If the Copilot button still shows on the toolbar, open Edge Settings, search for "Copilot" and switch the button off.	Si el botón de Copilot todavía aparece en la barra de herramientas, abra la Configuración de Edge, busque "Copilot" y desactive el botón.
+If you have not done a full scan for a while, please do one. A full scan reads every file, so it is a long scan. You can keep using the PC while it runs, but it may feel slower. Only tick it if you are ready to wait.	Si hace tiempo que no hace un análisis completo, hágalo por favor. Un análisis completo lee cada archivo, así que es un análisis largo. Puede seguir usando la PC mientras funciona, pero puede sentirse más lenta. Márquelo solo si está listo para esperar.
+If you press No, the red and blue lights stay on until the scan is done.	Si presiona No, las luces roja y azul se quedan encendidas hasta que termine el análisis.
+Ignore files smaller than	Omitir archivos de menos de
+Image file:      {0}	Archivo de imagen:      {0}
+Image:  {0}	Imagen:  {0}
+Imaging	Imágenes
+Improve inking and typing	Mejorar la escritura a mano y con el teclado
+In 10 minutes after it finishes	10 minutos después de que termine
+In 5 minutes after it finishes	5 minutos después de que termine
+In it: accept the licence, choose USB flash drive, then pick your USB stick of 8 GB or more.	Allí: acepte la licencia, elija Unidad flash USB y después elija su memoria USB de 8 GB o más.
+In use now: {0} of {1} ({2}%).	En uso ahora: {0} de {1} ({2} %).
+Include OneDrive / Google Drive / iCloud files	Incluir archivos de OneDrive / Google Drive / iCloud
+Include cloud files from	Incluir archivos en la nube de
+Include subfolders	Incluir subcarpetas
+Included with a full code. The free try covers the Safe scan.	Incluido con un código completo. La prueba gratis cubre el análisis Seguro.
+Info	Información
+Information	Información
+Inking & typing personalization	Personalización de escritura a mano y con teclado
+Install Date	Fecha de instalación
+Install a program (with tracking)...	Instalar un programa (con seguimiento)...
+Install date	Fecha de instalación
+Install folder	Carpeta de instalación
+Install it now? The Cleaner downloads Microsoft's own installer (about 20 MB) from aka.ms/getwinget, installs it, then continues.	¿Instalarlo ahora? El Cleaner descarga el instalador de Microsoft (unos 20 MB) desde aka.ms/getwinget, lo instala y después continúa.
+Install records (*.txt)|*.txt	Registros de instalación (*.txt)|*.txt
+Install these from Settings, Windows Update, Advanced options, Optional updates. This app does not install them.	Instálelas desde Configuración, Windows Update, Opciones avanzadas, Actualizaciones opcionales. Esta aplicación no las instala.
+Install with tracking	Instalar con seguimiento
+Installed	Instalado
+Installed (with warnings)	Instalado (con avisos)
+Installed in the last 30 days (check you recognise them):	Instalados en los últimos 30 días (compruebe que los reconoce):
+Installed memory	Memoria instalada
+Installed on	Instalado el
+Installer	Instalador
+Installing the update	Instalando la actualización
+Installing winget from Microsoft in a console window. It then runs the update by itself.	Instalando winget desde Microsoft en una ventana de consola. Después ejecuta la actualización solo.
+Installing winget...	Instalando winget...
+Installs a program and records everything it adds, so it can be fully removed later.	Instala un programa y anota todo lo que agrega, para poder quitarlo por completo más tarde.
+Installs the Recall feature in Windows again. Takes effect after a restart.	Vuelve a instalar la función Recall en Windows. Se aplica después de reiniciar.
+Invert the ticks	Invertir las marcas
+It also installs PowerShell 7 and Windows Terminal if this PC does not have them.	También instala PowerShell 7 y Windows Terminal si esta PC no los tiene.
+It cannot be undone.	No se puede deshacer.
+It cannot be undone. Files, programs, passwords and logins are not touched.	No se puede deshacer. Los archivos, programas, contraseñas e inicios de sesión no se tocan.
+It did not finish: {0}	No terminó: {0}
+It erases every trace of the websites you have visited, in every browser, and wipes the free space so nothing can be recovered.	Borra todo rastro de los sitios web que ha visitado, en todos los navegadores, y borra el espacio libre para que no se pueda recuperar nada.
+It happens to every PC, and to all of us. As we get older, we get slower too. We all take longer to get going in the morning, we all forget things for no reason, and we all groan when someone asks too much at once.	Le pasa a todas las PC, y a todos nosotros. Cuando nos ponemos viejos, también nos ponemos más lentos. Todos tardamos más en arrancar por la mañana, todos olvidamos cosas sin razón, y todos nos quejamos cuando alguien nos pide demasiado a la vez.
+It is done.	Está hecho.
+It is installed, and has its own activation code. Open it now to enter that code?	Está instalado y tiene su propio código de activación. ¿Abrirlo ahora para escribir ese código?
+It needs a {0} ISO file on this PC. Microsoft's Media Creation Tool can make one: choose ISO file in it.	Necesita un archivo ISO de {0} en esta PC. La Herramienta de creación de medios de Microsoft puede hacer uno: elija allí Archivo ISO.
+It passed last time. A week has gone by, so it is time to check again.	Pasó la última vez. Ya pasó una semana, así que es hora de revisar otra vez.
+It ran for {0} before it stopped.	Funcionó durante {0} antes de detenerse.
+It will show "Managed by your organization" - that is what keeps the AI off. "Turn back on" removes it.	Mostrará "Administrado por su organización" - eso es lo que mantiene la IA desactivada. "Volver a activar" lo quita.
+Item path	Ruta del elemento
+Items	Elementos
+Its leftovers are still looked for next.	A continuación se buscan sus restos.
+Its logs in {0}	Sus registros en {0}
+Its settings, logs and the DRDirect Uninstaller in {0}	Sus ajustes, registros y el DRDirect Uninstaller en {0}
+Its uninstaller is missing ({0}). Use the Forced uninstaller to remove what is left of it.	Falta su desinstalador ({0}). Use el Desinstalador forzado para quitar lo que queda de él.
+JPEG photo	Foto JPEG
+Jump lists and recent items	Listas de accesos directos y elementos recientes
+KEEP APPS CURRENT	MANTENER LAS APLICACIONES AL DÍA
+KEEP THIS ONE	CONSERVAR ESTE
+Keep it somewhere safe. If you lose it or it breaks, come back here and make a new one.	Guárdela en un lugar seguro. Si la pierde o se rompe, vuelva aquí y haga una nueva.
+Keep the 'DRDirect Uninstaller' folder in the same folder as the Cleaner, then try again.	Deje la carpeta 'DRDirect Uninstaller' en la misma carpeta que el Cleaner y vuelva a intentarlo.
+Kind	Tipo
+Known unwanted program installed: {0}	Programa no deseado conocido instalado: {0}
+LAST CLEAN	ÚLTIMA LIMPIEZA
+LONG CLEAN-UP	LIMPIEZA LARGA
+LONG REPAIR	REPARACIÓN LARGA
+LONG SCAN	ANÁLISIS LARGO
+LONG TEST	PRUEBA LARGA
+Last checked {0}	Última revisión: {0}
+Last checked {0}. It needs to be checked again. Click to check.	Última revisión: {0}. Hay que revisarlo otra vez. Haga clic para revisar.
+Last checked {0}. It was fine. A week has gone by, so it is time to check again.	Última revisión: {0}. Estaba bien. Ya pasó una semana, así que es hora de revisar otra vez.
+Last checked {0}: all good. You can check again any time.	Última revisión: {0}: todo bien. Puede revisar otra vez cuando quiera.
+Last checked {0}: something needs attention. Click to check again.	Última revisión: {0}: algo necesita atención. Haga clic para revisar otra vez.
+Last done: {0}	Hecho por última vez: {0}
+Last time these took	La última vez tardaron
+Last time took	La última vez tardó
+Last time took ...	La última vez tardó ...
+Left behind by an earlier Windows Update fix	Dejado por un arreglo anterior de Windows Update
+Left unticked on purpose. Before you tick it yourself on the Cleanup page, make sure you know all your email addresses and passwords, and keep them in a safe place. You may have to sign in again.	Se deja sin marcar a propósito. Antes de marcarlo usted mismo en la página de Limpieza, asegúrese de saber todas sus direcciones de correo y contraseñas, y guárdelas en un lugar seguro. Puede que tenga que volver a iniciar sesión.
+Leftover removal	Eliminación de restos
+Legend	Leyenda
+Leo AI is now off in Brave. Close Brave completely and open it again.	Leo AI ya está desactivado en Brave. Cierre Brave por completo y vuelva a abrirlo.
+Life left: about {0}%	Vida restante: aproximadamente {0} %
+Life left: not measured for spinning hard drives. Health status and error counts below are what matter.	Vida restante: no se mide en los discos duros giratorios. Lo que importa es el estado de salud y los conteos de errores de abajo.
+Life left: this drive does not report it.	Vida restante: este disco no la informa.
+List of files and/or registry keys left after uninstallation	Lista de archivos y/o claves del registro que quedaron después de desinstalar
+List view settings	Ajustes de la vista de lista
+Listing available updates in a console window. Nothing is installed.	Mostrando las actualizaciones disponibles en una ventana de consola. No se instala nada.
+Listing files...	Listando archivos...
+Listing files... {0} found	Listando archivos... {0} encontrados
+Lists the 25 biggest files (over 100 MB) in your user folders so you can decide what to remove. Only looks - nothing is deleted.	Muestra los 25 archivos más grandes (de más de 100 MB) de sus carpetas de usuario para que decida qué quitar. Solo mira - no se borra nada.
+Lists the folders, programs and file types Microsoft Defender skips, and points out any that look risky. Nothing is removed - exclusions you added on purpose always stay.	Muestra las carpetas, programas y tipos de archivo que Microsoft Defender omite, y señala los que parecen peligrosos. No se quita nada - las exclusiones que usted agregó a propósito siempre se quedan.
+Lists the programs that start with Windows so you can see what slows sign-in. Only looks - nothing is changed.	Muestra los programas que se inician con Windows para que vea qué hace lento el inicio de sesión. Solo mira - no se cambia nada.
+Loading the list:	Cargando la lista:
+Logs	Registros
+Long	Largo
+Long-running Windows commands finish before the next task begins.	Los comandos largos de Windows terminan antes de que empiece la siguiente tarea.
+Look again	Volver a mirar
+Look again, for example after fixing something. Nothing is changed.	Volver a mirar, por ejemplo después de arreglar algo. No se cambia nada.
+Look at what the Cleaner did before.	Ver lo que el Cleaner hizo antes.
+Look for	Buscar
+Look for a newer version of the Cleaner	Buscar una versión más nueva del Cleaner
+Look for a newer version of the Cleaner.	Buscar una versión más nueva del Cleaner.
+Look for leftovers in all Windows accounts	Buscar restos en todas las cuentas de Windows
+Looking at the drive...	Mirando el disco...
+Looking for Windows updates...	Buscando actualizaciones de Windows...
+Looking for leftovers	Buscando restos
+Looking for what was left behind. Please wait...	Buscando lo que quedó. Espere por favor...
+Looking through your files.	Revisando sus archivos.
+Looks for PHP on this PC (XAMPP, WAMP, Laragon and similar) and tells you if it is open to the PHP2Shell flaw that is being attacked right now. Only looks - nothing is changed.	Busca PHP en esta PC (XAMPP, WAMP, Laragon y parecidos) y le dice si está expuesto a la falla PHP2Shell que se está atacando ahora mismo. Solo mira - no se cambia nada.
+Looks for signs of a failing power supply or a PC that runs too hot: unexpected shutdowns, hardware errors, temperature and heat slowdowns in the last 30 days. Heat is also a common cause of lag in games. It can only point to a likely cause, such as dust or a tired power supply. Nothing is changed.	Busca señales de una fuente de alimentación que falla o de una PC que se calienta demasiado: apagados inesperados, errores de hardware, temperatura y bajones por calor en los últimos 30 días. El calor también es una causa común de lentitud en los juegos. Solo puede señalar una causa probable, como polvo o una fuente de alimentación gastada. No se cambia nada.
+Looks for signs of a failing power supply, dust or a PC that runs too hot	Busca señales de una fuente de alimentación que falla, polvo o una PC que se calienta demasiado
+Looks for signs of spyware and adware and shows a list. Nothing is ever changed or removed, because some of these can be normal on your PC.	Busca señales de programas espía y de publicidad y muestra una lista. Nunca se cambia ni se quita nada, porque algunos pueden ser normales en su PC.
+Lost it or broken later? Come back here and make a new one.	¿La perdió o se rompió después? Vuelva aquí y haga una nueva.
+Lost it or broken? Make a new one here, any time.	¿La perdió o se rompió? Haga una nueva aquí, cuando quiera.
+MAX  -  fastest (bigger file)	MÁX  -  lo más rápido (archivo más grande)
+MEDIUM SCAN	ANÁLISIS MEDIO
+MEGA cache	Caché de MEGA
+MIDI music	Música MIDI
+MKV video	Video MKV
+MPEG video	Video MPEG
+MS Tools	Herramientas MS
+Made a mistake? Click "Undo last removal" within {0} hours to put everything back.	¿Se equivocó? Haga clic en "Deshacer la última desinstalación" antes de {0} horas para volver a ponerlo todo.
+Maintenance complete	Mantenimiento terminado
+Maintenance finished with warnings	El mantenimiento terminó con avisos
+Maintenance finished, but the report could not be saved: {0}	El mantenimiento terminó, pero no se pudo guardar el informe: {0}
+Maintenance finished. No report path was returned.	El mantenimiento terminó. No se devolvió la ruta del informe.
+Maintenance progress	Avance del mantenimiento
+Make a Windows 11 install USB?	¿Hacer una USB de instalación de Windows 11?
+Make and model	Marca y modelo
+Make my PC cleaner	Dejar mi PC más limpia
+Makes a USB stick that can start this PC even when Windows will not start, so you can still copy, save or put back your drive.	Hace una memoria USB que puede arrancar esta PC aunque Windows no arranque, para que pueda seguir copiando, guardando o volviendo a poner su disco.
+Makes a Windows 11 install USB with Microsoft's own Media Creation Tool. Needs a USB stick of at least 8 GB. Everything on that stick is erased.	Hace una USB de instalación de Windows 11 con la Herramienta de creación de medios de Microsoft. Necesita una memoria USB de al menos 8 GB. Se borra todo lo que hay en esa memoria.
+Makes an exact copy of one drive on another drive: Windows, programs and files. Only the used parts are copied, so it is fast.	Hace una copia exacta de un disco en otro disco: Windows, programas y archivos. Solo se copian las partes usadas, así que es rápido.
+Makes sure a backup file is complete and not damaged. Nothing is changed.	Comprueba que un archivo de copia de seguridad esté completo y no dañado. No se cambia nada.
+Making a Rescue USB ERASES the USB stick you pick. Everything on it now (files, photos, documents) will be deleted and cannot be brought back.	Hacer una USB de rescate BORRA la memoria USB que elija. Todo lo que tiene ahora (archivos, fotos, documentos) se borrará y no se podrá recuperar.
+Making a Windows restore point first, so this can be undone...	Haciendo primero un punto de restauración de Windows, para que esto se pueda deshacer...
+Making the Rescue system failed (DISM code {0}). Nothing was changed on the USB.	Falló la creación del sistema de rescate (código DISM {0}). No se cambió nada en la USB.
+Making the Rescue system failed (copype). Nothing was changed on the USB.	Falló la creación del sistema de rescate (copype). No se cambió nada en la USB.
+Making the Rescue system: adding the DRDirect Rescue app...	Haciendo el sistema de rescate: agregando la aplicación DRDirect Rescue...
+Making the Rescue system: adding {0}...	Haciendo el sistema de rescate: agregando {0}...
+Making the Rescue system: saving it...	Haciendo el sistema de rescate: guardándolo...
+Making the Rescue system: the base...	Haciendo el sistema de rescate: la base...
+Manage large files	Administrar los archivos grandes
+Managed by your organization	Administrado por su organización
+Manufacturer	Fabricante
+Many startup programs can slow sign-in.	Muchos programas de inicio pueden hacer lento el inicio de sesión.
+Max 3D	3D Máx
+Medium	Medio
+Memory	Memoria
+Memory (RAM): NO PROBLEMS FOUND	Memoria (RAM): NO SE ENCONTRARON PROBLEMAS
+Memory (RAM): PROBLEM FOUND	Memoria (RAM): SE ENCONTRÓ UN PROBLEMA
+Memory (RAM): SERIOUS PROBLEM	Memoria (RAM): PROBLEMA GRAVE
+Memory dump files	Archivos de volcado de memoria
+Memory in use: {0}% ({1} free of {2})	Memoria en uso: {0} % ({1} libres de {2})
+Memory is almost full. Close programs you are not using, or use "Free up memory (Boost)".	La memoria está casi llena. Cierre los programas que no esté usando, o use "Liberar memoria (Boost)".
+Memory is nearly full. Run "Free up memory" or close programs you are not using.	La memoria está casi llena. Ejecute "Liberar memoria" o cierre los programas que no esté usando.
+Memory stick	Módulo de memoria
+Memory test	Prueba de memoria
+Memory test (Windows Memory Diagnostic)	Prueba de memoria (Diagnóstico de memoria de Windows)
+Menu error:	Error del menú:
+Message	Mensaje
+Microsoft 365 Copilot app	Aplicación Microsoft 365 Copilot
+Microsoft 365 Copilot app: uninstall completely	Aplicación Microsoft 365 Copilot: desinstalar por completo
+Microsoft Defender is not available on this PC, so there are no Defender exclusions to check.	Microsoft Defender no está disponible en esta PC, así que no hay exclusiones de Defender que revisar.
+Microsoft Defender real-time protection	Protección en tiempo real de Microsoft Defender
+Microsoft Store cache	Caché de Microsoft Store
+Microsoft has no newer drivers for this PC.	Microsoft no tiene controladores más nuevos para esta PC.
+Microsoft's Media Creation Tool could not be downloaded.	No se pudo descargar la Herramienta de creación de medios de Microsoft.
+Microsoft's Media Creation Tool could not be opened: {0}	No se pudo abrir la Herramienta de creación de medios de Microsoft: {0}
+Microsoft's Media Creation Tool is opening (click Yes if Windows asks).	Se está abriendo la Herramienta de creación de medios de Microsoft (haga clic en Sí si Windows lo pregunta).
+Microsoft's Media Creation Tool is still downloading. It opens by itself when it is ready.	La Herramienta de creación de medios de Microsoft todavía se está descargando. Se abre sola cuando esté lista.
+Microsoft's Media Creation Tool only makes Windows 11 USBs for 64-bit Intel and AMD PCs, and this PC is not one.	La Herramienta de creación de medios de Microsoft solo hace USB de Windows 11 para PC Intel y AMD de 64 bits, y esta PC no es una de ellas.
+Microsoft's Media Creation Tool will be downloaded from Microsoft and opened. In it:	La Herramienta de creación de medios de Microsoft se descargará desde Microsoft y se abrirá. Allí:
+Microsoft's Windows ADK (Deployment Tools) was not installed, so the Rescue system could not be made. Nothing was changed on the USB.	El Windows ADK de Microsoft (Herramientas de implementación) no se instaló, así que no se pudo hacer el sistema de rescate. No se cambió nada en la USB.
+Microsoft's Windows PE add-on was not installed, so the Rescue system could not be made. Nothing was changed on the USB.	El complemento Windows PE de Microsoft no se instaló, así que no se pudo hacer el sistema de rescate. No se cambió nada en la USB.
+Microsoft's licence terms for the updates are accepted, the same as Windows Update in Settings does.	Se aceptan los términos de licencia de Microsoft para las actualizaciones, igual que lo hace Windows Update en Configuración.
+Microsoft's tool then downloads Windows, so it needs the internet.	Después la herramienta de Microsoft descarga Windows, así que necesita Internet.
+Missing	Falta
+Missing control {0}	Falta el control {0}
+Missing uninstaller	Falta el desinstalador
+Model	Modelo
+Model: unknown - this dock does not let Windows ask the drive inside its make and model.	Modelo: desconocido - esta base no deja que Windows le pregunte al disco de dentro su marca y modelo.
+More above	Más arriba
+More below	Más abajo
+More info - click here	Más información - haga clic aquí
+More options: choose how deep to clean, and see recent changes	Más opciones: elija qué tan a fondo limpiar, y vea los cambios recientes
+More than one USB flash drive is plugged in. Pick the one to use.	Hay más de una memoria USB conectada. Elija la que va a usar.
+More tools below	Más herramientas abajo
+Motherboard	Placa base
+Motherboard and BIOS	Placa base y BIOS
+Motherboard drivers	Controladores de la placa base
+Move ticked duplicates to Recycle Bin	Mover los duplicados marcados a la Papelera de reciclaje
+Moved to Recycle Bin	Movido a la Papelera de reciclaje
+Moved {0} duplicates to the Recycle Bin, freeing {1}{2}	Se movieron {0} duplicados a la Papelera de reciclaje, y se liberaron {1}{2}
+Music	Música
+Music & audio	Música y audio
+My Games	Mis juegos
+My goal is simple: to make Windows run better on every PC.	Mi objetivo es sencillo: que Windows funcione mejor en todas las PC.
+NEEDS UPDATE	HAY QUE ACTUALIZAR
+NEW RESCUE USB	NUEVA USB DE RESCATE
+NEW UPDATE	NUEVA ACTUALIZACIÓN
+NO PROBLEMS FOUND	NO SE ENCONTRARON PROBLEMAS
+NO PROBLEMS FOUND: every PHP install found has the fix. Nothing was changed.	NO SE ENCONTRARON PROBLEMAS: todas las instalaciones de PHP encontradas tienen el arreglo. No se cambió nada.
+NO PROBLEMS REPORTED	NO SE INFORMARON PROBLEMAS
+NVMe SSD speed	Velocidad del SSD NVMe
+Name	Nombre
+Network	Red
+Network reset	Restablecimiento de red
+New update	Nueva actualización
+Next	Siguiente
+Nikon RAW photo	Foto RAW de Nikon
+No	No
+No AI models on this PC	No hay modelos de IA en esta PC
+No AI that the Cleaner can switch off is still on.	No queda activada ninguna IA que el Cleaner pueda desactivar.
+No AI that the Cleaner can switch off was found. Nothing was changed.	No se encontró ninguna IA que el Cleaner pueda desactivar. No se cambió nada.
+No GPT partition table was found.	No se encontró ninguna tabla de particiones GPT.
+No NTFS partition was found on the source drive to make smaller.	No se encontró ninguna partición NTFS en el disco de origen para hacerla más pequeña.
+No PC lock key.	No hay clave de bloqueo de la PC.
+No PHP was found on this PC, so the PHP security flaw (PHP2Shell) cannot be used against it. Nothing was changed.	No se encontró PHP en esta PC, así que la falla de seguridad de PHP (PHP2Shell) no se puede usar contra ella. No se cambió nada.
+No Steam or Epic launcher caches were found on this PC.	No se encontraron cachés de los lanzadores Steam ni Epic en esta PC.
+No USB stick was found.	No se encontró ninguna memoria USB.
+No additional tasks were started.	No se iniciaron tareas adicionales.
+No component store corruption detected	No se detectó daño en el almacén de componentes
+No developer tool caches were found on this PC.	No se encontraron cachés de herramientas de desarrollo en esta PC.
+No downloaded AI models were found. Nothing was deleted.	No se encontraron modelos de IA descargados. No se borró nada.
+No drives reported health information. This can happen with some USB and RAID controllers. Nothing was changed.	Ningún disco informó datos de salud. Esto puede pasar con algunos controladores USB y RAID. No se cambió nada.
+No duplicates found	No se encontraron duplicados
+No exact duplicates found.	No se encontraron duplicados exactos.
+No files over 100 MB were found in your user folders. Nothing was changed.	No se encontraron archivos de más de 100 MB en sus carpetas de usuario. No se cambió nada.
+No font cache folder was found. Nothing was changed.	No se encontró ninguna carpeta de caché de fuentes. No se cambió nada.
+No graphics shader caches were found on this PC.	No se encontraron cachés de sombreadores gráficos en esta PC.
+No maintenance reports yet.	Todavía no hay informes de mantenimiento.
+No memory for the copy buffer.	No hay memoria para el búfer de copia.
+No other drive to save on.	No hay otro disco donde guardar.
+No overheating, no sudden shut-offs, no hardware problems, no programs crashing again and again, and no failed Windows updates in the last 30 days. Nothing to worry about.	Ni recalentamiento, ni apagados repentinos, ni problemas de hardware, ni programas que se cierran una y otra vez, ni actualizaciones de Windows fallidas en los últimos 30 días. Nada de qué preocuparse.
+No path given.	No se dio ninguna ruta.
+No problems found. Nothing was changed on this PC.	No se encontraron problemas. No se cambió nada en esta PC.
+No programs are set to start with Windows from the usual places. Nothing was changed.	No hay programas configurados para iniciarse con Windows desde los lugares habituales. No se cambió nada.
+No restore point was saved (System Restore may be off). The Cleaner keeps its own backups of the settings it changes.	No se guardó ningún punto de restauración (puede que Restaurar sistema esté desactivado). El Cleaner guarda sus propias copias de los ajustes que cambia.
+No restore point:	No hay punto de restauración:
+No scan yet	Todavía no hay análisis
+No steps are available on this PC.	No hay pasos disponibles en esta PC.
+No subfolders in here.	No hay subcarpetas aquí.
+No supported web browser was found. Nothing was changed.	No se encontró ningún navegador compatible. No se cambió nada.
+No task events were returned.	No se devolvieron eventos de tareas.
+No: a normal backup (it can only go back onto a drive as big as this one).	No: una copia de seguridad normal (solo se puede volver a poner en un disco tan grande como este).
+None	Ninguno
+None of these are installed on this PC. Install the app for a service and sign in - signing in on its website is not enough.	Ninguno de estos está instalado en esta PC. Instale la aplicación de un servicio e inicie sesión - iniciar sesión en su sitio web no basta.
+Normal	Normal
+Not a full path:	No es una ruta completa:
+Not checked	No revisado
+Not checked yet	Todavía no revisado
+Not checked yet. Click to check.	Todavía no revisado. Haga clic para revisar.
+Not done	No hecho
+Not done yet	Todavía no hecho
+Not enough room on the USB for Windows: it needs {0} GB and has {1} GB. Use a USB of 16 GB or more.	No hay espacio suficiente en la USB para Windows: necesita {0} GB y tiene {1} GB. Use una USB de 16 GB o más.
+Not included with this licence. Contact DRDirect for a code.	No incluido con esta licencia. Pida un código a DRDirect.
+Not installed on this PC:	No instalado en esta PC:
+Not installed.	No instalado.
+Not registered with Windows	No registrado en Windows
+Not removed, backup failed:	No se quitó, falló la copia de seguridad:
+Not reported	No informado
+Not signed	No firmado
+Not timed yet	Todavía sin tiempo medido
+Not timed yet - press here	Todavía sin tiempo medido - presione aquí
+Not timed yet on this PC - the exact time shows after the first run.	Todavía sin tiempo medido en esta PC - el tiempo exacto aparece después de la primera vez.
+Not verified	No verificado
+Not yet	Todavía no
+Notepad	Bloc de notas
+Notepad already opens empty	El Bloc de notas ya se abre vacío
+Notepad brings back old notes when it opens	El Bloc de notas trae de vuelta notas viejas al abrirse
+Notepad is not set up on this PC	El Bloc de notas no está configurado en esta PC
+Notepad is not set up on this PC. Nothing to change.	El Bloc de notas no está configurado en esta PC. No hay nada que cambiar.
+Notepad opens empty	El Bloc de notas se abre vacío
+Notepad will bring back your last notes when it opens.	El Bloc de notas traerá de vuelta sus últimas notas al abrirse.
+Nothing from "{0}" is left on this PC.	No queda nada de "{0}" en esta PC.
+Nothing has been run on this PC yet. Analysis and cleanup results will be listed here.	Todavía no se ha ejecutado nada en esta PC. Aquí aparecerán los resultados de los análisis y las limpiezas.
+Nothing has moved for {0} min. The drive is not answering - it may have damaged areas, or a USB drive may have been unplugged.	No se ha movido nada en {0} min. El disco no responde - puede tener zonas dañadas, o puede que se haya desconectado un disco USB.
+Nothing has run yet.	Todavía no se ha ejecutado nada.
+Nothing in that folder is an exact copy of anything else. Try a bigger folder, or lower the size filter.	Nada en esa carpeta es copia exacta de otra cosa. Pruebe con una carpeta más grande, o baje el filtro de tamaño.
+Nothing is ever deleted without your say-so	Nunca se borra nada sin su permiso
+Nothing reported	Nada informado
+Nothing suspicious was found. Nothing was changed. This sweep looks for signs of spyware and adware; keep using the Defender scans too.	No se encontró nada sospechoso. No se cambió nada. Esta revisión busca señales de programas espía y de publicidad; siga usando también los análisis de Defender.
+Nothing was changed on this PC.	No se cambió nada en esta PC.
+Nothing was changed on this PC. Copy anything you cannot lose to another drive before doing anything else.	No se cambió nada en esta PC. Copie a otro disco todo lo que no pueda perder antes de hacer cualquier otra cosa.
+Nothing was changed or removed. Some of these can be normal, so check each one yourself. If you do not recognise a program, remove it with the DRDirect Uninstaller, then run a Defender full scan.	No se cambió ni se quitó nada. Algunos pueden ser normales, así que revise cada uno usted mismo. Si no reconoce un programa, quítelo con el DRDirect Uninstaller y después haga un análisis completo de Defender.
+Nothing was changed.	No se cambió nada.
+Nothing was changed. Open Microsoft's Windows 11 download page instead?	No se cambió nada. ¿Abrir en su lugar la página de descarga de Windows 11 de Microsoft?
+Nothing was removed.	No se quitó nada.
+OGG audio	Audio OGG
+OGG video	Video OGG
+ONLY LOOKS	SOLO MIRA
+OPENS A WINDOW - YOU FINISH IT	ABRE UNA VENTANA - USTED LO TERMINA
+ORDERED PRESETS	NIVELES ORDENADOS
+Off	Desactivado
+Off by default. Online-only files are not kept on this PC, so ticking this downloads every one from {0} to compare it.	Desactivado por defecto. Los archivos solo en línea no se guardan en esta PC, así que al marcar esto se descarga cada uno de {0} para compararlo.
+Old	Viejo
+Old Windows Update backup folders	Carpetas viejas de copias de Windows Update
+Old Windows copy; you cannot go back afterwards	Copia vieja de Windows; después no se puede volver atrás
+Old restore points	Puntos de restauración viejos
+On	Activado
+On your main drive	En su disco principal
+One click picks every "Turn off", "Remove" and "Delete" below that the Cleaner can do by itself. Claude is always left alone. Gmail, Word and the Edge button each open their own page, so pick those one by one. Nothing runs until you review and confirm.	Un clic elige cada "Desactivar", "Quitar" y "Borrar" de abajo que el Cleaner puede hacer solo. Claude siempre se deja como está. Gmail, Word y el botón de Edge abren cada uno su propia página, así que elíjalos uno por uno. No se ejecuta nada hasta que usted revise y confirme.
+One click. We only do the safe things, and we ask you before anything starts.	Un clic. Solo hacemos lo seguro, y le preguntamos antes de empezar cualquier cosa.
+One copy is always kept.	Siempre se conserva una copia.
+One copy of every file is always kept. Removed duplicates go to the Recycle Bin, so nothing is deleted permanently. Windows system folders, program folders, and hard links are skipped.	Siempre se conserva una copia de cada archivo. Los duplicados quitados van a la Papelera de reciclaje, así que nada se borra para siempre. Se omiten las carpetas del sistema de Windows, las carpetas de programas y los vínculos físicos.
+One copy of every file is kept - the green KEEP row is never touched.	Se conserva una copia de cada archivo - la fila verde CONSERVAR nunca se toca.
+One quick summary of memory use, free disk space, how long Windows has been running, startup programs and any restart waiting. Nothing is changed.	Un resumen rápido del uso de memoria, el espacio libre en disco, cuánto tiempo lleva Windows encendido, los programas de inicio y cualquier reinicio pendiente. No se cambia nada.
+OneDrive cache	Caché de OneDrive
+Only files that are 100% identical.	Solo archivos que son 100 % idénticos.
+Only looks - nothing is changed. Click Check now and the AI still switched on or installed is listed right here - handy after a Windows or browser update brings something back.	Solo mira - no se cambia nada. Haga clic en Revisar ahora y aquí mismo aparece la IA que sigue activada o instalada - útil después de que una actualización de Windows o del navegador vuelva a traer algo.
+Only the data is copied, about {0}. Nothing blank is copied.	Solo se copian los datos, unos {0}. No se copia nada en blanco.
+Only the used parts are read (about {0} of {1}).{2}	Solo se leen las partes usadas (unos {0} de {1}).{2}
+Only these selected operations will run, in the order shown.	Solo se ejecutarán estas operaciones seleccionadas, en el orden mostrado.
+Only useful for diagnosing a specific past crash	Solo sirve para diagnosticar un fallo concreto del pasado
+Only {0} is free. Windows needs room to breathe: a drive this full runs slower, and updates and saving files can fail. Please clean it out soon.	Solo quedan {0} libres. Windows necesita espacio para respirar: un disco así de lleno funciona más lento, y pueden fallar las actualizaciones y el guardado de archivos. Por favor, límpielo pronto.
+Onto:    {0}	Hacia:    {0}
+Onto:  {0}	Hacia:  {0}
+Open	Abrir
+Open Clean my PC now?	¿Abrir Limpiar mi PC ahora?
+Open Clone & Backup: SmartCopy, Secure, Restore and Rescue USB	Abrir Clone & Backup: SmartCopy, Secure, Restore y USB de rescate
+Open DRDirect PC Cleaner	Abrir DRDirect PC Cleaner
+Open DRDirect PC Cleaner from its shortcut instead. Don't have it? Contact DRDirect.	Abra DRDirect PC Cleaner desde su acceso directo. ¿No lo tiene? Contacte a DRDirect.
+Open Duplicate Finder	Abrir el Duplicate Finder
+Open Edge, click the profile picture at the top left and sign in.	Abra Edge, haga clic en la foto de perfil de arriba a la izquierda e inicie sesión.
+Open Firefox, click the account button at the top right and sign in to a Mozilla account.	Abra Firefox, haga clic en el botón de cuenta de arriba a la derecha e inicie sesión en una cuenta de Mozilla.
+Open file	Abrir el archivo
+Open it from its shortcut, or from the DRDirect PC Cleaner. Don't have it? Contact DRDirect.	Ábralo desde su acceso directo, o desde DRDirect PC Cleaner. ¿No lo tiene? Contacte a DRDirect.
+Open it from the DRDirect PC Cleaner and enter the key DRDirect gave you.	Ábralo desde DRDirect PC Cleaner y escriba la clave que le dio DRDirect.
+Open its folder	Abrir su carpeta
+Open reports folder	Abrir la carpeta de informes
+Open the Cleaner as administrator and tick "Shred deleted files" to wipe the free space too.	Abra el Cleaner como administrador y marque "Triturar los archivos borrados" para borrar también el espacio libre.
+Open the Cleaner as administrator first - clearing the logs needs it.	Abra primero el Cleaner como administrador - borrar los registros lo necesita.
+Open the Cleaner from its own folder, or use its Remove programs button to open this window next time.	Abra el Cleaner desde su propia carpeta, o use su botón Quitar programas para abrir esta ventana la próxima vez.
+Open the DRDirect Uninstaller Program to remove programs you no longer want	Abrir el programa DRDirect Uninstaller para quitar los programas que ya no quiere
+Open the containing folder with this file highlighted	Abrir la carpeta que lo contiene con este archivo resaltado
+Open the {0} drivers page for this board	Abrir la página de controladores de {0} para esta placa
+Open this file so you can see exactly what it is	Abrir este archivo para ver exactamente qué es
+Open {0}, click the profile picture at the top right and sign in.	Abra {0}, haga clic en la foto de perfil de arriba a la derecha e inicie sesión.
+Opening Microsoft's download page instead. Click the first "Download now" button (Windows 11 Setup Wizard).	Abriendo en su lugar la página de descarga de Microsoft. Haga clic en el primer botón "Descargar ahora" (Asistente de instalación de Windows 11).
+Opening Microsoft's download page so you can install it by hand.	Abriendo la página de descarga de Microsoft para que lo instale a mano.
+Opening Windows Update in Settings instead.	Abriendo en su lugar Windows Update en Configuración.
+Opening the Cleaner...	Abriendo el Cleaner...
+Opening the Duplicate Finder so you can enter its code.	Abriendo el Duplicate Finder para que escriba su código.
+Opening the Windows ISO...	Abriendo la ISO de Windows...
+Opens Edge so you can change its search engine from Bing to Google: Settings, search for "search engine", then pick Google under "Search engine used in the address bar". Edge keeps this choice to itself, so the last click is yours.	Abre Edge para que cambie su motor de búsqueda de Bing a Google: Configuración, busque "motor de búsqueda" y elija Google en "Motor de búsqueda que se usa en la barra de direcciones". Edge guarda esta opción para sí mismo, así que el último clic es suyo.
+Opens Edge so you can pick Microsoft Bing as its search engine again.	Abre Edge para que vuelva a elegir Microsoft Bing como motor de búsqueda.
+Opens Edge so you can switch off the Copilot button on the toolbar: Settings, search for Copilot, switch the button off. The newest Edge keeps this switch to itself, so the last click is yours.	Abre Edge para que desactive el botón de Copilot de la barra de herramientas: Configuración, busque Copilot, desactive el botón. El Edge más nuevo guarda este interruptor para sí mismo, así que el último clic es suyo.
+Opens Edge so you can switch the Copilot button back on.	Abre Edge para que vuelva a activar el botón de Copilot.
+Opens Gmail settings in the web browser: untick the Smart features boxes and click Save changes. Google keeps this switch in the Google account, so the last click is yours.	Abre la configuración de Gmail en el navegador: desmarque las casillas de Funciones inteligentes y haga clic en Guardar cambios. Google guarda este interruptor en la cuenta de Google, así que el último clic es suyo.
+Opens Gmail settings so you can tick Smart features again.	Abre la configuración de Gmail para que vuelva a marcar Funciones inteligentes.
+Opens Microsoft PC Manager, or its Microsoft Store page if it is not installed	Abre Microsoft PC Manager, o su página de Microsoft Store si no está instalado
+Opens Word so you can switch Copilot off: File > Options > Copilot, untick Enable Copilot, then OK. Do the same in Excel and PowerPoint. Office keeps this switch inside each app, so the last click is yours.	Abre Word para que desactive Copilot: Archivo > Opciones > Copilot, desmarque Habilitar Copilot y después Aceptar. Haga lo mismo en Excel y PowerPoint. Office guarda este interruptor dentro de cada aplicación, así que el último clic es suyo.
+Opens Word so you can tick Enable Copilot again.	Abre Word para que vuelva a marcar Habilitar Copilot.
+Opens Zoom so you can switch AI Companion back on.	Abre Zoom para que vuelva a activar AI Companion.
+Opens in its own window.	Se abre en su propia ventana.
+Opens the Claude website again in the browsers where the Cleaner blocked it.	Vuelve a abrir el sitio web de Claude en los navegadores donde el Cleaner lo bloqueó.
+Opens the Copilot app in the Microsoft Store so you can install it again.	Abre la aplicación Copilot en Microsoft Store para que la vuelva a instalar.
+Opens the Microsoft 365 Copilot app in the Microsoft Store so you can install it again.	Abre la aplicación Microsoft 365 Copilot en Microsoft Store para que la vuelva a instalar.
+Opens the Windows memory test. It is the thorough way to find faulty RAM, but it needs a restart: Windows asks whether to restart now or at the next start, and the test can take 1 hour or more depending on your system. The Cleaner never restarts the PC by itself.	Abre la prueba de memoria de Windows. Es la forma completa de encontrar RAM defectuosa, pero necesita reiniciar: Windows pregunta si reiniciar ahora o en el próximo arranque, y la prueba puede tardar 1 hora o más según su sistema. El Cleaner nunca reinicia la PC por su cuenta.
+Opens the Windows page where Smart App Control is switched on or off. The Cleaner changes nothing itself.	Abre la página de Windows donde se activa o desactiva el Control inteligente de aplicaciones. El Cleaner no cambia nada por sí mismo.
+Opens the official Brave download page.	Abre la página oficial de descarga de Brave.
+Opens the official ChatGPT download page.	Abre la página oficial de descarga de ChatGPT.
+Opens the official Chrome download page.	Abre la página oficial de descarga de Chrome.
+Opens the official Claude download page.	Abre la página oficial de descarga de Claude.
+Opens the official Firefox download page.	Abre la página oficial de descarga de Firefox.
+Opus audio	Audio Opus
+Other things you can do	Otras cosas que puede hacer
+Owner	Propietario
+Owner password	Contraseña del propietario
+Owner tools	Herramientas del propietario
+PC Cleaner	PC Cleaner
+PC checkup	Revisión de la PC
+PDF document	Documento PDF
+PHP on this PC needs a security update	PHP en esta PC necesita una actualización de seguridad
+PHP security check	Revisión de seguridad de PHP
+PNG image	Imagen PNG
+PROBLEM FOUND	SE ENCONTRÓ UN PROBLEMA
+PROBLEM FOUND: PHP on this PC is open to the PHP2Shell flaw (CVE-2026-109618 / CVE-2026-109619). Update to PHP 8.2.35, 8.3.36, 8.4.27 or 8.5.12 or newer, and keep any PHP web server off the internet until then. Nothing was changed.	SE ENCONTRÓ UN PROBLEMA: PHP en esta PC está expuesto a la falla PHP2Shell (CVE-2026-109618 / CVE-2026-109619). Actualice a PHP 8.2.35, 8.3.36, 8.4.27 u 8.5.12 o más nuevo, y mantenga cualquier servidor web PHP fuera de Internet hasta entonces. No se cambió nada.
+PUT IT BACK ON	VOLVER A PONERLO
+Packs the files your browsers keep their history, icons and autofill in, so they take less space and search faster. Nothing is deleted. Passwords and cookies are never touched. Close your browsers first - any that are open are skipped.	Compacta los archivos donde sus navegadores guardan el historial, los iconos y el autorrelleno, para que ocupen menos y busquen más rápido. No se borra nada. Las contraseñas y las cookies nunca se tocan. Cierre primero sus navegadores - los que estén abiertos se omiten.
+Part of the DRDirect PC Cleaner.	Parte de DRDirect PC Cleaner.
+Partly removed (in use?):	Quitado en parte (¿en uso?):
+Past results	Resultados anteriores
+Paste the code DRDirect sent you, then press Activate.	Pegue el código que le envió DRDirect y presione Activar.
+Paste the code DRDirect sent you.	Pegue el código que le envió DRDirect.
+Path	Ruta
+Pause	Pausar
+Paused {0} startup program(s) so the Advanced scan runs on its own: {1}	Se pausaron {0} programa(s) de inicio para que el análisis Avanzado funcione solo: {1}
+Paused. Nothing is running now. Press Start to carry on, or Stop to end the scan here.	En pausa. Ahora no se está ejecutando nada. Presione Iniciar para continuar, o Detener para terminar el análisis aquí.
+Paused. Press Start to carry on with the next step.	En pausa. Presione Iniciar para seguir con el próximo paso.
+Pauses after the step that is running now. Press Start to carry on.	Hace una pausa después del paso que se está ejecutando ahora. Presione Iniciar para continuar.
+Pausing after this step...	Pausando después de este paso...
+Permanently delete all {0} maintenance report(s)?	¿Borrar para siempre los {0} informe(s) de mantenimiento?
+Permanently removes Recycle Bin contents from available fixed drives.	Quita para siempre el contenido de la Papelera de reciclaje de los discos fijos disponibles.
+Phone video	Video de teléfono
+Photoshop file	Archivo de Photoshop
+Pick a folder and press Scan. Every match is proved byte-for-byte before it is shown.	Elija una carpeta y presione Analizar. Cada coincidencia se comprueba byte por byte antes de mostrarse.
+Pick a level to see its steps. Nothing has run yet, and you confirm before anything starts.	Elija un nivel para ver sus pasos. Todavía no se ha ejecutado nada, y usted confirma antes de que empiece cualquier cosa.
+Pick a program's folder and remove it, even if it isn't in the list.	Elija la carpeta de un programa y quítelo, aunque no esté en la lista.
+Pick what you want to do. Each one shows you the steps.	Elija lo que quiere hacer. Cada uno le muestra los pasos.
+Pick where to look for duplicates. Subfolders are included.	Elija dónde buscar duplicados. Se incluyen las subcarpetas.
+Pictures	Imágenes
+Places	Lugares
+Plan stopped safely	El plan se detuvo de forma segura
+Playlist	Lista de reproducción
+Please close {0} and the DRDirect Uninstaller, then click Retry.	Cierre {0} y el DRDirect Uninstaller, y después haga clic en Reintentar.
+Please leave this window open - it is working.	Deje esta ventana abierta - está trabajando.
+Please read first	Lea esto primero
+Please read first  :)	Lea esto primero  :)
+Please restart Windows manually from the Start menu.	Reinicie Windows a mano desde el menú Inicio.
+Please wait until the cleaning is finished, then open Clone & Backup.	Espere a que termine la limpieza y después abra Clone & Backup.
+Please wait, I am analyzing your system for better performance, to make DRDirect run better for you...	Espere por favor, estoy analizando su sistema para un mejor rendimiento, para que DRDirect le funcione mejor...
+Please wait...	Espere por favor...
+Plug in a USB flash drive you do not need.	Conecte una memoria USB que no necesite.
+Plug in a USB stick (any size from 1 GB), then press Look again. A new one replaces a lost or broken Rescue USB.	Conecte una memoria USB (de cualquier tamaño desde 1 GB) y presione Volver a mirar. Una nueva reemplaza una USB de rescate perdida o rota.
+Plug in a USB stick of at least 8 GB, then press Windows install USB again.	Conecte una memoria USB de al menos 8 GB y presione otra vez USB de instalación de Windows.
+Plug in the drive to copy onto.	Conecte el disco donde se va a copiar.
+Plug in the drive to restore onto.	Conecte el disco donde se va a restaurar.
+Point here to see them all.	Ponga el puntero aquí para verlos todos.
+Policies	Directivas
+Polishing the pixels...	Puliendo los píxeles...
+Power and heat check	Revisión de energía y calor
+Power and heat: All good	Energía y calor: Todo bien
+Power and heat: Please check this soon	Energía y calor: Revíselo pronto, por favor
+Power and heat: Something to check	Energía y calor: Algo que revisar
+Power cut while working: {0} time(s).  Spare cells left: {1}%.	Corte de corriente mientras trabajaba: {0} vez/veces.  Celdas de reserva que quedan: {1} %.
+Preparing {0} (this takes a while)...	Preparando {0} (esto tarda un rato)...
+Preparing…	Preparando…
+Press Browse to pick the backup file.	Presione Examinar para elegir el archivo de copia de seguridad.
+Press Cancel to keep your PC on.	Presione Cancelar para dejar su PC encendida.
+Press Enter to close	Presione Enter para cerrar
+Press Enter to close this window	Presione Enter para cerrar esta ventana
+Press Show all tools	Presione Ver todo
+Press Show all tools.	Presione Ver todo.
+Previous Windows installation (Windows.old)	Instalación anterior de Windows (Windows.old)
+Problem found: one or more drives need attention	Se encontró un problema: uno o más discos necesitan atención
+Processor	Procesador
+Processor work, added up over all threads:	Trabajo del procesador, sumado en todos los hilos:
+Processor:       {0} threads, {1} used for compressing	Procesador:       {0} hilos, {1} usados para comprimir
+Product	Producto
+Program	Programa
+Program component	Componente del programa
+Program name cache (MUICache)	Caché de nombres de programas (MUICache)
+Program's exact name:	Nombre exacto del programa:
+Programs	Programas
+Programs starting with Windows: {0}	Programas que se inician con Windows: {0}
+Progress	Avance
+Properties	Propiedades
+Protected mode	Modo protegido
+Protection is on, drives are fine and there is room to spare.	La protección está activada, los discos están bien y hay espacio de sobra.
+Proxy settings: none set.	Ajustes de proxy: ninguno configurado.
+Publisher	Editor
+Put back the {0} items that were removed for "{1}"?	¿Volver a poner los {0} elementos que se quitaron de "{1}"?
+Puts a backup file back onto a drive, so the drive is just like it was when you saved it.	Vuelve a poner un archivo de copia de seguridad en un disco, para que el disco quede igual que cuando lo guardó.
+Puts back what the last cleanup removed. This only works for 24 hours.	Vuelve a poner lo que quitó la última limpieza. Solo funciona durante 24 horas.
+Puts the Adobe Acrobat AI settings back exactly as they were.	Deja los ajustes de IA de Adobe Acrobat exactamente como estaban.
+Puts the Brave AI settings back exactly as they were.	Deja los ajustes de IA de Brave exactamente como estaban.
+Puts the Chrome AI settings back exactly as they were.	Deja los ajustes de IA de Chrome exactamente como estaban.
+Puts the Edge AI settings back exactly as they were.	Deja los ajustes de IA de Edge exactamente como estaban.
+Puts the Firefox AI settings back exactly as they were.	Deja los ajustes de IA de Firefox exactamente como estaban.
+Puts the Start menu search settings back exactly as they were.	Deja los ajustes de búsqueda del menú Inicio exactamente como estaban.
+Puts the Windows AI settings back exactly as they were.	Deja los ajustes de IA de Windows exactamente como estaban.
+Puts the ads and suggestions settings back exactly as they were before "Windows 11: turn off ads and suggestions" changed them. Does nothing if that option was never run.	Deja los ajustes de anuncios y sugerencias exactamente como estaban antes de que "Windows 11: desactivar anuncios y sugerencias" los cambiara. No hace nada si esa opción nunca se ejecutó.
+Puts the telemetry services, scheduled tasks and policies back exactly as they were before "Turn off Windows telemetry" changed them. Does nothing if that option was never run.	Deja los servicios de telemetría, las tareas programadas y las directivas exactamente como estaban antes de que "Desactivar la telemetría de Windows" los cambiara. No hace nada si esa opción nunca se ejecutó.
+Puts the typing settings back exactly as they were before "Stop sending typing data to Microsoft" changed them. Does nothing if that option was never run.	Deja los ajustes de escritura exactamente como estaban antes de que "Dejar de enviar datos de escritura a Microsoft" los cambiara. No hace nada si esa opción nunca se ejecutó.
+Putting everything back...	Volviendo a poner todo...
+Question	Pregunta
+Questionable	Dudoso
+Queued and archived crash reports	Informes de errores en cola y archivados
+Quick	Rápido
+Quick scan	Análisis rápido
+Quick scan refused - ignored for 3 days	Análisis rápido rechazado - se ignora durante 3 días
+Quick scan:	Análisis rápido:
+Quick scan: never - overdue	Análisis rápido: nunca - atrasado
+Quick scan: {0} - due in {1}	Análisis rápido: {0} - toca en {1}
+Quick scan: {0} - next in {1}	Análisis rápido: {0} - el próximo en {1}
+Quick scan: {0} - overdue by {1}	Análisis rápido: {0} - atrasado por {1}
+QuickTime video	Video QuickTime
+Quiet uninstall	Desinstalación silenciosa
+RAR archive	Archivo comprimido RAR
+RAW photo	Foto RAW
+RECLAIM SPACE	RECUPERAR ESPACIO
+RESCUE SYSTEM	SISTEMA DE RESCATE
+RESTART REQUIRED	HACE FALTA REINICIAR
+Read	Leer
+Read each item first. DRDirect is not responsible for what you tick unread.	Lea primero cada elemento. DRDirect no es responsable de lo que usted marque sin leer.
+Read head parked {0} times.	Cabezal de lectura estacionado {0} veces.
+Read me: a short, friendly note	Léame: una nota corta y amigable
+Read the list of programs again	Volver a leer la lista de programas
+Reading is the slowest part: the processor waits for the drive to deliver the data.	Leer es la parte más lenta: el procesador espera a que el disco entregue los datos.
+Reading the Windows Store apps...	Leyendo las aplicaciones de la Tienda Windows...
+Reading the drive	Leyendo el disco
+Reading the programs on this PC...	Leyendo los programas de esta PC...
+Reads the health information your drives report about themselves, including estimated life left and read errors. Nothing is changed or deleted.	Lee los datos de salud que sus discos informan de sí mismos, incluida la vida restante estimada y los errores de lectura. No se cambia ni se borra nada.
+Ready	Listo
+Ready to copy onto the smaller drive?	¿Listo para copiar al disco más pequeño?
+Ready to copy?	¿Listo para copiar?
+Ready to create the Rescue USB on {0}?	¿Listo para crear la USB de rescate en {0}?
+Ready to restore?	¿Listo para restaurar?
+RealMedia video	Video RealMedia
+Rebuilds the Windows font cache. It fixes missing, blank or wrong-looking fonts. Fonts themselves are not touched. A restart is recommended afterwards.	Reconstruye la caché de fuentes de Windows. Arregla fuentes que faltan, salen en blanco o se ven mal. Las fuentes en sí no se tocan. Se recomienda reiniciar después.
+Rebuilt automatically as you browse files	Se reconstruye sola mientras usted ve archivos
+Recall could not be installed: {0}	No se pudo instalar Recall: {0}
+Recall could not be uninstalled: {0}	No se pudo desinstalar Recall: {0}
+Recall is not installed on this PC. Nothing was changed.	Recall no está instalado en esta PC. No se cambió nada.
+Recall was installed again. Restart Windows to finish.	Recall se volvió a instalar. Reinicie Windows para terminar.
+Recall was uninstalled. Restart Windows to finish. Its "Reinstall" button brings it back.	Recall se desinstaló. Reinicie Windows para terminar. Su botón "Reinstalar" lo trae de vuelta.
+Recall, Click to Do and the AI in Paint and Notepad: {0}	Recall, Click to Do y la IA de Paint y el Bloc de notas: {0}
+Recall, Click to Do, and the AI in Paint and Notepad are now off. They are gone after the restart.	Recall, Click to Do y la IA de Paint y el Bloc de notas ya están desactivados. Desaparecen después de reiniciar.
+Recent documents list	Lista de documentos recientes
+Recovered once removed	Se recuperó una vez quitado
+Recovery	Recuperación
+Recycle Bin	Papelera de reciclaje
+Recycle Bin contents will be permanently removed.	El contenido de la Papelera de reciclaje se quitará para siempre.
+Reference code:	Código de referencia:
+Refusing to delete a drive root:	Se niega a borrar la raíz de un disco:
+Refusing to wipe the Windows drive.	Se niega a borrar el disco de Windows.
+Registry	Registro
+Registry entry	Entrada del registro
+Regular cleanup: temporary files, browser caches, Recycle Bin, Prefetch, old Windows Update leftovers, and caches Windows rebuilds by itself.	Limpieza normal: archivos temporales, cachés de los navegadores, Papelera de reciclaje, Prefetch, restos viejos de Windows Update, y cachés que Windows vuelve a crear solo.
+Reinstall	Reinstalar
+Reinstall Brave	Reinstalar Brave
+Reinstall Chrome	Reinstalar Chrome
+Reinstall Firefox	Reinstalar Firefox
+Reinstall the ChatGPT app	Reinstalar la aplicación de ChatGPT
+Reinstall the Claude app	Reinstalar la aplicación de Claude
+Reinstall the Copilot app	Reinstalar la aplicación de Copilot
+Reinstall the Microsoft 365 Copilot app	Reinstalar la aplicación Microsoft 365 Copilot
+Release IP address	Liberar la dirección IP
+Reload NetBIOS name cache	Recargar la caché de nombres NetBIOS
+Reload uninstallers	Recargar los desinstaladores
+Reminder: this PC has not been restarted since the last clean, and Windows may still be finishing the changes.	Recordatorio: esta PC no se ha reiniciado desde la última limpieza, y puede que Windows todavía esté terminando los cambios.
+Removable	Extraíble
+Remove	Quitar
+Remove everything DRDirect from this PC?	¿Quitar todo lo de DRDirect de esta PC?
+Remove from a folder...	Quitar desde una carpeta...
+Remove from the list only	Quitar solo de la lista
+Remove selected programs	Quitar los programas seleccionados
+Remove the ChatGPT app	Quitar la aplicación de ChatGPT
+Remove the Claude app	Quitar la aplicación de Claude
+Remove the ticked programs	Quitar los programas marcados
+Remove the ticked programs without questions	Quitar los programas marcados sin preguntas
+Remove these {0} apps?	¿Quitar estas {0} aplicaciones?
+Remove these {0} programs {1}?	¿Quitar estos {0} programas {1}?
+Remove this copy	Quitar esta copia
+Remove ticked apps	Quitar las aplicaciones marcadas
+Remove tracked install	Quitar la instalación con seguimiento
+Remove tracked install...	Quitar la instalación con seguimiento...
+Remove {0} from this PC?	¿Quitar {0} de esta PC?
+Removed website data {0} of {1}.	Se quitaron los datos del sitio web {0} de {1}.
+Removed {0} old Windows Update backup folder(s).	Se quitaron {0} carpeta(s) viejas de copias de Windows Update.
+Removed {0} older restore point(s); the most recent one was kept.	Se quitaron {0} punto(s) de restauración más viejos; se conservó el más reciente.
+Removes SoftwareDistribution.old and catroot2.old, copies left behind by an earlier Windows Update fix. Windows no longer uses them. The Windows Update folders in use are never touched.	Quita SoftwareDistribution.old y catroot2.old, copias que dejó un arreglo anterior de Windows Update. Windows ya no las usa. Las carpetas de Windows Update en uso nunca se tocan.
+Removes hidden $Recycle.Bin folders from fixed drives so Windows can rebuild them.	Quita las carpetas ocultas $Recycle.Bin de los discos fijos para que Windows las vuelva a crear.
+Removes queued and archived crash reports waiting to be sent to Microsoft.	Quita los informes de errores en cola y archivados que esperan ser enviados a Microsoft.
+Removes saved crash dump files (Memory.dmp and Minidump). These are only useful for diagnosing a specific past crash.	Quita los archivos de volcado de fallos guardados (Memory.dmp y Minidump). Solo sirven para diagnosticar un fallo concreto del pasado.
+Removes superseded Windows component versions.	Quita las versiones reemplazadas de los componentes de Windows.
+Removes temporary files no longer needed by Windows or applications.	Quita los archivos temporales que Windows o las aplicaciones ya no necesitan.
+Removes the ChatGPT app, including a regular installed copy. Chats saved in the account are not deleted.	Quita la aplicación de ChatGPT, incluida una copia instalada normal. Los chats guardados en la cuenta no se borran.
+Removes the Claude app, including a regular installed copy. Chats saved in the account are not deleted.	Quita la aplicación de Claude, incluida una copia instalada normal. Los chats guardados en la cuenta no se borran.
+Removes the Copilot app for every account and stops Windows adding it to new accounts.	Quita la aplicación de Copilot de todas las cuentas e impide que Windows la agregue a cuentas nuevas.
+Removes the Microsoft 365 Copilot app for every account. Word, Excel and your documents are not touched.	Quita la aplicación Microsoft 365 Copilot de todas las cuentas. Word, Excel y sus documentos no se tocan.
+Removes the Recall feature from Windows altogether. Takes effect after a restart.	Quita por completo la función Recall de Windows. Se aplica después de reiniciar.
+Removes the old copy of Windows kept after a big Windows update, using Windows Disk Cleanup. It can free 10-30 GB. You can NOT go back to the earlier Windows afterwards. Windows removes it by itself after about 10 days anyway.	Quita la copia vieja de Windows que queda después de una actualización grande de Windows, con el Liberador de espacio en disco de Windows. Puede liberar de 10 a 30 GB. Después NO podrá volver al Windows anterior. Windows la quita solo de todos modos después de unos 10 días.
+Removes the ticked programs quietly, without asking for each one.	Quita los programas marcados en silencio, sin preguntar por cada uno.
+Removing	Quitando
+Removing leftovers	Quitando los restos
+Removing programs	Quitando programas
+Removing the leftovers. Everything is backed up first...	Quitando los restos. Primero se hace copia de todo...
+Removing what "{0}" added. Everything is backed up first...	Quitando lo que "{0}" agregó. Primero se hace copia de todo...
+Removing {0}  ({1} of {2})...	Quitando {0}  ({1} de {2})...
+Renew IP address	Renovar la dirección IP
+Repair	Reparar
+Repairs the Windows component store using DISM RestoreHealth.	Repara el almacén de componentes de Windows con DISM RestoreHealth.
+Reports are stored locally and include selected tasks, timestamps, results, warnings, and errors.	Los informes se guardan en esta PC e incluyen las tareas elegidas, las horas, los resultados, los avisos y los errores.
+Rescue USB	USB de rescate
+Reset IPv4 stack	Restablecer la pila IPv4
+Reset IPv6 stack	Restablecer la pila IPv6
+Reset Reliability Monitor	Restablecer el Monitor de confiabilidad
+Reset Winsock catalog	Restablecer el catálogo de Winsock
+Resets Windows Update services, caches, Winsock, and the WinHTTP proxy.	Restablece los servicios y las cachés de Windows Update, Winsock y el proxy de WinHTTP.
+Restart failed:	Falló el reinicio:
+Restart it yourself when you are ready.	Reinícielo usted mismo cuando esté listo.
+Restart later	Reiniciar más tarde
+Restart now	Reiniciar ahora
+Restart now? Save your open work first.	¿Reiniciar ahora? Guarde primero su trabajo abierto.
+Restart the PC to finish installing the updates.	Reinicie la PC para terminar de instalar las actualizaciones.
+Restart when done	Reiniciar al terminar
+Restore	Restaurar
+Restore TCP auto-tuning to normal	Dejar el ajuste automático de TCP en normal
+Restore point made: DRDirect Uninstaller is removing {0}	Punto de restauración hecho: DRDirect Uninstaller está quitando {0}
+Restore typing settings	Restaurar los ajustes de escritura
+Restoring	Restaurando
+Results	Resultados
+Retry	Reintentar
+Return to dashboard	Volver al panel principal
+Review maintenance plan	Revisar el plan de mantenimiento
+Review selected plan	Revisar el plan seleccionado
+Rich text	Texto enriquecido
+Right away (10 seconds after it finishes)	Enseguida (10 segundos después de que termine)
+Run	Ejecutar
+Run 'PHP security check' under Health to see which one.	Ejecute 'Revisión de seguridad de PHP' en Salud para ver cuál.
+Run Defender operations independently. Existing exclusions are never removed automatically.	Ejecutar las operaciones de Defender por separado. Las exclusiones existentes nunca se quitan solas.
+Run box history	Historial del cuadro Ejecutar
+Run selected tasks	Ejecutar las tareas seleccionadas
+Run this command	Ejecutar este comando
+Running	Funcionando
+Running for	Funcionando desde hace
+Running maintenance plan	Ejecutando el plan de mantenimiento
+Runs one Microsoft Defender full scan and nothing else. It can take a long time.	Hace un solo análisis completo de Microsoft Defender y nada más. Puede tardar mucho.
+Runs the Windows Disk Cleanup profile for the C: drive.	Ejecuta el perfil del Liberador de espacio en disco de Windows para el disco C:.
+Runs the advanced uninstall options on the ticked program.	Ejecuta las opciones de desinstalación avanzada en el programa marcado.
+SAFE SCAN	ANÁLISIS SEGURO
+SAVE THIS DRIVE	GUARDAR ESTE DISCO
+SEARCHING IN	BUSCANDO EN
+SELECTED SCAN	ANÁLISIS SELECCIONADO
+SERIOUS PROBLEM	PROBLEMA GRAVE
+SHA-256 {0}...  -  verified byte-for-byte	SHA-256 {0}...  -  comprobado byte por byte
+SIGNS YOU OUT	CIERRA SUS SESIONES
+SPACE TO FREE	ESPACIO A LIBERAR
+SSD speed	Velocidad del SSD
+START HERE	EMPIECE AQUÍ
+STEP 1	PASO 1
+STEP 2	PASO 2
+STEP 3	PASO 3
+SVG graphic	Gráfico SVG
+Safe	Seguro
+Safe steps plus more cleanup. Cookies stay off.	Los pasos de Seguro más otra limpieza. Las cookies se quedan fuera.
+Safety	Seguridad
+Safety blocked deletion outside the approved root: {0}	La seguridad bloqueó un borrado fuera de la raíz aprobada: {0}
+Same SHA-256	Mismo SHA-256
+Same size	Mismo tamaño
+Save	Guardar
+Save a Windows restore point (safety net)	Guardar un punto de restauración de Windows (red de seguridad)
+Save all open work before restarting. Restart this PC now?	Guarde todo su trabajo abierto antes de reiniciar. ¿Reiniciar esta PC ahora?
+Save all open work before shutting down. Shut down this PC now?	Guarde todo su trabajo abierto antes de apagar. ¿Apagar esta PC ahora?
+Save the image on a drive with a letter, such as D:.	Guarde la imagen en un disco con letra, como D:.
+Saved Games	Partidas guardadas
+Saves a Windows restore point before anything changes, so Windows itself can go back. If Windows cannot make one, the Cleaner says so and carries on with its own backups.	Guarda un punto de restauración de Windows antes de cambiar nada, para que el propio Windows pueda volver atrás. Si Windows no puede hacer uno, el Cleaner lo dice y sigue con sus propias copias.
+Saves a whole drive into one backup file that you can put back later. The drive itself is not changed.	Guarda un disco entero en un solo archivo de copia de seguridad que puede volver a poner después. El disco en sí no se cambia.
+Saving the Rescue system to this PC...	Guardando el sistema de rescate en esta PC...
+Scan all Windows accounts for leftovers	Buscar restos en todas las cuentas de Windows
+Scan all of {0} as well. {1} free of {2}.	Analizar también todo {0}. {1} libres de {2}.
+Scan complete	Análisis terminado
+Scan failed: {0}	Falló el análisis: {0}
+Scan for duplicates	Buscar duplicados
+Scan now?	¿Analizar ahora?
+Scan stopped.	Análisis detenido.
+Scan:      Windows Defender {0} scan	Análisis:      análisis {0} de Windows Defender
+Scanning	Analizando
+Scans all accessible files. This may take several hours.	Analiza todos los archivos accesibles. Puede tardar varias horas.
+Scans common threat locations without changing exclusions.	Analiza los lugares comunes de amenazas sin cambiar las exclusiones.
+Scans protected Windows files and repairs damaged copies.	Analiza los archivos protegidos de Windows y repara las copias dañadas.
+Scans refused in the last 30 days: {0} (quick {1}, full {2}). Last:	Análisis rechazados en los últimos 30 días: {0} (rápido {1}, completo {2}). Último:
+Scheduled task "{0}" runs from an unusual place: {1}	La tarea programada "{0}" se ejecuta desde un lugar raro: {1}
+Scheduled tasks (not Microsoft): none run from unusual places.	Tareas programadas (que no son de Microsoft): ninguna se ejecuta desde lugares raros.
+Scroll down	Bajar
+Scroll down for more tools	Baje para ver más herramientas
+Scroll up	Subir
+Search	Buscar
+Search AI items (Copilot, Edge...)	Buscar elementos de IA (Copilot, Edge...)
+Search engine used in the address bar	Motor de búsqueda que se usa en la barra de direcciones
+Search for this board's drivers	Buscar los controladores de esta placa
+Seconds spent (the threads overlap, so these do not add up to the total):	Segundos usados (los hilos se solapan, así que no suman el total):
+Secure	Secure
+Secure can take a long time, and if the battery runs out the image is lost. Please plug in the charger and keep the lid open until it is done.	Secure puede tardar mucho, y si se acaba la batería se pierde la imagen. Conecte el cargador y deje la tapa abierta hasta que termine.
+Secure {0} into:	Secure {0} en:
+Security	Seguridad
+Security alert - PHP	Alerta de seguridad - PHP
+Security checkup	Revisión de seguridad
+See all	Ver todo
+See past results	Ver resultados anteriores
+See what is new and update	Ver lo nuevo y actualizar
+See what the Cleaner did, open the reports, and undo changes to settings	Ver lo que hizo el Cleaner, abrir los informes y deshacer cambios de ajustes
+Select cleanup items after reviewing the estimated impact. Passwords, bookmarks, personal documents, and active sessions remain protected unless cookie cleanup is explicitly selected.	Elija los elementos de limpieza después de revisar el efecto estimado. Las contraseñas, los marcadores, los documentos personales y las sesiones abiertas quedan protegidos a menos que se elija expresamente la limpieza de cookies.
+Select down to...	Seleccionar hasta...
+Select exactly what you want to run. Nothing starts until you review and confirm the plan.	Elija exactamente lo que quiere ejecutar. No empieza nada hasta que usted revise y confirme el plan.
+Select none	No seleccionar nada
+Select using checkboxes	Seleccionar con casillas
+Selected tasks:	Tareas seleccionadas:
+Serial number: not reported	Número de serie: no informado
+Serial number: {0}	Número de serie: {0}
+Serious: this needs attention now. Click to check again.	Grave: esto necesita atención ya. Haga clic para revisar otra vez.
+Service	Servicio
+Services not checked:	Servicios no revisados:
+Setting up the stick...	Preparando la memoria...
+Settings	Configuración
+Settings changes can be undone.	Los cambios de ajustes se pueden deshacer.
+Settings is open at Text input. Under "Customize Copilot key on keyboard", choose Copilot.	Configuración está abierta en Entrada de texto. En "Personalizar la tecla Copilot del teclado", elija Copilot.
+Settings is open at Text input. Under "Customize Copilot key on keyboard", choose Search.	Configuración está abierta en Entrada de texto. En "Personalizar la tecla Copilot del teclado", elija Buscar.
+Setup	Instalación
+Shortcuts	Accesos directos
+Shortcuts to documents you opened, not the documents	Accesos directos a los documentos que abrió, no los documentos
+Show Windows updates	Mostrar las actualizaciones de Windows
+Show advanced options	Mostrar opciones avanzadas
+Show all tools	Ver todo
+Show available updates	Mostrar las actualizaciones disponibles
+Show each item	Mostrar cada elemento
+Show each item - change just one thing	Mostrar cada elemento - cambiar una sola cosa
+Show in folder	Mostrar en la carpeta
+Show in the registry	Mostrar en el registro
+Show items in groups	Mostrar los elementos en grupos
+Show me	Muéstreme
+Show me first	Muéstrenme primero
+Show only broken programs	Mostrar solo los programas dañados
+Show protected items	Mostrar los elementos protegidos
+Show system components	Mostrar los componentes del sistema
+Show unregistered applications	Mostrar las aplicaciones no registradas
+Shows about how long a Safe, Medium and Advanced scan would take on this PC	Muestra aproximadamente cuánto tardaría un análisis Seguro, Medio y Avanzado en esta PC
+Shows here after your first clean	Aparece aquí después de su primera limpieza
+Shows only programs whose uninstaller is missing. Click again to show everything.	Muestra solo los programas a los que les falta el desinstalador. Haga clic otra vez para mostrarlo todo.
+Shows or hides installed Windows updates in the list.	Muestra u oculta en la lista las actualizaciones de Windows instaladas.
+Shows the extra buttons. Click again to hide them.	Muestra los botones extra. Haga clic otra vez para ocultarlos.
+Shows the memory installed in this PC (size, type, speed), how much is in use, and whether Windows has recorded memory errors in the last 30 days. Only looks - nothing is changed.	Muestra la memoria instalada en esta PC (tamaño, tipo, velocidad), cuánta está en uso, y si Windows ha anotado errores de memoria en los últimos 30 días. Solo mira - no se cambia nada.
+Shows which folders, programs and file types Defender skips, and marks any that look risky. Nothing is ever removed - exclusions you added on purpose, like a work or tools folder, always stay.	Muestra qué carpetas, programas y tipos de archivo omite Defender, y señala los que parecen peligrosos. Nunca se quita nada - las exclusiones que usted agregó a propósito, como una carpeta de trabajo o de herramientas, siempre se quedan.
+Shred deleted files	Triturar los archivos borrados
+Shred deleted files (SSD and NVMe)	Triturar los archivos borrados (SSD y NVMe)
+Shredded for good on SSD drive(s) {0}. Deleted files there cannot be brought back.	Triturado para siempre en el/los disco(s) SSD {0}. Los archivos borrados de allí no se pueden recuperar.
+Shut down my PC when it finishes	Apagar mi PC cuando termine
+Shut down my PC when it finishes (60 seconds, you can cancel)	Apagar mi PC cuando termine (60 segundos, puede cancelar)
+Shut down now	Apagar ahora
+Shut down when done	Apagar al terminar
+Shutting down…	Apagando…
+Sign in to the browser first.	Inicie sesión primero en el navegador.
+Signed in	Sesión iniciada
+Size	Tamaño
+Size: {0}  (nothing is missing - Windows counts in 1,024s, so it shows {1} GB)	Tamaño: {0}  (no falta nada - Windows cuenta de 1024 en 1024, así que muestra {1} GB)
+Skip	Omitir
+Skipped - Windows or program file, not safe to remove	Omitido - archivo de Windows o de programa, no es seguro quitarlo
+Skipped a registry entry:	Se omitió una entrada del registro:
+Skipped {0}: close it and run this again.	Se omitió {0}: ciérrelo y vuelva a ejecutar esto.
+Skipped: Microsoft Defender does not run in Safe Mode. Restart Windows normally to scan.	Omitido: Microsoft Defender no funciona en Modo seguro. Reinicie Windows de forma normal para analizar.
+Skipped: Notepad is open. Close Notepad and run this again.	Omitido: el Bloc de notas está abierto. Cierre el Bloc de notas y vuelva a ejecutar esto.
+Skipped: Windows cannot make a restore point in Safe Mode. Restart Windows normally to make one.	Omitido: Windows no puede hacer un punto de restauración en Modo seguro. Reinicie Windows de forma normal para hacer uno.
+Slowest part:	Parte más lenta:
+Smallest file  -  slower	Archivo más pequeño  -  más lento
+Smart App Control	Control inteligente de aplicaciones
+SmartCopy	SmartCopy
+SmartCopy, Secure, Restore and Rescue USB: copy or back up a whole drive	SmartCopy, Secure, Restore y USB de rescate: copiar o guardar un disco entero
+So if a PC still crawls after a clean, it is nobody's fault. It may simply be ready to retire to a quiet life on a shelf, with a gold watch and a farewell cake. Give it a good send-off, and when the new one arrives, I will keep that one running nicely too.	Así que si una PC sigue lentísima después de una limpieza, no es culpa de nadie. Puede que simplemente esté lista para jubilarse a una vida tranquila en un estante, con un reloj de oro y un pastel de despedida. Despídala como se merece, y cuando llegue la nueva, también la mantendré funcionando bien.
+Software	Software
+Some apps could not be removed:	Algunas aplicaciones no se pudieron quitar:
+Some apps may close or restart during their update. Save your work first.	Algunas aplicaciones pueden cerrarse o reiniciarse durante su actualización. Guarde primero su trabajo.
+Some damaged Windows system files could not be repaired. Run "DISM RestoreHealth", restart, then run System File Checker again.	Algunos archivos de sistema de Windows dañados no se pudieron reparar. Ejecute "DISM RestoreHealth", reinicie y vuelva a ejecutar el Comprobador de archivos de sistema.
+Some damaged Windows system files were found and repaired. Restart the PC to finish.	Se encontraron y repararon algunos archivos de sistema de Windows dañados. Reinicie la PC para terminar.
+Some items open Gmail, Word, Edge, Settings, the Microsoft Store or a download page at the right place. The last click there is yours - the steps show when it runs.	Algunos elementos abren Gmail, Word, Edge, Configuración, Microsoft Store o una página de descarga en el lugar correcto. El último clic allí es suyo - los pasos aparecen cuando se ejecuta.
+Some of it could not be removed:	Una parte no se pudo quitar:
+Something is already running.	Ya hay algo en marcha.
+Something went wrong:	Algo salió mal:
+Sony RAW photo	Foto RAW de Sony
+Sorry, this PC is not strong enough to run 2 at the same time right now.{0}{1}Please wait until {2} is finished and closed.	Lo siento, esta PC no tiene fuerza suficiente para ejecutar 2 a la vez ahora mismo.{0}{1}Espere a que {2} termine y se cierre.
+Sorry, this PC is not strong enough to run all 3 at the same time.{0}{1}Try 2. If that does not work, do one at a time, that will work.	Lo siento, esta PC no tiene fuerza suficiente para ejecutar los 3 a la vez.{0}{1}Pruebe con 2. Si eso no funciona, haga uno por uno, así sí funcionará.
+Sound	Sonido
+Sound device	Dispositivo de sonido
+Sounds: a soft chime when a clean finishes, and a small tick when you point at a button	Sonidos: un timbre suave cuando termina una limpieza, y un clic pequeño cuando señala un botón
+Source	Origen
+Space	Espacio
+Space is low. Run the Cleanup tasks and the large files list.	Queda poco espacio. Ejecute las tareas de Limpieza y la lista de archivos grandes.
+Speed	Velocidad
+Speed and space	Velocidad y espacio
+Speed test: about {0} MB/s writing ({1}).	Prueba de velocidad: unos {0} MB/s escribiendo ({1}).
+Speed test: not possible on {0}: (full, locked or read-only).	Prueba de velocidad: no es posible en {0}: (lleno, bloqueado o de solo lectura).
+Speed test: this drive has no drive letter, so it was skipped.	Prueba de velocidad: este disco no tiene letra, así que se omitió.
+Spyware and adware sweep	Revisión de programas espía y de publicidad
+Start anyway?	¿Iniciar de todos modos?
+Start now?	¿Iniciar ahora?
+Start?	¿Iniciar?
+Started	Iniciado
+Started the {0} paused startup program(s) again.	Se volvieron a iniciar los {0} programa(s) de inicio pausados.
+Starting the Windows 11 Setup Wizard. Click "Accept and install" in its window.	Iniciando el Asistente de instalación de Windows 11. Haga clic en "Aceptar e instalar" en su ventana.
+Starting the system file check…	Iniciando la revisión de archivos de sistema…
+Starting {0}…	Iniciando {0}…
+Starts with Windows from an unusual place: {0}  ({1})	Se inicia con Windows desde un lugar raro: {0}  ({1})
+Startup	Inicio
+Startup apps	Aplicaciones de inicio
+Startup programs: all start from normal places.	Programas de inicio: todos se inician desde lugares normales.
+Status	Estado
+Steam and Epic web caches; launchers rebuild them	Cachés web de Steam y Epic; los lanzadores las vuelven a crear
+Step 1 of 3: recording what is on your PC now.	Paso 1 de 3: anotando lo que hay ahora en su PC.
+Step 3 of 3: checking what the installer added.	Paso 3 de 3: revisando lo que agregó el instalador.
+Stop	Detener
+Stop / allow Wand pop-ups	Detener / permitir las ventanas emergentes de Wand
+Stop after current task	Detener después de la tarea actual
+Stop it and close the Duplicate Finder? (No = keep it running in the background)	¿Detenerlo y cerrar el Duplicate Finder? (No = dejarlo funcionando en segundo plano)
+Stop now?	¿Detener ahora?
+Stop now? The target drive will be left only partly written.	¿Detener ahora? El disco de destino quedará escrito solo en parte.
+Stop sending typing data	Dejar de enviar datos de escritura
+Stop sending typing data to Microsoft	Dejar de enviar datos de escritura a Microsoft
+Stop starting with Windows	Dejar de iniciar con Windows
+Stop waiting for this one	Dejar de esperar a este
+Stopped	Detenido
+Stopped: {0}	Detenido: {0}
+Stopping after current task…	Deteniendo después de la tarea actual…
+Stopping the current operation. Windows will tidy up after it; the scan can be run again at any time.	Deteniendo la operación actual. Windows pondrá todo en orden después; el análisis se puede volver a ejecutar cuando quiera.
+Stops the Start menu search box from sending what you type to Bing and showing web and AI results. Searching your own files and apps still works. Takes effect after you sign out and back in.	Impide que el cuadro de búsqueda del menú Inicio envíe a Bing lo que usted escribe y muestre resultados web y de IA. Buscar sus propios archivos y aplicaciones sigue funcionando. Se aplica después de cerrar sesión y volver a entrar.
+Store cache only; apps and purchases are kept	Solo la caché de la Tienda; se conservan las aplicaciones y las compras
+Success	Éxito
+Summary	Resumen
+Switch On or Off AI	Activar o desactivar la IA
+Switch between the simple view and every tool	Cambiar entre la vista sencilla y todas las herramientas
+Switch off AI	Desactivar la IA
+Switch off AI in Windows and web browsers	Desactivar la IA en Windows y en los navegadores
+Switch to the DRDirect Cleaner. Use its Remove programs button to come back here.	Pasar al DRDirect Cleaner. Use su botón Quitar programas para volver aquí.
+Switched on and off {0} times.	Encendido y apagado {0} veces.
+Switched on and off: this drive does not report how many times.	Encendido y apagado: este disco no informa cuántas veces.
+Switches "SdbinstMergeDbTask" back on, exactly as Windows has it by default. Does nothing if it is already on.	Vuelve a activar "SdbinstMergeDbTask", exactamente como lo tiene Windows por defecto. No hace nada si ya está activado.
+Switches Hibernate and Fast Startup back on. Needs free space on C: about the size of your memory. If there is not enough room, the Cleaner leaves it off and tells you to use Sleep instead.	Vuelve a activar la Hibernación y el Inicio rápido. Necesita espacio libre en C: más o menos del tamaño de su memoria. Si no hay espacio suficiente, el Cleaner lo deja desactivado y le dice que use la Suspensión.
+Switches off "SdbinstMergeDbTask", a Windows task that only helps very old programs run. Some PCs protect it; if so, the Cleaner tells you and leaves it alone. Nothing is deleted, and "Turn the compatibility task back on" undoes it.	Desactiva "SdbinstMergeDbTask", una tarea de Windows que solo ayuda a funcionar a programas muy viejos. Algunas PC la protegen; si es así, el Cleaner se lo dice y la deja como está. No se borra nada, y "Volver a activar la tarea de compatibilidad" lo deshace.
+Switches off Recall (the snapshots of your screen), Click to Do, and the AI tools in Paint and Notepad. Takes effect after the restart. "Turn back on" undoes it.	Desactiva Recall (las capturas de su pantalla), Click to Do y las herramientas de IA de Paint y el Bloc de notas. Se aplica después de reiniciar. "Volver a activar" lo deshace.
+Switches the Windows firewall, Microsoft Defender real-time protection and Windows Update back on if any of them are off. When another antivirus or firewall is in charge, that part is left alone.	Vuelve a activar el firewall de Windows, la protección en tiempo real de Microsoft Defender y Windows Update si alguno está desactivado. Cuando otro antivirus o firewall está a cargo, esa parte se deja como está.
+Sync	Sincronizar
+System	Sistema
+System File Checker	Comprobador de archivos de sistema
+System File Checker could not start the Windows Modules Installer service. Restart the PC and run it again.	El Comprobador de archivos de sistema no pudo iniciar el servicio Instalador de módulos de Windows. Reinicie la PC y vuelva a ejecutarlo.
+System File Checker did not report a result. It was most likely stopped before it finished.	El Comprobador de archivos de sistema no dio ningún resultado. Lo más probable es que se detuviera antes de terminar.
+System File Checker finished with exit code {0}.	El Comprobador de archivos de sistema terminó con el código de salida {0}.
+System File Checker finished.	El Comprobador de archivos de sistema terminó.
+System File Checker made no progress{0} for {1} minutes, so the Cleaner stopped waiting for it. Windows was most likely busy installing an update. Restart the PC and run it again.	El Comprobador de archivos de sistema no avanzó{0} durante {1} minutos, así que el Cleaner dejó de esperarlo. Lo más probable es que Windows estuviera ocupado instalando una actualización. Reinicie la PC y vuelva a ejecutarlo.
+System File Checker {0}, so the Cleaner stopped it. Windows is most likely busy installing an update. Let Windows Update finish (Settings > Windows Update), restart the PC, then run System File Checker again. Nothing was changed.	El Comprobador de archivos de sistema {0}, así que el Cleaner lo detuvo. Lo más probable es que Windows esté ocupado instalando una actualización. Deje que Windows Update termine (Configuración > Windows Update), reinicie la PC y vuelva a ejecutar el Comprobador de archivos de sistema. No se cambió nada.
+System error memory dump files	Archivos de volcado de memoria de errores del sistema
+System error minidump files	Archivos de minivolcado de errores del sistema
+TCP heuristics before reset:	Heurística de TCP antes del restablecimiento:
+TEST MODE is active. External Windows operations are simulated and file deletion is limited to the supplied test folder.	El MODO DE PRUEBA está activo. Las operaciones externas de Windows se simulan y el borrado de archivos se limita a la carpeta de prueba indicada.
+TEST MODE: nothing was changed.	MODO DE PRUEBA: no se cambió nada.
+TEST MODE: nothing was opened.	MODO DE PRUEBA: no se abrió nada.
+TEST MODE: nothing was uninstalled.	MODO DE PRUEBA: no se desinstaló nada.
+TEST MODE: restart was not performed.	MODO DE PRUEBA: no se hizo el reinicio.
+TEST MODE: the automatic restart was not performed.	MODO DE PRUEBA: no se hizo el reinicio automático.
+TEST MODE: would run {0} {1}	MODO DE PRUEBA: se ejecutaría {0} {1}
+TEST MODE: {0} settings were not changed.	MODO DE PRUEBA: los ajustes de {0} no se cambiaron.
+TEST MODE: {0} was not changed.	MODO DE PRUEBA: {0} no se cambió.
+THIS PC	ESTA PC
+TIFF image	Imagen TIFF
+TO PREVENT LOSING DATA, YOU NEED TO CLEAN SOME SPACE OUT OF {0}: NOW. Click	PARA NO PERDER DATOS, TIENE QUE LIBERAR ESPACIO EN {0}: YA. Haga clic
+TOTAL SETS: {0}	GRUPOS EN TOTAL: {0}
+TOTAL THIS SESSION	TOTAL DE ESTA SESIÓN
+TRIAL - 1 DAY LEFT	PRUEBA - QUEDA 1 DÍA
+TRIAL - {0} DAYS LEFT	PRUEBA - QUEDAN {0} DÍAS
+TRIAL ENDS TODAY	LA PRUEBA TERMINA HOY
+Take "{0}" off the list of installed programs, without running its uninstaller?	¿Quitar "{0}" de la lista de programas instalados, sin ejecutar su desinstalador?
+Takes a few seconds. Nothing is changed.	Tarda unos segundos. No se cambia nada.
+Takes out only the AI websites the Cleaner blocked.	Quita solo los sitios web de IA que el Cleaner bloqueó.
+Taskbar jump lists and Recent Items	Listas de accesos directos de la barra de tareas y Elementos recientes
+Telemetry settings are back to how they were before the Cleaner changed them. Restart Windows so the services start again.	Los ajustes de telemetría volvieron a como estaban antes de que el Cleaner los cambiara. Reinicie Windows para que los servicios se vuelvan a iniciar.
+Temperature	Temperatura
+Temperature, life left and error counts are not available for this drive (some USB and RAID drives do not report them).	La temperatura, la vida restante y los conteos de errores no están disponibles para este disco (algunos discos USB y RAID no los informan).
+Temporary cache only; logins and chats are kept	Solo la caché temporal; se conservan los inicios de sesión y los chats
+Test mode: the DRDirect Uninstaller Program would open here.	Modo de prueba: aquí se abriría el programa DRDirect Uninstaller.
+Test version of the new DRDirect Uninstaller.	Versión de prueba del nuevo DRDirect Uninstaller.
+Text file	Archivo de texto
+Text file (*.txt)|*.txt	Archivo de texto (*.txt)|*.txt
+That ISO has no Windows image in it.	Esa ISO no tiene ninguna imagen de Windows dentro.
+That ISO is not a Windows install ISO.	Esa ISO no es una ISO de instalación de Windows.
+That ISO is not for 64-bit Intel and AMD PCs.	Esa ISO no es para PC Intel y AMD de 64 bits.
+That ISO is {0}, but this PC has {1}. Use a {2} ISO.	Esa ISO es {0}, pero esta PC tiene {1}. Use una ISO de {2}.
+That code is not correct for this PC. Check it and try again.	Ese código no es correcto para esta PC. Revíselo y vuelva a intentarlo.
+That drive is no longer there.	Ese disco ya no está.
+That file is no longer there.	Ese archivo ya no está.
+That file or folder was not found.	No se encontró ese archivo o carpeta.
+That folder does not exist:	Esa carpeta no existe:
+That is a Windows or system folder. It is never removed.	Esa es una carpeta de Windows o del sistema. Nunca se quita.
+That is a lot of startup programs and can slow sign-in. Turn the ones you do not need off in Windows Settings > Apps > Startup. Nothing was changed.	Son muchos programas de inicio y pueden hacer lento el inicio de sesión. Desactive los que no necesite en Configuración de Windows > Aplicaciones > Inicio. No se cambió nada.
+That is the Windows drive. Nothing was changed.	Ese es el disco de Windows. No se cambió nada.
+That key is not correct for this PC. Check it and try again.	Esa clave no es correcta para esta PC. Revísela y vuelva a intentarlo.
+That password is not right.	Esa contraseña no es correcta.
+The AI Assistant is now off in Adobe Acrobat and Reader. Close Acrobat completely and open it again. Acrobat may say some settings are managed by your organization - that is what keeps the AI off. "Turn back on" removes it.	El Asistente de IA ya está desactivado en Adobe Acrobat y Reader. Cierre Acrobat por completo y vuelva a abrirlo. Acrobat puede decir que algunos ajustes los administra su organización - eso es lo que mantiene la IA desactivada. "Volver a activar" lo quita.
+The AI apps you picked will be uninstalled. They can be installed again from the Microsoft Store.	Las aplicaciones de IA que eligió se desinstalarán. Se pueden volver a instalar desde Microsoft Store.
+The AI model {0} downloaded could not be fully deleted, probably because {0} is open. Close {0} completely, then run this again.	El modelo de IA que descargó {0} no se pudo borrar por completo, probablemente porque {0} está abierto. Cierre {0} por completo y vuelva a ejecutar esto.
+The Advanced scan is set to shut this PC down when it finishes, after a 60 second countdown you can cancel. Pick another choice below if you do not want that.	El análisis Avanzado está configurado para apagar esta PC cuando termine, después de una cuenta atrás de 60 segundos que puede cancelar. Elija otra opción abajo si no quiere eso.
+The ChatGPT app	La aplicación de ChatGPT
+The Claude app	La aplicación de Claude
+The Claude website is now blocked in {0}. Close and reopen the browser. The Claude app was never touched, and "Turn back on" opens the website again.	El sitio web de Claude ya está bloqueado en {0}. Cierre y vuelva a abrir el navegador. La aplicación de Claude nunca se tocó, y "Volver a activar" abre otra vez el sitio web.
+The Claude website is open again in {0}. Close and reopen the browser. The Claude app was never touched.	El sitio web de Claude está abierto otra vez en {0}. Cierre y vuelva a abrir el navegador. La aplicación de Claude nunca se tocó.
+The Claude website was not blocked by the Cleaner, so there was nothing to put back.	El Cleaner no había bloqueado el sitio web de Claude, así que no había nada que volver a poner.
+The Cleaner never removes exclusions. Yours stay exactly as they are.	El Cleaner nunca quita exclusiones. Las suyas se quedan exactamente como están.
+The Copilot app	La aplicación de Copilot
+The DRDirect Cleaner is not open, and this window does not know where it is kept.	El DRDirect Cleaner no está abierto, y esta ventana no sabe dónde está guardado.
+The DRDirect Cleaner is not open. Open it from its shortcut.	El DRDirect Cleaner no está abierto. Ábralo desde su acceso directo.
+The DRDirect Uninstaller Program was not found beside the Cleaner.	No se encontró el programa DRDirect Uninstaller junto al Cleaner.
+The DRDirect Uninstaller could not start:	El DRDirect Uninstaller no pudo iniciarse:
+The DRDirect Uninstaller needs a key.	El DRDirect Uninstaller necesita una clave.
+The DRDirect folder is not where it should be, so nothing was removed.	La carpeta DRDirect no está donde debería, así que no se quitó nada.
+The Duplicate Finder is not included with this licence, and is not installed on this PC.	El Duplicate Finder no está incluido con esta licencia, y no está instalado en esta PC.
+The Duplicate Finder is not included with this licence.	El Duplicate Finder no está incluido con esta licencia.
+The Duplicate Finder is not included with this licence. Contact DRDirect for a code.	El Duplicate Finder no está incluido con esta licencia. Pida un código a DRDirect.
+The Duplicate Finder is not included with this licence. Contact DRDirect to buy it.	El Duplicate Finder no está incluido con esta licencia. Contacte a DRDirect para comprarlo.
+The Microsoft 365 Copilot app	La aplicación Microsoft 365 Copilot
+The PC could not be restarted from here: {0}	No se pudo reiniciar la PC desde aquí: {0}
+The PC is kept awake until it is done. On a laptop, keep the lid open.{0}	La PC se mantiene despierta hasta que termine. En una laptop, deje la tapa abierta.{0}
+The Rescue USB app could not be downloaded right now, so the USB was not touched.	No se pudo descargar ahora la aplicación de la USB de rescate, así que no se tocó la USB.
+The Rescue USB has no start-up menu to add Windows to.	La USB de rescate no tiene menú de inicio al que agregar Windows.
+The Rescue USB is ready on drive {0}.	La USB de rescate está lista en el disco {0}.
+The Rescue USB is ready. (Test mode: nothing was written.)	La USB de rescate está lista. (Modo de prueba: no se escribió nada.)
+The Rescue app file '{0}' is missing on this PC. Check for updates in the Cleaner, then try again. Nothing was changed on the USB.	Falta en esta PC el archivo de la aplicación de rescate '{0}'. Busque actualizaciones en el Cleaner y vuelva a intentarlo. No se cambió nada en la USB.
+The Rescue part works as usual.	La parte de rescate funciona como siempre.
+The Rescue system could not be saved from the USB (robocopy code {0}). Nothing was changed.	No se pudo guardar el sistema de rescate desde la USB (código de robocopy {0}). No se cambió nada.
+The Rescue system on the USB is not complete. Nothing was changed.	El sistema de rescate de la USB no está completo. No se cambió nada.
+The USB holds {0} file(s), about {1}. Copy anything you want to keep first.	La USB tiene {0} archivo(s), unos {1}. Copie primero lo que quiera conservar.
+The USB is erased and formatted. Everything on it now will be deleted.{0}	La USB se borra y se formatea. Todo lo que tiene ahora se borrará.{0}
+The Windows ISO file was not found.	No se encontró el archivo ISO de Windows.
+The Windows component store is healthy. Nothing needed repairing.	El almacén de componentes de Windows está sano. No hacía falta reparar nada.
+The Windows firewall	El firewall de Windows
+The Windows memory test has not been run on this PC yet (it is in Fix Windows). Only that test can prove RAM is fault-free.	Todavía no se ha hecho la prueba de memoria de Windows en esta PC (está en Arreglar Windows). Solo esa prueba puede demostrar que la RAM no tiene fallas.
+The Windows memory test is open. Choose "Restart now" or "Check for problems the next time I start my computer". Save your work first. The result appears after Windows starts again.	La prueba de memoria de Windows está abierta. Elija "Reiniciar ahora" o "Buscar problemas la próxima vez que inicie mi computadora". Guarde primero su trabajo. El resultado aparece cuando Windows arranca otra vez.
+The activation window could not be found in this copy. Contact DRDirect.	No se encontró la ventana de activación en esta copia. Contacte a DRDirect.
+The app	La aplicación
+The backup file is complete and not damaged.	El archivo de copia de seguridad está completo y no está dañado.
+The backup has no partitions.	La copia de seguridad no tiene particiones.
+The backup may not fit on {0}: (about {1} needed, {2} free). Free some space or plug in a bigger drive.	Puede que la copia de seguridad no quepa en {0}: (hacen falta unos {1}, hay {2} libres). Libere espacio o conecte un disco más grande.
+The browsers you picked will show "Managed by your organization" - that is what keeps their AI off. "Turn back on" removes it.	Los navegadores que eligió mostrarán "Administrado por su organización" - eso es lo que mantiene su IA desactivada. "Volver a activar" lo quita.
+The check could not finish: {0}	La revisión no pudo terminar: {0}
+The check failed: {0} is missing on the USB.	Falló la revisión: falta {0} en la USB.
+The compatibility task is already off. Nothing was changed.	La tarea de compatibilidad ya está desactivada. No se cambió nada.
+The compatibility task is already on. Nothing was changed.	La tarea de compatibilidad ya está activada. No se cambió nada.
+The compatibility task is now {0}.	La tarea de compatibilidad ahora está {0}.
+The countdown has finished. Windows is restarting now.	Terminó la cuenta atrás. Windows se está reiniciando ahora.
+The countdown has finished. Windows is shutting down now.	Terminó la cuenta atrás. Windows se está apagando ahora.
+The data does not fit. {0} holds {1} of data (plus {2} in the other partitions), and the target only has room for {3} on {0}. Use a bigger target drive.	Los datos no caben. {0} tiene {1} de datos (más {2} en las otras particiones), y el destino solo tiene espacio para {3} en {0}. Use un disco de destino más grande.
+The download was not complete or was changed on the way. Nothing was changed on the USB. Please try again.	La descarga no se completó o se cambió por el camino. No se cambió nada en la USB. Vuelva a intentarlo.
+The downloaded file is not signed by Microsoft.	El archivo descargado no está firmado por Microsoft.
+The downloaded file was not signed by Microsoft, so it was deleted and NOT opened.	El archivo descargado no estaba firmado por Microsoft, así que se borró y NO se abrió.
+The drive being copied is the slowest part.	El disco que se está copiando es la parte más lenta.
+The drive has been copied.	El disco se copió.
+The drive has been restored.	El disco se restauró.
+The drive is smaller than the one the backup came from, and the backup fits: it is put back, and the main partition is then grown to fill the drive.	El disco es más pequeño que el de donde salió la copia de seguridad, y la copia cabe: se vuelve a poner, y después la partición principal se agranda hasta llenar el disco.
+The drive or image ended earlier than expected.	El disco o la imagen se acabó antes de lo esperado.
+The drive the image is saved on is the slowest part.	El disco donde se guarda la imagen es la parte más lenta.
+The embedded maintenance engine could not be located beside the application.	No se encontró el motor de mantenimiento incluido junto a la aplicación.
+The fast engine could not be prepared for the Rescue system. Nothing was changed on the USB.	No se pudo preparar el motor rápido para el sistema de rescate. No se cambió nada en la USB.
+The file name must end in .drimg	El nombre del archivo tiene que terminar en .drimg
+The firewall is off	El firewall está desactivado
+The free try covers the Safe scan. Contact DRDirect for a code to unlock the rest.	La prueba gratis cubre el análisis Seguro. Pida a DRDirect un código para desbloquear el resto.
+The full sweep. Cookies are never ticked, so nobody gets signed out.	La limpieza completa. Las cookies nunca se marcan, así que a nadie se le cierra la sesión.
+The hibernation file; Hibernate and Fast Startup stop until turned back on	El archivo de hibernación; la Hibernación y el Inicio rápido se detienen hasta que se vuelvan a activar
+The image cannot be saved on the drive you are copying. Choose a different drive.	La imagen no se puede guardar en el disco que está copiando. Elija otro disco.
+The image file is cut short.	El archivo de imagen está incompleto.
+The image file is damaged (bad block at	El archivo de imagen está dañado (bloque dañado en
+The image file is damaged (bad block at 0).	El archivo de imagen está dañado (bloque dañado en 0).
+The image file is damaged (checksum does not match).	El archivo de imagen está dañado (la suma de comprobación no coincide).
+The image file is damaged (size does not match).	El archivo de imagen está dañado (el tamaño no coincide).
+The image file is damaged.	El archivo de imagen está dañado.
+The image file is stored on the drive you are restoring to. Copy it to another drive first.	El archivo de imagen está guardado en el disco que está restaurando. Cópielo primero a otro disco.
+The installer has finished	El instalador terminó
+The job is still running. Press Stop first, or wait until it is done.	El trabajo todavía está en marcha. Presione Detener primero, o espere a que termine.
+The last Windows memory test ({0}) found no errors.	La última prueba de memoria de Windows ({0}) no encontró errores.
+The last Windows memory test ({0}) reported a problem. Replace or reseat the RAM, and back up anything important.	La última prueba de memoria de Windows ({0}) informó de un problema. Cambie o vuelva a colocar la RAM, y haga copia de todo lo importante.
+The maintenance task ended without a final status.	La tarea de mantenimiento terminó sin un estado final.
+The memory check only looks. The Windows memory test needs a restart that Windows asks about, and this app never restarts the PC by itself.	La revisión de memoria solo mira. La prueba de memoria de Windows necesita un reinicio que Windows pregunta, y esta aplicación nunca reinicia la PC por su cuenta.
+The name is too short to search for safely. Type the program's full name.	El nombre es demasiado corto para buscarlo con seguridad. Escriba el nombre completo del programa.
+The name of the program you are installing:	El nombre del programa que está instalando:
+The official {0} download page is open in the web browser. Download it and run the installer.	La página oficial de descarga de {0} está abierta en el navegador. Descárguelo y ejecute el instalador.
+The official {0} download page is open in the web browser. Download the app and run the installer.	La página oficial de descarga de {0} está abierta en el navegador. Descargue la aplicación y ejecute el instalador.
+The operation had already moved on. It will stop at the end of this task.	La operación ya había seguido adelante. Se detendrá al final de esta tarea.
+The partition table is not normal.	La tabla de particiones no es normal.
+The previous Windows installation used {0}; about {1} was freed.	La instalación anterior de Windows ocupaba {0}; se liberaron unos {1}.
+The processor is the slowest part (compressing and locking the data).	El procesador es la parte más lenta (comprimir y bloquear los datos).
+The program "{0}" crashed or froze {1} times in the last 30 days.	El programa "{0}" se cerró solo o se congeló {1} veces en los últimos 30 días.
+The rescue file is missing. Nothing was changed.	Falta el archivo de rescate. No se cambió nada.
+The result is shown below. Nothing was changed on this PC.	El resultado aparece abajo. No se cambió nada en esta PC.
+The safest steps only.	Solo los pasos más seguros.
+The scan was overdue. The Cleaner asked to run it and the customer chose not to. Nothing was scanned.	El análisis estaba atrasado. El Cleaner pidió ejecutarlo y el cliente decidió no hacerlo. No se analizó nada.
+The scan will pause when the step running now has finished. Press the button again to carry on without pausing.	El análisis hará una pausa cuando termine el paso que se está ejecutando ahora. Presione otra vez el botón para seguir sin pausa.
+The source drive ended earlier than expected.	El disco de origen se acabó antes de lo esperado.
+The source drive has no partitions.	El disco de origen no tiene particiones.
+The source drive's partition table is not normal.	La tabla de particiones del disco de origen no es normal.
+The target drive stopped accepting data.	El disco de destino dejó de aceptar datos.
+The target drive was only partly written. Run it again before using that drive.	El disco de destino quedó escrito solo en parte. Vuelva a ejecutarlo antes de usar ese disco.
+The target is smaller, and the data fits: only the data is copied ({0} of {1}). {2} is made smaller to fit for the copy, then put back to its full size.	El destino es más pequeño, y los datos caben: solo se copian los datos ({0} de {1}). {2} se hace más pequeño para la copia y después vuelve a su tamaño completo.
+The target is too small. The source is {0} and the target is {1}.	El destino es demasiado pequeño. El origen tiene {0} y el destino {1}.
+The taskbar did not come back by itself. Press Ctrl+Shift+Esc, choose Run new task, type explorer and press Enter.	La barra de tareas no volvió sola. Presione Ctrl+Mayús+Esc, elija Ejecutar nueva tarea, escriba explorer y presione Enter.
+The two drives use different sector sizes, so the copy cannot be made smaller. Use a target as big as the source.	Los dos discos usan tamaños de sector distintos, así que la copia no se puede hacer más pequeña. Use un destino tan grande como el origen.
+The update contained no files this version can use.	La actualización no tenía archivos que esta versión pueda usar.
+The update could not be installed: {0}	No se pudo instalar la actualización: {0}
+The update did not finish. Nothing was changed.	La actualización no terminó. No se cambió nada.
+The update server returned something unreadable. Nothing was changed.	El servidor de actualizaciones devolvió algo que no se puede leer. No se cambió nada.
+The update was not signed by DRDirect and was refused.	La actualización no estaba firmada por DRDirect y se rechazó.
+The updates could not be downloaded. Check that the internet is on.	No se pudieron descargar las actualizaciones. Compruebe que Internet esté funcionando.
+The window closed unexpectedly: {0}	La ventana se cerró de forma inesperada: {0}
+The {0} biggest file(s) in your folders:	Los {0} archivo(s) más grandes de sus carpetas:
+The {0} needs a key	{0} necesita una clave
+The {0} service could not be switched off: {1}	No se pudo desactivar el servicio {0}: {1}
+The {0} start-up menu of the Rescue USB is not the usual one.	El menú de inicio de {0} de la USB de rescate no es el habitual.
+Then, if this PC ever will not start, the same USB can run Windows Startup Repair or reinstall {0}.	Así, si esta PC alguna vez no arranca, la misma USB puede ejecutar la Reparación de inicio de Windows o reinstalar {0}.
+There are more tools here	Aquí hay más herramientas
+There are no exclusions. Defender scans everything.	No hay exclusiones. Defender lo analiza todo.
+There are no reports to delete.	No hay informes que borrar.
+There is a new update	Hay una nueva actualización
+There is no AI app or browser here that can be uninstalled.	Aquí no hay ninguna aplicación de IA ni navegador que se pueda desinstalar.
+There is no other drive to save the backup on. Plug in an external drive (USB), then come back to Secure.	No hay otro disco donde guardar la copia de seguridad. Conecte un disco externo (USB) y vuelva a Secure.
+There is no previous Windows installation on this PC (Windows.old). Nothing was changed.	No hay ninguna instalación anterior de Windows en esta PC (Windows.old). No se cambió nada.
+There is nothing to undo. A removal can only be undone for {0} hours.	No hay nada que deshacer. Una desinstalación solo se puede deshacer durante {0} horas.
+There was nothing to put back: the Cleaner has not changed any AI settings on this PC.	No había nada que volver a poner: el Cleaner no ha cambiado ningún ajuste de IA en esta PC.
+There was nothing to restore: the Cleaner has not changed the Windows 11 ads and suggestions on this PC.	No había nada que restaurar: el Cleaner no ha cambiado los anuncios y sugerencias de Windows 11 en esta PC.
+There was nothing to restore: the Cleaner has not changed the typing settings on this PC.	No había nada que restaurar: el Cleaner no ha cambiado los ajustes de escritura en esta PC.
+There was nothing to restore: the Cleaner has not turned off telemetry on this PC.	No había nada que restaurar: el Cleaner no ha desactivado la telemetría en esta PC.
+There were no old Windows Update backup folders on this PC.	No había carpetas viejas de copias de Windows Update en esta PC.
+There were no older restore points to remove.	No había puntos de restauración más viejos que quitar.
+These are only listed. Nothing was changed or deleted - check each one yourself before removing it.	Solo se muestran. No se cambió ni se borró nada - revise cada uno usted mismo antes de quitarlo.
+These checks only look at the PC and show what is using space or slowing it down. Nothing is changed or deleted.	Estas revisiones solo miran la PC y muestran qué está usando espacio o poniéndola lenta. No se cambia ni se borra nada.
+These could let a virus hide. If you did not add them, remove them in Windows Security > Virus & threat protection > Manage settings > Exclusions:	Esto podría dejar que un virus se esconda. Si usted no las agregó, quítelas en Seguridad de Windows > Protección antivirus y contra amenazas > Administrar la configuración > Exclusiones:
+These problems should be checked by a technician.	Un técnico debería revisar estos problemas.
+These programs are still running from the files being removed:	Estos programas todavía están funcionando desde los archivos que se van a quitar:
+These {0} files will be moved to the Recycle Bin:	Estos {0} archivos se moverán a la Papelera de reciclaje:
+They go to the Recycle Bin, so you can restore any of them.	Van a la Papelera de reciclaje, así que puede restaurar cualquiera de ellos.
+This PC	Esta PC
+This PC does not have the Rescue system yet. Clone & Backup makes it first, from Microsoft's free Windows ADK and Windows PE add-on (downloaded from Microsoft, needs the internet), then erases and formats the USB and makes the Rescue USB.	Esta PC todavía no tiene el sistema de rescate. Clone & Backup lo hace primero, con el Windows ADK y el complemento Windows PE gratis de Microsoft (descargados desde Microsoft, necesita Internet), después borra y formatea la USB y hace la USB de rescate.
+This PC does not report any usable ID, so images cannot be locked to it.	Esta PC no informa ningún identificador que se pueda usar, así que las imágenes no se pueden bloquear a ella.
+This PC is activated. Everything is unlocked.	Esta PC está activada. Todo está desbloqueado.
+This PC runs Windows 11 version {0}. Microsoft stopped sending security updates for this version on {1}, so Windows Update can get stuck on old updates.	Esta PC tiene Windows 11 versión {0}. Microsoft dejó de enviar actualizaciones de seguridad para esta versión el {1}, así que Windows Update puede quedarse trabado en actualizaciones viejas.
+This backup cannot be put on a smaller drive: {0} Use a drive as big as the one it was made from.	Esta copia de seguridad no se puede poner en un disco más pequeño: {0} Use un disco tan grande como aquel de donde salió.
+This backup does not fit on this drive. Its biggest partition is {0} and the drive is {1}. Make the backup again with Secure and answer Yes to "fit a smaller drive", or use a bigger drive.	Esta copia de seguridad no cabe en este disco. Su partición más grande tiene {0} y el disco {1}. Vuelva a hacer la copia con Secure y conteste Sí a "caber en un disco más pequeño", o use un disco más grande.
+This backup was made by an older version and cannot be put on a smaller drive.	Esta copia de seguridad la hizo una versión más vieja y no se puede poner en un disco más pequeño.
+This battery does not tell Windows how worn it is.	Esta batería no le dice a Windows cuánto desgaste tiene.
+This can take a few minutes. Please wait...	Esto puede tardar unos minutos. Espere por favor...
+This copy cannot be activated here. Contact DRDirect.	Esta copia no se puede activar aquí. Contacte a DRDirect.
+This copy has reached the end of its licence	Esta copia llegó al final de su licencia
+This copy is activated. Enter a new code here to extend it.	Esta copia está activada. Escriba aquí un código nuevo para extenderla.
+This copy is activated. Nothing to do.	Esta copia está activada. No hay nada que hacer.
+This copy is not activated for this PC	Esta copia no está activada para esta PC
+This copy of DRDirect PC Cleaner has been blocked. Please contact your software provider.	Esta copia de DRDirect PC Cleaner fue bloqueada. Contacte a su proveedor del programa.
+This copy of DRDirect PC Cleaner needs attention. Please contact your software provider.	Esta copia de DRDirect PC Cleaner necesita atención. Contacte a su proveedor del programa.
+This copy of the Duplicate Finder is not activated for this PC.	Esta copia del Duplicate Finder no está activada para esta PC.
+This deletes the settings, reports, licence and the program file itself.	Esto borra los ajustes, los informes, la licencia y el propio archivo del programa.
+This drive did not report a health status. That is normal for some external drives.	Este disco no informó ningún estado de salud. Es normal en algunos discos externos.
+This drive has failed to read data {0} time(s) without being able to correct it. That is an early sign of a failing drive.	Este disco no pudo leer datos {0} vez/veces sin poder corregirlo. Es una señal temprana de que el disco está fallando.
+This drive has failed to write data {0} time(s) without being able to correct it. That is an early sign of a failing drive.	Este disco no pudo escribir datos {0} vez/veces sin poder corregirlo. Es una señal temprana de que el disco está fallando.
+This drive has logged {0} data error(s) of its own. That is an early sign of a failing drive.	Este disco anotó {0} error(es) de datos propios. Es una señal temprana de que el disco está fallando.
+This drive has used most of its rated write life. It still works, but plan to replace it.	Este disco ya usó la mayor parte de su vida de escritura prevista. Todavía funciona, pero piense en cambiarlo.
+This drive is too small. The image needs {0} and the drive is {1}.	Este disco es demasiado pequeño. La imagen necesita {0} y el disco tiene {1}.
+This file is part of DRDirect Duplicate Finder and cannot be opened on its own.	Este archivo es parte de DRDirect Duplicate Finder y no se puede abrir solo.
+This file is part of DRDirect PC Cleaner and cannot be opened on its own.	Este archivo es parte de DRDirect PC Cleaner y no se puede abrir solo.
+This image is locked to the PC that made it. It can only be opened on that PC.	Esta imagen está bloqueada a la PC que la hizo. Solo se puede abrir en esa PC.
+This is a DRDirect Rescue USB. It holds hidden boot files. Please do not change anything on it.	Esta es una USB de rescate DRDirect. Tiene archivos de arranque ocultos. Por favor, no cambie nada en ella.
+This is a RAID set. Windows sees the combined drive the RAID controller presents, not the disks behind it.	Este es un conjunto RAID. Windows ve el disco combinado que presenta el controlador RAID, no los discos que hay detrás.
+This is a long clean-up. It can look stuck for a while, so please let it finish. Only tick it if you are ready to wait.	Esta es una limpieza larga. Puede parecer trabada durante un rato, así que déjela terminar. Márquela solo si está listo para esperar.
+This is a long repair. It can look stuck for a while, so please let it finish. You can keep using the PC, but it may feel slower. Only tick it if you are ready to wait.	Esta es una reparación larga. Puede parecer trabada durante un rato, así que déjela terminar. Puede seguir usando la PC, pero puede sentirse más lenta. Márquela solo si está listo para esperar.
+This is a long scan. It can sit at the same percentage for a while, so please let it finish. Only tick it if you are ready to wait.	Este es un análisis largo. Puede quedarse en el mismo porcentaje durante un rato, así que déjelo terminar. Márquelo solo si está listo para esperar.
+This is not a DRDirect image file.	Este no es un archivo de imagen DRDirect.
+This is not an install record made by the DRDirect Uninstaller.	Este no es un registro de instalación hecho por el DRDirect Uninstaller.
+This is only a reminder, and nothing is wrong with your files. Update PHP to 8.2.35, 8.3.36, 8.4.27 or 8.5.12 (or newer) when you can.	Esto es solo un recordatorio, y no les pasa nada a sus archivos. Actualice PHP a 8.2.35, 8.3.36, 8.4.27 u 8.5.12 (o más nuevo) cuando pueda.
+This laptop is running on its battery.	Esta laptop está funcionando con la batería.
+This note is kept for good and cannot be deleted.	Esta nota se guarda para siempre y no se puede borrar.
+This only happens once after an update and can take up to a minute. Please wait...	Esto solo pasa una vez después de una actualización y puede tardar hasta un minuto. Espere por favor...
+This only removes the report files. It does not undo any maintenance that was already run.	Esto solo quita los archivos de los informes. No deshace ningún mantenimiento que ya se hizo.
+This page switches off the AI built into Windows and your browsers. Nothing is deleted and every change can be undone. Start with "What AI is on this PC?", then use "Turn off all AI". To change just one thing, open "Show each item" at the bottom.	Esta página desactiva la IA incluida en Windows y en sus navegadores. No se borra nada y cada cambio se puede deshacer. Empiece por "¿Qué IA hay en esta PC?" y después use "Desactivar toda la IA". Para cambiar una sola cosa, abra "Mostrar cada elemento" abajo.
+This program has no uninstaller. Use the Forced uninstaller to remove what is left of it.	Este programa no tiene desinstalador. Use el Desinstalador forzado para quitar lo que queda de él.
+This puts back every AI and browser setting the Cleaner changed on this PC, using the backups it saved.	Esto vuelve a poner cada ajuste de IA y de navegador que el Cleaner cambió en esta PC, con las copias que guardó.
+This removes:	Esto quita:
+This runs 'winget upgrade --all' and updates every app winget can update on this PC.	Esto ejecuta 'winget upgrade --all' y actualiza todas las aplicaciones que winget puede actualizar en esta PC.
+This task is not on this PC, so there is nothing to change.	Esta tarea no está en esta PC, así que no hay nada que cambiar.
+This user	Este usuario
+This version of Windows does not offer the previous-installation cleanup, so Windows.old was left alone.	Esta versión de Windows no ofrece la limpieza de la instalación anterior, así que Windows.old se dejó como está.
+This version of Windows does not provide the drive health information this check reads. Nothing was changed.	Esta versión de Windows no da los datos de salud de los discos que lee esta revisión. No se cambió nada.
+This will remove {0} files and {1} settings that "{2}" added.	Esto quitará {0} archivos y {1} ajustes que agregó "{2}".
+This will run now:	Esto se ejecutará ahora:
+This will uninstall ALL of these from this PC:	Esto desinstalará TODO esto de esta PC:
+This wipes the crash reports and Windows event logs on THIS PC, so Reliability Monitor starts again with a clean chart.	Esto borra los informes de errores y los registros de eventos de Windows en ESTA PC, para que el Monitor de confiabilidad empiece de nuevo con una gráfica limpia.
+Thumbnail cache	Caché de miniaturas
+Tick (or click on) one program in the list first.	Marque primero (o haga clic en) un programa de la lista.
+Tick all	Marcar todo
+Tick every item below, except the cookie item that signs you out	Marcar todos los elementos de abajo, menos el de las cookies que cierra sus sesiones
+Tick the apps you want to remove first.	Marque primero las aplicaciones que quiere quitar.
+Tick the programs you want to remove in the list, then click here.	Marque en la lista los programas que quiere quitar y después haga clic aquí.
+Tightening the bolts...	Apretando los tornillos...
+Time	Tiempo
+Time taken: {0}	Tiempo que tardó: {0}
+Time taken: {0} min {1} sec	Tiempo que tardó: {0} min {1} s
+Time to clean. Do a Safe clean, or pick your own.	Hora de limpiar. Haga una limpieza Segura, o elija la suya.
+Tip: Windows is running from {0}, so it is copied while in use. For a perfect copy, start the PC from the Rescue USB.	Consejo: Windows está funcionando desde {0}, así que se copia mientras está en uso. Para una copia perfecta, arranque la PC desde la USB de rescate.
+Tip: Windows is running from {0}, so the image is made while it is in use. For a perfect image, make it from the Rescue USB.	Consejo: Windows está funcionando desde {0}, así que la imagen se hace mientras está en uso. Para una imagen perfecta, hágala desde la USB de rescate.
+Tip: remove the program with the normal Remove button first, then use this to clean up what is left.	Consejo: quite primero el programa con el botón Quitar normal, y después use esto para limpiar lo que quede.
+To check those disks, open the RAID controller program (for example Intel Rapid Storage, MegaRAID or the motherboard RAID tool).	Para revisar esos discos, abra el programa del controlador RAID (por ejemplo Intel Rapid Storage, MegaRAID o la herramienta RAID de la placa base).
+To make another Rescue USB, use the Rescue USB button in DRDirect Clone & Backup. Copying these files is not enough.	Para hacer otra USB de rescate, use el botón USB de rescate en DRDirect Clone & Backup. Copiar estos archivos no basta.
+To make it fit, Windows first makes {0} smaller ({1} to {2}). Nothing is deleted. This can take a few minutes. When the copy is done, {3} is put back to its full size.{4}	Para que quepa, Windows primero hace {0} más pequeño ({1} a {2}). No se borra nada. Esto puede tardar unos minutos. Cuando termina la copia, {3} vuelve a su tamaño completo.{4}
+To remove this program completely later, click "Remove tracked install" and choose this record:	Para quitar este programa por completo más tarde, haga clic en "Quitar la instalación con seguimiento" y elija este registro:
+To start a rescue, restart the PC from this USB. To use the app inside Windows, open DRDirect Clone & Backup.bat.	Para empezar un rescate, reinicie la PC desde esta USB. Para usar la aplicación dentro de Windows, abra DRDirect Clone & Backup.bat.
+To turn any off, use Windows Settings > Apps > Startup. Nothing was changed.	Para desactivar alguno, use Configuración de Windows > Aplicaciones > Inicio. No se cambió nada.
+Today	Hoy
+Too small:	Demasiado pequeño:
+Total	Total
+Total time it took:	Tiempo total que tardó:
+Total time it took: {0}:{1}:{2}	Tiempo total que tardó: {0}:{1}:{2}
+Total time:      {0} seconds	Tiempo total:      {0} segundos
+Total written so far: {0}.  Total read: {1}.	Total escrito hasta ahora: {0}.  Total leído: {1}.
+Trial - 1 day left	Prueba - queda 1 día
+Trial - {0} days left	Prueba - quedan {0} días
+Trial ends today	La prueba termina hoy
+Turn Hibernate back on	Volver a activar la Hibernación
+Turn Hibernate off to free several GB, or back on	Desactivar la Hibernación para liberar varios GB, o volver a activarla
+Turn Windows 11 extras back on	Volver a activar los extras de Windows 11
+Turn back on	Volver a activar
+Turn everything back on	Volver a activar todo
+Turn off	Desactivar
+Turn off Windows telemetry	Desactivar la telemetría de Windows
+Turn off all AI	Desactivar toda la IA
+Turn off all AI the Cleaner can switch off ({0} items)? Claude is left alone.	¿Desactivar toda la IA que el Cleaner puede desactivar ({0} elementos)? Claude se deja como está.
+Turn off the Windows compatibility task	Desactivar la tarea de compatibilidad de Windows
+Turn protection back on	Volver a activar la protección
+Turn telemetry back on	Volver a activar la telemetría
+Turn the compatibility task back on	Volver a activar la tarea de compatibilidad
+Turn the raised 3D look of the Cleaner on or off	Activar o desactivar el aspecto 3D en relieve del Cleaner
+Turning it off and on again, in our heads...	Apagándolo y encendiéndolo otra vez, en nuestra cabeza...
+Turns every Windows and browser AI setting and website block on this page back on, exactly as it was before, and the "Managed by your organization" message goes away. Apps, and the switches in Gmail, Word and Edge, come back with their own "Reinstall" or "Turn back on" button.	Vuelve a activar cada ajuste de IA de Windows y de los navegadores y cada bloqueo de sitios web de esta página, exactamente como estaban antes, y el mensaje "Administrado por su organización" desaparece. Las aplicaciones, y los interruptores de Gmail, Word y Edge, vuelven con su propio botón "Reinstalar" o "Volver a activar".
+Turns off "Improve inking and typing" and typing personalization, so Windows stops collecting what you type and write to tune its suggestions. Your current settings are saved first, and "Restore typing settings" puts them back.	Desactiva "Mejorar la escritura a mano y con el teclado" y la personalización de escritura, para que Windows deje de recoger lo que usted teclea y escribe para ajustar sus sugerencias. Primero se guardan sus ajustes actuales, y "Restaurar los ajustes de escritura" los vuelve a poner.
+Turns off Gemini in Chrome, the AI Mode button, "Help me write", and the AI tab and history features. Passwords, bookmarks and sign-ins are not touched. Chrome will show "Managed by your organization" while this is on.	Desactiva Gemini en Chrome, el botón del Modo IA, "Ayúdame a escribir", y las funciones de IA de pestañas e historial. Las contraseñas, los marcadores y los inicios de sesión no se tocan. Chrome mostrará "Administrado por su organización" mientras esto esté activado.
+Turns off Hibernate and Fast Startup and deletes the hibernation file, which is usually 3 to 12 GB. Sleep keeps working. You can switch Hibernate back on with the row below.	Desactiva la Hibernación y el Inicio rápido y borra el archivo de hibernación, que suele ocupar de 3 a 12 GB. La Suspensión sigue funcionando. Puede volver a activar la Hibernación con la fila de abajo.
+Turns off Leo, the AI assistant built into Brave. Passwords, bookmarks and sign-ins are not touched. Brave will show "Managed by your organization" while this is on.	Desactiva Leo, el asistente de IA incluido en Brave. Las contraseñas, los marcadores y los inicios de sesión no se tocan. Brave mostrará "Administrado por su organización" mientras esto esté activado.
+Turns off the AI chatbot sidebar, AI link previews and AI tab groups. Passwords, bookmarks and sign-ins are not touched. Firefox settings will say the browser is managed by your organization while this is on.	Desactiva la barra lateral del chatbot de IA, las vistas previas de enlaces con IA y los grupos de pestañas con IA. Las contraseñas, los marcadores y los inicios de sesión no se tocan. La configuración de Firefox dirá que el navegador lo administra su organización mientras esto esté activado.
+Turns off the Copilot sidebar, Copilot reading the page, Copilot on the new tab page, and AI writing help. Passwords, bookmarks and sign-ins are not touched. Edge will show "Managed by your organization" while this is on.	Desactiva la barra lateral de Copilot, que Copilot lea la página, Copilot en la página de nueva pestaña y la ayuda de escritura con IA. Las contraseñas, los marcadores y los inicios de sesión no se tocan. Edge mostrará "Administrado por su organización" mientras esto esté activado.
+Turns the Windows pop-ups from Wand off, or back on. Wand itself keeps working normally.	Desactiva las ventanas emergentes de Wand en Windows, o las vuelve a activar. Wand en sí sigue funcionando normal.
+Type the program's name, pick its file or folder, or do both.	Escriba el nombre del programa, elija su archivo o carpeta, o haga las dos cosas.
+Type: {0} in a USB dock or case	Tipo: {0} en una base o caja USB
+Typing settings are back to how they were before the Cleaner changed them.	Los ajustes de escritura volvieron a como estaban antes de que el Cleaner los cambiara.
+UPDATE	ACTUALIZAR
+USB FLASH DRIVE	MEMORIA USB
+USB stick(s) big enough (8 GB or more):	Memoria(s) USB lo bastante grandes (8 GB o más):
+Unavailable	No disponible
+Unblock AI websites	Desbloquear los sitios web de IA
+Unchecked	Sin marcar
+Undo last removal	Deshacer la última desinstalación
+Uninstall	Desinstalar
+Uninstall all AI	Desinstalar toda la IA
+Uninstall command	Comando de desinstalación
+Uninstall command (you can change it before running it):	Comando de desinstalación (puede cambiarlo antes de ejecutarlo):
+Uninstall completely	Desinstalar por completo
+Uninstall quietly	Desinstalar en silencio
+Uninstaller	Desinstalador
+Uninstaller missing	Falta el desinstalador
+Uninstaller name	Nombre del desinstalador
+Uninstalls Brave from this PC.	Desinstala Brave de esta PC.
+Uninstalls Chrome from this PC. Bookmarks and passwords stay in your Google account.	Desinstala Chrome de esta PC. Los marcadores y las contraseñas se quedan en su cuenta de Google.
+Uninstalls Firefox from this PC. Bookmarks and passwords stay in your Mozilla account.	Desinstala Firefox de esta PC. Los marcadores y las contraseñas se quedan en su cuenta de Mozilla.
+Uninstalls the ChatGPT app. Chats saved in the ChatGPT account are not deleted, and the app can be installed again.	Desinstala la aplicación de ChatGPT. Los chats guardados en la cuenta de ChatGPT no se borran, y la aplicación se puede volver a instalar.
+Uninstalls the Claude app. Chats saved in the Claude account are not deleted, and the app can be installed again.	Desinstala la aplicación de Claude. Los chats guardados en la cuenta de Claude no se borran, y la aplicación se puede volver a instalar.
+Uninstalls the Microsoft 365 Copilot app (the Copilot chat and Office start page). Word, Excel, Outlook and your documents are not touched. It can be installed again from the Microsoft Store.	Desinstala la aplicación Microsoft 365 Copilot (el chat de Copilot y la página de inicio de Office). Word, Excel, Outlook y sus documentos no se tocan. Se puede volver a instalar desde Microsoft Store.
+Uninstalls the Microsoft Copilot app for every account on this PC. It can be installed again from the Microsoft Store.	Desinstala la aplicación Microsoft Copilot de todas las cuentas de esta PC. Se puede volver a instalar desde Microsoft Store.
+Unknown	Desconocido
+Unknown maintenance task: {0}	Tarea de mantenimiento desconocida: {0}
+Unregistered	No registrado
+Unregistered application	Aplicación no registrada
+Unregistered applications	Aplicaciones no registradas
+Unregistered scan:	Análisis no registrado:
+Unspecified	Sin especificar
+Untick all	Desmarcar todo
+Untick every item below	Desmarcar todos los elementos de abajo
+Unverified	No verificado
+Unverified certificate	Certificado no verificado
+Up	Arriba
+Up to date	Al día
+Update	Actualizar
+Update Cleanup	Limpieza de actualizaciones
+Update Defender intelligence	Actualizar la inteligencia de Defender
+Update all apps	Actualizar todas las aplicaciones
+Update every app with winget, in a colour PowerShell window	Actualizar todas las aplicaciones con winget, en una ventana de PowerShell a color
+Update failed: {0}	Falló la actualización: {0}
+Update my apps	Actualizar mis aplicaciones
+Update the Cleaner	Actualizar el Cleaner
+Update this program	Actualizar este programa
+Update {0} is available.	Hay disponible la actualización {0}.
+Updated to {0}.	Actualizado a {0}.
+Updated to {0}. Close and reopen this window to use it.	Actualizado a {0}. Cierre y vuelva a abrir esta ventana para usarlo.
+Updates are not available in this copy.	Las actualizaciones no están disponibles en esta copia.
+Updates available	Hay actualizaciones disponibles
+Updates the apps installed on this PC using Windows Package Manager (winget). Your files and settings are not touched.	Actualiza las aplicaciones instaladas en esta PC con el Administrador de paquetes de Windows (winget). Sus archivos y ajustes no se tocan.
+Updating apps in a colour PowerShell window. Close it when it says it has finished.	Actualizando las aplicaciones en una ventana de PowerShell a color. Ciérrela cuando diga que terminó.
+Updating apps in a console window. Close it when it says it has finished.	Actualizando las aplicaciones en una ventana de consola. Ciérrela cuando diga que terminó.
+Updating the Uninstaller	Actualizando el Uninstaller
+Upgrade to the newest Windows 11 now? The Cleaner downloads Microsoft's own Windows 11 Setup Wizard and starts it. Your files and programs are kept. It takes about an hour and the PC restarts a few times, so keep it plugged in.	¿Actualizar ahora al Windows 11 más nuevo? El Cleaner descarga el Asistente de instalación de Windows 11 de Microsoft y lo inicia. Sus archivos y programas se conservan. Tarda más o menos una hora y la PC se reinicia unas cuantas veces, así que déjela conectada a la corriente.
+Use "Check for driver updates" above. This asks Microsoft what drivers are available for this PC and installs nothing.	Use "Buscar actualizaciones de controladores" de arriba. Esto le pregunta a Microsoft qué controladores hay para esta PC y no instala nada.
+Use this folder	Usar esta carpeta
+Use this only for a program that is already gone. The entry is backed up first, so Undo can put it back.	Use esto solo para un programa que ya no está. Primero se hace copia de la entrada, así que Deshacer la puede volver a poner.
+Valid	Válido
+Value	Valor
+Verified	Comprobado
+Verified certificate	Certificado comprobado
+Version	Versión
+Version {0}	Versión {0}
+Version {0}  (you have {1})	Versión {0}  (usted tiene {1})
+Version {0} is ready. Click here, then press Check for updates.	La versión {0} está lista. Haga clic aquí y después presione Buscar actualizaciones.
+Version {0} is ready. Click to see what changed and install it.	La versión {0} está lista. Haga clic para ver qué cambió e instalarla.
+Very good	Muy bien
+Video stream	Secuencia de video
+Videos	Videos
+View results	Ver resultados
+Virus	Virus
+Virus protection is off	La protección antivirus está desactivada
+Virus protection: Microsoft Defender real-time protection is OFF.	Protección antivirus: la protección en tiempo real de Microsoft Defender está DESACTIVADA.
+Virus protection: Microsoft Defender real-time protection is on.	Protección antivirus: la protección en tiempo real de Microsoft Defender está activada.
+Virus protection: no active antivirus was found on this PC.	Protección antivirus: no se encontró ningún antivirus activo en esta PC.
+Virus protection: {0} is protecting this PC.	Protección antivirus: {0} está protegiendo esta PC.
+Voice recording	Grabación de voz
+Vulnerable	Vulnerable
+WARNING - Rescue USB	ADVERTENCIA - USB de rescate
+WAV audio	Audio WAV
+WINDOWS HEALTH	SALUD DE WINDOWS
+WMA audio	Audio WMA
+WMV video	Video WMV
+Wait for it to finish, then try again. Starting another now would cancel the progress you can see.	Espere a que termine y vuelva a intentarlo. Empezar otro ahora cancelaría el avance que ve.
+Waiting	Esperando
+Waiting for another Windows repair to finish first…	Esperando primero a que termine otra reparación de Windows…
+Waiting for programs to close	Esperando a que se cierren los programas
+Waiting for the drive to be read	Esperando a que se lea el disco
+Waiting for the file to be written	Esperando a que se escriba el archivo
+Wand pop-ups	Ventanas emergentes de Wand
+Wand pop-ups are now turned off.	Las ventanas emergentes de Wand ya están desactivadas.
+Wand pop-ups are turned back on.	Las ventanas emergentes de Wand están activadas otra vez.
+Wand still works normally. Messages inside the Wand window itself are not affected.	Wand sigue funcionando normal. Los mensajes dentro de la propia ventana de Wand no se tocan.
+Warning	Advertencia
+Web and Bing results are now off in Start search. Sign out and back in for it to take effect. "Turn back on" removes it.	Los resultados web y de Bing ya están desactivados en la búsqueda de Inicio. Cierre sesión y vuelva a entrar para que se aplique. "Volver a activar" lo quita.
+Web and Bing results in Start search: {0}	Resultados web y de Bing en la búsqueda de Inicio: {0}
+WebM video	Video WebM
+WebP image	Imagen WebP
+Well-known junk programs: none found.	Programas basura conocidos: no se encontró ninguno.
+What AI is on this PC?	¿Qué IA hay en esta PC?
+What Advanced does	Qué hace Avanzado
+What Medium does	Qué hace Medio
+What Safe mode does	Qué hace el modo Seguro
+What do you want to do?	¿Qué quiere hacer?
+What is inside this PC, and where there is room to improve it. Nothing here is changed or installed.	Lo que hay dentro de esta PC, y dónde hay margen para mejorarla. Aquí no se cambia ni se instala nada.
+What is on the USB now will be replaced. It starts this PC only.	Lo que hay ahora en la USB se reemplazará. Solo arranca esta PC.
+What is on {0} now will be replaced by the copy.	Lo que hay ahora en {0} se reemplazará con la copia.
+What is on {0} now will be replaced.	Lo que hay ahora en {0} se reemplazará.
+What is on {0} now will be replaced.{1}	Lo que hay ahora en {0} se reemplazará.{1}
+What to do: clean the dust out of the fans, and keep the vents clear.	Qué hacer: limpie el polvo de los ventiladores y deje las rejillas despejadas.
+What to do: make sure the power cable is pushed in firmly at both ends. If it keeps happening, the power supply may need checking.	Qué hacer: compruebe que el cable de corriente esté bien metido en los dos extremos. Si sigue pasando, puede que haya que revisar la fuente de alimentación.
+What to do: run "Check my RAM" and "Check my drives". If they keep coming back, have the PC looked at.	Qué hacer: ejecute "Revisar mi RAM" y "Revisar mis discos". Si siguen apareciendo, lleve la PC a revisar.
+What to do: run "Check my RAM" and "Fix Windows". If it keeps happening, have the PC looked at.	Qué hacer: ejecute "Revisar mi RAM" y "Arreglar Windows". Si sigue pasando, lleve la PC a revisar.
+What to do: run "Fix Windows" (Windows Update repair), then restart and check for updates again.	Qué hacer: ejecute "Arreglar Windows" (reparación de Windows Update), después reinicie y vuelva a buscar actualizaciones.
+What to do: switch the PC off and blow the dust out of the fans with compressed air.	Qué hacer: apague la PC y sople el polvo de los ventiladores con aire comprimido.
+What to do: update that program, or uninstall it and install it again.	Qué hacer: actualice ese programa, o desinstálelo y vuelva a instalarlo.
+Whatever you last copied	Lo último que copió
+When Notepad starts	Cuando se abre el Bloc de notas
+When everything has finished, Windows needs to restart or shut down. Choose below which, and when. You get a countdown first, and you can cancel it or go sooner.	Cuando todo termine, Windows tiene que reiniciarse o apagarse. Elija abajo cuál, y cuándo. Primero hay una cuenta atrás, y puede cancelarla o hacerlo antes.
+When should Windows restart or shut down after the clean?	¿Cuándo debe Windows reiniciarse o apagarse después de la limpieza?
+When the clean-up finishes, restart Windows:	Cuando termine la limpieza, reiniciar Windows:
+When the window opens	Cuando se abre la ventana
+When you open Notepad, you get a clean, empty page. Old notes will not pop up anymore. Your saved files are not touched.	Cuando abra el Bloc de notas, tendrá una página limpia y vacía. Las notas viejas ya no aparecerán. Sus archivos guardados no se tocan.
+Whispering encouragement to your PC...	Dándole ánimos a su PC en voz baja...
+Why your {0}: drive needs space	Por qué su disco {0}: necesita espacio
+Window closed	Ventana cerrada
+Window opening	Abriendo la ventana
+Windows 11 ads and suggestions are back to how they were before the Cleaner changed them.	Los anuncios y sugerencias de Windows 11 volvieron a como estaban antes de que el Cleaner los cambiara.
+Windows 11 ads and suggestions are off. Sign out and back in to see the full effect. Your previous settings were saved; "Turn Windows 11 extras back on" puts them back.	Los anuncios y sugerencias de Windows 11 están desactivados. Cierre sesión y vuelva a entrar para ver el efecto completo. Sus ajustes anteriores se guardaron; "Volver a activar los extras de Windows 11" los vuelve a poner.
+Windows 11: turn off ads and suggestions	Windows 11: desactivar anuncios y sugerencias
+Windows Defender history log	Registro del historial de Windows Defender
+Windows Disk Cleanup	Liberador de espacio en disco de Windows
+Windows Disk Cleanup finished with exit code {0}.	El Liberador de espacio en disco de Windows terminó con el código de salida {0}.
+Windows Disk Cleanup stopped doing anything for {0} minutes, so the Cleaner closed it and carried on with the rest of the scan. Nothing was harmed. Restarting the PC usually clears this.	El Liberador de espacio en disco de Windows dejó de hacer nada durante {0} minutos, así que el Cleaner lo cerró y siguió con el resto del análisis. No se dañó nada. Reiniciar la PC suele arreglar esto.
+Windows Disk Cleanup was already open on this PC, so the Cleaner did not start a second one. Close Disk Cleanup and run this step again.	El Liberador de espacio en disco de Windows ya estaba abierto en esta PC, así que el Cleaner no abrió otro. Cierre el Liberador de espacio en disco y vuelva a ejecutar este paso.
+Windows Disk Cleanup was still running after {0} minutes, so the Cleaner closed it and carried on with the rest of the scan. Nothing was harmed.	El Liberador de espacio en disco de Windows seguía funcionando después de {0} minutos, así que el Cleaner lo cerró y siguió con el resto del análisis. No se dañó nada.
+Windows Error Reporting queue	Cola del Informe de errores de Windows
+Windows Event Logs	Registros de eventos de Windows
+Windows ISO file (*.iso)|*.iso	Archivo ISO de Windows (*.iso)|*.iso
+Windows Search: turn off web and Bing results	Búsqueda de Windows: desactivar los resultados web y de Bing
+Windows Search: turn web and Bing results back on	Búsqueda de Windows: volver a activar los resultados web y de Bing
+Windows Store apps	Aplicaciones de la Tienda Windows
+Windows Store apps...	Aplicaciones de la Tienda Windows...
+Windows Update could not be started: {0}	No se pudo iniciar Windows Update: {0}
+Windows Update could not finish:	Windows Update no pudo terminar:
+Windows Update download cache	Caché de descargas de Windows Update
+Windows Update is busy or waiting for a restart, so its download cache was left alone. Try again after restarting.	Windows Update está ocupado o esperando un reinicio, así que su caché de descargas se dejó como está. Vuelva a intentarlo después de reiniciar.
+Windows Update needs a look	Hay que revisar Windows Update
+Windows Update repair	Reparación de Windows Update
+Windows Update repair was skipped because it already ran within the last 30 days.	Se omitió la reparación de Windows Update porque ya se hizo en los últimos 30 días.
+Windows Update: automatic updates are turned off by a policy setting. The Cleaner does not change policies.	Windows Update: las actualizaciones automáticas están desactivadas por un ajuste de directiva. El Cleaner no cambia las directivas.
+Windows Update: on, but the last update was installed {0} days ago. Open Settings > Windows Update and install what is waiting.	Windows Update: activado, pero la última actualización se instaló hace {0} días. Abra Configuración > Windows Update e instale lo que está esperando.
+Windows Update: on.	Windows Update: activado.
+Windows Update: on. Last update installed {0}.	Windows Update: activado. Última actualización instalada: {0}.
+Windows Update: switched OFF, so this PC is not getting security fixes.	Windows Update: DESACTIVADO, así que esta PC no está recibiendo arreglos de seguridad.
+Windows already saved a restore point in the last day, so it did not make another. That one still protects this PC.	Windows ya guardó un punto de restauración en el último día, así que no hizo otro. Ese todavía protege esta PC.
+Windows and application temporary folders	Carpetas temporales de Windows y de las aplicaciones
+Windows cannot make {0} small enough for the target. The smallest it allows now is {1}, and the target has room for {2}. Some Windows files that cannot be moved (often the page file or hibernation file) sit far into the drive. Nothing was copied and nothing was changed.	Windows no puede hacer {0} lo bastante pequeño para el destino. Lo más pequeño que permite ahora es {1}, y el destino tiene espacio para {2}. Algunos archivos de Windows que no se pueden mover (a menudo el archivo de paginación o el de hibernación) están muy adentro del disco. No se copió nada y no se cambió nada.
+Windows cannot tell whether a newer BIOS exists. Check the manufacturer support page for the board above.	Windows no puede saber si hay un BIOS más nuevo. Revise la página de soporte del fabricante para la placa de arriba.
+Windows could not be copied in parts (DISM code {0}).	Windows no se pudo copiar por partes (código DISM {0}).
+Windows could not be prepared (DISM code {0}).	Windows no se pudo preparar (código DISM {0}).
+Windows could not download the files it needs to repair itself ({0}). Check the internet connection and that Windows Update works, then run {1} again.	Windows no pudo descargar los archivos que necesita para repararse ({0}). Revise la conexión a Internet y que Windows Update funcione, y vuelva a ejecutar {1}.
+Windows could not reach the update service. Check the internet connection and try again.	Windows no pudo llegar al servicio de actualizaciones. Revise la conexión a Internet y vuelva a intentarlo.
+Windows could not run System File Checker right now. Restart the PC and run it again.	Windows no pudo ejecutar el Comprobador de archivos de sistema ahora mismo. Reinicie la PC y vuelva a ejecutarlo.
+Windows could not turn Hibernate off (exit code {0}).	Windows no pudo desactivar la Hibernación (código de salida {0}).
+Windows could not turn Hibernate on (exit code {0}).	Windows no pudo activar la Hibernación (código de salida {0}).
+Windows did not answer. Try again in a moment.	Windows no respondió. Vuelva a intentarlo en un momento.
+Windows did not list the memory sticks. Some PCs hide this.	Windows no mostró los módulos de memoria. Algunas PC lo ocultan.
+Windows did not make {0} small enough. Nothing was copied.	Windows no hizo {0} lo bastante pequeño. No se copió nada.
+Windows did not provide a Local AppData folder.	Windows no dio una carpeta Local AppData.
+Windows did not return any hardware details on this PC.	Windows no devolvió ningún dato de hardware en esta PC.
+Windows does not allow Edge to be uninstalled.	Windows no permite desinstalar Edge.
+Windows does not allow Edge to be uninstalled. Use "Turn off" for its AI instead.	Windows no permite desinstalar Edge. Use "Desactivar" para su IA.
+Windows does not let Edge be uninstalled. Turn its AI off instead.	Windows no deja desinstalar Edge. Desactive su IA.
+Windows found damage in its component store and repaired it. Restart the PC to finish.	Windows encontró daños en su almacén de componentes y los reparó. Reinicie la PC para terminar.
+Windows has a repair waiting for a restart, so System File Checker cannot run yet. Restart the PC and run it again.	Windows tiene una reparación esperando un reinicio, así que el Comprobador de archivos de sistema todavía no puede ejecutarse. Reinicie la PC y vuelva a ejecutarlo.
+Windows has an update or repair waiting for a restart ({0}). Restart the PC and run {1} again.	Windows tiene una actualización o reparación esperando un reinicio ({0}). Reinicie la PC y vuelva a ejecutar {1}.
+Windows has been running for {0} day(s) {1} hour(s).	Windows lleva funcionando {0} día(s) y {1} hora(s).
+Windows has recorded no memory hardware errors in the last 30 days.	Windows no ha anotado errores de hardware de memoria en los últimos 30 días.
+Windows install or repair	Instalación o reparación de Windows
+Windows installed	Windows instalado
+Windows is making {0} smaller for the backup. This can take a few minutes - please wait...	Windows está haciendo {0} más pequeño para la copia de seguridad. Esto puede tardar unos minutos - espere por favor...
+Windows is making {0} smaller so the copy fits. This can take a few minutes - please wait...	Windows está haciendo {0} más pequeño para que quepa la copia. Esto puede tardar unos minutos - espere por favor...
+Windows is running from the drive you chose to copy onto, so it cannot be overwritten from inside Windows.	Windows está funcionando desde el disco que eligió para copiar encima, así que no se puede sobrescribir desde dentro de Windows.
+Windows is running from this drive, so it cannot be overwritten from inside Windows. Restore it from the rescue USB instead.	Windows está funcionando desde este disco, así que no se puede sobrescribir desde dentro de Windows. Restáurelo desde la USB de rescate.
+Windows is up to date. Nothing to install.	Windows está al día. No hay nada que instalar.
+Windows needs room to breathe. A drive that is nearly full stops working properly, and without free space things start to go wrong. If it stays this full:	Windows necesita espacio para respirar. Un disco casi lleno deja de funcionar bien, y sin espacio libre las cosas empiezan a fallar. Si se queda así de lleno:
+Windows no longer collects typing and handwriting to tune its suggestions. Your previous settings were saved; "Restore typing settings" puts them back.	Windows ya no recoge lo que teclea y escribe a mano para ajustar sus sugerencias. Sus ajustes anteriores se guardaron; "Restaurar los ajustes de escritura" los vuelve a poner.
+Windows noted {0} hardware hiccup(s) in the last 30 days.	Windows anotó {0} problema(s) de hardware en los últimos 30 días.
+Windows only shares temperature, life left, age and power-on counts with an administrator. Open the Cleaner as administrator to see them.	Windows solo da la temperatura, la vida restante, la edad y los conteos de encendido a un administrador. Abra el Cleaner como administrador para verlos.
+Windows ransomware protection (Controlled folder access) is on, so it will stop the DRDirect Uninstaller from removing leftovers in folders like Documents and Desktop.	La protección contra ransomware de Windows (Acceso controlado a carpetas) está activada, así que impedirá que el DRDirect Uninstaller quite restos en carpetas como Documentos y Escritorio.
+Windows recorded {0} hardware error(s) mentioning memory in the last 30 days. That can mean faulty or badly seated RAM. Run the "Memory test" in Fix Windows to check it properly.	Windows anotó {0} error(es) de hardware relacionados con la memoria en los últimos 30 días. Eso puede querer decir que la RAM está defectuosa o mal colocada. Ejecute la "Prueba de memoria" en Arreglar Windows para revisarla bien.
+Windows repairs are separate from cleanup. Creating a restore point is recommended before repair operations.	Las reparaciones de Windows están separadas de la limpieza. Se recomienda crear un punto de restauración antes de las reparaciones.
+Windows reports this drive as "{0}". Back up anything important on it now and have the drive replaced.	Windows informa que este disco está "{0}". Haga copia ya de todo lo importante que tenga y cambie el disco.
+Windows reports this drive as healthy.	Windows informa que este disco está sano.
+Windows reports this drive status as: {0}.	Windows informa este estado del disco: {0}.
+Windows restart scheduled for 5 seconds. Save any remaining work now.	Reinicio de Windows programado en 5 segundos. Guarde ahora el trabajo que le quede.
+Windows shut down scheduled for 5 seconds. Save any remaining work now.	Apagado de Windows programado en 5 segundos. Guarde ahora el trabajo que le quede.
+Windows still has this task in its old state. It is protected, and this PC would not let it be changed. Nothing else was affected.	Windows todavía tiene esta tarea como estaba. Está protegida, y esta PC no dejó cambiarla. No se tocó nada más.
+Windows stopped and restarted on its own {0} time(s) in the last 30 days.	Windows se detuvo y se reinició solo {0} vez/veces en los últimos 30 días.
+Windows telemetry is off: {0} service(s) and {1} scheduled task(s) switched off, and the data-collection policies set (Windows, Edge, Chrome, Brave, Firefox, NVIDIA, Office). Your previous settings were saved; "Turn telemetry back on" puts them back.	La telemetría de Windows está desactivada: se desactivaron {0} servicio(s) y {1} tarea(s) programada(s), y se configuraron las directivas de recogida de datos (Windows, Edge, Chrome, Brave, Firefox, NVIDIA, Office). Sus ajustes anteriores se guardaron; "Volver a activar la telemetría" los vuelve a poner.
+Windows temporary files	Archivos temporales de Windows
+Windows took too long to save a restore point, so the Cleaner stopped waiting and carried on. Nothing was changed by this step.	Windows tardó demasiado en guardar un punto de restauración, así que el Cleaner dejó de esperar y siguió. Este paso no cambió nada.
+Windows updates	Actualizaciones de Windows
+Windows was NOT added:	Windows NO se agregó:
+Windows will restart in {0} to finish the repairs. Save your work. Click Restart now to go sooner, or Restart later to cancel.	Windows se reiniciará en {0} para terminar las reparaciones. Guarde su trabajo. Haga clic en Reiniciar ahora para hacerlo antes, o en Reiniciar más tarde para cancelar.
+Windows will shut down in {0} because the clean is done. Save your work. Click Shut down now to go sooner, or Cancel shut down to stop it.	Windows se apagará en {0} porque terminó la limpieza. Guarde su trabajo. Haga clic en Apagar ahora para hacerlo antes, o en Cancelar el apagado para detenerlo.
+Windows would not let go of {0} because the Cleaner is not running as administrator. Close it and open it with Run as administrator.	Windows no quiso soltar {0} porque el Cleaner no se está ejecutando como administrador. Ciérrelo y ábralo con Ejecutar como administrador.
+Windows would not let go of {0}. Close File Explorer windows and run it again.	Windows no quiso soltar {0}. Cierre las ventanas del Explorador de archivos y vuelva a ejecutarlo.
+Windows would not switch off {0} item(s): {1}. Windows protects some of its own tasks; the rest of the list is done.	Windows no quiso desactivar {0} elemento(s): {1}. Windows protege algunas de sus propias tareas; el resto de la lista está hecho.
+Windows' own Windows Update does the work, in a separate window that shows each update.	El propio Windows Update de Windows hace el trabajo, en una ventana aparte que muestra cada actualización.
+Windows: put Recall back	Windows: volver a poner Recall
+Windows: remove the Copilot app	Windows: quitar la aplicación de Copilot
+Windows: remove the Microsoft 365 Copilot app	Windows: quitar la aplicación Microsoft 365 Copilot
+Windows: turn Recall and the AI in Paint and Notepad back on	Windows: volver a activar Recall y la IA de Paint y el Bloc de notas
+Windows: turn off Recall and AI in Paint and Notepad	Windows: desactivar Recall y la IA de Paint y el Bloc de notas
+Windows: uninstall Recall completely	Windows: desinstalar Recall por completo
+Wipes free space on SSD and NVMe drives; files you keep are not touched	Borra el espacio libre de los discos SSD y NVMe; los archivos que conserva no se tocan
+Word and Excel: turn Copilot back on	Word y Excel: volver a activar Copilot
+Word and Excel: turn off Copilot	Word y Excel: desactivar Copilot
+Word document	Documento de Word
+Word is not installed on this PC. Nothing was opened.	Word no está instalado en esta PC. No se abrió nada.
+Word is opening. Click File > Options > Copilot, tick Enable Copilot and click OK, then close and reopen Word. Do the same in Excel and PowerPoint.	Word se está abriendo. Haga clic en Archivo > Opciones > Copilot, marque Habilitar Copilot y haga clic en Aceptar, después cierre y vuelva a abrir Word. Haga lo mismo en Excel y PowerPoint.
+Word is opening. Click File > Options > Copilot, untick Enable Copilot and click OK, then close and reopen Word. Do the same in Excel and PowerPoint.	Word se está abriendo. Haga clic en Archivo > Opciones > Copilot, desmarque Habilitar Copilot y haga clic en Aceptar, después cierre y vuelva a abrir Word. Haga lo mismo en Excel y PowerPoint.
+Writing the image file	Escribiendo el archivo de imagen
+X days left	Quedan X días
+YOU MAKE THE LAST CLICK	EL ÚLTIMO CLIC ES SUYO
+YOU WILL BE SIGNED OUT of every website. Before you tick it, make sure you have ALL the details to get back in: your email accounts, your Google account, your Microsoft and Apple accounts, and every other password you use.	SE CERRARÁ SU SESIÓN en todos los sitios web. Antes de marcarlo, asegúrese de tener TODOS los datos para volver a entrar: sus cuentas de correo, su cuenta de Google, sus cuentas de Microsoft y Apple, y todas las demás contraseñas que usa.
+Yes	Sí
+Yes below to open Clean my PC and clear junk files, then use Find large files, or move photos and videos to another drive. Try to keep at least 20% of the drive free.	Sí abajo para abrir Limpiar mi PC y quitar los archivos basura, y después use Buscar archivos grandes, o mueva fotos y videos a otro disco. Trate de dejar al menos un 20 % del disco libre.
+Yes, go ahead with	Sí, adelante con
+Yes, review and run	Sí, revisar y ejecutar
+Yes: Windows makes {0} smaller just for the backup (this can take a few minutes, nothing is deleted), and puts it back to its full size when the backup is done.	Sí: Windows hace {0} más pequeño solo para la copia de seguridad (puede tardar unos minutos, no se borra nada), y lo vuelve a su tamaño completo cuando termina la copia.
+Yesterday	Ayer
+You are still running the version you have.	Sigue usando la versión que tiene.
+You are up to date.	Está al día.
+You can keep using the PC. If an update needs a restart, the window says so - nothing restarts by itself.	Puede seguir usando la PC. Si una actualización necesita reiniciar, la ventana lo dice - nada se reinicia solo.
+You can still restart sooner, or cancel the restart, from the progress page.	Todavía puede reiniciar antes, o cancelar el reinicio, desde la página de avance.
+You do not have a Rescue USB yet. Make one now and keep it somewhere safe.	Todavía no tiene una USB de rescate. Haga una ahora y guárdela en un lugar seguro.
+You saved 0 bytes	Ahorró 0 bytes
+You saved {0}	Ahorró {0}
+Your PC got too warm and slowed itself down {0} times in the last 30 days.	Su PC se calentó demasiado y se puso más lenta sola {0} veces en los últimos 30 días.
+Your PC is running hot right now ({0} C).	Su PC está muy caliente ahora mismo ({0} C).
+Your PC turned off by itself {0} times in the last 30 days.	Su PC se apagó sola {0} veces en los últimos 30 días.
+Your PC will {0} in 60 seconds.	Su PC va a {0} en 60 segundos.
+Your Windows {0} scan is overdue. It was last done: {1}.	Su análisis {0} de Windows está atrasado. La última vez fue: {1}.
+Your choice: one click uninstalls every AI app and browser listed below that can be removed. Claude is always left alone, and Edge cannot be removed by Windows. You are asked to confirm first.	Usted decide: un clic desinstala cada aplicación de IA y cada navegador de la lista de abajo que se pueda quitar. Claude siempre se deja como está, y Windows no permite quitar Edge. Primero se le pide confirmar.
+Your last Rescue USB was made on {0} ({1}).	Su última USB de rescate se hizo el {0} ({1}).
+Your own files and any duplicates you kept are not touched, and neither is the DRDirect PC Cleaner. Your Duplicate Finder licence is kept unless you tick the box below.	Sus propios archivos y los duplicados que conservó no se tocan, ni tampoco DRDirect PC Cleaner. Su licencia del Duplicate Finder se conserva a menos que marque la casilla de abajo.
+Your own files, browsers and logins are not touched. Your reports, licence and the Uninstaller's safe copies are kept unless you tick the box below.	Sus propios archivos, navegadores e inicios de sesión no se tocan. Sus informes, su licencia y las copias de seguridad del Uninstaller se conservan a menos que marque la casilla de abajo.
+Your recent changes	Sus cambios recientes
+Your {0}: drive is {1}% full	Su disco {0}: está lleno al {1} %
+Your {0}: drive is {1}% full ({2}).	Su disco {0}: está lleno al {1} % ({2}).
+Zip archive	Archivo comprimido Zip
+Zoom is not installed on this PC. Nothing was opened.	Zoom no está instalado en esta PC. No se abrió nada.
+Zoom is opening. Click Settings (the gear, bottom left) > General, scroll to AI and click Manage, and tick the features you want back on.	Zoom se está abriendo. Haga clic en Configuración (el engranaje, abajo a la izquierda) > General, baje hasta IA, haga clic en Administrar y marque las funciones que quiere volver a activar.
+Zoom: turn AI Companion back on	Zoom: volver a activar AI Companion
+Zoom: turn off AI Companion	Zoom: desactivar AI Companion
+[Windows drive]	[Disco de Windows]
+_Basic operations	_Operaciones básicas
+_Quick filters	_Filtros rápidos
+a Windows program that malware often hides behind	un programa de Windows detrás del que a menudo se esconde el malware
+a file type programs and scripts use	un tipo de archivo que usan los programas y los scripts
+a whole drive or a system folder	un disco entero o una carpeta del sistema
+all done	todo listo
+and	y
+are both inside	están los dos dentro de
+at least 8 GB	al menos 8 GB
+back on	activado otra vez
+cannot check	no se puede revisar
+cleanup jobs done	trabajos de limpieza hechos
+close these programs	cierre estos programas
+could not open:	no se pudo abrir:
+every file type - the most thorough, and the slowest	todos los tipos de archivo - lo más completo, y lo más lento
+everything off	todo desactivado
+first, then run this again. Nothing was erased.	primero, y después vuelva a ejecutar esto. No se borró nada.
+for life	de por vida
+iCloud cache	Caché de iCloud
+less than a day	menos de un día
+less than an hour ago	hace menos de una hora
+more than 10 years	más de 10 años
+nd window	.ª ventana
+never scanned	nunca analizado
+no file system	sin sistema de archivos
+no letter	sin letra
+no time limit	sin límite de tiempo
+normal hard drive speed	velocidad normal de disco duro
+not installed	no instalado
+not responding	no responde
+nothing to do	nada que hacer
+on this PC.	en esta PC.
+one after the other	uno detrás de otro
+only looks	solo mira
+only one window	una sola ventana
+partition {0}	partición {0}
+please wait	espere por favor
+put it back	volver a ponerlo
+quietly, without asking for each one	en silencio, sin preguntar por cada uno
+restart	reiniciarse
+roughly {0} more month(s)	unos {0} mes(es) más
+roughly {0} more year(s)	unos {0} año(s) más
+security and privacy	seguridad y privacidad
+showed no progress for {0} minutes	no mostró avance durante {0} minutos
+shut down	apagarse
+slow (old hard drive, eMMC or USB)	lento (disco duro viejo, eMMC o USB)
+st window	.ª ventana
+stayed at {0}% for {1} minutes	se quedó en {0} % durante {1} minutos
+switched off	desactivado
+switched on	activado
+the Duplicate Finder	el Duplicate Finder
+the USB	la USB
+the Uninstaller	el Uninstaller
+the cleaning	la limpieza
+to clean up your PC  →  3 Choices.	para limpiar su PC  →  3 opciones.
+today	hoy
+today, {0}	hoy, {0}
+too old, no official fix - move to a newer PHP	demasiado viejo, sin arreglo oficial - pase a un PHP más nuevo
+turn back on	volver a activar
+until {0}	hasta {0}
+update ready	actualización lista
+version not recognised - check it yourself	versión no reconocida - revísela usted mismo
+waiting its turn	esperando su turno
+was still not finished after {0} minutes	todavía no había terminado después de {0} minutos
+winget (Windows Package Manager) is not installed on this PC.	winget (Administrador de paquetes de Windows) no está instalado en esta PC.
+winget is installed.	winget está instalado.
+winget is not installed, so apps were not updated.	winget no está instalado, así que no se actualizaron las aplicaciones.
+worn - it runs out sooner than when new	gastada - se acaba antes que cuando era nueva
+worn out - consider replacing the battery	muy gastada - piense en cambiar la batería
+yesterday	ayer
+yesterday, {0}	ayer, {0}
+your Windows drive	su disco de Windows
+{0}   Please do not remove the USB.   Running for {1}	{0}   Por favor, no quite la USB.   Funcionando desde hace {1}
+{0}  ({1} free)	{0}  ({1} libres)
+{0} - due in	{0} - toca en
+{0} - next in	{0} - el próximo en
+{0} - no model name reported, see the motherboard below	{0} - no informó el nombre del modelo, vea la placa base abajo
+{0} - over a year old	{0} - de más de un año
+{0} - over two years old	{0} - de más de dos años
+{0} - overdue by	{0} - atrasado por
+{0} - room to add more	{0} - hay espacio para agregar más
+{0} AI item(s) are on or installed. Pick "Turn off" for them on the AI Remover page. Nothing was changed.	Hay {0} elemento(s) de IA activados o instalados. Elija "Desactivar" para ellos en la página de quitar IA. No se cambió nada.
+{0} AI item(s) still on - pick "Turn off" for them on this page.	Todavía hay {0} elemento(s) de IA activados - elija "Desactivar" para ellos en esta página.
+{0} Defender exclusion(s) configured	{0} exclusión(es) de Defender configuradas
+{0} GB at {1} MHz	{0} GB a {1} MHz
+{0} IDENTICAL COPIES  -  {1} each	{0} COPIAS IDÉNTICAS  -  {1} cada una
+{0} PHP install(s) found:	Se encontraron {0} instalación(es) de PHP:
+{0} Windows update(s) failed to install and have not installed since:	{0} actualización(es) de Windows fallaron al instalarse y no se han instalado desde:
+{0} built-in AI: {1}	IA incluida en {0}: {1}
+{0} can be reclaimed across {1} set{2}.	Se pueden recuperar {0} en {1} grupo(s).
+{0} check{1} finished. Nothing was changed on this PC.	{0} revisión(es) terminada(s). No se cambió nada en esta PC.
+{0} cloud files were included in this scan. Any that were online-only had to be downloaded to be compared.	Se incluyeron {0} archivos en la nube en este análisis. Los que estaban solo en línea tuvieron que descargarse para compararlos.
+{0} cloud files were skipped - they are not stored on this PC, so checking them would download every one. Tick 'Include OneDrive / Google Drive / iCloud files' above to compare them anyway.	Se omitieron {0} archivos en la nube - no están guardados en esta PC, así que revisarlos descargaría cada uno. Marque 'Incluir archivos de OneDrive / Google Drive / iCloud' arriba para compararlos de todos modos.
+{0} could not be confirmed as Microsoft's, so it was not run. Nothing was changed on the USB.	No se pudo confirmar que {0} sea de Microsoft, así que no se ejecutó. No se cambió nada en la USB.
+{0} could not be removed: {1}	No se pudo quitar {0}: {1}
+{0} could not be switched on: {1}	No se pudo activar {0}: {1}
+{0} could not be uninstalled: {1}	No se pudo desinstalar {0}: {1}
+{0} could not run: {1}	{0} no pudo ejecutarse: {1}
+{0} days	{0} días
+{0} days ago	hace {0} días
+{0} did not report a result. It was most likely stopped before it finished.	{0} no dio ningún resultado. Lo más probable es que se detuviera antes de terminar.
+{0} did nothing{1} for {2} minutes (no processor or disk work), so the Cleaner stopped it. Windows was most likely busy with an update or waiting for a restart. Restart the PC, let Windows Update finish, then run it again. Nothing was changed.	{0} no hizo nada{1} durante {2} minutos (sin trabajo de procesador ni de disco), así que el Cleaner lo detuvo. Lo más probable es que Windows estuviera ocupado con una actualización o esperando un reinicio. Reinicie la PC, deje que Windows Update termine y vuelva a ejecutarlo. No se cambió nada.
+{0} driver update(s) are available for this PC.	Hay {0} actualización(es) de controladores disponibles para esta PC.
+{0} drives report a problem	{0} discos informan de un problema
+{0} duplicate sets found  -  {1} files ticked  -  {2} will be freed	Se encontraron {0} grupos de duplicados  -  {1} archivos marcados  -  se liberarán {2}
+{0} duplicate {1} moved to the Recycle Bin. One copy of each was kept.	Se movieron {0} duplicado(s) a la Papelera de reciclaje. Se conservó una copia de cada uno.
+{0} entry(s) in the Run box	{0} entrada(s) en el cuadro Ejecutar
+{0} file types - much faster than scanning everything	{0} tipos de archivo - mucho más rápido que analizarlo todo
+{0} finished with error {1}.	{0} terminó con el error {1}.
+{0} finished with exit code {1}.	{0} terminó con el código de salida {1}.
+{0} finished.	{0} terminó.
+{0} finished. Restart the PC to complete it.	{0} terminó. Reinicie la PC para completarlo.
+{0} free on {1}:	{0} libres en {1}:
+{0} has a forced setting: {1} = {2}	{0} tiene un ajuste forzado: {1} = {2}
+{0} has an extension that cannot be removed: {1}	{0} tiene una extensión que no se puede quitar: {1}
+{0} has been removed from this PC.	{0} se quitó de esta PC.
+{0} has no silent uninstaller: Settings > Apps > Installed apps > {1} > Uninstall.	{0} no tiene desinstalador silencioso: Configuración > Aplicaciones > Aplicaciones instaladas > {1} > Desinstalar.
+{0} has to be removed by hand: Settings > Apps > Installed apps > {1} > Uninstall.	{0} hay que quitarlo a mano: Configuración > Aplicaciones > Aplicaciones instaladas > {1} > Desinstalar.
+{0} has to be uninstalled by hand: Settings > Apps > Installed apps.	{0} hay que desinstalarlo a mano: Configuración > Aplicaciones > Aplicaciones instaladas.
+{0} holds {1} on a {2} partition.	{0} tiene {1} en una partición {2}.
+{0} hours	{0} horas
+{0} hours ago	hace {0} horas
+{0} install or repair is on the USB too.	La instalación o reparación de {0} también está en la USB.
+{0} is almost full	{0} está casi lleno
+{0} is back on.	{0} está activado otra vez.
+{0} is not installed on this PC. Install the {1} app for Windows and sign in, then reopen the Duplicate Finder. Signing in on the website is not enough - the app is what puts the files on this PC.	{0} no está instalado en esta PC. Instale la aplicación {1} para Windows e inicie sesión, y vuelva a abrir el Duplicate Finder. Iniciar sesión en el sitio web no basta - la aplicación es la que pone los archivos en esta PC.
+{0} is not installed on this PC. Nothing was changed.	{0} no está instalado en esta PC. No se cambió nada.
+{0} is not set - nothing was deleted.	{0} no está configurado - no se borró nada.
+{0} is not set up on this PC, so there was nothing to clear.	{0} no está configurado en esta PC, así que no había nada que borrar.
+{0} is not signed in, so AI websites were not blocked there. Sign in to {1} first, then run this again.	{0} no tiene la sesión iniciada, así que allí no se bloquearon los sitios web de IA. Inicie sesión primero en {1} y vuelva a ejecutar esto.
+{0} is not signed in, so its AI model was not deleted. Sign in to {1} first, then run this again.	{0} no tiene la sesión iniciada, así que no se borró su modelo de IA. Inicie sesión primero en {1} y vuelva a ejecutar esto.
+{0} is not signed in, so nothing was changed. Sign in to {1} first, then run this again.	{0} no tiene la sesión iniciada, así que no se cambió nada. Inicie sesión primero en {1} y vuelva a ejecutar esto.
+{0} is not signed in, so the Claude website was not blocked there. Sign in to {1} first, then run this again.	{0} no tiene la sesión iniciada, así que allí no se bloqueó el sitio web de Claude. Inicie sesión primero en {1} y vuelva a ejecutar esto.
+{0} is not signed in. {1} Then click Check again.	{0} no tiene la sesión iniciada. {1} Después haga clic en Revisar otra vez.
+{0} is open in the Microsoft Store. Click Get or Install.	{0} está abierto en Microsoft Store. Haga clic en Obtener o Instalar.
+{0} is still installed. Close it and run this again, or use Settings > Apps > Installed apps.	{0} todavía está instalado. Ciérrelo y vuelva a ejecutar esto, o use Configuración > Aplicaciones > Aplicaciones instaladas.
+{0} is still installed. Close it if it is open and run this again, or remove it in Settings > Apps > Installed apps.	{0} todavía está instalado. Ciérrelo si está abierto y vuelva a ejecutar esto, o quítelo en Configuración > Aplicaciones > Aplicaciones instaladas.
+{0} is still off. It may be controlled by a policy or by another program.	{0} sigue desactivado. Puede que lo controle una directiva u otro programa.
+{0} is still running; nothing was removed.	{0} sigue funcionando; no se quitó nada.
+{0} items could not be put back.	No se pudieron volver a poner {0} elementos.
+{0} items could not be removed (they may be in use). Restart the PC and run the Forced uninstaller again to finish them.	No se pudieron quitar {0} elementos (puede que estén en uso). Reinicie la PC y vuelva a ejecutar el Desinstalador forzado para terminarlos.
+{0} items could not be removed, for example {1}	No se pudieron quitar {0} elementos, por ejemplo {1}
+{0} location(s)	{0} ubicación(es)
+{0} min left	Quedan {0} min
+{0} never - overdue	{0} nunca - atrasado
+{0} of these notes were removed from the Cleaning history.	Se quitaron {0} de estas notas del Historial de limpiezas.
+{0} of {1}   -   {2}/s   -   running for {3}	{0} de {1}   -   {2}/s   -   funcionando desde hace {3}
+{0} on the source drive is still smaller than before. To give it its space back: Disk Management, right-click {0}, Extend Volume. ({1})	{0} en el disco de origen todavía es más pequeño que antes. Para devolverle su espacio: Administración de discos, clic derecho en {0}, Extender volumen. ({1})
+{0} past search(es)	{0} búsqueda(s) anteriores
+{0} program(s) start with Windows:	{0} programa(s) se inician con Windows:
+{0} programs	{0} programas
+{0} refused	{0} rechazado
+{0} refused - ignored for {1}	{0} rechazado - se ignora durante {1}
+{0} refused - never scanned	{0} rechazado - nunca analizado
+{0} remembered program name(s)	{0} nombre(s) de programas recordados
+{0} report(s) could not be deleted. They may be open in another program.	No se pudo borrar {0} informe(s). Puede que estén abiertos en otro programa.
+{0} reported exit code {1}.	{0} informó el código de salida {1}.
+{0} requires administrator access.	{0} necesita acceso de administrador.
+{0} selected	{0} seleccionados
+{0} selected here, {1} in total	{0} seleccionados aquí, {1} en total
+{0} selected task(s) finished.	Terminaron {0} tarea(s) seleccionada(s).
+{0} skipped in Safe Mode.	{0} omitido en Modo seguro.
+{0} task{1} finished. Your PC has been cleaned up.	Terminaron {0} tarea(s). Su PC está limpia.
+{0} temporary item(s) removed.	Se quitaron {0} elemento(s) temporales.
+{0} thing(s) could be improved. Nothing was changed on this PC.	Se podrían mejorar {0} cosa(s). No se cambió nada en esta PC.
+{0} thing(s) need attention. Nothing was changed.	{0} cosa(s) necesitan atención. No se cambió nada.
+{0} thing(s) need attention. Tick "Turn protection back on" to fix them. Nothing was changed.	{0} cosa(s) necesitan atención. Marque "Volver a activar la protección" para arreglarlas. No se cambió nada.
+{0} things need attention	{0} cosas necesitan atención
+{0} uninstallers in total, {1} GB	{0} desinstaladores en total, {1} GB
+{0} was removed, but these could not be deleted. You can delete them yourself:	{0} se quitó, pero esto no se pudo borrar. Puede borrarlo usted mismo:
+{0} was removed. Its "Reinstall" button brings it back.	{0} se quitó. Su botón "Reinstalar" lo trae de vuelta.
+{0} was still not finished after {1} minutes, so the Cleaner stopped it. Restart the PC, let Windows Update finish, then run it again.	{0} todavía no había terminado después de {1} minutos, así que el Cleaner lo detuvo. Reinicie la PC, deje que Windows Update termine y vuelva a ejecutarlo.
+{0} was uninstalled.	{0} se desinstaló.
+{0} was uninstalled. Its "Reinstall" button brings it back.	{0} se desinstaló. Su botón "Reinstalar" lo trae de vuelta.
+{0}% of its original capacity	{0} % de su capacidad original
+{0}% of telemetry is turned off ({1} of {2} switches). Restart Windows so it all takes effect.	El {0} % de la telemetría está desactivada ({1} de {2} interruptores). Reinicie Windows para que todo se aplique.
+{0}, {1} charge cycles	{0}, {1} ciclos de carga
+{0}: getting ready…	{0}: preparándose…
+{0}X  -  fast	{0}X  -  rápido
+{0}X  -  gentle (the PC stays responsive)	{0}X  -  suave (la PC sigue respondiendo)
+{0}X  -  very fast (every CPU thread)	{0}X  -  muy rápido (todos los hilos del procesador)
+↗  Open Edge to change it	↗  Abrir Edge para cambiarlo
+↗  Open Edge to change it back	↗  Abrir Edge para volver a cambiarlo
+↗  Open Edge to hide it	↗  Abrir Edge para ocultarlo
+↗  Open Edge to show it	↗  Abrir Edge para mostrarlo
+↗  Open Word to turn off	↗  Abrir Word para desactivarlo
+↗  Open Word to turn on	↗  Abrir Word para activarlo
+↩  Undo last removal	↩  Deshacer la última desinstalación
+↩  Undo last removal  ({0})	↩  Deshacer la última desinstalación  ({0})
+↺  Turn all back on	↺  Volver a activar todo
+↺  Undo all AI changes	↺  Deshacer todos los cambios de IA
+↻  Check again	↻  Revisar otra vez
+⇄   Clone & Backup	⇄   Clone & Backup
+⊘   Switch On or Off AI	⊘   Activar o desactivar la IA
+⌂   Dashboard	⌂   Panel principal
+⌂  Back to the Cleaner	⌂  Volver al Cleaner
+⌕  Check now	⌕  Revisar ahora
+⏭️  PowerShell 7 - already current, kept as it is	⏭️  PowerShell 7 - ya está al día, se deja como está
+⏭️  {0} - installed by its own installer, so it updates itself. Nothing to uninstall, kept current one	⏭️  {0} - instalado por su propio instalador, así que se actualiza solo. No hay nada que desinstalar, se conserva el actual
+⏭️  {0} - installed from the Microsoft Store, so the Store updates it. Nothing to do	⏭️  {0} - instalado desde Microsoft Store, así que la Tienda lo actualiza. No hay nada que hacer
+⏭️  {0} - newer version does not apply to this PC, kept current one	⏭️  {0} - la versión más nueva no sirve para esta PC, se conserva la actual
+⏭️  {0} - not needed on this PC	⏭️  {0} - no hace falta en esta PC
+⏭️  {0} - version {1} is already installed, winget just has not caught up	⏭️  {0} - la versión {1} ya está instalada, winget simplemente no se ha enterado
+⏰ PowerShell 7 timed out after {0}m - skipped	⏰ PowerShell 7 se pasó de tiempo después de {0} min - omitido
+⏰ {0} timed out after {1}m - skipped	⏰ {0} se pasó de tiempo después de {1} min - omitido
+⏱ Check here first!  Every time, to see how long it takes	⏱ ¡Revise aquí primero!  Cada vez, para ver cuánto tarda
+▤   About my PC	▤   Acerca de mi PC
+▦   Check my RAM	▦   Revisar mi RAM
+▰   Check my drives	▰   Revisar mis discos
+▲   Back to the top	▲   Volver arriba
+▲   More above	▲   Más arriba
+▶  Check it	▶  Revisarla
+▶  Make a new Rescue USB	▶  Hacer una nueva USB de rescate
+▶  Make the Rescue USB	▶  Hacer la USB de rescate
+▶  Put it back	▶  Volver a ponerlo
+▶  Save the backup	▶  Guardar la copia de seguridad
+▶  Start the copy	▶  Empezar la copia
+▼   More below	▼   Más abajo
+▼   More tools below	▼   Más herramientas abajo
+◈   Speed and space	◈   Velocidad y espacio
+○  Standard user session	○  Sesión de usuario normal
+●  Administrator session	●  Sesión de administrador
+●  Protected mode	●  Modo protegido
+◐   Maintenance progress	◐   Avance del mantenimiento
+◷   Cleaning history	◷   Historial de limpiezas
+☐  Clear my ticks	☐  Quitar mis marcas
+☑  Tick all	☑  Marcar todo
+☾   Hibernate	☾   Hibernación
+⚒   Fix Windows 10/11	⚒   Arreglar Windows 10/11
+⚠  Broken programs	⚠  Programas dañados
+⚠  SIGNS YOU OUT	⚠  CIERRA SUS SESIONES
+⚡   Check power and heat	⚡   Revisar la energía y el calor
+⚡  Remove quietly	⚡  Quitar en silencio
+⚡  Uninstall quietly	⚡  Desinstalar en silencio
+⛨   Downloading the tool...	⛨   Descargando la herramienta...
+⛨   Full scan only	⛨   Solo análisis completo
+⛨   Smart App Control	⛨   Control inteligente de aplicaciones
+⛨   Windows Update	⛨   Windows Update
+⛨   Windows repair USB	⛨   USB de reparación de Windows
+✅ PowerShell 7 is now installed through winget and up to date	✅ PowerShell 7 ya está instalado mediante winget y al día
+✅ no problems	✅ sin problemas
+✅ {0} upgraded	✅ {0} actualizado
+✓  Settings changes can be undone.   ✓  Files and passwords stay safe unless you tick them.	✓  Los cambios de ajustes se pueden deshacer.   ✓  Los archivos y las contraseñas quedan a salvo a menos que los marque.
+✓  Turn back on	✓  Volver a activar
+✔  Check this backup now	✔  Revisar esta copia de seguridad ahora
+✔  You are all done!	✔  ¡Ya terminó todo!
+✕  Turn off	✕  Desactivar
+✕  Turn off all AI	✕  Desactivar toda la IA
+✦   Clean my PC	✦   Limpiar mi PC
+⟳  Reload uninstallers	⟳  Recargar los desinstaladores
+⧉   Find duplicate files	⧉   Buscar archivos duplicados
+⬅  Back to simple view	⬅  Volver a la vista sencilla
+⬆  Windows updates	⬆  Actualizaciones de Windows
+⭳   Update my apps	⭳   Actualizar mis aplicaciones
+＋  Show all tools	＋  Ver todo
+－  Show fewer tools	－  Ver menos
+🎉 Done in {0}s	🎉 Listo en {0} s
+💥 PowerShell 7 failed (exit code {0})	💥 PowerShell 7 falló (código de salida {0})
+💥 winget not found. Install "App Installer" from the Microsoft Store.	💥 No se encontró winget. Instale "Instalador de aplicación" desde Microsoft Store.
+💥 {0} could not be installed (exit code {1})	💥 No se pudo instalar {0} (código de salida {1})
+💥 {0} failed (exit code {1})	💥 {0} falló (código de salida {1})
+💥 {0} problems	💥 {0} problemas
+💪  Forced uninstaller	💪  Desinstalador forzado
+📁  Remove from a folder	📁  Quitar desde una carpeta
+📄  Properties	📄  Propiedades
+📦 {0} packages to upgrade:	📦 {0} paquetes para actualizar:
+🔄  Refresh the list	🔄  Actualizar la lista
+🔎 Checking for upgrades...	🔎 Buscando actualizaciones...
+🔑  Activate this product	🔑  Activar este producto
+🔔  Allow Wand pop-ups	🔔  Permitir las ventanas emergentes de Wand
+🔕  Stop Wand pop-ups	🔕  Detener las ventanas emergentes de Wand
+🔧  Show advanced options	🔧  Mostrar opciones avanzadas
+🗑  Remove selected programs	🗑  Quitar los programas seleccionados
+🗑  Uninstall	🗑  Desinstalar
+🗑  Uninstall all AI	🗑  Desinstalar toda la IA
+🗑  Uninstall completely	🗑  Desinstalar por completo
+😎 Everything is already up to date!	😎 ¡Todo ya está al día!
+🛠  Advanced removal	🛠  Desinstalación avanzada
+🧰 {0} is not installed - installing it...	🧰 {0} no está instalado - instalándolo...
+🧰 {0} was not installed through winget - bringing it under winget...	🧰 {0} no se instaló mediante winget - pasándolo a winget...
+🧹  Remove tracked install	🧹  Quitar la instalación con seguimiento
+🪟  Windows Store apps	🪟  Aplicaciones de la Tienda Windows
+'@
 try { if (-not ('DRDirect.MsgBox' -as [type])) { Add-Type -ReferencedAssemblies 'PresentationFramework', 'PresentationCore', 'WindowsBase', 'System.Xaml' -TypeDefinition $script:DRMsgBoxCode -ErrorAction Stop } } catch { }
 function Get-DRLanguageSaved {
     try { return [string](Get-ItemProperty -LiteralPath 'HKCU:\Software\DRDirect\PC Cleaner' -Name 'Language' -ErrorAction Stop).Language } catch { return $null }
 }
 $script:DROrigCulture = [Threading.Thread]::CurrentThread.CurrentCulture
 $script:DROrigUICulture = [Threading.Thread]::CurrentThread.CurrentUICulture
-function Set-DRCultureFor([bool]$French) {
+function Set-DRCultureFor($French) {
     # dates and numbers follow the chosen language too (this PC's own settings when they already match)
+    # $French: $true / $false, or a language code: 'en', 'fr' or 'es' (Spanish, Dec 2026).
     try {
-        $want = if ($French) { 'fr' } else { 'en' }
-        $c = if ($script:DROrigCulture.TwoLetterISOLanguageName -eq $want) { $script:DROrigCulture } elseif ($French) { [Globalization.CultureInfo]::GetCultureInfo('fr-CA') } else { [Globalization.CultureInfo]::GetCultureInfo('en-CA') }
+        $want = if ($French -is [string]) { $French } elseif ($French) { 'fr' } else { 'en' }
+        $esCulture = $null
+        if ($want -eq 'es') { foreach ($n in 'es-CU', 'es-419', 'es-MX', 'es-ES') { try { $esCulture = [Globalization.CultureInfo]::GetCultureInfo($n); break } catch { } } }
+        $c = if ($script:DROrigCulture.TwoLetterISOLanguageName -eq $want) { $script:DROrigCulture } elseif ($want -eq 'es' -and $esCulture) { $esCulture } elseif ($want -eq 'fr') { [Globalization.CultureInfo]::GetCultureInfo('fr-CA') } else { [Globalization.CultureInfo]::GetCultureInfo('en-CA') }
         $u = if ($script:DROrigUICulture.TwoLetterISOLanguageName -eq $want) { $script:DROrigUICulture } else { $c }
         [Threading.Thread]::CurrentThread.CurrentCulture = $c
         [Threading.Thread]::CurrentThread.CurrentUICulture = $u
@@ -3008,13 +5436,17 @@ function Set-DRLanguage([bool]$French, [switch]$Save) {
 try {
     if (-not ('DRDirect.Lang' -as [type])) { Add-Type -ReferencedAssemblies 'PresentationFramework', 'PresentationCore', 'WindowsBase', 'System.Xaml' -TypeDefinition $script:DRLangCode -ErrorAction Stop }
     [DRDirect.Lang]::Load($script:DRLangData)
+    [DRDirect.Lang]::LoadEs($script:DRLangDataEs)
     [DRDirect.MsgBox]::Tr = [Delegate]::CreateDelegate([Func[string, string]], [DRDirect.Lang].GetMethod('T'))
     $drSavedLang = Get-DRLanguageSaved
     # before anyone has chosen: French when Windows' language or its date and number format is French
     $drFrench = if ($drSavedLang) { $drSavedLang -eq 'fr' } else { ([Globalization.CultureInfo]::InstalledUICulture.TwoLetterISOLanguageName -eq 'fr') -or ($script:DROrigCulture.TwoLetterISOLanguageName -eq 'fr') -or ($script:DROrigUICulture.TwoLetterISOLanguageName -eq 'fr') }
     if ($script:DRLangOff) { $drFrench = $false }
-    [DRDirect.Lang]::French = $drFrench
-    Set-DRCultureFor $drFrench
+    # Spanish only when someone chose it in the Cleaner (Dec 2026).
+    $drCode = if ($drSavedLang -eq 'es' -and -not $script:DRLangOff) { 'es' } elseif ($drFrench) { 'fr' } else { 'en' }
+    [DRDirect.Lang]::French = ($drCode -eq 'fr')
+    [DRDirect.Lang]::Spanish = ($drCode -eq 'es')
+    Set-DRCultureFor $drCode
     [DRDirect.Lang]::Hook()
 } catch {
     # The Cleaner carries on in English; the reason is kept for DRDirect, and shown in test mode.
