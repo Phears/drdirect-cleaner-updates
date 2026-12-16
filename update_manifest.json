@@ -1,7 +1,7 @@
 {
   "version": "1.4.577",
   "notes": "Bigger More options and Show each item buttons. The Safe, Medium and Advanced scan reminders are now ticked for everyone; anyone can untick them. UNDO translated.",
-  "published": "2026-12-16T06:54:17.6376826-05:00",
+  "published": "2026-12-16T06:55:59.1086339-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "A11CE7685A62D03CA1FEE43DF16D1B1C50B61B0DEF8F42FFAE1ADF38DBA6754C",
-      "size": 2343261
+      "sha256": "B22A2EC13D736A406CFA7B17372129B9EF3CBF524A732AF97F2796B25192C605",
+      "size": 2343783
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
