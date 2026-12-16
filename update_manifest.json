@@ -1,7 +1,7 @@
 {
-  "version": "1.4.580",
-  "notes": "Updating during a cleaning: choose to update now (the step running now finishes first, then after the update the Cleaner asks to continue the same Safe, Medium or Advanced cleaning) or let the update wait until the cleaning is done. The Please read first note is fully in French and Spanish.",
-  "published": "2026-12-16T07:25:44.8635970-05:00",
+  "version": "1.4.581",
+  "notes": "Small update: checks that a cleaning can continue after an update.",
+  "published": "2026-12-16T07:26:23.7768481-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
