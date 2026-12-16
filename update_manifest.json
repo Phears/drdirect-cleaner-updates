@@ -1,7 +1,7 @@
 {
   "version": "1.4.575",
   "notes": "Spanish fixes: Clone & Backup is called Clonar y respaldar PC Cleaner Limpiador de PC, SmartCopy Copia inteligente and Secure Respaldo in Spanish, the Clone & Backup buttons fit the window, Back to top and Page are translated.",
-  "published": "2026-12-16T06:46:29.5159812-05:00",
+  "published": "2026-12-16T06:47:33.4906586-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
