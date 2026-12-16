@@ -1,7 +1,7 @@
 {
-  "version": "1.4.578",
-  "notes": "Dashboard: a Language / Langue / Idioma label above the language button, so everyone can find it.",
-  "published": "2026-12-16T07:02:29.0443545-05:00",
+  "version": "1.4.579",
+  "notes": "The Please read first note is now fully in French and Spanish, including the request to write down e-mail addresses and passwords.",
+  "published": "2026-12-16T07:14:43.4468427-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "B22A2EC13D736A406CFA7B17372129B9EF3CBF524A732AF97F2796B25192C605",
-      "size": 2343783
+      "sha256": "F38AA87B3E772CB78ADD4D70DF2F96A3505CDCDC896F9730EC5113D08ECE45EF",
+      "size": 2344862
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
