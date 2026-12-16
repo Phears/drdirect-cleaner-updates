@@ -1,7 +1,7 @@
 {
-  "version": "1.4.577",
-  "notes": "Bigger More options and Show each item buttons. The Safe, Medium and Advanced scan reminders are now ticked for everyone; anyone can untick them. UNDO translated.",
-  "published": "2026-12-16T06:59:26.7194772-05:00",
+  "version": "1.4.578",
+  "notes": "Dashboard: a Language / Langue / Idioma label above the language button, so everyone can find it.",
+  "published": "2026-12-16T07:01:01.3508752-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
