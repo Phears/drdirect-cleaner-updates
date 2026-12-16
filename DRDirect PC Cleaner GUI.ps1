@@ -418,7 +418,7 @@ namespace DRDirect
                 r = lead + fr + trail; return true;
             }
             // a text ending in ... or : or . that is otherwise known
-            foreach (string end in new string[] { "...", ":", ".", "?", "!" })
+            foreach (string end in new string[] { "...", "…", ":", ".", "?", "!" })
             {
                 if (core.Length > end.Length + 2 && core.EndsWith(end) && tb.exact.TryGetValue(core.Substring(0, core.Length - end.Length).TrimEnd(), out fr))
                 { r = lead + fr + (fr.EndsWith(end) ? "" : (end == ":" || end == "?" || end == "!" ? " " + end : end)) + trail; return true; }
@@ -628,6 +628,10 @@ namespace DRDirect
 
 '@
 $script:DRLangData = @'
+Working	En cours
+Working... {0}	En cours... {0}
+Stopping…	Arrêt…
+Updating	Mise à jour
 the Nvidia bug that wears out SSD and NVMe drives	le bogue Nvidia qui use les disques SSD et NVMe
 the Intel bug that wears out SSD and NVMe drives	le bogue Intel qui use les disques SSD et NVMe
 Stop the Nvidia bug that wears out SSD and NVMe drives	Arrêter le bogue Nvidia qui use les disques SSD et NVMe
@@ -3386,6 +3390,10 @@ New: you are protected from fake virus warnings.\n\nScam websites show pop-ups l
 '@
 # Spanish (Latin American, Dec 2026): one "English<TAB>Spanish" pair per line, same rules as the French table.
 $script:DRLangDataEs = @'
+Working	Trabajando
+Working... {0}	Trabajando... {0}
+Stopping…	Deteniendo…
+Updating	Actualizando
 the Nvidia bug that wears out SSD and NVMe drives	el error de Nvidia que desgasta los discos SSD y NVMe
 the Intel bug that wears out SSD and NVMe drives	el error de Intel que desgasta los discos SSD y NVMe
 Stop the Nvidia bug that wears out SSD and NVMe drives	Detener el error de Nvidia que desgasta los discos SSD y NVMe
@@ -12836,6 +12844,10 @@ function Set-DRWorkAreaLimit {
 
         $window.MaxWidth = [Math]::Floor($screen.WorkingArea.Width / $scaleX)
         $window.MaxHeight = [Math]::Floor($screen.WorkingArea.Height / $scaleY)
+        # A minimum bigger than the screen would win over the maximum and push the
+        # window past the edge (small laptop screens, big text scaling): never allow it.
+        if ($window.MinWidth -gt $window.MaxWidth) { $window.MinWidth = $window.MaxWidth }
+        if ($window.MinHeight -gt $window.MaxHeight) { $window.MinHeight = $window.MaxHeight }
     } catch { }
 }
 
