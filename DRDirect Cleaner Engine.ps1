@@ -144,7 +144,7 @@ function Get-DRTaskCatalog {
         [pscustomobject]@{ Id='cleanup.recycle-bin'; Category='Cleanup'; Name='Recycle Bin'; Description='Permanently removes Recycle Bin contents from available fixed drives.'; Risk='Confirm'; Duration='< 2 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$true; Destructive=$true ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='cleanup.hidden-recycle-folders'; Category='Cleanup'; Name='Hidden Recycle Bin folders'; Description='Removes hidden $Recycle.Bin folders from fixed drives so Windows can rebuild them.'; Risk='Advanced'; Duration='< 5 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$true ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='cleanup.ssd-shred'; Category='Cleanup'; Name='Shred deleted files (SSD and NVMe)'; Description='After the Recycle Bin is emptied, wipes the free space on SSD and NVMe drives so deleted files cannot be brought back, even with recovery programs. Files you still have are not touched. Hard drives are skipped.'; Risk='Safe'; Duration='1-5 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$true; Destructive=$false ; Interruptible=$false ; CloudService=$null }
-        [pscustomobject]@{ Id='cleanup.cookies'; Category='Cleanup'; Name='Cookies and website traces'; Description='Erases every trace of the websites you have visited, in every browser: history, tracking cookies, site data, saved searches, open-tab records and caches. Then it wipes the free space so nothing can be brought back. Your email and account sign-ins (Google, Microsoft, Apple, Yahoo), saved passwords, email addresses, autofill and bookmarks stay. You will be signed out of other websites; your saved passwords sign you back in.'; Risk='SignOut'; Duration='1-10 min'; RequiresAdmin=$false; DefaultSelected=$false; SupportsAnalysis=$true; Destructive=$true ; Interruptible=$false ; CloudService=$null }
+        [pscustomobject]@{ Id='cleanup.cookies'; Category='Cleanup'; Name='Cookies and website traces'; Description='Erases every trace of the websites you have visited, in every browser: history, tracking cookies, site data, saved searches, open-tab records and caches. Then it wipes the free space so nothing can be brought back. Your email and account sign-ins (Google, Microsoft, Apple, Yahoo, Claude), saved passwords, email addresses, autofill and bookmarks stay. You will be signed out of other websites; your saved passwords sign you back in.'; Risk='SignOut'; Duration='1-10 min'; RequiresAdmin=$false; DefaultSelected=$false; SupportsAnalysis=$true; Destructive=$true ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='cleanup.prefetch'; Category='Cleanup'; Name='Windows Prefetch'; Description='Clears the Prefetch cache. Windows rebuilds it and app launches may initially be slower.'; Risk='Advanced'; Duration='< 2 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$true; Destructive=$true ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='cleanup.wu-download-cache'; Category='Cleanup'; Name='Windows Update download cache'; Description='Clears already-installed update installers cached under SoftwareDistribution\Download. Windows re-downloads only what it needs next time.'; Risk='Safe'; Duration='1-5 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$true; Destructive=$true ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='cleanup.old-update-backups'; Category='Cleanup'; Name='Old Windows Update backup folders'; Description='Removes SoftwareDistribution.old and catroot2.old, copies left behind by an earlier Windows Update fix. Windows no longer uses them. The Windows Update folders in use are never touched.'; Risk='Safe'; Duration='< 2 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$true; Destructive=$true ; Interruptible=$false ; CloudService=$null }
@@ -212,6 +212,7 @@ function Get-DRTaskCatalog {
         [pscustomobject]@{ Id='security.rdp-off'; Category='Security'; Name='Remote Desktop off: close the Windows remote door'; Description='Hackers and fake "support" callers try to get into PCs through Windows Remote Desktop. This turns it off and closes its door in the firewall. AnyDesk is a different program and keeps working, so DRDirect can still help you. On Windows Home it is already off and nothing is changed. If you need Remote Desktop, untick this box, then turn it back on in Settings > System > Remote Desktop.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='security.office-macros-block'; Category='Security'; Name='Block Office macros from the internet'; Description='Fake invoices and parcel notices arrive as Word or Excel files with hidden "macros" that install viruses. This makes Word, Excel and PowerPoint block macros in files that came from the internet or email. Your own documents, and files you made yourself, open and work as before. When Office is not installed, nothing is changed.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='security.scam-popups'; Category='Security'; Name='Stop fake virus warnings from websites'; Description='Scam websites get people to click "Allow" on a notifications box. After that, fake "Windows Security - Your PC might be at risk" or "Windows system is damaged" pop-ups appear all day, to sell a fake antivirus or a fake "support" call. This stops every website from asking to send pop-ups, stops the ones already allowed, and blocks the known scam sites. Facebook, Messenger, Gmail, Outlook, Teams and WhatsApp keep sending notifications. Nothing is erased: no history, passwords or bookmarks. The browser will show "Managed by your organization" because of this block.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
+        [pscustomobject]@{ Id='security.anydesk-update'; Category='Security'; Name='Keep AnyDesk up to date'; Description='AnyDesk is the program DRDirect uses to help you. An old version can have security holes, so this looks for a newer one and installs it by itself. Your AnyDesk address and password stay the same. If AnyDesk is open or someone is connected, it waits for the next cleaning. If AnyDesk is not on this PC, nothing is changed.'; Risk='Safe'; Duration='1-3 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='security.bing-block'; Category='Security'; Name='Stop Bing taking over Chrome'; Description='Some free programs, Bing Wallpaper and some Office installs add a Bing extension to Chrome that changes the search engine, home page and new tab to Bing, and it comes back after being removed. This blocks those Bing extensions in Chrome and Brave so they cannot come back, and removes any lock that keeps Bing as the search engine. Your own search engine comes back. Microsoft Edge is not changed: Bing is its normal search. Nothing is erased: no history, passwords, bookmarks or other extensions.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
 
         [pscustomobject]@{ Id='health.chkdsk'; Category='Repair'; Name='CHKDSK disk check (deep drive test)'; Description='Checks the C: file system for corruption while Windows keeps running. Reports what it finds, repairs what is safe to repair, and never schedules a restart.'; Risk='Safe'; Duration='5-30 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$true ; CloudService=$null }
@@ -925,10 +926,15 @@ function Get-DRAllowedRootForPath {
 $script:DRNeverTouchPattern = '(?i)((^|[^a-z0-9])nws|new world scheduler|(^|[^a-z0-9])nw scheduler|jw\.org|jw-cdn\.org|jw ?library|watchtowerbibleandtract)'
 $script:DRKeepSiteHosts = @('jw.org', 'jw-cdn.org')
 
+# The Claude app's and Claude Code's own folders hold the Claude sign-in, chats and settings. No cleaning ever deletes
+# anything in them. (Temporary files in Temp are not part of this.)
+$script:DRClaudeDataPattern = '(?i)(\\AppData\\(Local|Roaming)\\(Packages\\)?(Anthropic)?Claude[^\\]*(\\|$)|\\Users\\[^\\]+\\\.claude[^\\]*(\\|$))'
+
 function Test-DRNeverTouch {
     param([string]$Path, [switch]$LookInside)
     if (-not $Path) { return $false }
     if ($Path -match $script:DRNeverTouchPattern) { return $true }
+    if ($Path -match $script:DRClaudeDataPattern) { return $true }
     # Looking inside folders is done only in Temp, where programs get unpacked,
     # so browser caches and other big folders are not walked twice.
     if (-not $LookInside -or -not [System.IO.Directory]::Exists($Path)) { return $false }
@@ -4962,6 +4968,89 @@ function Set-DRBingHijackBlock {
     }
 }
 
+function Get-DRAnyDeskExe {
+    # The installed AnyDesk program, or $null. A copy only downloaded and run from Downloads does not count.
+    foreach ($pf in @(${env:ProgramFiles(x86)}, $env:ProgramFiles)) {
+        if (-not $pf) { continue }
+        $exe = Join-Path $pf 'AnyDesk\AnyDesk.exe'
+        if (Test-Path -LiteralPath $exe -PathType Leaf) { return $exe }
+    }
+    return $null
+}
+
+function Get-DRAnyDeskVersion {
+    # Windows' installed-programs list has the full number ("ad 9.8.6"); the program file itself only says 9.8.
+    param([string]$Exe)
+    foreach ($k in @('HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\AnyDesk', 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\AnyDesk')) {
+        try {
+            $v = [string](Get-ItemProperty -LiteralPath $k -Name 'DisplayVersion' -ErrorAction Stop).DisplayVersion
+            if ($v -match '\d+(\.\d+)+') { return $Matches[0] }
+        } catch { }
+    }
+    try { return ([string](Get-Item -LiteralPath $Exe -ErrorAction Stop).VersionInfo.ProductVersion).Trim() } catch { return '' }
+}
+
+function Test-DRAnyDeskBusy {
+    # At rest AnyDesk runs only its service (session 0) and its tray icon (--control). Anything more is an open
+    # window or a connection. When Windows does not say, it counts as busy: nobody is ever cut off.
+    param([object[]]$Process)
+    foreach ($p in @($Process | Where-Object { $_ })) {
+        if ([int]$p.SessionId -eq 0) { continue }
+        if ([string]$p.CommandLine -notmatch '(?i)\s--control\s*$') { return $true }
+    }
+    return $false
+}
+
+function Find-DRWinget {
+    # Microsoft's own copy in Program Files first; the per-user shortcut is only the fallback.
+    try {
+        $pkg = @(Get-AppxPackage -Name 'Microsoft.DesktopAppInstaller' -ErrorAction Stop | Sort-Object { [version]$_.Version } -Descending) | Select-Object -First 1
+        if ($pkg -and $pkg.InstallLocation) {
+            $exe = Join-Path $pkg.InstallLocation 'winget.exe'
+            if (Test-Path -LiteralPath $exe -PathType Leaf) { return $exe }
+        }
+    } catch { }
+    $cmd = Get-Command 'winget.exe' -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($cmd) { return $cmd.Source }
+    return $null
+}
+
+function Update-DRAnyDesk {
+    # Keeps AnyDesk current (Dec 2026). winget downloads it from anydesk.com and checks the file before installing it.
+    # Installing over the old version keeps the AnyDesk address, password and settings.
+    param([string]$TaskId, [int]$TimeoutMinutes = 10)
+    $exe = Get-DRAnyDeskExe
+    if (-not $exe) { New-DREvent -TaskId $TaskId -State Information -Message 'AnyDesk is not installed on this PC. Nothing was changed.'; return }
+    $running = $null
+    try { $running = @(Get-CimInstance -ClassName Win32_Process -Filter "Name = 'AnyDesk.exe'" -ErrorAction Stop) } catch { }
+    if ($null -eq $running -or (Test-DRAnyDeskBusy -Process $running)) { New-DREvent -TaskId $TaskId -State Information -Message 'AnyDesk is open or someone is connected, so it was not updated now. The Cleaner will look again at the next cleaning.'; return }
+    $winget = Find-DRWinget
+    if (-not $winget) { New-DREvent -TaskId $TaskId -State Warning -Message 'AnyDesk could not be checked, because the Windows update tool for programs (winget) is not on this PC. Nothing was changed.'; return }
+
+    $before = Get-DRAnyDeskVersion -Exe $exe
+    $service = Get-Service -Name 'AnyDesk' -ErrorAction SilentlyContinue
+    $serviceWasOn = $service -and "$($service.Status)" -eq 'Running'
+    $proc = Start-Process -FilePath $winget -ArgumentList 'upgrade --id AnyDesk.AnyDesk --exact --source winget --silent --accept-source-agreements --accept-package-agreements --disable-interactivity' -WindowStyle Hidden -PassThru -ErrorAction Stop
+    # Reading the handle first is what lets ExitCode be read after the wait.
+    $null = $proc.Handle
+    if (-not $proc.WaitForExit($TimeoutMinutes * 60000)) {
+        try { $proc.Kill() } catch { }
+        $script:DRTaskUnfinished = $true
+        New-DREvent -TaskId $TaskId -State Warning -Message 'The AnyDesk update took too long, so the Cleaner stopped waiting. It will look again at the next cleaning.'
+        return
+    }
+    $code = $proc.ExitCode
+    # Remote help must still work afterwards.
+    if ($serviceWasOn) {
+        try { $service.Refresh(); if ("$($service.Status)" -ne 'Running') { Start-Service -Name 'AnyDesk' -ErrorAction Stop } } catch { }
+    }
+    $after = Get-DRAnyDeskVersion -Exe $exe
+    if ($code -eq 0 -and $after -ne $before) { New-DREvent -TaskId $TaskId -State Information -Message ('AnyDesk was updated from version {0} to version {1}.' -f $before, $after) }
+    elseif ($code -eq 0 -or $code -eq -1978335189) { New-DREvent -TaskId $TaskId -State Information -Message ('AnyDesk is up to date (version {0}).' -f $after) }
+    elseif ($code -eq -1978335212) { New-DREvent -TaskId $TaskId -State Warning -Message 'This copy of AnyDesk cannot be updated by the Cleaner. Update it from inside AnyDesk. Nothing was changed.' }
+    else { $script:DRTaskUnfinished = $true; New-DREvent -TaskId $TaskId -State Warning -Message ('AnyDesk could not be updated (code {0}). It will be tried again at the next cleaning.' -f $code) }
+}
+
 function Set-DRRemoteDesktopOff {
     # Remote Desktop off (Dec 2026): Windows Remote Desktop (port 3389) is a door that hackers and fake "support"
     # callers try to use. This turns it off the same way Settings > System > Remote Desktop does (fDenyTSConnections = 1,
@@ -7081,7 +7170,7 @@ function Get-DRWebTracePatterns {
         $patterns.Add("$root\Sessions")
     }
     # The cookie databases and the website storage are not deleted whole: Clear-DRWebTraces erases every site's cookies
-    # and per-site storage except the email and account sites (Google, Microsoft, Apple, Yahoo), so saved passwords stay
+    # and per-site storage except the email and account sites (Google, Microsoft, Apple, Yahoo, Claude), so saved passwords stay
     # visible and email stays open. Local Storage, Session Storage and service workers are one shared store for all sites
     # in Chromium browsers, so they are kept (Outlook keeps part of its sign-in there).
     foreach ($pattern in (@(Get-DRCookiePatterns | Where-Object { $_ -notmatch '\\Network\\Cookies(-journal)?$|\\cookies\.sqlite(-wal|-shm)?$|\\Local Storage$|\\Session Storage$|\\IndexedDB$|\\Service Worker\\(Database|ScriptCache)$|\\serviceworker$|\\storage\\default$|\\webappsstore\.sqlite$' }) + @(Get-DRBrowserCachePatterns))) { $patterns.Add($pattern) }
@@ -7197,7 +7286,8 @@ function Clear-DRWebTraces {
     }
     # Cookies: every cookie goes except the email and account sign-ins, so the person stays signed in to Gmail/Google,
     # Outlook/Microsoft, iCloud and Yahoo, and the passwords saved in the browser stay visible.
-    $keep = @('google.com','gmail.com','youtube.com','microsoft.com','live.com','microsoftonline.com','outlook.com','office.com','hotmail.com','apple.com','icloud.com','yahoo.com')
+    $keep = @('google.com','gmail.com','youtube.com','microsoft.com','live.com','microsoftonline.com','outlook.com','office.com','hotmail.com','apple.com','icloud.com','yahoo.com',
+        'claude.ai','claude.com','anthropic.com') + $script:DRKeepSiteHosts   # Claude and JW.org stay signed in too
     function Get-DRKeepCookieSql([string]$Column) {
         $parts = foreach ($d in $keep) { "$Column = '$d' OR $Column = '.$d' OR $Column LIKE '%.$d'" }
         return '(' + ($parts -join ' OR ') + ')'
@@ -7254,7 +7344,7 @@ function Clear-DRWebTraces {
         if ((Test-DRSqliteFile $c.Path) -and (Invoke-DRSqliteSql $c.Path $c.Sql)) { [void](Invoke-DRSqliteVacuum $c.Path); $removed++ } else { $skipped++ }
     }
     if ($cookieDbs.Count) {
-        New-DREvent -TaskId $TaskId -State Information -Message 'Tracking cookies were erased. Your email and account sign-ins (Google, Microsoft, Apple, Yahoo) were kept, so your saved passwords stay in your browser.'
+        New-DREvent -TaskId $TaskId -State Information -Message 'Tracking cookies were erased. Your email and account sign-ins (Google, Microsoft, Apple, Yahoo, Claude) were kept, so your saved passwords stay in your browser.'
     }
     # Firefox: history and bookmarks share places.sqlite, so only the history rows go.
     $firefoxRoot = Join-Path $env:APPDATA 'Mozilla\Firefox\Profiles'
@@ -7893,6 +7983,10 @@ function Invoke-DRTask {
             'security.rdp-off' {
                 if ($TestRoot) { New-DREvent -TaskId $TaskId -State Information -Message 'TEST MODE: Remote Desktop was not changed.' }
                 else { Set-DRRemoteDesktopOff -TaskId $TaskId }
+            }
+            'security.anydesk-update' {
+                if ($TestRoot) { New-DREvent -TaskId $TaskId -State Information -Message 'TEST MODE: AnyDesk was not changed.' }
+                else { Update-DRAnyDesk -TaskId $TaskId }
             }
             'security.bing-block' {
                 if ($TestRoot) { New-DREvent -TaskId $TaskId -State Information -Message 'TEST MODE: the Bing extensions were not changed.' }
