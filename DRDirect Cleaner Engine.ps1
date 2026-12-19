@@ -5699,9 +5699,8 @@ function Set-DRBadBrowserBlock {
     }
     if ($done.Count) { New-DREvent -TaskId $TaskId -State Information -Message ('The websites of known bad browsers (Wave Browser, OneLaunch, OneStart, EpiBrowser and others) are blocked in {0}.' -f ($done -join ', ')) }
     if ($failed.Count) { New-DREvent -TaskId $TaskId -State Warning -Message ('Windows would not let the websites of bad browsers be blocked in {0}. Nothing else was affected.' -f ($failed -join ', ')) }
-    # While one of them is installed its programs are left alone, so its own uninstaller is never blocked and a browser
-    # the person chose to keep still opens.
-    if (@(Get-DRBadBrowsers).Count) { return }
+    # Always all of them, even when one is already installed (the owner's decision, 19 Dec 2026). The Cleaner can still
+    # remove that one: it starts the uninstaller from a scheduled task, which this policy does not stop.
     $ok = $false
     try {
         if (Add-DRPolicyListEntry -Key (Join-Path $ExplorerPolicy 'DisallowRun') -Wanted $script:DRBadBrowserPrograms) {

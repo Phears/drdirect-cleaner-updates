@@ -1,7 +1,7 @@
 {
-  "version": "1.4.594",
-  "notes": "New: safer surfing. The Cleaner now blocks the websites and programs of known bad browsers, like Wave Browser, OneLaunch and OneStart, so they are much harder to install by mistake. Run any cleaning once, then restart your PC, to turn it on. Your normal browsers, passwords and bookmarks are not touched. Your browser may say \"Managed by your organization\": that is this protection.",
-  "published": "2026-12-19T12:50:56.3183554-05:00",
+  "version": "1.4.595",
+  "notes": "Safer surfing: the Cleaner now blocks the programs of all 14 unsafe browsers on our list, even if one is already on your PC. If you use one of them (for example Torch), it will stop opening, so save your passwords and bookmarks from it first. The message is also shorter: it just says \"Unsafe browser\". Run any cleaning once, then restart your PC, to turn it on. Chrome, Edge, Firefox and Brave are not touched.",
+  "published": "2026-12-19T13:15:40.2589121-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,13 +10,13 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "35BBD0156BA9C8F9BBA49C8A6DD2A8A1F5CD1A305AC810D3A32FBC8FE91318F7",
-      "size": 2423983
+      "sha256": "1AB6B2DD636247D1C02A0191D00F88525BEA0F3BD75197A68A2AA89B2A400E0F",
+      "size": 2421262
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
-      "sha256": "921FDE3D6438FB8C7654D734EFEB055F126C04F1A8F7F10256F7B6442FC159F5",
-      "size": 576892
+      "sha256": "54D3AA583C8748F1B5AE513A79C2CA5DF8A2879BEB90CA0B390031828079ED9E",
+      "size": 576905
     },
     {
       "name": "DRDirect Updater.ps1",
