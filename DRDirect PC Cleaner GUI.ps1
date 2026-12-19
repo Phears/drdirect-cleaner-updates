@@ -13142,6 +13142,103 @@ foreach ($e in $essentials) {
 }
 Write-Host ''
 
+# ---- 0b. Watchtower Library (every language on this PC) -----------------------
+# winget does not know this program, so it is checked with the official jw.org files: a small version file first,
+# then only the package that is needed. The program installs the package itself with its own update command, which
+# also checks that the package is signed. Notes and highlights are kept in another folder and are not touched.
+function Get-WTInstalled {
+    foreach ($root in 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*') {
+        foreach ($e in @(Get-ItemProperty $root -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -like 'Watchtower Library - *' -and $_.InstallLocation })) {
+            $folder = ([string]$e.InstallLocation).TrimEnd('\')
+            $code = Split-Path -Leaf $folder
+            if ($code -notmatch '^[A-Za-z0-9]{1,8}$' -or -not (Test-Path -LiteralPath (Join-Path $folder 'wtlibrary.exe'))) { continue }
+            [pscustomobject]@{ Name = [string]$e.DisplayName; Folder = $folder; Code = $code }
+        }
+    }
+}
+function Get-WTRecord([string]$Folder) {
+    # The program keeps "2610:<base>" (year, month) in its file named update. Nothing there yet = no publications.
+    $file = Join-Path $Folder 'update'
+    if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { return [pscustomobject]@{ Version = 0; Base = '' } }
+    $map = @{ 0x3d = '0'; 0x41 = ':' }
+    for ($n = 1; $n -le 9; $n++) { $map[0x33 + $n] = [string]$n }
+    for ($n = 0; $n -lt 6; $n++) { $map[0x1a + $n] = [string][char](97 + $n) }
+    $b = [IO.File]::ReadAllBytes($file); $text = New-Object Text.StringBuilder; $i = 0
+    while ($i -lt $b.Length - 1) {
+        if ($b[$i + 1] -eq 8 -and $map.ContainsKey([int]$b[$i])) { [void]$text.Append($map[[int]$b[$i]]); $i += 2 } else { [void]$text.Append(' '); $i++ }
+    }
+    if ($text.ToString() -match '(?<!\d)(\d{4}):([0-9a-f]{40}):') { return [pscustomobject]@{ Version = [int]$Matches[1]; Base = $Matches[2] } }
+    return $null
+}
+function Get-WTFiles([string]$Pub, [string]$Code) {
+    $r = Invoke-RestMethod -Uri "https://b.jw-cdn.org/apis/pub-media/GETPUBMEDIALINKS?output=json&pub=$Pub&fileformat=UPDATEPKG&alllangs=0&langwritten=$Code" -UseBasicParsing -TimeoutSec 60
+    foreach ($f in @($r.files.$Code.UPDATEPKG)) {
+        $u = [uri][string]$f.file.url
+        if ($u.Scheme -eq 'https' -and $u.Host -like '*.jw-cdn.org') { [pscustomobject]@{ Url = $u.AbsoluteUri; Name = [IO.Path]::GetFileName($u.AbsolutePath); Md5 = [string]$f.file.checksum; Size = [long]$f.filesize } }
+    }
+}
+function Update-WTLibrary($App, [string]$WorkRoot) {
+    # Returns 'current', 'updated', 'open', or throws with the reason.
+    $have = Get-WTRecord $App.Folder
+    if (-not $have) { throw 'its version could not be read' }
+    $auto = @(Get-WTFiles 'lyau' $App.Code)
+    $info = $auto | Where-Object { $_.Name -like '*UpdateXML*' } | Select-Object -First 1
+    if (-not $info) { throw 'jw.org did not answer' }
+    $web = New-Object Net.WebClient
+    $xml = [Text.Encoding]::GetEncoding(28591).GetString($web.DownloadData($info.Url))
+    if ($xml -notmatch '<Version value="(\d{4})"') { throw 'jw.org did not answer' }
+    $offered = [int]$Matches[1]
+    if ($have.Version -ge $offered) { return 'current' }
+    if (@(Get-Process -Name 'wtlibrary' -ErrorAction SilentlyContinue).Count) { return 'open' }
+    # The small package fits only on the same base. Otherwise the complete package is used.
+    $pkg = $null
+    if ($have.Base -and $xml -match '<Package name="([^"]+)" baseSha1Sum="([0-9a-f]{40})"' -and $Matches[2] -eq $have.Base) {
+        $small = $Matches[1]; $pkg = $auto | Where-Object { $_.Name -eq $small } | Select-Object -First 1
+    }
+    if (-not $pkg) { $pkg = Get-WTFiles 'lyu' $App.Code | Select-Object -First 1 }
+    if (-not $pkg -or $pkg.Name -notmatch '^[\w.-]+\.updatepkg$' -or $pkg.Md5 -notmatch '^[0-9a-f]{32}$') { throw 'jw.org did not answer' }
+    $free = (New-Object IO.DriveInfo ([IO.Path]::GetPathRoot($WorkRoot))).AvailableFreeSpace
+    if ($free -lt ($pkg.Size * 3)) { throw 'not enough free space on the drive' }
+    $work = Join-Path $WorkRoot ('DRDirect-WTLibrary-' + [guid]::NewGuid().ToString('N'))
+    [void](New-Item -ItemType Directory -Path $work)
+    try {
+        $file = Join-Path $work $pkg.Name
+        Write-Host (RGB 0 255 200 "   ⬇️  Downloading from jw.org ($([math]::Ceiling($pkg.Size / 1MB)) MB)...")
+        $curl = Join-Path $env:SystemRoot 'System32\curl.exe'
+        if (Test-Path -LiteralPath $curl) {
+            & $curl --progress-bar --fail --location --proto-redir '=https' --retry 3 --output $file $pkg.Url
+            if ($LASTEXITCODE -ne 0) { throw 'the download did not finish' }
+        } else { $web.DownloadFile($pkg.Url, $file) }
+        if ((Get-FileHash -LiteralPath $file -Algorithm MD5).Hash -ne $pkg.Md5) { throw 'the download was damaged' }
+        Write-Host (RGB 0 255 200 '   📖 Installing the new publications...')
+        $proc = Start-Process -FilePath (Join-Path $App.Folder 'wtlibrary.exe') -ArgumentList ('/Update "' + $file + '" /Silent') -Verb RunAs -PassThru
+        $null = $proc.Handle
+        # Never stopped halfway: the program is moving its own files at this point.
+        $proc.WaitForExit()
+        $now = Get-WTRecord $App.Folder
+        if ($proc.ExitCode -ne 0 -or -not $now -or $now.Version -lt $offered) { throw "exit code $($proc.ExitCode)" }
+        return 'updated'
+    } finally {
+        foreach ($left in @(Get-ChildItem -LiteralPath $work -File -ErrorAction SilentlyContinue)) { Remove-Item -LiteralPath $left.FullName -Force -ErrorAction SilentlyContinue }
+        Remove-Item -LiteralPath $work -Force -ErrorAction SilentlyContinue
+    }
+}
+[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+foreach ($app in @(Get-WTInstalled | Sort-Object Folder -Unique)) {
+    Write-Host (RGB 0 255 200 "📖 Checking $($app.Name)...")
+    try {
+        switch (Update-WTLibrary $app $env:TEMP) {
+            'current' { Write-Host (RGB 80 255 120 "✅ $($app.Name) is up to date") }
+            'updated' { Write-Host (RGB 80 255 120 "✅ $($app.Name) updated"); $ok += $app.Name }
+            'open'    { Write-Host (RGB 255 160 0 "⏭️  $($app.Name) is open. Close it, then run this again to update it") }
+        }
+    } catch {
+        Write-Host (RGB 255 60 90 "💥 $($app.Name) could not be updated: $($_.Exception.Message)")
+        $fail += "$($app.Name)"
+    }
+    Write-Host ''
+}
+
 # ---- 1. find what needs upgrading -------------------------------------------
 Write-Host (RGB 0 255 200 '🔎 Checking for upgrades...')
 $listArgs = @('upgrade', '--accept-source-agreements')
@@ -13209,13 +13306,13 @@ $seenIds = @{}
 $pkgs = @($pkgs | ForEach-Object {
     if ($_.Id -eq 'XPDP273C0XHQH2' -or ($_.Name -like 'Adobe Acrobat*' -and $_.Id -notlike 'Adobe.*')) { [pscustomobject]@{ Name = $_.Name; Id = $acroId } } else { $_ }
 } | Where-Object { if ($seenIds.ContainsKey($_.Id)) { $false } else { $seenIds[$_.Id] = $true; $true } })
-if ($pkgs.Count -eq 0) {
+if ($pkgs.Count -eq 0 -and -not $ok.Count -and -not $fail.Count) {
     Write-Host (RGB 150 150 255 '😎 Everything is already up to date!')
     Read-Host 'Press Enter to close' | Out-Null
     exit 0
 }
 
-Write-Host (RGB 255 160 0 "📦 $($pkgs.Count) packages to upgrade:")
+if ($pkgs.Count) { Write-Host (RGB 255 160 0 "📦 $($pkgs.Count) packages to upgrade:") }
 $pkgs | ForEach-Object { Write-Host (RGB 255 0 200 "   ✨ $($_.Name) ") -NoNewline; Write-Host (RGB 150 150 255 "[$($_.Id)]") }
 Write-Host ''
 
@@ -13371,6 +13468,18 @@ Read-Host 'Press Enter to close' | Out-Null
         @(' - not needed on this PC"', ' - pas nécessaire sur ce PC"'),
         @(' could not be installed (exit code ', ' n’’a pas pu être installé (code de sortie '),
         @('''🔎 Checking for upgrades...''', '''🔎 Recherche des mises à jour...'''),
+        @('"📖 Checking $($app.Name)..."', '"📖 Vérification de $($app.Name)..."'),
+        @('$($app.Name) is up to date"', '$($app.Name) est à jour"'),
+        @('✅ $($app.Name) updated"', '✅ $($app.Name) mis à jour"'),
+        @(' is open. Close it, then run this again to update it"', ' est ouvert. Fermez-le, puis relancez cette fenêtre pour le mettre à jour"'),
+        @('⬇️  Downloading from jw.org (', '⬇️  Téléchargement depuis jw.org ('),
+        @('📖 Installing the new publications...', '📖 Installation des nouvelles publications...'),
+        @('$($app.Name) could not be updated: ', '$($app.Name) n’’a pas pu être mis à jour : '),
+        @('its version could not be read', 'sa version n’’’’a pas pu être lue'),
+        @('jw.org did not answer', 'jw.org n’’’’a pas répondu'),
+        @('not enough free space on the drive', 'pas assez d’’’’espace libre sur le disque'),
+        @('the download did not finish', 'le téléchargement ne s’’’’est pas terminé'),
+        @('the download was damaged', 'le téléchargement était endommagé'),
         @(' - version $have is already installed, winget just has not caught up"', ' - la version $have est déjà installée, winget n’’est simplement pas encore à jour"'),
         @('⏭️  Skipping $($s.Name)', '⏭️  Ignoré : $($s.Name)'),
         @('''😎 Everything is already up to date!''', '''😎 Tout est déjà à jour !'''),
@@ -13410,6 +13519,18 @@ Read-Host 'Press Enter to close' | Out-Null
         @(' - not needed on this PC"', ' - no hace falta en esta PC"'),
         @(' could not be installed (exit code ', ' no se pudo instalar (código de salida '),
         @('''🔎 Checking for upgrades...''', '''🔎 Buscando actualizaciones...'''),
+        @('"📖 Checking $($app.Name)..."', '"📖 Revisando $($app.Name)..."'),
+        @('$($app.Name) is up to date"', '$($app.Name) está al día"'),
+        @('✅ $($app.Name) updated"', '✅ $($app.Name) actualizado"'),
+        @(' is open. Close it, then run this again to update it"', ' está abierto. Ciérrelo y vuelva a abrir esta ventana para actualizarlo"'),
+        @('⬇️  Downloading from jw.org (', '⬇️  Descargando desde jw.org ('),
+        @('📖 Installing the new publications...', '📖 Instalando las publicaciones nuevas...'),
+        @('$($app.Name) could not be updated: ', '$($app.Name) no se pudo actualizar: '),
+        @('its version could not be read', 'no se pudo leer su versión'),
+        @('jw.org did not answer', 'jw.org no respondió'),
+        @('not enough free space on the drive', 'no hay suficiente espacio libre en el disco'),
+        @('the download did not finish', 'la descarga no terminó'),
+        @('the download was damaged', 'la descarga estaba dañada'),
         @(' - version $have is already installed, winget just has not caught up"', ' - la versión $have ya está instalada, winget simplemente no se ha enterado"'),
         @('⏭️  Skipping $($s.Name)', '⏭️  Omitiendo $($s.Name)'),
         @('''😎 Everything is already up to date!''', '''😎 ¡Todo ya está al día!'''),

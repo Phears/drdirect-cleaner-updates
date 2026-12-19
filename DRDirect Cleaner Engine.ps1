@@ -922,8 +922,9 @@ function Get-DRAllowedRootForPath {
 #   every browser.
 # - The JW Library app (Microsoft Store package WatchtowerBibleandTractSo...):
 #   its app, publications and notes.
+# - The Watchtower Library program, in every language: its program, publications, notes and shortcut.
 # A folder in Temp that holds one of these anywhere inside it is left alone too.
-$script:DRNeverTouchPattern = '(?i)((^|[^a-z0-9])nws|new world scheduler|(^|[^a-z0-9])nw scheduler|jw\.org|jw-cdn\.org|jw ?library|watchtowerbibleandtract)'
+$script:DRNeverTouchPattern = '(?i)((^|[^a-z0-9])nws|new world scheduler|(^|[^a-z0-9])nw scheduler|jw\.org|jw-cdn\.org|jw ?library|watchtowerbibleandtract|watch ?tower library|wtlibrary|(^|[\\/])watchtower([\\/]|$))'
 $script:DRKeepSiteHosts = @('jw.org', 'jw-cdn.org')
 
 # The Claude app's and Claude Code's own folders hold the Claude sign-in, chats and settings. No cleaning ever deletes
@@ -956,14 +957,14 @@ function Test-DRNeverTouch {
     return $false
 }
 
-# Uninstall warning for programs the owner protects (New World Scheduler).
+# Uninstall warning for programs the owner protects (New World Scheduler, Watchtower Library).
 # Windows' Add or remove programs, Settings > Apps and the DRDirect Uninstaller all run the
 # program's UninstallString. The Cleaner points it at a small DRDirect script that first asks,
 # in French or English, "Do you really want to remove it?" with No as the default. Yes runs the
 # program's own uninstaller exactly as before. The program's own command is kept beside it
 # (DRDirectOriginalUninstallString) and is put back in place by the program itself on every update,
 # so this is checked again each time the Cleaner starts or runs a scan.
-$script:DRGuardNamePattern = '(?i)(new world scheduler|nws desktop|(^|[^a-z0-9])nw scheduler|^nws$|^nws[^a-z0-9])'
+$script:DRGuardNamePattern = '(?i)(new world scheduler|nws desktop|(^|[^a-z0-9])nw scheduler|^nws$|^nws[^a-z0-9]|watch ?tower library)'
 $script:DRGuardScriptName = 'DRDirect Confirm Uninstall.ps1'
 $script:DRGuardDone = $false
 $script:DRShortcutsDone = $false
@@ -983,15 +984,19 @@ catch { try { $fr = (Get-UICulture).TwoLetterISOLanguageName -eq 'fr' } catch { 
 $es = $false
 try { $es = ([string](Get-ItemProperty -LiteralPath 'HKCU:\Software\DRDirect\PC Cleaner' -Name 'Language' -ErrorAction Stop).Language) -eq 'es' } catch { }
 $nl = [Environment]::NewLine
+$wt = $name -match '(?i)watch ?tower'
 if ($es) {
+    $what = if ($wt) { 'sus publicaciones, notas y subrayados' } else { 'el acceso a sus reuniones, horarios y plantillas' }
     $title = 'DRDirect PC Cleaner - Cuidado'
-    $text = "Cuidado: esto es $name." + $nl + $nl + "Quitarlo puede hacerle perder el acceso a sus reuniones, horarios y plantillas." + $nl + "Quítelo solo si de verdad lo quiere, o si DRDirect se lo pidió." + $nl + $nl + "¿De verdad quiere quitarlo?"
+    $text = "Cuidado: esto es $name." + $nl + $nl + "Quitarlo puede hacerle perder $what." + $nl + "Quítelo solo si de verdad lo quiere, o si DRDirect se lo pidió." + $nl + $nl + "¿De verdad quiere quitarlo?"
 } elseif ($fr) {
+    $what = if ($wt) { 'vos publications, notes et surlignages' } else { "l'accès à vos réunions, horaires et modèles" }
     $title = 'DRDirect PC Cleaner - Attention'
-    $text = "Attention : ceci est $name." + $nl + $nl + "Le supprimer peut vous faire perdre l'accès à vos réunions, horaires et modèles." + $nl + "Supprimez-le seulement si vous le voulez vraiment, ou si DRDirect vous l'a demandé." + $nl + $nl + "Voulez-vous vraiment le supprimer ?"
+    $text = "Attention : ceci est $name." + $nl + $nl + "Le supprimer peut vous faire perdre $what." + $nl + "Supprimez-le seulement si vous le voulez vraiment, ou si DRDirect vous l'a demandé." + $nl + $nl + "Voulez-vous vraiment le supprimer ?"
 } else {
+    $what = if ($wt) { 'your publications, notes and highlights' } else { 'access to your meetings, schedules and templates' }
     $title = 'DRDirect PC Cleaner - Careful'
-    $text = "Careful: this is $name." + $nl + $nl + "Removing it can make you lose access to your meetings, schedules and templates." + $nl + "Only remove it if you really want to, or if DRDirect told you to." + $nl + $nl + "Do you really want to remove it?"
+    $text = "Careful: this is $name." + $nl + $nl + "Removing it can make you lose $what." + $nl + "Only remove it if you really want to, or if DRDirect told you to." + $nl + $nl + "Do you really want to remove it?"
 }
 $answer = 'Yes'
 try {
@@ -999,6 +1004,8 @@ try {
     $answer = [string][System.Windows.Forms.MessageBox]::Show($text, $title, 'YesNo', 'Warning', 'Button2', [System.Windows.Forms.MessageBoxOptions]::DefaultDesktopOnly)
 } catch { $answer = 'Yes' }   # the warning could not show: never leave them unable to uninstall
 if ($answer -ne 'Yes') { exit 1602 }
+# Some programs (Watchtower Library) write their uninstaller's path without quotes; cmd would stop at the first space.
+if ($orig -notmatch '"' -and (Test-Path -LiteralPath $orig -PathType Leaf)) { $orig = '"' + $orig + '"' }
 $proc = Start-Process -FilePath (Join-Path $env:SystemRoot 'System32\cmd.exe') -ArgumentList ('/c "' + $orig + '"') -Wait -PassThru
 exit $proc.ExitCode
 '@

@@ -1,7 +1,7 @@
 {
-  "version": "1.4.596",
-  "notes": "Faster Windows repair: if the long DISM repair already finished well on your PC in the last 2 weeks, the Cleaner now does only a fast check and goes to the next step. If the fast check finds damage, the full repair still runs. The first time after this update is still the long one.",
-  "published": "2026-12-19T13:27:45.0155800-05:00",
+  "version": "1.4.597",
+  "notes": "If you have Watchtower Library (French, English or any other language), the DRDirect App Updater now checks jw.org for new publications and installs them for you. Close Watchtower Library first, then click Update all apps. The first update can be a big download, about 4 GB for each language. The Cleaner never deletes Watchtower Library, and a warning now asks you before it is uninstalled.",
+  "published": "2026-12-19T16:04:04.7242249-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,13 +10,13 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "5C28A735AE438FDA7F9B04EA2E0A5BD454003797F0E7F0AF7D91D6119B8852CA",
-      "size": 2422924
+      "sha256": "D216F015221301CE056C4289A8EB1BEE185769D42FA263556A8DBECC694D91DD",
+      "size": 2431873
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
-      "sha256": "12BC3C257590E0177B5F3AACC1206135D3498C5CC2C68B5EC63EA0A3CEC0BD3D",
-      "size": 579485
+      "sha256": "F50E7745CD8FFB296617B17990E9BCD792B2BE04FCA423C83BB1BF965B9BB06C",
+      "size": 580207
     },
     {
       "name": "DRDirect Updater.ps1",
