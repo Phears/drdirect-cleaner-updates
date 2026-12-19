@@ -3345,6 +3345,8 @@ UNDO	ANNULER
 Done {0}	Fait le {0}
 # Remote Desktop off and Office macro block (Dec 2026)
 Keep AnyDesk up to date	Garder AnyDesk à jour
+DRDirect recommends: update your AnyDesk	DRDirect recommande : mettez AnyDesk à jour
+Your AnyDesk must be updated.\n\nDRDirect recommends this update for your safety. A new version is out. You have version {0}. The new one is version {1}.\n\nYour AnyDesk address and password stay the same. Close AnyDesk first if it is open.\n\nUpdate it now?	Votre AnyDesk doit être mis à jour.\n\nDRDirect recommande cette mise à jour pour votre sécurité. Une nouvelle version est sortie. Vous avez la version {0}. La nouvelle est la version {1}.\n\nVotre adresse et votre mot de passe AnyDesk restent les mêmes. Fermez d’abord AnyDesk s’il est ouvert.\n\nLe mettre à jour maintenant ?
 AnyDesk is the program DRDirect uses to help you. An old version can have security holes, so this looks for a newer one and installs it by itself. Your AnyDesk address and password stay the same. If AnyDesk is open or someone is connected, it waits. The Cleaner also checks every day by itself, even without a cleaning. If AnyDesk is not on this PC, nothing is changed.	AnyDesk est le programme que DRDirect utilise pour vous aider. Une ancienne version peut avoir des failles de sécurité : ceci cherche une version plus récente et l’installe tout seul. Votre adresse et votre mot de passe AnyDesk restent les mêmes. Si AnyDesk est ouvert ou si quelqu’un est connecté, il attend. Le Cleaner vérifie aussi chaque jour tout seul, même sans nettoyage. Si AnyDesk n’est pas sur ce PC, rien n’est changé.
 AnyDesk is not installed on this PC. Nothing was changed.	AnyDesk n’est pas installé sur ce PC. Rien n’a été changé.
 AnyDesk is open or someone is connected, so it was not updated now. The Cleaner will look again at the next cleaning.	AnyDesk est ouvert ou quelqu’un est connecté : il n’a pas été mis à jour maintenant. Le Cleaner vérifiera encore au prochain nettoyage.
@@ -6113,6 +6115,8 @@ UNDO	DESHACER
 Page	Página
 Done {0}	Hecho el {0}
 Keep AnyDesk up to date	Mantener AnyDesk al día
+DRDirect recommends: update your AnyDesk	DRDirect recomienda: actualice su AnyDesk
+Your AnyDesk must be updated.\n\nDRDirect recommends this update for your safety. A new version is out. You have version {0}. The new one is version {1}.\n\nYour AnyDesk address and password stay the same. Close AnyDesk first if it is open.\n\nUpdate it now?	Su AnyDesk debe actualizarse.\n\nDRDirect recomienda esta actualización por su seguridad. Salió una versión nueva. Usted tiene la versión {0}. La nueva es la versión {1}.\n\nSu dirección y su contraseña de AnyDesk no cambian. Cierre primero AnyDesk si está abierto.\n\n¿Actualizarlo ahora?
 AnyDesk is the program DRDirect uses to help you. An old version can have security holes, so this looks for a newer one and installs it by itself. Your AnyDesk address and password stay the same. If AnyDesk is open or someone is connected, it waits. The Cleaner also checks every day by itself, even without a cleaning. If AnyDesk is not on this PC, nothing is changed.	AnyDesk es el programa que DRDirect usa para ayudarle. Una versión antigua puede tener fallos de seguridad, así que esto busca una más nueva y la instala solo. Su dirección y su contraseña de AnyDesk no cambian. Si AnyDesk está abierto o hay alguien conectado, espera. El Cleaner también revisa cada día por sí solo, incluso sin una limpieza. Si AnyDesk no está en esta PC, no se cambia nada.
 AnyDesk is not installed on this PC. Nothing was changed.	AnyDesk no está instalado en esta PC. No se cambió nada.
 AnyDesk is open or someone is connected, so it was not updated now. The Cleaner will look again at the next cleaning.	AnyDesk está abierto o hay alguien conectado, así que no se actualizó ahora. El Cleaner volverá a mirar en la próxima limpieza.
@@ -19290,6 +19294,71 @@ $window.Add_ContentRendered({
     $script:DRAnyDeskAutoSet = $true
     try { $null = Register-DRAnyDeskAutoUpdate } catch { }
 })
+# A newer AnyDesk is out: the person is told, and can update it right there (Dec 2026). Looked up in the background a
+# little after opening and every 4 hours. After a No (or when AnyDesk was busy) it is said again the next day.
+$script:DRAdBusy = $false
+$script:DRAdTimer = $null
+function Start-DRAnyDeskWork {
+    # Runs the engine's own AnyDesk functions away from the window, so nothing freezes, then gives the result to $Done.
+    param([ValidateSet('Check','Update')][string]$Kind, [scriptblock]$Done)
+    if ($script:DRAdBusy) { return }
+    $code = @('$script:DRTaskUnfinished = $false; $script:DRAdSaid = ""',
+        'function New-DREvent { param([string]$TaskId, [string]$State, [string]$Message) $script:DRAdSaid = $Message }')
+    foreach ($name in 'Get-DRAnyDeskExe', 'Get-DRAnyDeskVersion', 'Test-DRAnyDeskBusy', 'Find-DRWinget', 'Update-DRAnyDesk', 'Get-DRAnyDeskOffer') {
+        $code += 'function ' + $name + ' {' + (Get-Item -LiteralPath ('function:' + $name)).ScriptBlock.ToString() + '}'
+    }
+    if ($Kind -eq 'Check') { $code += 'Get-DRAnyDeskOffer' }
+    else { $code += 'try { Update-DRAnyDesk -TaskId "security.anydesk-update" } catch { $script:DRAdSaid = "AnyDesk could not be updated (code {0}). It will be tried again at the next cleaning." -f $_.Exception.HResult }; $script:DRAdSaid' }
+    $script:DRAdBusy = $true
+    try {
+        $script:DRAdDone = $Done
+        $script:DRAdPs = [PowerShell]::Create()
+        $null = $script:DRAdPs.AddScript($code -join "`r`n")
+        $script:DRAdAsync = $script:DRAdPs.BeginInvoke()
+        $script:DRAdTimer = New-Object Windows.Threading.DispatcherTimer
+        $script:DRAdTimer.Interval = [TimeSpan]::FromMilliseconds(700)
+        $script:DRAdTimer.Add_Tick({
+            if (-not $script:DRAdAsync.IsCompleted) { return }
+            $script:DRAdTimer.Stop()
+            $result = $null
+            try { $result = @($script:DRAdPs.EndInvoke($script:DRAdAsync)) | Select-Object -Last 1 } catch { }
+            try { $script:DRAdPs.Dispose() } catch { }
+            $script:DRAdBusy = $false
+            try { & $script:DRAdDone $result } catch { }
+        })
+        $script:DRAdTimer.Start()
+    } catch { $script:DRAdBusy = $false }
+}
+function Show-DRAnyDeskOffer {
+    param([object]$Offer)
+    if (-not $Offer) { return }
+    # Never in the middle of a cleaning; the next look says it.
+    try { if (Test-DRRunBusy) { return } } catch { }
+    $key = 'HKCU:\Software\DRDirect\PC Cleaner'
+    try {
+        $last = [datetime]::Parse([string](Get-ItemProperty -LiteralPath $key -Name 'AnyDeskLastAsked' -ErrorAction Stop).AnyDeskLastAsked, [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::RoundtripKind)
+        if (((Get-Date) - $last).TotalHours -lt 20) { return }
+    } catch { }
+    try {
+        if (-not (Test-Path -LiteralPath $key)) { $null = New-Item -Path $key -Force }
+        Set-ItemProperty -LiteralPath $key -Name 'AnyDeskLastAsked' -Value ((Get-Date).ToString('o')) -Type String
+    } catch { }
+    $text = "Your AnyDesk must be updated.`n`nDRDirect recommends this update for your safety. A new version is out. You have version {0}. The new one is version {1}.`n`nYour AnyDesk address and password stay the same. Close AnyDesk first if it is open.`n`nUpdate it now?" -f $Offer.Installed, $Offer.Offered
+    $answer = [DRDirect.MsgBox]::Show($text, 'DRDirect recommends: update your AnyDesk', [Windows.MessageBoxButton]::YesNo, [Windows.MessageBoxImage]::Information, [Windows.MessageBoxResult]::Yes)
+    if ($answer -ne [Windows.MessageBoxResult]::Yes) { return }
+    Start-DRAnyDeskWork -Kind Update -Done {
+        param($said)
+        if ([string]$said) { [void][DRDirect.MsgBox]::Show([string]$said, 'Keep AnyDesk up to date', [Windows.MessageBoxButton]::OK, [Windows.MessageBoxImage]::Information) }
+    }
+}
+$script:DRAdLook = New-Object Windows.Threading.DispatcherTimer
+$script:DRAdLook.Interval = [TimeSpan]::FromSeconds(45)
+$script:DRAdLook.Add_Tick({
+    $script:DRAdLook.Interval = [TimeSpan]::FromHours(4)
+    try { if (Test-DRRunBusy) { $script:DRAdLook.Interval = [TimeSpan]::FromMinutes(15); return } } catch { }
+    try { Start-DRAnyDeskWork -Kind Check -Done { param($offer) Show-DRAnyDeskOffer $offer } } catch { }
+})
+if (-not $TestMode) { $script:DRAdLook.Start() }
     # The scan-button brooms stand still until a cleanup runs; then only that scan's broom sweeps.
     Set-DRScanBroomsAlive $false
     # Safety net: an unexpected error inside the window is written to the log instead of closing the Cleaner.

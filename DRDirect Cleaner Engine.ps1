@@ -5059,6 +5059,29 @@ function Update-DRAnyDesk {
     else { $script:DRTaskUnfinished = $true; New-DREvent -TaskId $TaskId -State Warning -Message ('AnyDesk could not be updated (code {0}). It will be tried again at the next cleaning.' -f $code) }
 }
 
+function Get-DRAnyDeskOffer {
+    # Only looks, installs nothing. Returns Installed and Offered when a newer AnyDesk is out, otherwise $null
+    # (AnyDesk not installed, already current, no internet, no winget).
+    $exe = Get-DRAnyDeskExe
+    if (-not $exe) { return $null }
+    $winget = Find-DRWinget
+    if (-not $winget) { return $null }
+    $info = New-Object Diagnostics.ProcessStartInfo
+    $info.FileName = $winget
+    $info.Arguments = 'show --id AnyDesk.AnyDesk --exact --source winget --versions --accept-source-agreements --disable-interactivity'
+    $info.UseShellExecute = $false; $info.CreateNoWindow = $true; $info.RedirectStandardOutput = $true
+    $proc = [Diagnostics.Process]::Start($info)
+    $reading = $proc.StandardOutput.ReadToEndAsync()
+    if (-not $proc.WaitForExit(90000)) { try { $proc.Kill() } catch { }; return $null }
+    if ($proc.ExitCode -ne 0) { return $null }
+    # The list has one version per line; the words around it change with the Windows language.
+    $offered = @(([string]$reading.Result) -split "`r?`n" | ForEach-Object { $_.Trim() } | Where-Object { $_ -match '^\d+(\.\d+){1,3}$' } | Sort-Object { [version]$_ } -Descending) | Select-Object -First 1
+    $installed = Get-DRAnyDeskVersion -Exe $exe
+    if (-not $offered -or $installed -notmatch '^\d+(\.\d+){1,3}$') { return $null }
+    if ([version]$offered -le [version]$installed) { return $null }
+    return [pscustomobject]@{ Installed = $installed; Offered = $offered }
+}
+
 function Get-DRAnyDeskAutoScript {
     # The small script the daily Windows task runs. It is made from the same functions a cleaning uses, so there is
     # only one AnyDesk updater to keep right.
