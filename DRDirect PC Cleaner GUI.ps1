@@ -2066,7 +2066,7 @@ Removing what "{0}" added. Everything is backed up first...	Retrait de ce que «
 Removing {0}  ({1} of {2})...	Retrait de {0}  ({1} sur {2})...
 Renew IP address	Renouveler l’adresse IP
 Repair	Réparer
-Repairs the Windows component store using DISM RestoreHealth.	Répare le magasin de composants de Windows avec DISM RestoreHealth.
+Repairs the Windows component store using DISM RestoreHealth. If it already finished well in the last 2 weeks, only a fast check is done, and the full repair runs if that check finds damage.	Répare le magasin de composants de Windows avec DISM RestoreHealth. S’il s’est déjà bien terminé dans les 2 dernières semaines, seule une vérification rapide est faite, et la réparation complète se lance si elle trouve des dommages.
 Reports are stored locally and include selected tasks, timestamps, results, warnings, and errors.	Les rapports sont gardés sur ce PC et contiennent les tâches choisies, les heures, les résultats, les avertissements et les erreurs.
 Rescue USB	USB secours
 Reset IPv4 stack	Réinitialiser la pile IPv4
@@ -3414,6 +3414,9 @@ The websites of known bad browsers (Wave Browser, OneLaunch, OneStart, EpiBrowse
 Windows would not let the websites of bad browsers be blocked in {0}. Nothing else was affected.	Windows n’a pas permis de bloquer les sites des mauvais navigateurs dans {0}. Rien d’autre n’a été touché.
 Windows will not open the known programs of these bad browsers. This works fully after the next restart.	Windows n’ouvrira pas les programmes connus de ces mauvais navigateurs. Ceci fonctionne complètement après le prochain redémarrage.
 Windows would not let the programs of bad browsers be blocked. Nothing else was affected.	Windows n’a pas permis de bloquer les programmes des mauvais navigateurs. Rien d’autre n’a été touché.
+DISM was done in the last 2 weeks. Doing a fast check…	DISM a été fait dans les 2 dernières semaines. Vérification rapide…
+Already done in the last 2 weeks. The fast check found no damage, so the long repair was not needed.	Déjà fait dans les 2 dernières semaines. La vérification rapide n’a trouvé aucun dommage, donc la longue réparation n’était pas nécessaire.
+The fast check was not clean, so the full repair runs now.	La vérification rapide n’a pas confirmé que tout est bon, donc la réparation complète se lance maintenant.
 '@
 # Spanish (Latin American, Dec 2026): one "English<TAB>Spanish" pair per line, same rules as the French table.
 $script:DRLangDataEs = @'
@@ -4855,7 +4858,7 @@ Removing what "{0}" added. Everything is backed up first...	Quitando lo que "{0}
 Removing {0}  ({1} of {2})...	Quitando {0}  ({1} de {2})...
 Renew IP address	Renovar la dirección IP
 Repair	Reparar
-Repairs the Windows component store using DISM RestoreHealth.	Repara el almacén de componentes de Windows con DISM RestoreHealth.
+Repairs the Windows component store using DISM RestoreHealth. If it already finished well in the last 2 weeks, only a fast check is done, and the full repair runs if that check finds damage.	Repara el almacén de componentes de Windows con DISM RestoreHealth. Si ya terminó bien en las últimas 2 semanas, solo se hace una revisión rápida, y la reparación completa se ejecuta si encuentra daños.
 Reports are stored locally and include selected tasks, timestamps, results, warnings, and errors.	Los informes se guardan en esta PC e incluyen las tareas elegidas, las horas, los resultados, los avisos y los errores.
 Rescue USB	USB de rescate
 Reset IPv4 stack	Restablecer la pila IPv4
@@ -6198,6 +6201,9 @@ The websites of known bad browsers (Wave Browser, OneLaunch, OneStart, EpiBrowse
 Windows would not let the websites of bad browsers be blocked in {0}. Nothing else was affected.	Windows no permitió bloquear los sitios de navegadores malos en {0}. No se tocó nada más.
 Windows will not open the known programs of these bad browsers. This works fully after the next restart.	Windows no abrirá los programas conocidos de estos navegadores malos. Esto funciona por completo después del próximo reinicio.
 Windows would not let the programs of bad browsers be blocked. Nothing else was affected.	Windows no permitió bloquear los programas de navegadores malos. No se tocó nada más.
+DISM was done in the last 2 weeks. Doing a fast check…	DISM se hizo en las últimas 2 semanas. Haciendo una revisión rápida…
+Already done in the last 2 weeks. The fast check found no damage, so the long repair was not needed.	Ya se hizo en las últimas 2 semanas. La revisión rápida no encontró daños, así que la reparación larga no fue necesaria.
+The fast check was not clean, so the full repair runs now.	La revisión rápida no confirmó que todo está bien, así que la reparación completa se ejecuta ahora.
 '@
 try { if (-not ('DRDirect.MsgBox' -as [type])) { Add-DRFastType -References 'PresentationFramework', 'PresentationCore', 'WindowsBase', 'System.Xaml' -Code $script:DRMsgBoxCode } } catch { }
 function Get-DRLanguageSaved {

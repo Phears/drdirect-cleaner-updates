@@ -182,7 +182,7 @@ function Get-DRTaskCatalog {
         [pscustomobject]@{ Id='cleanup.disk-cleanup'; Category='Cleanup'; Name='Windows Disk Cleanup'; Description='Removes old internet cache, old disk-check files and old Windows setup logs from the C: drive.'; Risk='Safe'; Duration='< 2 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$true ; Interruptible=$true ; CloudService=$null }
 
         [pscustomobject]@{ Id='repair.restore-point'; Category='Repair'; Name='Create restore point'; Description='Creates a Windows restore point before repair operations when System Protection is available.'; Risk='Safe'; Duration='< 2 min'; RequiresAdmin=$true; DefaultSelected=$true; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
-        [pscustomobject]@{ Id='repair.dism-health'; Category='Repair'; Name='DISM RestoreHealth'; Description='Repairs the Windows component store using DISM RestoreHealth.'; Risk='Repair'; Duration='20-60 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
+        [pscustomobject]@{ Id='repair.dism-health'; Category='Repair'; Name='DISM RestoreHealth'; Description='Repairs the Windows component store using DISM RestoreHealth. If it already finished well in the last 2 weeks, only a fast check is done, and the full repair runs if that check finds damage.'; Risk='Repair'; Duration='20-60 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='repair.sfc'; Category='Repair'; Name='System File Checker'; Description='Scans protected Windows files and repairs damaged copies.'; Risk='Repair'; Duration='10-30 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='repair.component-cleanup'; Category='Repair'; Name='DISM component cleanup'; Description='Removes superseded Windows component versions.'; Risk='Repair'; Duration='10-30 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$true ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='repair.windows-update'; Category='Repair'; Name='Windows Update repair'; Description='Repairs Windows Update only when it needs it (no update for over 30 days, or switched off): resets its services, caches, Winsock and the WinHTTP proxy. When Windows Update is working, nothing is changed.'; Risk='Advanced'; Duration='5-15 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$true ; Interruptible=$false ; CloudService=$null }
@@ -1976,6 +1976,30 @@ function Invoke-DRDiskCleanup {
     if ($null -ne $exitCode -and $exitCode -ne 0) { throw "Windows Disk Cleanup finished with exit code $exitCode." }
 }
 
+# When the full DISM repair last finished well. For 2 weeks after that a fast check is enough (the owner's choice, 19 Dec 2026).
+$script:DRDismGoodFile = Join-Path $env:ProgramData 'DRDirect\dism-last-good.txt'
+$script:DRDismGoodDays = 14
+
+function Test-DRDismDoneLately {
+    param([string]$File = $script:DRDismGoodFile, [datetime]$Now = (Get-Date))
+    try {
+        $when = [datetime]::Parse(([System.IO.File]::ReadAllText($File)).Trim(), [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::RoundtripKind)
+        $age = ($Now.ToUniversalTime() - $when.ToUniversalTime()).TotalDays
+        return ($age -ge 0 -and $age -lt $script:DRDismGoodDays)
+    } catch { return $false }
+}
+
+function Set-DRDismGood {
+    # $true = the full repair just finished well. $false = forget it, so the next run is the full repair again.
+    param([bool]$Good, [string]$File = $script:DRDismGoodFile)
+    try {
+        if ($Good) {
+            $null = [System.IO.Directory]::CreateDirectory((Split-Path -Parent $File))
+            [System.IO.File]::WriteAllText($File, [datetime]::UtcNow.ToString('o'))
+        } elseif (Test-Path -LiteralPath $File -PathType Leaf) { [System.IO.File]::WriteAllText($File, '') }   # emptied, never deleted
+    } catch { }
+}
+
 # DISM (RestoreHealth and component cleanup). The old run waited on DISM with no limit at all and showed only
 # "Starting…", so a DISM sitting idle behind Windows (0% processor, no disk, never started its helper) left the
 # Cleaner on that row for hours on an end user's PC. This version waits for other repairs first, closes DISM's
@@ -2009,6 +2033,21 @@ function Invoke-DRDism {
         $ti = Get-Service -Name 'TrustedInstaller' -ErrorAction Stop
         if ($ti.Status -ne 'Running' -and $ti.StartType -ne 'Disabled') { Start-Service -Name 'TrustedInstaller' -ErrorAction Stop }
     } catch { }
+
+    # Repaired in the last 2 weeks: ask Windows if it knows of any damage (a few seconds). Only a clear "Healthy" skips
+    # the long repair; damage, an error or any other answer goes on to the full repair below.
+    $isRepair = $Arguments -contains '/RestoreHealth'
+    if ($isRepair -and (Test-DRDismDoneLately)) {
+        Set-DRSfcLiveText 'DISM was done in the last 2 weeks. Doing a fast check…'
+        $health = ''
+        try { $health = [string](Repair-WindowsImage -Online -CheckHealth -ErrorAction Stop).ImageHealthState } catch { }
+        Set-DRSfcLiveText $null
+        if ($health -eq 'Healthy') {
+            New-DREvent -TaskId $TaskId -State Information -Message 'Already done in the last 2 weeks. The fast check found no damage, so the long repair was not needed.'
+            return
+        }
+        New-DREvent -TaskId $TaskId -State Information -Message 'The fast check was not clean, so the full repair runs now.'
+    }
 
     $dismExe = Join-Path $env:SystemRoot 'Sysnative\DISM.exe'
     if ([Environment]::Is64BitProcess -or -not (Test-Path -LiteralPath $dismExe)) { $dismExe = Join-Path $env:SystemRoot 'System32\DISM.exe' }
@@ -2122,6 +2161,7 @@ function Invoke-DRDism {
 
     $flat = ($text -replace '\s+', ' ')
     if ($null -eq $exitCode) { throw "$Label did not report a result. It was most likely stopped before it finished." }
+    if ($isRepair) { Set-DRDismGood ($exitCode -eq 0 -and $flat -notmatch 'corruption was repaired') }
     if ($exitCode -eq 0) {
         if ($flat -match 'corruption was repaired') { New-DREvent -TaskId $TaskId -State Information -Message 'Windows found damage in its component store and repaired it. Restart the PC to finish.' }
         elseif ($flat -match 'No component store corruption detected') { New-DREvent -TaskId $TaskId -State Information -Message 'The Windows component store is healthy. Nothing needed repairing.' }
@@ -2308,6 +2348,7 @@ function Invoke-DRSfc {
     } elseif ($flat -match 'found corrupt files and successfully repaired') {
         New-DREvent -TaskId $TaskId -State Information -Message 'Some damaged Windows system files were found and repaired. Restart the PC to finish.'
     } elseif ($flat -match 'unable to fix some') {
+        Set-DRDismGood $false   # so the DISM run this message asks for is the full repair
         New-DREvent -TaskId $TaskId -State Warning -Message 'Some damaged Windows system files could not be repaired. Run "DISM RestoreHealth", restart, then run System File Checker again.'
     } elseif ($flat -match 'repair pending|requires reboot') {
         $script:DRTaskUnfinished = $true; New-DREvent -TaskId $TaskId -State Warning -Message 'Windows has a repair waiting for a restart, so System File Checker cannot run yet. Restart the PC and run it again.'

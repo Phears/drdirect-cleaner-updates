@@ -1,7 +1,7 @@
 {
-  "version": "1.4.595",
-  "notes": "Safer surfing: the Cleaner now blocks the programs of all 14 unsafe browsers on our list, even if one is already on your PC. If you use one of them (for example Torch), it will stop opening, so save your passwords and bookmarks from it first. The message is also shorter: it just says \"Unsafe browser\". Run any cleaning once, then restart your PC, to turn it on. Chrome, Edge, Firefox and Brave are not touched.",
-  "published": "2026-12-19T13:15:40.2589121-05:00",
+  "version": "1.4.596",
+  "notes": "Faster Windows repair: if the long DISM repair already finished well on your PC in the last 2 weeks, the Cleaner now does only a fast check and goes to the next step. If the fast check finds damage, the full repair still runs. The first time after this update is still the long one.",
+  "published": "2026-12-19T13:27:45.0155800-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,13 +10,13 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "1AB6B2DD636247D1C02A0191D00F88525BEA0F3BD75197A68A2AA89B2A400E0F",
-      "size": 2421262
+      "sha256": "5C28A735AE438FDA7F9B04EA2E0A5BD454003797F0E7F0AF7D91D6119B8852CA",
+      "size": 2422924
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
-      "sha256": "54D3AA583C8748F1B5AE513A79C2CA5DF8A2879BEB90CA0B390031828079ED9E",
-      "size": 576905
+      "sha256": "12BC3C257590E0177B5F3AACC1206135D3498C5CC2C68B5EC63EA0A3CEC0BD3D",
+      "size": 579485
     },
     {
       "name": "DRDirect Updater.ps1",
