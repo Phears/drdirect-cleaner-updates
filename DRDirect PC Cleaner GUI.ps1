@@ -3400,6 +3400,17 @@ Windows would not let the fake virus warning block be set in {0}. Nothing else w
 • stops fake virus warnings ("Your PC might be at risk") that pop up from scam websites	• arrête les faux avertissements de virus (« Votre PC est peut-être en danger ») venant de sites frauduleux
 You are protected from fake virus warnings	Vous êtes protégé contre les faux avertissements de virus
 New: you are protected from fake virus warnings.\n\nScam websites show pop-ups like "Windows Security - Your PC might be at risk" or "Windows system is damaged" to sell a fake antivirus or get you to call a fake "support" number. These are not from Windows.\n\n• websites can no longer ask to send you pop-ups\n• the known scam sites are blocked\n• Facebook, Messenger, Gmail, Outlook, Teams and WhatsApp keep sending notifications\n\nIf a warning like this ever appears, do not click it and never call the number. Contact DRDirect.	Nouveau : vous êtes protégé contre les faux avertissements de virus.\n\nDes sites frauduleux affichent des fenêtres comme « Sécurité Windows - Votre PC est peut-être en danger » ou « Le système Windows est endommagé » pour vendre un faux antivirus ou vous faire appeler un faux numéro de « soutien ». Elles ne viennent pas de Windows.\n\n• les sites ne peuvent plus demander à vous envoyer des fenêtres\n• les sites frauduleux connus sont bloqués\n• Facebook, Messenger, Gmail, Outlook, Teams et WhatsApp continuent d’envoyer des notifications\n\nSi un avertissement comme celui-ci apparaît, ne cliquez pas dessus et n’appelez jamais le numéro. Contactez DRDirect.
+# Unwanted browsers (Dec 2026)
+An unwanted browser is on your PC: {0}.\n\nSecurity experts list it as an unwanted program. These browsers can change your search page, show ads and follow what you do online. They often come hidden in a free download.\n\nDRDirect recommends removing it. Chrome, Edge, Firefox and Brave are not touched.\n\nIf you saved passwords or bookmarks in this browser, write them down first. Removing it can delete them.\n\nRemove it now?	Un navigateur indésirable est sur votre PC : {0}.\n\nDes experts en sécurité le classent comme programme indésirable. Ces navigateurs peuvent changer votre page de recherche, afficher des publicités et suivre ce que vous faites en ligne. Ils arrivent souvent cachés dans un téléchargement gratuit.\n\nDRDirect recommande de l’enlever. Chrome, Edge, Firefox et Brave ne sont pas touchés.\n\nSi vous avez enregistré des mots de passe ou des favoris dans ce navigateur, notez-les d’abord. L’enlever peut les effacer.\n\nL’enlever maintenant ?
+DRDirect recommends: remove this browser	DRDirect recommande : enlevez ce navigateur
+DRDirect recommends: check this browser	DRDirect recommande : vérifiez ce navigateur
+This browser is on your PC: {0}.\n\nIf you chose it yourself, you can keep it. If you do not know where it came from, DRDirect recommends removing it in Settings > Apps > Installed apps.\n\nNothing was changed.	Ce navigateur est sur votre PC : {0}.\n\nSi vous l’avez choisi vous-même, vous pouvez le garder. Si vous ne savez pas d’où il vient, DRDirect recommande de l’enlever dans Paramètres > Applications > Applications installées.\n\nRien n’a été changé.
+{0} has to be removed by hand: Settings > Apps > Installed apps. Nothing was changed.	{0} doit être enlevé à la main : Paramètres > Applications > Applications installées. Rien n’a été changé.
+{0} is still on your PC. Close it, then remove it in Settings > Apps > Installed apps, or contact DRDirect.	{0} est encore sur votre PC. Fermez-le, puis enlevez-le dans Paramètres > Applications > Applications installées, ou contactez DRDirect.
+{0} was removed from your PC. Run a Defender full scan to check that nothing else came with it.	{0} a été enlevé de votre PC. Lancez une analyse complète de Defender pour vérifier que rien d’autre n’est venu avec lui.
+Unwanted browser installed: {0}. DRDirect recommends removing it.	Navigateur indésirable installé : {0}. DRDirect recommande de l’enlever.
+Browser to check: {0}. If you did not choose it yourself, remove it.	Navigateur à vérifier : {0}. Si vous ne l’avez pas choisi vous-même, enlevez-le.
+Unwanted browsers: none found.	Navigateurs indésirables : aucun trouvé.
 '@
 # Spanish (Latin American, Dec 2026): one "English<TAB>Spanish" pair per line, same rules as the French table.
 $script:DRLangDataEs = @'
@@ -6170,6 +6181,17 @@ Windows would not let the fake virus warning block be set in {0}. Nothing else w
 • stops fake virus warnings ("Your PC might be at risk") that pop up from scam websites	• detiene las falsas alertas de virus («Su PC podría estar en riesgo») que salen de sitios estafadores
 You are protected from fake virus warnings	Está protegido contra las falsas alertas de virus
 New: you are protected from fake virus warnings.\n\nScam websites show pop-ups like "Windows Security - Your PC might be at risk" or "Windows system is damaged" to sell a fake antivirus or get you to call a fake "support" number. These are not from Windows.\n\n• websites can no longer ask to send you pop-ups\n• the known scam sites are blocked\n• Facebook, Messenger, Gmail, Outlook, Teams and WhatsApp keep sending notifications\n\nIf a warning like this ever appears, do not click it and never call the number. Contact DRDirect.	Nuevo: está protegido contra las falsas alertas de virus.\n\nSitios web estafadores muestran ventanas como «Seguridad de Windows - Su PC podría estar en riesgo» o «El sistema de Windows está dañado» para venderle un antivirus falso o hacer que llame a un número falso de «soporte». No vienen de Windows.\n\n• los sitios web ya no pueden pedir enviarle ventanas\n• los sitios estafadores conocidos están bloqueados\n• Facebook, Messenger, Gmail, Outlook, Teams y WhatsApp siguen enviando notificaciones\n\nSi alguna vez aparece una alerta así, no haga clic y nunca llame al número. Comuníquese con DRDirect.
+# Unwanted browsers (Dec 2026)
+An unwanted browser is on your PC: {0}.\n\nSecurity experts list it as an unwanted program. These browsers can change your search page, show ads and follow what you do online. They often come hidden in a free download.\n\nDRDirect recommends removing it. Chrome, Edge, Firefox and Brave are not touched.\n\nIf you saved passwords or bookmarks in this browser, write them down first. Removing it can delete them.\n\nRemove it now?	Hay un navegador no deseado en su PC: {0}.\n\nExpertos en seguridad lo clasifican como programa no deseado. Estos navegadores pueden cambiar su página de búsqueda, mostrar anuncios y seguir lo que hace en línea. A menudo llegan escondidos en una descarga gratuita.\n\nDRDirect recomienda quitarlo. Chrome, Edge, Firefox y Brave no se tocan.\n\nSi guardó contraseñas o marcadores en este navegador, anótelos primero. Quitarlo puede borrarlos.\n\n¿Quitarlo ahora?
+DRDirect recommends: remove this browser	DRDirect recomienda: quite este navegador
+DRDirect recommends: check this browser	DRDirect recomienda: revise este navegador
+This browser is on your PC: {0}.\n\nIf you chose it yourself, you can keep it. If you do not know where it came from, DRDirect recommends removing it in Settings > Apps > Installed apps.\n\nNothing was changed.	Este navegador está en su PC: {0}.\n\nSi lo eligió usted, puede quedárselo. Si no sabe de dónde vino, DRDirect recomienda quitarlo en Configuración > Aplicaciones > Aplicaciones instaladas.\n\nNo se cambió nada.
+{0} has to be removed by hand: Settings > Apps > Installed apps. Nothing was changed.	{0} se debe quitar a mano: Configuración > Aplicaciones > Aplicaciones instaladas. No se cambió nada.
+{0} is still on your PC. Close it, then remove it in Settings > Apps > Installed apps, or contact DRDirect.	{0} sigue en su PC. Ciérrelo y quítelo en Configuración > Aplicaciones > Aplicaciones instaladas, o comuníquese con DRDirect.
+{0} was removed from your PC. Run a Defender full scan to check that nothing else came with it.	{0} se quitó de su PC. Haga un análisis completo de Defender para comprobar que no vino nada más con él.
+Unwanted browser installed: {0}. DRDirect recommends removing it.	Navegador no deseado instalado: {0}. DRDirect recomienda quitarlo.
+Browser to check: {0}. If you did not choose it yourself, remove it.	Navegador para revisar: {0}. Si no lo eligió usted, quítelo.
+Unwanted browsers: none found.	Navegadores no deseados: no se encontró ninguno.
 '@
 try { if (-not ('DRDirect.MsgBox' -as [type])) { Add-DRFastType -References 'PresentationFramework', 'PresentationCore', 'WindowsBase', 'System.Xaml' -Code $script:DRMsgBoxCode } } catch { }
 function Get-DRLanguageSaved {
@@ -19355,10 +19377,76 @@ $script:DRAdLook = New-Object Windows.Threading.DispatcherTimer
 $script:DRAdLook.Interval = [TimeSpan]::FromSeconds(45)
 $script:DRAdLook.Add_Tick({
     $script:DRAdLook.Interval = [TimeSpan]::FromHours(4)
-    try { if (Test-DRRunBusy) { $script:DRAdLook.Interval = [TimeSpan]::FromMinutes(15); return } } catch { }
+    try { if ((Test-DRRunBusy) -or $script:DRBadBusy) { $script:DRAdLook.Interval = [TimeSpan]::FromMinutes(15); return } } catch { }
     try { Start-DRAnyDeskWork -Kind Check -Done { param($offer) Show-DRAnyDeskOffer $offer } } catch { }
 })
 if (-not $TestMode) { $script:DRAdLook.Start() }
+# Unwanted browsers (19 Dec 2026): end users do not know which browsers are bad, so the Cleaner says it in plain words
+# and asks. Nothing is ever removed without a Yes. After a No it is asked again a week later. Looked up shortly after
+# opening and every 4 hours, never during a cleaning.
+$script:DRBadBusy = $false
+$script:DRBadKey = 'HKCU:\Software\DRDirect\PC Cleaner\Unwanted browsers'
+function Test-DRBadBrowserAskedLately {
+    param([string]$Name, [int]$Days)
+    try {
+        $when = [datetime]::Parse([string](Get-ItemProperty -LiteralPath $script:DRBadKey -Name $Name -ErrorAction Stop).$Name, [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::RoundtripKind)
+        return (((Get-Date) - $when).TotalDays -lt $Days)
+    } catch { return $false }
+}
+function Show-DRBadBrowserOffer {
+    if ($script:DRBadBusy) { return }
+    $script:DRBadBusy = $true
+    $waiting = $false
+    try {
+        foreach ($b in @(Get-DRBadBrowsers | Sort-Object Name -Unique)) {
+            $days = if ($b.Action -eq 'Remove') { 7 } else { 365 }
+            if (Test-DRBadBrowserAskedLately $b.Name $days) { continue }
+            try {
+                if (-not (Test-Path -LiteralPath $script:DRBadKey)) { $null = New-Item -Path $script:DRBadKey -Force }
+                Set-ItemProperty -LiteralPath $script:DRBadKey -Name $b.Name -Value ((Get-Date).ToString('o')) -Type String
+            } catch { }
+            if ($b.Action -ne 'Remove') {
+                [void][DRDirect.MsgBox]::Show(("This browser is on your PC: {0}.`n`nIf you chose it yourself, you can keep it. If you do not know where it came from, DRDirect recommends removing it in Settings > Apps > Installed apps.`n`nNothing was changed." -f $b.Name), 'DRDirect recommends: check this browser', [Windows.MessageBoxButton]::OK, [Windows.MessageBoxImage]::Information)
+                continue
+            }
+            $text = "An unwanted browser is on your PC: {0}.`n`nSecurity experts list it as an unwanted program. These browsers can change your search page, show ads and follow what you do online. They often come hidden in a free download.`n`nDRDirect recommends removing it. Chrome, Edge, Firefox and Brave are not touched.`n`nIf you saved passwords or bookmarks in this browser, write them down first. Removing it can delete them.`n`nRemove it now?" -f $b.Name
+            $answer = [DRDirect.MsgBox]::Show($text, 'DRDirect recommends: remove this browser', [Windows.MessageBoxButton]::YesNo, [Windows.MessageBoxImage]::Warning, [Windows.MessageBoxResult]::No)
+            if ($answer -ne [Windows.MessageBoxResult]::Yes) { continue }
+            if (-not (Start-DRBadBrowserUninstall -Browser $b)) {
+                [void][DRDirect.MsgBox]::Show(("{0} has to be removed by hand: Settings > Apps > Installed apps. Nothing was changed." -f $b.Name), 'DRDirect recommends: remove this browser', [Windows.MessageBoxButton]::OK, [Windows.MessageBoxImage]::Warning)
+                continue
+            }
+            # Its own uninstaller may ask questions, so wait without freezing the window, then look again.
+            $waiting = $true
+            $script:DRBadNow = $b.Name
+            $script:DRBadUntil = (Get-Date).AddMinutes(5)
+            $script:DRBadWait = New-Object Windows.Threading.DispatcherTimer
+            $script:DRBadWait.Interval = [TimeSpan]::FromSeconds(3)
+            $script:DRBadWait.Add_Tick({
+                $still = @(Get-DRBadBrowsers | Where-Object { $_.Name -eq $script:DRBadNow }).Count
+                if ($still -and (Get-Date) -lt $script:DRBadUntil) { return }
+                $script:DRBadWait.Stop()
+                Complete-DRBadBrowserUninstall
+                $said = if ($still) { '{0} is still on your PC. Close it, then remove it in Settings > Apps > Installed apps, or contact DRDirect.' -f $script:DRBadNow }
+                        else { '{0} was removed from your PC. Run a Defender full scan to check that nothing else came with it.' -f $script:DRBadNow }
+                [void][DRDirect.MsgBox]::Show($said, 'DRDirect PC Cleaner', [Windows.MessageBoxButton]::OK, [Windows.MessageBoxImage]::Information)
+                $script:DRBadBusy = $false
+                Show-DRBadBrowserOffer   # the next one, if there is one
+            })
+            $script:DRBadWait.Start()
+            break
+        }
+    } catch { } finally { if (-not $waiting) { $script:DRBadBusy = $false } }
+}
+$script:DRBadLook = New-Object Windows.Threading.DispatcherTimer
+$script:DRBadLook.Interval = [TimeSpan]::FromSeconds(15)
+$script:DRBadLook.Add_Tick({
+    $script:DRBadLook.Interval = [TimeSpan]::FromHours(4)
+    try { if (Test-DRRunBusy) { $script:DRBadLook.Interval = [TimeSpan]::FromMinutes(15); return } } catch { }
+    Show-DRBadBrowserOffer
+})
+# In test mode only when the desktop test asks for it.
+if (-not $TestMode -or $env:DRDIRECT_TEST_BAD_BROWSER) { $script:DRBadLook.Start() }
     # The scan-button brooms stand still until a cleanup runs; then only that scan's broom sweeps.
     Set-DRScanBroomsAlive $false
     # Safety net: an unexpected error inside the window is written to the log instead of closing the Cleaner.

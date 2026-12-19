@@ -5617,6 +5617,94 @@ function Get-DRSweepJunkNames {
       'InstallCore', 'Spigot', 'SaveSense', 'Bing Bar', 'Optimizer Pro', 'Registry Booster', 'Speed Up My PC')
 }
 
+# Unwanted browsers (19 Dec 2026). Only names that security sites list as unwanted programs; checked before adding.
+# Remove = the person is asked, with DRDirect's advice to remove it. Warn = only mentioned, because the name is too
+# common (MyBrowser), the proof is thin (WebNavigator) or some people chose it themselves (Torch).
+# Never add a normal browser here (Chrome, Edge, Firefox, Brave, Opera, Vivaldi, DuckDuckGo, Avast, AVG, CCleaner...).
+$script:DRBadBrowserList = @(
+    @{ Name='Wave Browser';    Match='Wave ?Browser';           Action='Remove' }
+    @{ Name='OneLaunch';       Match='OneLaunch';               Action='Remove' }
+    @{ Name='OneStart';        Match='OneStart(\.ai)?( Browser)?'; Action='Remove' }
+    @{ Name='EpiBrowser';      Match='(EpiBrowser|EpiStart)';   Action='Remove' }
+    @{ Name='Clear Browser';   Match='Clear ?Browser';          Action='Remove' }
+    @{ Name='Chromnius';       Match='Chromnius( Browser)?';    Action='Remove' }
+    @{ Name='Chromstera';      Match='Chromstera( Browser)?';   Action='Remove' }
+    @{ Name='eFast Browser';   Match='eFast ?Browser';          Action='Remove' }
+    @{ Name='Crossbrowse';     Match='Crossbrowse';             Action='Remove' }
+    @{ Name='Olcinium';        Match='Olcinium( Browser)?';     Action='Remove' }
+    @{ Name='Chedot';          Match='Chedot( Browser)?';       Action='Remove' }
+    @{ Name='WebNavigator';    Match='WebNavigator ?(Browser)?'; Action='Warn' }
+    @{ Name='MyBrowser';       Match='MyBrowser';               Action='Warn' }
+    @{ Name='Torch Browser';   Match='Torch( Browser)?';        Action='Warn' }
+)
+
+function Get-DRBadBrowserMatch {
+    # The list entry for one program name, or nothing. The whole name must fit (a version number may follow), so
+    # "Clear Browser History Tool" or "DB Browser" can never be taken for a bad browser.
+    param([string]$ProgramName)
+    foreach ($b in $script:DRBadBrowserList) {
+        if ($ProgramName -match ('(?i)^\s*' + $b.Match + '(\s+(version\s+)?v?\d[\d.]*)?(\s*\([^)]*\))?\s*$')) { return $b }
+    }
+}
+
+function Get-DRBadBrowsers {
+    # The unwanted browsers in Installed apps. Only looks.
+    foreach ($entry in @(Get-DRProgramUninstallEntries)) {
+        if ($entry.Name -match $script:DRNeverTouchPattern) { continue }
+        $b = Get-DRBadBrowserMatch $entry.Name
+        if ($b) { [pscustomobject]@{ Name = $b.Name; Action = $b.Action; Installed = $entry.Name; Uninstall = $entry.Uninstall; Quiet = $entry.Quiet } }
+    }
+}
+
+function Split-DRUninstallCommand {
+    # A program's uninstall command as its file and its arguments, or nothing when it cannot be read for sure.
+    param([string]$Command)
+    $c = [Environment]::ExpandEnvironmentVariables([string]$Command).Trim()
+    if ($c -match '(?i)^"?[^"]*?msiexec(\.exe)?"?\s+/[IX]\s*(\{[0-9A-F-]+\})') {
+        return [pscustomobject]@{ File = (Join-Path $env:WINDIR 'System32\msiexec.exe'); Arguments = ('/x ' + $Matches[2]) }
+    }
+    if ($c -match '^"([^"]+\.exe)"\s*(.*)$' -or $c -match '(?i)^(.+?\.exe)(?:\s+(.*))?$') {
+        $file = $Matches[1]; $arguments = [string]$Matches[2]
+        if ([System.IO.Path]::IsPathRooted($file) -and (Test-Path -LiteralPath $file -PathType Leaf)) {
+            return [pscustomobject]@{ File = $file; Arguments = $arguments }
+        }
+    }
+}
+
+function Start-DRBadBrowserUninstall {
+    # Starts the browser's OWN uninstaller. Nothing is deleted by the Cleaner itself. The command comes from a program
+    # that is not trusted, so it never gets the Cleaner's administrator rights: it runs as the signed-in person, and
+    # Windows asks for permission if it needs more. $true when it was started.
+    param($Browser)
+    if (-not $Browser -or $Browser.Action -ne 'Remove') { return $false }
+    $run = $null
+    foreach ($command in $Browser.Quiet, $Browser.Uninstall) { if (-not $run -and $command) { $run = Split-DRUninstallCommand $command } }
+    if (-not $run) { return $false }
+    if (-not (Test-DRAdministrator)) {
+        try {
+            if ($run.Arguments) { Start-Process -FilePath $run.File -ArgumentList $run.Arguments -ErrorAction Stop } else { Start-Process -FilePath $run.File -ErrorAction Stop }
+            return $true
+        } catch { return $false }
+    }
+    $taskName = 'DRDirect - remove unwanted browser'
+    try {
+        $sid = Get-DRSignedInUserSidOverride
+        if (-not $sid) { $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value }
+        $account = (New-Object Security.Principal.SecurityIdentifier($sid)).Translate([Security.Principal.NTAccount]).Value
+        $action = if ($run.Arguments) { New-ScheduledTaskAction -Execute $run.File -Argument $run.Arguments } else { New-ScheduledTaskAction -Execute $run.File }
+        $principal = New-ScheduledTaskPrincipal -UserId $account -LogonType Interactive -RunLevel Limited
+        $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+        $null = Register-ScheduledTask -TaskName $taskName -Action $action -Principal $principal -Settings $settings -Force -ErrorAction Stop
+        Start-ScheduledTask -TaskName $taskName -ErrorAction Stop
+        return $true
+    } catch { Complete-DRBadBrowserUninstall; return $false }
+}
+
+function Complete-DRBadBrowserUninstall {
+    # Takes away the one-off task made above.
+    try { Unregister-ScheduledTask -TaskName 'DRDirect - remove unwanted browser' -Confirm:$false -ErrorAction Stop } catch { }
+}
+
 function Test-DRSweepSuspiciousPath {
     # True when a program starts from a place normal software does not live in.
     param([string]$Command)
@@ -5710,6 +5798,12 @@ function Invoke-DRSpywareSweep {
         if (@($junk | Where-Object { $program.Name -like ('*' + $_ + '*') }).Count) { $junkFound++; $flags.Add(('Known unwanted program installed: {0}' -f $program.Name)) }
     }
     if (-not $junkFound) { $notes.Add('Well-known junk programs: none found.') }
+    $badBrowsers = @(Get-DRBadBrowsers)
+    foreach ($b in $badBrowsers) {
+        if ($b.Action -eq 'Remove') { $flags.Add(('Unwanted browser installed: {0}. DRDirect recommends removing it.' -f $b.Installed)) }
+        else { $flags.Add(('Browser to check: {0}. If you did not choose it yourself, remove it.' -f $b.Installed)) }
+    }
+    if (-not $badBrowsers.Count) { $notes.Add('Unwanted browsers: none found.') }
     $recent = New-Object System.Collections.Generic.List[string]
     $cutoff = (Get-Date).AddDays(-30)
     foreach ($root in 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall') {

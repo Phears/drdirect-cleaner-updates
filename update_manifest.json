@@ -1,7 +1,7 @@
 {
-  "version": "1.4.592",
-  "notes": "Your email addresses, passwords and sign-ins are now better protected. The Advanced cleaning erases only the cookies that spy on you (advertising and tracking companies). You stay signed in to your websites, and your email addresses and saved passwords are never touched.",
-  "published": "2026-12-19T12:27:46.9271102-05:00",
+  "version": "1.4.593",
+  "notes": "New: the Cleaner now warns you about unwanted browsers, like Wave Browser, OneLaunch and OneStart. They can change your search page, show ads and follow what you do online. It tells you when one is on your PC and offers to remove it. Nothing is removed unless you say Yes. Chrome, Edge, Firefox and Brave are not touched.",
+  "published": "2026-12-19T12:40:34.3830379-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,13 +10,13 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "AC4A2040130DBD97A07D677A6D0FF2FF106914148D5DAC8F572D94ECFA56CD43",
-      "size": 2411027
+      "sha256": "045DDE80E337CDA2B6056EAAAAB29C223CADC8778B99003F98193533DF772845",
+      "size": 2421272
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
-      "sha256": "3846C957A92ACC3A4A5C0B583967C1145C042D93FC4D7201FA7EE1C1E1EC0448",
-      "size": 566315
+      "sha256": "364320B366B35F85A00185B94FA374B48B690599BBD0381953FE1F2E44AAF8F2",
+      "size": 572298
     },
     {
       "name": "DRDirect Updater.ps1",
