@@ -1,7 +1,7 @@
 {
-  "version": "1.4.593",
-  "notes": "New: the Cleaner now warns you about unwanted browsers, like Wave Browser, OneLaunch and OneStart. They can change your search page, show ads and follow what you do online. It tells you when one is on your PC and offers to remove it. Nothing is removed unless you say Yes. Chrome, Edge, Firefox and Brave are not touched.",
-  "published": "2026-12-19T12:40:34.3830379-05:00",
+  "version": "1.4.594",
+  "notes": "New: safer surfing. The Cleaner now blocks the websites and programs of known bad browsers, like Wave Browser, OneLaunch and OneStart, so they are much harder to install by mistake. Run any cleaning once, then restart your PC, to turn it on. Your normal browsers, passwords and bookmarks are not touched. Your browser may say \"Managed by your organization\": that is this protection.",
+  "published": "2026-12-19T12:50:56.3183554-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,13 +10,13 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "045DDE80E337CDA2B6056EAAAAB29C223CADC8778B99003F98193533DF772845",
-      "size": 2421272
+      "sha256": "35BBD0156BA9C8F9BBA49C8A6DD2A8A1F5CD1A305AC810D3A32FBC8FE91318F7",
+      "size": 2423983
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
-      "sha256": "364320B366B35F85A00185B94FA374B48B690599BBD0381953FE1F2E44AAF8F2",
-      "size": 572298
+      "sha256": "921FDE3D6438FB8C7654D734EFEB055F126C04F1A8F7F10256F7B6442FC159F5",
+      "size": 576892
     },
     {
       "name": "DRDirect Updater.ps1",

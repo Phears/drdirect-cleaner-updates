@@ -207,7 +207,7 @@ function Get-DRTaskCatalog {
         [pscustomobject]@{ Id='security.sweep'; Category='Security'; Name='Spyware and adware sweep'; Description='Looks for signs of spyware and adware that Defender may not call a virus: changed browser home pages and search engines, forced browser extensions, proxy and hosts-file changes, odd startup programs and scheduled tasks, and well-known junk programs. It only looks and shows a list. Nothing is changed or removed, because some of these can be normal on your PC.'; Risk='Safe'; Duration='1-3 min'; RequiresAdmin=$false; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='security.scam-shield'; Category='Security'; Name='Scam Shield: keep the fake-website blockers on'; Description='Fake Amazon, eBay, bank and "support" pages try to steal passwords and card numbers. This makes sure the blockers that come with Windows and your browsers are on: Windows SmartScreen and phishing protection, Defender blocking of unwanted programs, Edge SmartScreen and its look-alike address protection (amaz0n, ebay-help...), Chrome Safe Browsing and the Firefox fake-site blocker. Anything that is already on is left alone, and nothing is ever turned off. Your files, passwords, logins and bookmarks are not touched. Edge and Chrome may show "Managed by your organization": that is this protection.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='security.remote-check'; Category='Security'; Name='Scam Shield: look for remote-control programs'; Description='Fake Amazon, eBay, bank or "Microsoft support" callers ask you to install a program like TeamViewer or UltraViewer, then take over your PC and your accounts. This looks for those programs (installed, running, or downloaded) and tells you if a new one appears. It only looks: nothing is closed or removed. AnyDesk, which DRDirect uses to help you, is never reported.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
-        [pscustomobject]@{ Id='security.bad-extensions'; Category='Security'; Name='Block unwanted browser extensions'; Description='Some browser extensions (free weather, emoji keyboards, colour pickers, "unblock" VPNs, volume boosters...) were found by security researchers to spy on everything you do online and send you to fake pages. This blocks the known bad ones in Chrome, Edge and Brave, and turns them off if they are already there, so they cannot come back. It also blocks tracking cookies from other companies in Chrome and Edge, so they cannot follow you from site to site. Your other extensions keep working, and you can still add new ones. Your passwords, logins and bookmarks are not touched. The browser may show "Managed by your organization": that is this protection.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
+        [pscustomobject]@{ Id='security.bad-extensions'; Category='Security'; Name='Block unwanted browser extensions'; Description='Some browser extensions (free weather, emoji keyboards, colour pickers, "unblock" VPNs, volume boosters...) were found by security researchers to spy on everything you do online and send you to fake pages. This blocks the known bad ones in Chrome, Edge and Brave, and turns them off if they are already there, so they cannot come back. It also blocks tracking cookies from other companies in Chrome and Edge, so they cannot follow you from site to site. Your other extensions keep working, and you can still add new ones. It also blocks the websites and programs of known bad browsers (Wave Browser, OneLaunch, OneStart, EpiBrowser and others), so they are much harder to install by mistake. Your passwords, logins and bookmarks are not touched. The browser may show "Managed by your organization": that is this protection.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='security.stealer-shield'; Category='Security'; Name='Info-stealer shield: turn on the stronger Defender protection'; Description='Hidden "info-stealer" programs (often in cracked games, fake "free premium" programs, fake updates and email attachments) copy your saved logins so someone else can get into your accounts. This turns on the stronger protection already built into Microsoft Defender: new unknown programs are checked with Microsoft before they run, known hacker servers are blocked, and the tricks these programs use are stopped. Only what is off is turned on, nothing is ever turned off, and the programs you use keep working. The DRDirect programs, AnyDesk and New World Scheduler are not affected. When another antivirus is in charge, nothing is changed. If Windows ever says "blocked by your organization" or "your IT administrator", that is this protection.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='security.rdp-off'; Category='Security'; Name='Remote Desktop off: close the Windows remote door'; Description='Hackers and fake "support" callers try to get into PCs through Windows Remote Desktop. This turns it off and closes its door in the firewall. AnyDesk is a different program and keeps working, so DRDirect can still help you. On Windows Home it is already off and nothing is changed. If you need Remote Desktop, untick this box, then turn it back on in Settings > System > Remote Desktop.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='security.office-macros-block'; Category='Security'; Name='Block Office macros from the internet'; Description='Fake invoices and parcel notices arrive as Word or Excel files with hidden "macros" that install viruses. This makes Word, Excel and PowerPoint block macros in files that came from the internet or email. Your own documents, and files you made yourself, open and work as before. When Office is not installed, nothing is changed.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
@@ -5619,7 +5619,7 @@ function Get-DRSweepJunkNames {
 
 # Unwanted browsers (19 Dec 2026). Only names that security sites list as unwanted programs; checked before adding.
 # Remove = the person is asked, with DRDirect's advice to remove it. Warn = only mentioned, because the name is too
-# common (MyBrowser), the proof is thin (WebNavigator) or some people chose it themselves (Torch).
+# common (MyBrowser) or some people chose it themselves (Torch).
 # Never add a normal browser here (Chrome, Edge, Firefox, Brave, Opera, Vivaldi, DuckDuckGo, Avast, AVG, CCleaner...).
 $script:DRBadBrowserList = @(
     @{ Name='Wave Browser';    Match='Wave ?Browser';           Action='Remove' }
@@ -5633,7 +5633,7 @@ $script:DRBadBrowserList = @(
     @{ Name='Crossbrowse';     Match='Crossbrowse';             Action='Remove' }
     @{ Name='Olcinium';        Match='Olcinium( Browser)?';     Action='Remove' }
     @{ Name='Chedot';          Match='Chedot( Browser)?';       Action='Remove' }
-    @{ Name='WebNavigator';    Match='WebNavigator ?(Browser)?'; Action='Warn' }
+    @{ Name='WebNavigator';    Match='WebNavigator ?(Browser)?'; Action='Remove' }
     @{ Name='MyBrowser';       Match='MyBrowser';               Action='Warn' }
     @{ Name='Torch Browser';   Match='Torch( Browser)?';        Action='Warn' }
 )
@@ -5654,6 +5654,63 @@ function Get-DRBadBrowsers {
         $b = Get-DRBadBrowserMatch $entry.Name
         if ($b) { [pscustomobject]@{ Name = $b.Name; Action = $b.Action; Installed = $entry.Name; Uninstall = $entry.Uninstall; Quiet = $entry.Quiet } }
     }
+}
+
+# Where the unwanted browsers come from, and the names their programs start with. Only addresses that security sites or
+# malware test labs name for that browser. Never add an address that a normal website also uses.
+$script:DRBadBrowserSites = @('wavebrowser.co', 'wavebrowserbase.com', 'wavebrowserpro.com', 'onelaunch.com', 'onestart.ai', 'epibrowser.com',
+    'chromstera.com', 'zipsearch.xyz', 'chedot.com', 'torchbrowser.com', 'webnavigator.co', 'manualsbyclear.com')
+$script:DRBadBrowserPrograms = @('Wave Browser.exe', 'WaveBrowser.exe', 'SWUpdaterSetup.exe', 'SWUpdater.exe', 'OneLaunch.exe', 'OneStart.exe', 'EpiBrowser.exe',
+    'ClearBrowser.exe', 'WebNavigatorBrowser.exe', 'Crossbrowse.exe', 'Chromstera.exe', 'Chromnius.exe', 'Chedot.exe', 'Olcinium.exe',
+    'eFast Browser.exe', 'MyBrowser.exe', 'Torch.exe')   # the owner asked for every browser on the list, 19 Dec 2026
+
+function Add-DRPolicyListEntry {
+    # Adds strings to a numbered policy list on free numbers only, so anything already in the list stays as it is.
+    # $true when every wanted entry is really there afterwards.
+    param([string]$Key, [string[]]$Wanted)
+    $read = {
+        $item = Get-Item -LiteralPath $Key -ErrorAction SilentlyContinue
+        if ($item) { foreach ($n in $item.GetValueNames()) { [pscustomobject]@{ Name = $n; Value = [string]$item.GetValue($n) } } }
+    }
+    $have = @(& $read)
+    $names = @($have | ForEach-Object { $_.Name }); $values = @($have | ForEach-Object { $_.Value })
+    try {
+        $next = 1
+        foreach ($w in @($Wanted | Where-Object { $values -notcontains $_ })) {
+            if (-not (Test-Path -LiteralPath $Key)) { New-Item -Path $Key -Force -ErrorAction Stop | Out-Null }
+            while ($names -contains [string]$next) { $next++ }
+            New-ItemProperty -LiteralPath $Key -Name ([string]$next) -Value $w -PropertyType String -ErrorAction Stop | Out-Null
+            $names += [string]$next
+        }
+    } catch { }
+    $now = @(& $read | ForEach-Object { $_.Value })
+    return (-not @($Wanted | Where-Object { $now -notcontains $_ }).Count)
+}
+
+function Set-DRBadBrowserBlock {
+    # Makes the known unwanted browsers much harder to install: their websites are blocked in Chrome, Edge, Brave and
+    # Firefox, and Windows refuses to open their programs. Nothing is removed and no other website or program is touched.
+    param([string]$TaskId, [string]$Root = 'HKLM:\SOFTWARE', [string]$ExplorerPolicy = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer', [string[]]$Browsers)
+    if (-not $Browsers) { $Browsers = @('Chrome', 'Edge', 'Brave', 'Firefox' | Where-Object { Test-DRAIBrowserPresent -Browser $_ }) }
+    $done = @(); $failed = @()
+    foreach ($b in $Browsers) {
+        $wanted = if ($b -eq 'Firefox') { @($script:DRBadBrowserSites | ForEach-Object { '*://*.{0}/*' -f $_ }) } else { $script:DRBadBrowserSites }
+        if (Add-DRPolicyListEntry -Key (Get-DRAISiteBlockKey -Browser $b -Root $Root) -Wanted $wanted) { $done += $b } else { $failed += $b }
+    }
+    if ($done.Count) { New-DREvent -TaskId $TaskId -State Information -Message ('The websites of known bad browsers (Wave Browser, OneLaunch, OneStart, EpiBrowser and others) are blocked in {0}.' -f ($done -join ', ')) }
+    if ($failed.Count) { New-DREvent -TaskId $TaskId -State Warning -Message ('Windows would not let the websites of bad browsers be blocked in {0}. Nothing else was affected.' -f ($failed -join ', ')) }
+    # While one of them is installed its programs are left alone, so its own uninstaller is never blocked and a browser
+    # the person chose to keep still opens.
+    if (@(Get-DRBadBrowsers).Count) { return }
+    $ok = $false
+    try {
+        if (Add-DRPolicyListEntry -Key (Join-Path $ExplorerPolicy 'DisallowRun') -Wanted $script:DRBadBrowserPrograms) {
+            New-ItemProperty -LiteralPath $ExplorerPolicy -Name 'DisallowRun' -Value 1 -PropertyType DWord -Force -ErrorAction Stop | Out-Null
+            $ok = $true
+        }
+    } catch { }
+    if ($ok) { New-DREvent -TaskId $TaskId -State Information -Message 'Windows will not open the known programs of these bad browsers. This works fully after the next restart.' }
+    else { New-DREvent -TaskId $TaskId -State Warning -Message 'Windows would not let the programs of bad browsers be blocked. Nothing else was affected.' }
 }
 
 function Split-DRUninstallCommand {
@@ -8198,7 +8255,7 @@ function Invoke-DRTask {
             }
             'security.bad-extensions' {
                 if ($TestRoot) { New-DREvent -TaskId $TaskId -State Information -Message 'TEST MODE: the browser extensions were not changed.' }
-                else { Set-DRBadExtensionBlock -TaskId $TaskId }
+                else { Set-DRBadExtensionBlock -TaskId $TaskId; Set-DRBadBrowserBlock -TaskId $TaskId }
             }
             'security.rdp-off' {
                 if ($TestRoot) { New-DREvent -TaskId $TaskId -State Information -Message 'TEST MODE: Remote Desktop was not changed.' }
