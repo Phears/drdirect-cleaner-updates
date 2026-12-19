@@ -144,7 +144,7 @@ function Get-DRTaskCatalog {
         [pscustomobject]@{ Id='cleanup.recycle-bin'; Category='Cleanup'; Name='Recycle Bin'; Description='Permanently removes Recycle Bin contents from available fixed drives.'; Risk='Confirm'; Duration='< 2 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$true; Destructive=$true ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='cleanup.hidden-recycle-folders'; Category='Cleanup'; Name='Hidden Recycle Bin folders'; Description='Removes hidden $Recycle.Bin folders from fixed drives so Windows can rebuild them.'; Risk='Advanced'; Duration='< 5 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$true ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='cleanup.ssd-shred'; Category='Cleanup'; Name='Shred deleted files (SSD and NVMe)'; Description='After the Recycle Bin is emptied, wipes the free space on SSD and NVMe drives so deleted files cannot be brought back, even with recovery programs. Files you still have are not touched. Hard drives are skipped.'; Risk='Safe'; Duration='1-5 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$true; Destructive=$false ; Interruptible=$false ; CloudService=$null }
-        [pscustomobject]@{ Id='cleanup.cookies'; Category='Cleanup'; Name='Cookies and website traces'; Description='Erases every trace of the websites you have visited, in every browser: history, tracking cookies, site data, saved searches, open-tab records and caches. Then it wipes the free space so nothing can be brought back. Your email and account sign-ins (Google, Microsoft, Apple, Yahoo, Claude), saved passwords, email addresses, autofill and bookmarks stay. You will be signed out of other websites; your saved passwords sign you back in.'; Risk='SignOut'; Duration='1-10 min'; RequiresAdmin=$false; DefaultSelected=$false; SupportsAnalysis=$true; Destructive=$true ; Interruptible=$false ; CloudService=$null }
+        [pscustomobject]@{ Id='cleanup.cookies'; Category='Cleanup'; Name='Cookies and website traces'; Description='Erases only the cookies that spy on you (advertising and tracking companies), plus your browsing history, open-tab records and caches, in every browser. Then it wipes the free space so nothing can be brought back. You stay signed in to your websites. Your email addresses, saved passwords, autofill and bookmarks are never touched. Close your browsers first.'; Risk='Confirm'; Duration='1-10 min'; RequiresAdmin=$false; DefaultSelected=$false; SupportsAnalysis=$true; Destructive=$true ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='cleanup.prefetch'; Category='Cleanup'; Name='Windows Prefetch'; Description='Clears the Prefetch cache. Windows rebuilds it and app launches may initially be slower.'; Risk='Advanced'; Duration='< 2 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$true; Destructive=$true ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='cleanup.wu-download-cache'; Category='Cleanup'; Name='Windows Update download cache'; Description='Clears already-installed update installers cached under SoftwareDistribution\Download. Windows re-downloads only what it needs next time.'; Risk='Safe'; Duration='1-5 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$true; Destructive=$true ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='cleanup.old-update-backups'; Category='Cleanup'; Name='Old Windows Update backup folders'; Description='Removes SoftwareDistribution.old and catroot2.old, copies left behind by an earlier Windows Update fix. Windows no longer uses them. The Windows Update folders in use are never touched.'; Risk='Safe'; Duration='< 2 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$true; Destructive=$true ; Interruptible=$false ; CloudService=$null }
@@ -1328,7 +1328,7 @@ function Get-DRAnalysis {
                 'cleanup.cookies' {
                     $matches = @(if ($TestRoot) { @(Get-Item -LiteralPath $TestRoot) } else { @(Get-DRPatternMatches (Get-DRWebTracePatterns)) })
                     foreach ($match in $matches) { $bytes += Get-DRPathSize $match.FullName; $items++ }
-                    $detail = 'Erases history, tracking cookies and site data in every browser; email and account sign-ins, passwords and bookmarks stay'
+                    $detail = 'Erases history and spying cookies in every browser; all sign-ins, email addresses, passwords and bookmarks stay'
                 }
                 'cleanup.prefetch' {
                     $path = if ($TestRoot) { $TestRoot } else { Join-Path $env:WINDIR 'Prefetch' }
@@ -7278,14 +7278,11 @@ function Get-DRWebTracePatterns {
         foreach ($name in $files) { $patterns.Add("$root\$name") }
         $patterns.Add("$root\Sessions")
     }
-    # The cookie databases and the website storage are not deleted whole: Clear-DRWebTraces erases every site's cookies
-    # and per-site storage except the email and account sites (Google, Microsoft, Apple, Yahoo, Claude), so saved passwords stay
-    # visible and email stays open. Local Storage, Session Storage and service workers are one shared store for all sites
-    # in Chromium browsers, so they are kept (Outlook keeps part of its sign-in there).
-    foreach ($pattern in (@(Get-DRCookiePatterns | Where-Object { $_ -notmatch '\\Network\\Cookies(-journal)?$|\\cookies\.sqlite(-wal|-shm)?$|\\Local Storage$|\\Session Storage$|\\IndexedDB$|\\Service Worker\\(Database|ScriptCache)$|\\serviceworker$|\\storage\\default$|\\webappsstore\.sqlite$' }) + @(Get-DRBrowserCachePatterns))) { $patterns.Add($pattern) }
-    foreach ($name in 'formhistory.sqlite', 'formhistory.sqlite-wal', 'sessionstore.jsonlz4', 'sessionstore-backups') {
-        $patterns.Add("$env:APPDATA\Mozilla\Firefox\Profiles\*\$name")
-    }
+    # The cookie databases and the website storage are never deleted whole: Clear-DRWebTraces erases only the entries
+    # of known advertising and tracking companies, so the person stays signed in everywhere.
+    foreach ($pattern in (@(Get-DRCookiePatterns | Where-Object { $_ -notmatch '\\Network\\Cookies(-journal)?$|\\cookies\.sqlite(-wal|-shm)?$|\\Local Storage$|\\Session Storage$|\\IndexedDB$|\\Service Worker\\(Database|ScriptCache)$|\\serviceworker$|\\storage\\(default|temporary|permanent)$|\\webappsstore\.sqlite$' }) + @(Get-DRBrowserCachePatterns))) { $patterns.Add($pattern) }
+    # Firefox's formhistory.sqlite (email addresses typed in forms) and sessionstore files (sign-ins that last until
+    # the browser closes) are left out on purpose: no cleaning may lose an email address or a sign-in.
     return @($patterns | Select-Object -Unique)
 }
 
@@ -7346,6 +7343,43 @@ function Test-DRHasKeepSite {
     return $false
 }
 
+# OWNER'S RULE (19 Dec 2026), for the owner and every end user: a cleaning must never lose an email address, a password
+# or a sign-in. Only cookies that spy are erased. So this is a list of what GOES; anything not listed always stays.
+# Never add a site people sign in to (Facebook, Amazon, LinkedIn, a bank...), only companies that just track.
+$script:DRTrackerHosts = @(
+    'doubleclick.net','googleadservices.com','googlesyndication.com','google-analytics.com','googletagmanager.com','2mdn.net',
+    'amazon-adsystem.com','adnxs.com','adsrvr.org','criteo.com','criteo.net','taboola.com','outbrain.com','rubiconproject.com',
+    'pubmatic.com','openx.net','casalemedia.com','indexww.com','bidswitch.net','smartadserver.com','adform.net','adroll.com',
+    'demdex.net','everesttech.net','omtrdc.net','2o7.net','krxd.net','bluekai.com','exelator.com','eyeota.net','rlcdn.com',
+    'crwdcntrl.net','agkn.com','tapad.com','mathtag.com','turn.com','rfihub.com','dotomi.com','serving-sys.com','flashtalking.com',
+    'advertising.com','adtechus.com','contextweb.com','lijit.com','sovrn.com','sharethrough.com','3lift.com','gumgum.com',
+    'teads.tv','media.net','yieldmo.com','33across.com','spotxchange.com','spotx.tv','tremorhub.com','stickyadstv.com',
+    'simpli.fi','zemanta.com','mgid.com','revcontent.com','id5-sync.com','liadm.com','intentiq.com','bidr.io','ipredictive.com',
+    'quantserve.com','scorecardresearch.com','imrworldwide.com','chartbeat.net','addthis.com','sharethis.com','bounceexchange.com',
+    'c.clarity.ms','bat.bing.com','mc.yandex.ru','mc.yandex.com','ads.linkedin.com','ads.yahoo.com','analytics.yahoo.com',
+    'ct.pinterest.com','tr.snapchat.com','analytics.tiktok.com'
+)
+# Tracking cookies that websites store under their own name (Google Analytics, Facebook pixel, Bing Ads, Hotjar, Clarity...).
+$script:DRTrackerCookieNames = @('_ga','_ga_*','_gid','_gat*','_gcl_*','_gac_*','__utm*','_fbp','_fbc','_uetsid','_uetvid','_hjSession*',
+    '_hjid','_clck','_clsk','_pin_unauth','_ttp','_scid','__qca','_rdt_uuid','__gads','__gpi')
+
+function Test-DRTrackerHost {
+    param([string]$HostName)
+    $name = ([string]$HostName).TrimStart('.').ToLowerInvariant()
+    foreach ($d in ($script:DRKeepSiteHosts)) { if ($name -eq $d -or $name.EndsWith('.' + $d)) { return $false } }
+    foreach ($d in $script:DRTrackerHosts) { if ($name -eq $d -or $name.EndsWith('.' + $d)) { return $true } }
+    return $false
+}
+
+function Get-DRTrackerCookieSql {
+    <# The SQL that erases only tracking cookies from one browser's cookie file. Every other cookie stays. #>
+    param([string]$Table, [string]$HostColumn)
+    $go = @(foreach ($d in $script:DRTrackerHosts) { "$HostColumn = '$d' OR $HostColumn LIKE '%.$d'" }) +
+          @(foreach ($n in $script:DRTrackerCookieNames) { "name GLOB '$n'" })
+    $stay = @(foreach ($d in $script:DRKeepSiteHosts) { "$HostColumn = '$d' OR $HostColumn LIKE '%.$d'" })
+    return "DELETE FROM $Table WHERE (" + ($go -join ' OR ') + ') AND NOT (' + ($stay -join ' OR ') + ');'
+}
+
 function Clear-DRWebTraces {
     <#
         .SYNOPSIS
@@ -7370,15 +7404,9 @@ function Clear-DRWebTraces {
         $allowed = Get-DRAllowedRootForPath $item.FullName
         if (-not $allowed) { $skipped++; continue }
         $leaf = $item.Name
-        if ($leaf -in @('Cookies', 'cookies.sqlite')) {
-            # Every cookie goes except JW.org's, so JW.org stays signed in.
-            if (Test-DRSqliteFile $item.FullName) {
-                $keep = @($script:DRKeepSiteHosts | ForEach-Object { "{0} NOT LIKE '%{1}'" -f $(if ($leaf -eq 'Cookies') { 'host_key' } else { 'host' }), $_ }) -join ' AND '
-                $table = if ($leaf -eq 'Cookies') { 'cookies' } else { 'moz_cookies' }
-                if (Invoke-DRSqliteSql $item.FullName ("DELETE FROM $table WHERE $keep;")) { $removed++ } else { $skipped++ }
-            } else { $skipped++ }
-        } elseif ($leaf -in @('Cookies-journal', 'cookies.sqlite-wal')) {
-            # Part of the cookie file above; removing it could lose the JW.org cookies.
+        if ($leaf -match '^(Cookies|cookies\.sqlite|Login Data|Web Data|Account Web Data|logins\.json|key4\.db|formhistory\.sqlite)') {
+            # Holds sign-ins, passwords or email addresses: never erased whole, whatever the list above says.
+            $skipped++
         } elseif ($item.PSIsContainer -and (Test-DRHasKeepSite -Path $item.FullName)) {
             if ($leaf -in @('IndexedDB', 'default', 'permanent', 'temporary')) {
                 # One folder per website: all go except JW.org's (Remove-DRSafeItem skips those).
@@ -7393,36 +7421,25 @@ function Clear-DRWebTraces {
         }
         New-DREvent -TaskId $TaskId -State Progress -Message ('Erased website trace {0} of {1}.' -f $index, $found.Count) -Percent ([int](80 * $index / [Math]::Max(1, $found.Count)))
     }
-    # Cookies: every cookie goes except the email and account sign-ins, so the person stays signed in to Gmail/Google,
-    # Outlook/Microsoft, iCloud and Yahoo, and the passwords saved in the browser stay visible.
-    $keep = @('google.com','gmail.com','youtube.com','microsoft.com','live.com','microsoftonline.com','outlook.com','office.com','hotmail.com','apple.com','icloud.com','yahoo.com',
-        'claude.ai','claude.com','anthropic.com') + $script:DRKeepSiteHosts   # Claude and JW.org stay signed in too
-    function Get-DRKeepCookieSql([string]$Column) {
-        $parts = foreach ($d in $keep) { "$Column = '$d' OR $Column = '.$d' OR $Column LIKE '%.$d'" }
-        return '(' + ($parts -join ' OR ') + ')'
-    }
+    # Cookies: only known tracking cookies go. Everything else stays, so the person stays signed in everywhere.
     $cookieDbs = @()
     foreach ($root in @("$env:LOCALAPPDATA\Google\Chrome\User Data", "$env:LOCALAPPDATA\Microsoft\Edge\User Data", "$env:LOCALAPPDATA\BraveSoftware\Brave-Browser\User Data", "$env:LOCALAPPDATA\Vivaldi\User Data", "$env:LOCALAPPDATA\Chromium\User Data")) {
         if (-not (Test-Path -LiteralPath $root -PathType Container)) { continue }
         foreach ($p in @(Get-ChildItem -LiteralPath $root -Directory -Force -ErrorAction SilentlyContinue)) {
             $db = Join-Path $p.FullName 'Network\Cookies'
-            if (Test-Path -LiteralPath $db -PathType Leaf) { $cookieDbs += [pscustomobject]@{ Path = $db; Sql = 'DELETE FROM cookies WHERE NOT ' + (Get-DRKeepCookieSql 'host_key') + ';' } }
+            if (Test-Path -LiteralPath $db -PathType Leaf) { $cookieDbs += [pscustomobject]@{ Path = $db; Sql = (Get-DRTrackerCookieSql 'cookies' 'host_key') } }
         }
     }
     $operaDb = "$env:APPDATA\Opera Software\Opera Stable\Network\Cookies"
-    if (Test-Path -LiteralPath $operaDb -PathType Leaf) { $cookieDbs += [pscustomobject]@{ Path = $operaDb; Sql = 'DELETE FROM cookies WHERE NOT ' + (Get-DRKeepCookieSql 'host_key') + ';' } }
+    if (Test-Path -LiteralPath $operaDb -PathType Leaf) { $cookieDbs += [pscustomobject]@{ Path = $operaDb; Sql = (Get-DRTrackerCookieSql 'cookies' 'host_key') } }
     $ffRoot = Join-Path $env:APPDATA 'Mozilla\Firefox\Profiles'
     if (Test-Path -LiteralPath $ffRoot -PathType Container) {
         foreach ($p in @(Get-ChildItem -LiteralPath $ffRoot -Directory -Force -ErrorAction SilentlyContinue)) {
             $db = Join-Path $p.FullName 'cookies.sqlite'
-            if (Test-Path -LiteralPath $db -PathType Leaf) { $cookieDbs += [pscustomobject]@{ Path = $db; Sql = 'DELETE FROM moz_cookies WHERE NOT ' + (Get-DRKeepCookieSql 'host') + ';' } }
+            if (Test-Path -LiteralPath $db -PathType Leaf) { $cookieDbs += [pscustomobject]@{ Path = $db; Sql = (Get-DRTrackerCookieSql 'moz_cookies' 'host') } }
         }
     }
-    # Per-site website storage: each site has its own folder, so only the sites that are not kept are erased.
-    function Test-DRKeptHost([string]$HostName) {
-        foreach ($d in $keep) { if ($HostName -eq $d -or $HostName -like "*.$d") { return $true } }
-        return $false
-    }
+    # Per-site website storage: each site has its own folder, so only the tracking companies' folders are erased.
     $siteFolders = @()
     foreach ($root in @("$env:LOCALAPPDATA\Google\Chrome\User Data", "$env:LOCALAPPDATA\Microsoft\Edge\User Data", "$env:LOCALAPPDATA\BraveSoftware\Brave-Browser\User Data", "$env:LOCALAPPDATA\Vivaldi\User Data", "$env:LOCALAPPDATA\Chromium\User Data")) {
         if (-not (Test-Path -LiteralPath $root -PathType Container)) { continue }
@@ -7444,7 +7461,7 @@ function Clear-DRWebTraces {
         $siteHost = $null
         if ($f.Name -match '^https?_(.+?)_\d+\.indexeddb') { $siteHost = $Matches[1] }
         elseif ($f.Name -match '^https?\+\+\+([^\^+]+)') { $siteHost = $Matches[1] }
-        if (-not $siteHost -or (Test-DRKeptHost $siteHost)) { continue }
+        if (-not $siteHost -or -not (Test-DRTrackerHost $siteHost)) { continue }
         $allowed = Get-DRAllowedRootForPath $f.FullName
         if (-not $allowed) { $skipped++; continue }
         try { Remove-DRSafeItem -LiteralPath $f.FullName -AllowedRoot $allowed | Out-Null; $removed++ } catch { $skipped++ }
@@ -7453,7 +7470,7 @@ function Clear-DRWebTraces {
         if ((Test-DRSqliteFile $c.Path) -and (Invoke-DRSqliteSql $c.Path $c.Sql)) { [void](Invoke-DRSqliteVacuum $c.Path); $removed++ } else { $skipped++ }
     }
     if ($cookieDbs.Count) {
-        New-DREvent -TaskId $TaskId -State Information -Message 'Tracking cookies were erased. Your email and account sign-ins (Google, Microsoft, Apple, Yahoo, Claude) were kept, so your saved passwords stay in your browser.'
+        New-DREvent -TaskId $TaskId -State Information -Message 'Only spying cookies were erased. You stay signed in to your websites, and your email addresses and saved passwords were not touched.'
     }
     # Firefox: history and bookmarks share places.sqlite, so only the history rows go.
     $firefoxRoot = Join-Path $env:APPDATA 'Mozilla\Firefox\Profiles'
