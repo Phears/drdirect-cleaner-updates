@@ -1,7 +1,7 @@
 {
-  "version": "1.4.597",
-  "notes": "If you have Watchtower Library (French, English or any other language), the DRDirect App Updater now checks jw.org for new publications and installs them for you. Close Watchtower Library first, then click Update all apps. The first update can be a big download, about 4 GB for each language. The Cleaner never deletes Watchtower Library, and a warning now asks you before it is uninstalled.",
-  "published": "2026-12-19T16:04:04.7242249-05:00",
+  "version": "1.4.598",
+  "notes": "If you have Watchtower Library (French, English or any other language), the DRDirect App Updater now checks jw.org for new publications and installs them for you. Close Watchtower Library first, then click Update all apps. The first update can be a big download, about 4 GB for each language. The Cleaner never deletes Watchtower Library, and a warning now asks you before it is uninstalled, also in the DRDirect Uninstaller.",
+  "published": "2026-12-19T16:04:55.0102202-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "D216F015221301CE056C4289A8EB1BEE185769D42FA263556A8DBECC694D91DD",
-      "size": 2431873
+      "sha256": "C4B9B89CA439A169551BBA255ECAECBB81D15889728E59A5172A4CDA4BB00199",
+      "size": 2435009
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
