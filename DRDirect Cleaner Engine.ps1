@@ -957,7 +957,7 @@ function Test-DRNeverTouch {
     return $false
 }
 
-# Uninstall warning for programs the owner protects (New World Scheduler, Watchtower Library).
+# Uninstall warning for programs the owner protects (New World Scheduler). Watchtower Library is refused outright.
 # Windows' Add or remove programs, Settings > Apps and the DRDirect Uninstaller all run the
 # program's UninstallString. The Cleaner points it at a small DRDirect script that first asks,
 # in French or English, "Do you really want to remove it?" with No as the default. Yes runs the
@@ -984,17 +984,27 @@ catch { try { $fr = (Get-UICulture).TwoLetterISOLanguageName -eq 'fr' } catch { 
 $es = $false
 try { $es = ([string](Get-ItemProperty -LiteralPath 'HKCU:\Software\DRDirect\PC Cleaner' -Name 'Language' -ErrorAction Stop).Language) -eq 'es' } catch { }
 $nl = [Environment]::NewLine
-$wt = $name -match '(?i)watch ?tower'
+# Watchtower Library is locked: there is no Yes, it is simply never removed.
+if ($name -match '(?i)watch ?tower') {
+    if ($es) { $text = "$name está protegido por DRDirect." + $nl + $nl + "No se puede quitar de este PC." }
+    elseif ($fr) { $text = "$name est protégé par DRDirect." + $nl + $nl + "Il ne peut pas être supprimé de ce PC." }
+    else { $text = "$name is protected by DRDirect." + $nl + $nl + "It cannot be removed from this PC." }
+    try {
+        Add-Type -AssemblyName System.Windows.Forms
+        $null = [System.Windows.Forms.MessageBox]::Show($text, 'DRDirect PC Cleaner', 'OK', 'Information', 'Button1', [System.Windows.Forms.MessageBoxOptions]::DefaultDesktopOnly)
+    } catch { }
+    exit 1602
+}
 if ($es) {
-    $what = if ($wt) { 'sus publicaciones, notas y subrayados' } else { 'el acceso a sus reuniones, horarios y plantillas' }
+    $what = 'el acceso a sus reuniones, horarios y plantillas'
     $title = 'DRDirect PC Cleaner - Cuidado'
     $text = "Cuidado: esto es $name." + $nl + $nl + "Quitarlo puede hacerle perder $what." + $nl + "Quítelo solo si de verdad lo quiere, o si DRDirect se lo pidió." + $nl + $nl + "¿De verdad quiere quitarlo?"
 } elseif ($fr) {
-    $what = if ($wt) { 'vos publications, notes et surlignages' } else { "l'accès à vos réunions, horaires et modèles" }
+    $what = "l'accès à vos réunions, horaires et modèles"
     $title = 'DRDirect PC Cleaner - Attention'
     $text = "Attention : ceci est $name." + $nl + $nl + "Le supprimer peut vous faire perdre $what." + $nl + "Supprimez-le seulement si vous le voulez vraiment, ou si DRDirect vous l'a demandé." + $nl + $nl + "Voulez-vous vraiment le supprimer ?"
 } else {
-    $what = if ($wt) { 'your publications, notes and highlights' } else { 'access to your meetings, schedules and templates' }
+    $what = 'access to your meetings, schedules and templates'
     $title = 'DRDirect PC Cleaner - Careful'
     $text = "Careful: this is $name." + $nl + $nl + "Removing it can make you lose $what." + $nl + "Only remove it if you really want to, or if DRDirect told you to." + $nl + $nl + "Do you really want to remove it?"
 }
@@ -1004,7 +1014,7 @@ try {
     $answer = [string][System.Windows.Forms.MessageBox]::Show($text, $title, 'YesNo', 'Warning', 'Button2', [System.Windows.Forms.MessageBoxOptions]::DefaultDesktopOnly)
 } catch { $answer = 'Yes' }   # the warning could not show: never leave them unable to uninstall
 if ($answer -ne 'Yes') { exit 1602 }
-# Some programs (Watchtower Library) write their uninstaller's path without quotes; cmd would stop at the first space.
+# Some programs write their uninstaller's path without quotes; cmd would stop at the first space.
 if ($orig -notmatch '"' -and (Test-Path -LiteralPath $orig -PathType Leaf)) { $orig = '"' + $orig + '"' }
 $proc = Start-Process -FilePath (Join-Path $env:SystemRoot 'System32\cmd.exe') -ArgumentList ('/c "' + $orig + '"') -Wait -PassThru
 exit $proc.ExitCode
@@ -1146,6 +1156,31 @@ function Enable-DRDeleteConfirm {
     } catch { Write-DRGuardLog ('ERROR (delete question): ' + $_.Exception.Message) }
 }
 
+# Watchtower Library, every language, with all its files: locked so Windows itself refuses to delete, move or rename
+# anything in its folder, even for an administrator, and refuses to start its uninstaller. Reading and using it is not
+# affected. The App Updater opens the lock only while it installs new publications, and the Cleaner's full remover takes it off.
+function Get-DRWatchtowerRoot {
+    param([string]$InstallLocation)
+    # ...\Watchtower\Watchtower Library\F  ->  ...\Watchtower. Any other place: $null, nothing is locked by guesswork.
+    $full = ([string]$InstallLocation).Trim().Trim('"').TrimEnd('\')
+    if ($full -match '(?i)^([a-z]:\\.+\\Watchtower)\\Watchtower Library\\[a-z0-9]{1,8}$') { return $Matches[1] }
+    return $null
+}
+
+function Lock-DRWatchtowerFolder {
+    param([string]$Root)
+    $ErrorActionPreference = 'Continue'   # one file icacls cannot change must not stop the rest
+    if ((Split-Path -Leaf $Root) -ne 'Watchtower' -or -not (Test-Path -LiteralPath $Root -PathType Container)) { return $false }
+    $icacls = Join-Path $env:SystemRoot 'System32\icacls.exe'
+    $null = & $icacls $Root /deny '*S-1-1-0:(OI)(CI)(DE,DC)' /C /Q 2>&1
+    $ok = ($LASTEXITCODE -eq 0)
+    foreach ($un in @(Get-ChildItem -LiteralPath $Root -Filter 'uninst*.exe' -File -Recurse -Depth 2 -ErrorAction SilentlyContinue)) {
+        $null = & $icacls $un.FullName /deny '*S-1-1-0:(X)' /C /Q 2>&1
+        if ($LASTEXITCODE -ne 0) { $ok = $false }
+    }
+    return $ok
+}
+
 function Update-DRUninstallGuard {
     if ($script:DRGuardDone) { return }
     $script:DRGuardDone = $true
@@ -1171,8 +1206,19 @@ function Update-DRUninstallGuard {
         $have = $null; try { $have = [IO.File]::ReadAllText($scriptPath) } catch { }
         if ($have -ne $want) { [IO.File]::WriteAllText($scriptPath, $want, (New-Object System.Text.UTF8Encoding($true))) }
         $ps = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+        $locked = @{}
         foreach ($item in $targets) {
             $p = Get-ItemProperty -LiteralPath $item.PSPath -ErrorAction SilentlyContinue
+            if ([string](Get-DRDiskProperty $p 'DisplayName') -match '(?i)watch ?tower library') {
+                try {
+                    Set-ItemProperty -LiteralPath $item.PSPath -Name 'NoRemove' -Value 1 -Type DWord -ErrorAction Stop
+                    $wtRoot = Get-DRWatchtowerRoot ([string](Get-DRDiskProperty $p 'InstallLocation'))
+                    if ($wtRoot -and -not $locked.ContainsKey($wtRoot)) {
+                        $locked[$wtRoot] = Lock-DRWatchtowerFolder $wtRoot
+                        Write-DRGuardLog ('Watchtower Library locked ({0}): {1}' -f $locked[$wtRoot], $wtRoot)
+                    }
+                } catch { Write-DRGuardLog ('ERROR (lock): ' + $_.Exception.Message) }
+            }
             $current = [string](Get-DRDiskProperty $p 'UninstallString')
             if (-not $current -or $current -like ('*' + $script:DRGuardScriptName + '*')) { Write-DRGuardLog ('Already protected: ' + $item.Name); continue }
             $keyName = $item.Name   # e.g. HKEY_LOCAL_MACHINE\SOFTWARE\...\New World Scheduler_is1
@@ -1216,6 +1262,46 @@ function Remove-DRSafeItem {
         }
     }
     return $true
+}
+
+function Get-DRWebIconFiles {
+    # The picture files that website shortcuts (.url) on the desktop, taskbar, Start menu and in Favorites point to.
+    param([string[]]$Folders)
+    foreach ($folder in @($Folders | Where-Object { $_ -and (Test-Path -LiteralPath $_ -PathType Container) } | Select-Object -Unique)) {
+        foreach ($url in @(Get-ChildItem -LiteralPath $folder -Filter '*.url' -File -Recurse -Force -ErrorAction SilentlyContinue)) {
+            try {
+                foreach ($line in [IO.File]::ReadAllLines($url.FullName)) {
+                    if ($line -notmatch '^\s*IconFile\s*=\s*"?([^"]+?)"?\s*$') { continue }
+                    $icon = $Matches[1] -replace '^(?i)file:///', '' -replace '/', '\'
+                    # The old name of the same folder still appears in older shortcuts.
+                    $icon -replace '(?i)\\Temporary Internet Files\\(Content\.IE5\\)?', '\INetCache\IE\'
+                }
+            } catch { }
+        }
+    }
+}
+
+function Clear-DRInternetCache {
+    # Empties an internet cache folder, but keeps the pictures of website shortcuts. Windows often stores them only here:
+    # without them the icon on the desktop turns blank. Every .ico file stays (they are tiny), and any other picture a
+    # shortcut points to. Returns how many items were removed.
+    param([Parameter(Mandatory=$true)][string]$Root, [string[]]$Keep = @())
+    $kept = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+    foreach ($k in $Keep) { if ($k) { [void]$kept.Add($k) } }
+    $removed = 0
+    $folders = New-Object System.Collections.Generic.Stack[string]
+    $folders.Push($Root)
+    while ($folders.Count) {
+        foreach ($item in @(Get-ChildItem -LiteralPath $folders.Pop() -Force -ErrorAction SilentlyContinue)) {
+            if ($item.PSIsContainer) {
+                if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { continue }
+                $holds = @(Get-ChildItem -LiteralPath $item.FullName -File -Recurse -Force -ErrorAction SilentlyContinue | Where-Object { $_.Extension -eq '.ico' -or $kept.Contains($_.FullName) } | Select-Object -First 1).Count
+                if ($holds) { $folders.Push($item.FullName); continue }
+            } elseif ($item.Extension -eq '.ico' -or $kept.Contains($item.FullName)) { continue }
+            try { if (Remove-DRSafeItem -LiteralPath $item.FullName -AllowedRoot $Root) { $removed++ } } catch { }
+        }
+    }
+    return $removed
 }
 
 function Clear-DRFolderContents {
@@ -7855,7 +7941,13 @@ function Invoke-DRTask {
                     try { $profiles = @(Get-CimInstance -ClassName Win32_UserProfile -ErrorAction Stop | Where-Object { -not $_.Special -and $_.LocalPath }) } catch { }
                     foreach ($prof in $profiles) {
                         $cache = Join-Path $prof.LocalPath 'AppData\Local\Microsoft\Windows\INetCache'
-                        if (Test-Path -LiteralPath $cache -PathType Container) { $removed += & $quietClear $cache }
+                        if (Test-Path -LiteralPath $cache -PathType Container) {
+                            $iconPlaces = @('Desktop', 'Favorites', 'AppData\Roaming\Microsoft\Windows\Start Menu', 'AppData\Roaming\Microsoft\Internet Explorer\Quick Launch') | ForEach-Object { Join-Path $prof.LocalPath $_ }
+                            $iconPlaces += @(Get-ChildItem -LiteralPath $prof.LocalPath -Directory -Filter 'OneDrive*' -Force -ErrorAction SilentlyContinue | ForEach-Object { Get-ChildItem -LiteralPath $_.FullName -Directory -Force -ErrorAction SilentlyContinue | Where-Object { $_.Name -in 'Desktop', 'Bureau', 'Escritorio' } | ForEach-Object { $_.FullName } })
+                            $iconPlaces += @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('CommonDesktopDirectory'), [Environment]::GetFolderPath('CommonStartMenu'))
+                            $keepIcons = @(Get-DRWebIconFiles -Folders $iconPlaces | ForEach-Object { $_ -replace '(?i)%USERPROFILE%', $prof.LocalPath.Replace('$', '$$') -replace '(?i)%LOCALAPPDATA%', (Join-Path $prof.LocalPath 'AppData\Local').Replace('$', '$$') })
+                            $removed += Clear-DRInternetCache -Root $cache -Keep $keepIcons
+                        }
                     }
                     # 2. Old disk-check leftovers
                     $sysDrive = ($env:SystemDrive.TrimEnd('\') + '\')
