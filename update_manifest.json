@@ -1,7 +1,7 @@
 {
-  "version": "1.4.589",
-  "notes": "New: each cleaning now keeps AnyDesk up to date by itself, for better security. Your AnyDesk address and password stay the same, and it waits if someone is connected. \"Cookies and website traces\" no longer signs you out of Claude or JW.org.",
-  "published": "2026-12-18T13:25:48.8758472-05:00",
+  "version": "1.4.590",
+  "notes": "New: AnyDesk now stays up to date by itself every day, even when you do not run a cleaning, for better security. Your AnyDesk address and password stay the same, and it waits if AnyDesk is open or someone is connected.",
+  "published": "2026-12-18T21:17:36.0955950-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,13 +10,13 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "F3D5928A252E15ABA64EF5FECC935C40F6A8E983B94498C968CC06CC8366AE6C",
-      "size": 2405521
+      "sha256": "DE926DC49BC480310B4285B511202F7E44CD8E498E15E3DDF21E9AF7F81CDCA3",
+      "size": 2406103
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
-      "sha256": "EE73DF3EC5F7F7C7846B93E0F54654F7390FBBF2097DC41294F2E52E9A39E7BC",
-      "size": 557153
+      "sha256": "8A5698092F83ED06C46CECF1F4829C5F40B4B6A8CF442A7CEA97469FB6B169D7",
+      "size": 563440
     },
     {
       "name": "DRDirect Updater.ps1",

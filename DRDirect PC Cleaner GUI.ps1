@@ -3345,7 +3345,7 @@ UNDO	ANNULER
 Done {0}	Fait le {0}
 # Remote Desktop off and Office macro block (Dec 2026)
 Keep AnyDesk up to date	Garder AnyDesk à jour
-AnyDesk is the program DRDirect uses to help you. An old version can have security holes, so this looks for a newer one and installs it by itself. Your AnyDesk address and password stay the same. If AnyDesk is open or someone is connected, it waits for the next cleaning. If AnyDesk is not on this PC, nothing is changed.	AnyDesk est le programme que DRDirect utilise pour vous aider. Une ancienne version peut avoir des failles de sécurité : ceci cherche une version plus récente et l’installe tout seul. Votre adresse et votre mot de passe AnyDesk restent les mêmes. Si AnyDesk est ouvert ou si quelqu’un est connecté, ce sera fait au prochain nettoyage. Si AnyDesk n’est pas sur ce PC, rien n’est changé.
+AnyDesk is the program DRDirect uses to help you. An old version can have security holes, so this looks for a newer one and installs it by itself. Your AnyDesk address and password stay the same. If AnyDesk is open or someone is connected, it waits. The Cleaner also checks every day by itself, even without a cleaning. If AnyDesk is not on this PC, nothing is changed.	AnyDesk est le programme que DRDirect utilise pour vous aider. Une ancienne version peut avoir des failles de sécurité : ceci cherche une version plus récente et l’installe tout seul. Votre adresse et votre mot de passe AnyDesk restent les mêmes. Si AnyDesk est ouvert ou si quelqu’un est connecté, il attend. Le Cleaner vérifie aussi chaque jour tout seul, même sans nettoyage. Si AnyDesk n’est pas sur ce PC, rien n’est changé.
 AnyDesk is not installed on this PC. Nothing was changed.	AnyDesk n’est pas installé sur ce PC. Rien n’a été changé.
 AnyDesk is open or someone is connected, so it was not updated now. The Cleaner will look again at the next cleaning.	AnyDesk est ouvert ou quelqu’un est connecté : il n’a pas été mis à jour maintenant. Le Cleaner vérifiera encore au prochain nettoyage.
 AnyDesk could not be checked, because the Windows update tool for programs (winget) is not on this PC. Nothing was changed.	AnyDesk n’a pas pu être vérifié, car l’outil de Windows qui met à jour les programmes (winget) n’est pas sur ce PC. Rien n’a été changé.
@@ -6113,7 +6113,7 @@ UNDO	DESHACER
 Page	Página
 Done {0}	Hecho el {0}
 Keep AnyDesk up to date	Mantener AnyDesk al día
-AnyDesk is the program DRDirect uses to help you. An old version can have security holes, so this looks for a newer one and installs it by itself. Your AnyDesk address and password stay the same. If AnyDesk is open or someone is connected, it waits for the next cleaning. If AnyDesk is not on this PC, nothing is changed.	AnyDesk es el programa que DRDirect usa para ayudarle. Una versión antigua puede tener fallos de seguridad, así que esto busca una más nueva y la instala solo. Su dirección y su contraseña de AnyDesk no cambian. Si AnyDesk está abierto o hay alguien conectado, se hará en la próxima limpieza. Si AnyDesk no está en esta PC, no se cambia nada.
+AnyDesk is the program DRDirect uses to help you. An old version can have security holes, so this looks for a newer one and installs it by itself. Your AnyDesk address and password stay the same. If AnyDesk is open or someone is connected, it waits. The Cleaner also checks every day by itself, even without a cleaning. If AnyDesk is not on this PC, nothing is changed.	AnyDesk es el programa que DRDirect usa para ayudarle. Una versión antigua puede tener fallos de seguridad, así que esto busca una más nueva y la instala solo. Su dirección y su contraseña de AnyDesk no cambian. Si AnyDesk está abierto o hay alguien conectado, espera. El Cleaner también revisa cada día por sí solo, incluso sin una limpieza. Si AnyDesk no está en esta PC, no se cambia nada.
 AnyDesk is not installed on this PC. Nothing was changed.	AnyDesk no está instalado en esta PC. No se cambió nada.
 AnyDesk is open or someone is connected, so it was not updated now. The Cleaner will look again at the next cleaning.	AnyDesk está abierto o hay alguien conectado, así que no se actualizó ahora. El Cleaner volverá a mirar en la próxima limpieza.
 AnyDesk could not be checked, because the Windows update tool for programs (winget) is not on this PC. Nothing was changed.	No se pudo revisar AnyDesk, porque la herramienta de Windows que actualiza los programas (winget) no está en esta PC. No se cambió nada.
@@ -19283,6 +19283,12 @@ $window.Add_ContentRendered({
     if (Get-Variable -Name DRFullUninstallSet -Scope Script -ValueOnly -ErrorAction SilentlyContinue) { return }
     $script:DRFullUninstallSet = $true
     try { Set-DRWindowsUninstallToFull } catch { }
+})
+# AnyDesk kept up to date every day, even when no cleaning is run (Dec 2026). Put in place once; later openings only check it.
+$window.Add_ContentRendered({
+    if ($TestMode -or (Get-Variable -Name DRAnyDeskAutoSet -Scope Script -ValueOnly -ErrorAction SilentlyContinue)) { return }
+    $script:DRAnyDeskAutoSet = $true
+    try { $null = Register-DRAnyDeskAutoUpdate } catch { }
 })
     # The scan-button brooms stand still until a cleanup runs; then only that scan's broom sweeps.
     Set-DRScanBroomsAlive $false

@@ -212,7 +212,7 @@ function Get-DRTaskCatalog {
         [pscustomobject]@{ Id='security.rdp-off'; Category='Security'; Name='Remote Desktop off: close the Windows remote door'; Description='Hackers and fake "support" callers try to get into PCs through Windows Remote Desktop. This turns it off and closes its door in the firewall. AnyDesk is a different program and keeps working, so DRDirect can still help you. On Windows Home it is already off and nothing is changed. If you need Remote Desktop, untick this box, then turn it back on in Settings > System > Remote Desktop.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='security.office-macros-block'; Category='Security'; Name='Block Office macros from the internet'; Description='Fake invoices and parcel notices arrive as Word or Excel files with hidden "macros" that install viruses. This makes Word, Excel and PowerPoint block macros in files that came from the internet or email. Your own documents, and files you made yourself, open and work as before. When Office is not installed, nothing is changed.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='security.scam-popups'; Category='Security'; Name='Stop fake virus warnings from websites'; Description='Scam websites get people to click "Allow" on a notifications box. After that, fake "Windows Security - Your PC might be at risk" or "Windows system is damaged" pop-ups appear all day, to sell a fake antivirus or a fake "support" call. This stops every website from asking to send pop-ups, stops the ones already allowed, and blocks the known scam sites. Facebook, Messenger, Gmail, Outlook, Teams and WhatsApp keep sending notifications. Nothing is erased: no history, passwords or bookmarks. The browser will show "Managed by your organization" because of this block.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
-        [pscustomobject]@{ Id='security.anydesk-update'; Category='Security'; Name='Keep AnyDesk up to date'; Description='AnyDesk is the program DRDirect uses to help you. An old version can have security holes, so this looks for a newer one and installs it by itself. Your AnyDesk address and password stay the same. If AnyDesk is open or someone is connected, it waits for the next cleaning. If AnyDesk is not on this PC, nothing is changed.'; Risk='Safe'; Duration='1-3 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
+        [pscustomobject]@{ Id='security.anydesk-update'; Category='Security'; Name='Keep AnyDesk up to date'; Description='AnyDesk is the program DRDirect uses to help you. An old version can have security holes, so this looks for a newer one and installs it by itself. Your AnyDesk address and password stay the same. If AnyDesk is open or someone is connected, it waits. The Cleaner also checks every day by itself, even without a cleaning. If AnyDesk is not on this PC, nothing is changed.'; Risk='Safe'; Duration='1-3 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='security.bing-block'; Category='Security'; Name='Stop Bing taking over Chrome'; Description='Some free programs, Bing Wallpaper and some Office installs add a Bing extension to Chrome that changes the search engine, home page and new tab to Bing, and it comes back after being removed. This blocks those Bing extensions in Chrome and Brave so they cannot come back, and removes any lock that keeps Bing as the search engine. Your own search engine comes back. Microsoft Edge is not changed: Bing is its normal search. Nothing is erased: no history, passwords, bookmarks or other extensions.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
 
         [pscustomobject]@{ Id='health.chkdsk'; Category='Repair'; Name='CHKDSK disk check (deep drive test)'; Description='Checks the C: file system for corruption while Windows keeps running. Reports what it finds, repairs what is safe to repair, and never schedules a restart.'; Risk='Safe'; Duration='5-30 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$true ; CloudService=$null }
@@ -5010,6 +5010,14 @@ function Find-DRWinget {
             if (Test-Path -LiteralPath $exe -PathType Leaf) { return $exe }
         }
     } catch { }
+    # Windows itself (the daily AnyDesk task) has no copy of its own, so it uses the one installed for the people on this PC.
+    try {
+        foreach ($pkg in @(Get-AppxPackage -AllUsers -Name 'Microsoft.DesktopAppInstaller' -ErrorAction Stop | Sort-Object { [version]$_.Version } -Descending)) {
+            if (-not $pkg.InstallLocation) { continue }
+            $exe = Join-Path $pkg.InstallLocation 'winget.exe'
+            if (Test-Path -LiteralPath $exe -PathType Leaf) { return $exe }
+        }
+    } catch { }
     $cmd = Get-Command 'winget.exe' -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($cmd) { return $cmd.Source }
     return $null
@@ -5049,6 +5057,84 @@ function Update-DRAnyDesk {
     elseif ($code -eq 0 -or $code -eq -1978335189) { New-DREvent -TaskId $TaskId -State Information -Message ('AnyDesk is up to date (version {0}).' -f $after) }
     elseif ($code -eq -1978335212) { New-DREvent -TaskId $TaskId -State Warning -Message 'This copy of AnyDesk cannot be updated by the Cleaner. Update it from inside AnyDesk. Nothing was changed.' }
     else { $script:DRTaskUnfinished = $true; New-DREvent -TaskId $TaskId -State Warning -Message ('AnyDesk could not be updated (code {0}). It will be tried again at the next cleaning.' -f $code) }
+}
+
+function Get-DRAnyDeskAutoScript {
+    # The small script the daily Windows task runs. It is made from the same functions a cleaning uses, so there is
+    # only one AnyDesk updater to keep right.
+    $head = @'
+# Made by the DRDirect PC Cleaner. Keeps AnyDesk up to date when no cleaning is run. Rewritten by each Cleaner update.
+$stamp = Join-Path $PSScriptRoot 'AnyDesk last check.txt'
+$log = Join-Path $PSScriptRoot 'AnyDesk updates.log'
+# The task looks every few hours; once a check has finished, the next one is a day later.
+if ((Test-Path -LiteralPath $stamp -PathType Leaf) -and (Get-Item -LiteralPath $stamp).LastWriteTime -gt (Get-Date).AddHours(-20) -and
+    (Get-Item -LiteralPath $stamp).LastWriteTime -le (Get-Date)) { exit 0 }
+$script:DRTaskUnfinished = $false
+$script:DRLastState = ''
+$script:DRLastMessage = ''
+function New-DREvent {
+    param([string]$TaskId, [string]$State, [string]$Message)
+    $script:DRLastState = $State
+    $script:DRLastMessage = $Message
+    $Message = $Message -replace 'at the next cleaning', 'in a few hours'
+    if ((Test-Path -LiteralPath $log -PathType Leaf) -and (Get-Item -LiteralPath $log).Length -gt 200KB) { Set-Content -LiteralPath $log -Value (Get-Content -LiteralPath $log -Tail 200) -Encoding UTF8 }
+    Add-Content -LiteralPath $log -Value ('{0}  {1}' -f (Get-Date).ToString('yyyy-MM-dd HH:mm:ss'), $Message) -Encoding UTF8
+}
+'@
+    $parts = @($head)
+    foreach ($name in 'Get-DRAnyDeskExe', 'Get-DRAnyDeskVersion', 'Test-DRAnyDeskBusy', 'Find-DRWinget', 'Update-DRAnyDesk') {
+        $parts += 'function ' + $name + ' {' + (Get-Item -LiteralPath ('function:' + $name)).ScriptBlock.ToString() + '}'
+    }
+    $parts += @'
+if (-not (Get-DRAnyDeskExe)) { exit 0 }
+try { Update-DRAnyDesk -TaskId 'security.anydesk-update' }
+catch { New-DREvent -State Warning -Message ('AnyDesk could not be checked: ' + $_.Exception.Message); exit 1 }
+# Busy (or failed): no stamp, so the task tries again in a few hours.
+if ($script:DRLastState -eq 'Information' -and $script:DRLastMessage -match '^AnyDesk (is up to date|was updated)') { Set-Content -LiteralPath $stamp -Value (Get-Date).ToString('s') -Encoding ASCII }
+exit 0
+'@
+    return ($parts -join "`r`n")
+}
+
+function Register-DRAnyDeskAutoUpdate {
+    # AnyDesk kept current without a cleaning (Dec 2026): a Windows task, run by Windows itself, looks 10 minutes after
+    # the PC starts and every 4 hours. The script sits in Program Files because only an administrator can change files
+    # there: a task with full rights must never run a file that any program on the PC could rewrite.
+    # Returns $true when the task is in place. Nothing is written when it is already right.
+    if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { return $false }
+    $dir = Join-Path $env:ProgramFiles 'DRDirect PC Cleaner'
+    if (-not (Test-Path -LiteralPath $dir -PathType Container)) { $null = New-Item -ItemType Directory -Path $dir -Force -ErrorAction Stop }
+    $file = Join-Path $dir 'AnyDesk Auto Update.ps1'
+    $text = Get-DRAnyDeskAutoScript
+    $old = ''
+    if (Test-Path -LiteralPath $file -PathType Leaf) { $old = [IO.File]::ReadAllText($file) }
+    if ($old -cne $text) { [IO.File]::WriteAllText($file, $text, (New-Object Text.UTF8Encoding($true))) }
+
+    $exe = Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe'
+    $arguments = '-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "' + $file + '"'
+    $version = 'DRDirect AnyDesk task 1'
+    $esc = { param([string]$t) [Security.SecurityElement]::Escape($t) }
+    $xml = '<?xml version="1.0" encoding="UTF-16"?><Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">' +
+        '<RegistrationInfo><Author>DRDirect</Author><Description>Keeps AnyDesk up to date for better security. ' + $version + '</Description></RegistrationInfo>' +
+        '<Triggers><BootTrigger><Enabled>true</Enabled><Delay>PT10M</Delay></BootTrigger>' +
+        '<TimeTrigger><Repetition><Interval>PT4H</Interval><StopAtDurationEnd>false</StopAtDurationEnd></Repetition><StartBoundary>2026-01-01T00:20:00</StartBoundary><Enabled>true</Enabled></TimeTrigger></Triggers>' +
+        '<Principals><Principal id="Author"><UserId>S-1-5-18</UserId><RunLevel>HighestAvailable</RunLevel></Principal></Principals>' +
+        '<Settings><MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy><DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries><StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>' +
+        '<StartWhenAvailable>true</StartWhenAvailable><RunOnlyIfNetworkAvailable>true</RunOnlyIfNetworkAvailable><Enabled>true</Enabled><ExecutionTimeLimit>PT30M</ExecutionTimeLimit><Priority>7</Priority></Settings>' +
+        '<Actions Context="Author"><Exec><Command>' + (& $esc $exe) + '</Command><Arguments>' + (& $esc $arguments) + '</Arguments></Exec></Actions></Task>'
+    $service = New-Object -ComObject Schedule.Service
+    $service.Connect()
+    $folder = $null
+    try { $folder = $service.GetFolder('\DRDirect') } catch { $folder = $service.GetFolder('\').CreateFolder('DRDirect') }
+    $name = 'Keep AnyDesk up to date'
+    try {
+        $there = $folder.GetTask($name)
+        # A task the owner switched off in Task Scheduler stays off.
+        if ($there.Xml.Contains($version) -and $there.Xml.Contains((& $esc $file))) { return $true }
+    } catch { }
+    # 6 = create or update, 5 = run as a Windows service account
+    $null = $folder.RegisterTask($name, $xml, 6, 'SYSTEM', $null, 5)
+    return $true
 }
 
 function Set-DRRemoteDesktopOff {
