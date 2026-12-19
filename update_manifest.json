@@ -1,7 +1,7 @@
 {
-  "version": "1.4.599",
-  "notes": "New: when a new version of AnyDesk is out, the Cleaner tells you and can update it for you with one click. DRDirect recommends this update for your safety. Your AnyDesk address and password stay the same.",
-  "published": "2026-12-19T16:05:29.4456070-05:00",
+  "version": "1.4.600",
+  "notes": "If you have Watchtower Library (French, English or any other language), the DRDirect App Updater now checks jw.org for new publications and installs them for you. Close Watchtower Library first, then click Update all apps. The first update can be a big download, about 4 GB for each language. The Cleaner never deletes Watchtower Library, and a warning now asks you before it is uninstalled.",
+  "published": "2026-12-19T16:11:09.5858694-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
