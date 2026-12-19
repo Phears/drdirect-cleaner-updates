@@ -1,7 +1,7 @@
 {
-  "version": "1.4.602",
-  "notes": "JW Library is now protected too: nobody can uninstall it by mistake. Watchtower Library (French, English or any other language) is fully protected with all its files. To get new publications for Watchtower Library, close it and click Update all apps in the DRDirect App Updater. Cleaning also keeps the pictures of your website icons on the desktop.",
-  "published": "2026-12-19T17:22:57.1592893-05:00",
+  "version": "1.4.603",
+  "notes": "New World Scheduler is now better protected: its folder cannot be deleted by mistake, and a small window asks if you want to keep it before it is uninstalled. Its own updates keep working as usual. JW Library and Watchtower Library stay protected too.",
+  "published": "2026-12-19T17:32:37.9028476-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,13 +10,13 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "D441BFAAA916B536D7F50AC155B10F3A5DB26F68119B8CA2623D91F57A14C92D",
-      "size": 2437299
+      "sha256": "AA12B27A00DBB2049CDC56C5534E443DF7E84BBCCF75F77F2C87BB88E353A97E",
+      "size": 2437840
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
-      "sha256": "A34594232B8AE8D16ACFCDF19709B943129DB9052A04EBB711C2BC3B15812A84",
-      "size": 589426
+      "sha256": "83B7D1815C6FEFEB5858FC782E5527B15819FC2883DFDD82C75CAC9A18E9BD56",
+      "size": 594157
     },
     {
       "name": "DRDirect Updater.ps1",

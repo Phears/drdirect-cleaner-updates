@@ -996,24 +996,68 @@ if ($name -match '(?i)watch ?tower') {
     exit 1602
 }
 if ($es) {
-    $what = 'el acceso a sus reuniones, horarios y plantillas'
-    $title = 'DRDirect PC Cleaner - Cuidado'
-    $text = "Cuidado: esto es $name." + $nl + $nl + "Quitarlo puede hacerle perder $what." + $nl + "Quítelo solo si de verdad lo quiere, o si DRDirect se lo pidió." + $nl + $nl + "¿De verdad quiere quitarlo?"
+    $title = 'DRDirect PC Cleaner'
+    $l1 = "¿Quiere conservar ${name}?"; $l2 = 'Lo necesita para ver sus reuniones, horarios y plantillas.'
+    $l3 = 'Si no está seguro, consérvelo y pregunte a DRDirect.'; $bNo = 'Conservarlo'; $bYes = 'Quitarlo'
 } elseif ($fr) {
-    $what = "l'accès à vos réunions, horaires et modèles"
-    $title = 'DRDirect PC Cleaner - Attention'
-    $text = "Attention : ceci est $name." + $nl + $nl + "Le supprimer peut vous faire perdre $what." + $nl + "Supprimez-le seulement si vous le voulez vraiment, ou si DRDirect vous l'a demandé." + $nl + $nl + "Voulez-vous vraiment le supprimer ?"
+    $title = 'DRDirect PC Cleaner'
+    $l1 = "Voulez-vous garder $name ?"; $l2 = "Vous en avez besoin pour voir vos réunions, horaires et modèles."
+    $l3 = "Si vous n'êtes pas sûr, gardez-le et demandez à DRDirect."; $bNo = 'Le garder'; $bYes = 'Le supprimer'
 } else {
-    $what = 'access to your meetings, schedules and templates'
-    $title = 'DRDirect PC Cleaner - Careful'
-    $text = "Careful: this is $name." + $nl + $nl + "Removing it can make you lose $what." + $nl + "Only remove it if you really want to, or if DRDirect told you to." + $nl + $nl + "Do you really want to remove it?"
+    $title = 'DRDirect PC Cleaner'
+    $l1 = "Do you want to keep ${name}?"; $l2 = 'You need it to see your meetings, schedules and templates.'
+    $l3 = 'If you are not sure, keep it and ask DRDirect.'; $bNo = 'Keep it'; $bYes = 'Remove it'
 }
-$answer = 'Yes'
+$answer = 'No'
 try {
-    Add-Type -AssemblyName System.Windows.Forms
-    $answer = [string][System.Windows.Forms.MessageBox]::Show($text, $title, 'YesNo', 'Warning', 'Button2', [System.Windows.Forms.MessageBoxOptions]::DefaultDesktopOnly)
-} catch { $answer = 'Yes' }   # the warning could not show: never leave them unable to uninstall
+    Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
+    $w = [Windows.Markup.XamlReader]::Parse(@"
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="460" SizeToContent="Height" WindowStartupLocation="CenterScreen" ResizeMode="NoResize" WindowStyle="None" AllowsTransparency="True" Background="Transparent" Topmost="True" Opacity="0" FontFamily="Segoe UI">
+  <Window.Resources>
+    <Style x:Key="B" TargetType="Button">
+      <Setter Property="Foreground" Value="White"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="FontSize" Value="14"/><Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Border x:Name="F" CornerRadius="9" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1,1,1,3" Padding="{TemplateBinding Padding}">
+          <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+        <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="F" Property="Opacity" Value="0.88"/></Trigger></ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+  </Window.Resources>
+  <Window.Triggers>
+    <EventTrigger RoutedEvent="Window.Loaded"><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.35"/></Storyboard></BeginStoryboard></EventTrigger>
+  </Window.Triggers>
+  <Border Margin="14" CornerRadius="16" Background="#FFFFFF" BorderBrush="#DDE1E6" BorderThickness="1" Padding="26,22,26,22">
+    <Border.Effect><DropShadowEffect BlurRadius="14" ShadowDepth="2" Opacity="0.28"/></Border.Effect>
+    <StackPanel>
+      <TextBlock x:Name="T1" FontSize="17" FontWeight="SemiBold" Foreground="#22262B" TextWrapping="Wrap" TextAlignment="Center"/>
+      <TextBlock x:Name="T2" Margin="0,9,0,0" FontSize="14" Foreground="#4A5058" TextWrapping="Wrap" TextAlignment="Center"/>
+      <TextBlock x:Name="T3" Margin="0,4,0,0" FontSize="14" Foreground="#4A5058" TextWrapping="Wrap" TextAlignment="Center"/>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,18,0,0">
+        <Button x:Name="No" Style="{StaticResource B}" IsDefault="True" IsCancel="True" Padding="26,8" BorderBrush="#0B5A26"><Button.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#35C065" Offset="0"/><GradientStop Color="#128A3E" Offset="1"/></LinearGradientBrush></Button.Background></Button>
+        <Button x:Name="Yes" Style="{StaticResource B}" Padding="16,8" Margin="14,0,0,0" BorderBrush="#4A4F57"><Button.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#9AA0A8" Offset="0"/><GradientStop Color="#6B7079" Offset="1"/></LinearGradientBrush></Button.Background></Button>
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</Window>
+"@)
+    $w.Title = $title
+    $w.FindName('T1').Text = $l1; $w.FindName('T2').Text = $l2; $w.FindName('T3').Text = $l3
+    $w.FindName('No').Content = $bNo; $w.FindName('Yes').Content = $bYes
+    $w.FindName('Yes').Add_Click({ $script:answer = 'Yes'; $w.Close() })
+    $w.FindName('No').Add_Click({ $w.Close() })
+    $w.Add_ContentRendered({ [void]$w.Activate(); [void]$w.FindName('No').Focus() })
+    [void]$w.ShowDialog()
+} catch {
+    # The window could not show: ask the plain way. No answer at all means it is kept.
+    try {
+        Add-Type -AssemblyName System.Windows.Forms
+        $answer = [string][System.Windows.Forms.MessageBox]::Show(($name + $nl + $nl + $l2 + $nl + $l3 + $nl + $nl + $bYes + ' ?'), $title, 'YesNo', 'Question', 'Button2', [System.Windows.Forms.MessageBoxOptions]::DefaultDesktopOnly)
+    } catch { $answer = 'No' }
+}
 if ($answer -ne 'Yes') { exit 1602 }
+# The folder lock comes off so the uninstaller can take the folder away (needs administrator; otherwise only an empty folder stays).
+if ([string]$p.InstallLocation -match '(?i)\\(New World Scheduler|NW Scheduler|NWS Desktop)\\?$') { try { $null = & (Join-Path $env:SystemRoot 'System32\icacls.exe') ([string]$p.InstallLocation).TrimEnd('\') /remove:d '*S-1-1-0' /C /Q 2>&1 } catch { } }
 # Some programs write their uninstaller's path without quotes; cmd would stop at the first space.
 if ($orig -notmatch '"' -and (Test-Path -LiteralPath $orig -PathType Leaf)) { $orig = '"' + $orig + '"' }
 $proc = Start-Process -FilePath (Join-Path $env:SystemRoot 'System32\cmd.exe') -ArgumentList ('/c "' + $orig + '"') -Wait -PassThru
@@ -1207,6 +1251,18 @@ function Lock-DRJwLibrary {
     return 'locked'
 }
 
+# New World Scheduler: only its folder is locked, so it cannot be deleted, moved or renamed by accident. Its files stay
+# changeable on purpose: the program updates itself from its own site (nwscheduler.com), and a full lock makes its
+# Setup fail half way. Uninstalling stays possible, after the big warning.
+function Lock-DRNwsFolder {
+    param([string]$InstallLocation)
+    $ErrorActionPreference = 'Continue'
+    $full = ([string]$InstallLocation).Trim().Trim('"').TrimEnd('\')
+    if ($full -notmatch '(?i)^[a-z]:\\.+\\(New World Scheduler|NW Scheduler|NWS Desktop)$' -or -not (Test-Path -LiteralPath $full -PathType Container)) { return $false }
+    $null = & (Join-Path $env:SystemRoot 'System32\icacls.exe') $full /deny '*S-1-1-0:(DE)' /C /Q 2>&1
+    return ($LASTEXITCODE -eq 0)
+}
+
 function Update-DRUninstallGuard {
     if ($script:DRGuardDone) { return }
     $script:DRGuardDone = $true
@@ -1248,6 +1304,7 @@ function Update-DRUninstallGuard {
                     }
                 } catch { Write-DRGuardLog ('ERROR (lock): ' + $_.Exception.Message) }
             }
+            elseif ($isAdmin) { Write-DRGuardLog ('New World Scheduler folder locked: ' + (Lock-DRNwsFolder ([string](Get-DRDiskProperty $p 'InstallLocation')))) }
             $current = [string](Get-DRDiskProperty $p 'UninstallString')
             if (-not $current -or $current -like ('*' + $script:DRGuardScriptName + '*')) { Write-DRGuardLog ('Already protected: ' + $item.Name); continue }
             $keyName = $item.Name   # e.g. HKEY_LOCAL_MACHINE\SOFTWARE\...\New World Scheduler_is1
