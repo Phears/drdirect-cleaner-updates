@@ -2802,6 +2802,14 @@ public static class DRNvmeHealth {
     } catch { return $null }
 }
 
+function Get-DRDriveWear {
+    # How much of its write life a drive has used, in percent. Windows often says 0 for NVMe drives however worn they
+    # are (a drive at 15% showed "100% life left"), so the drive's own number wins whenever it could be read.
+    param($WindowsWear, $Nvme)
+    if ($Nvme -and $null -ne $Nvme.PercentUsed) { return [int]$Nvme.PercentUsed }
+    return $WindowsWear
+}
+
 function Format-DRDriveMaker {
     # Drives report short maker codes: WDC for Western Digital, ST for Seagate. Spell the maker out.
     param([string]$Model)
@@ -2985,6 +2993,7 @@ function Invoke-DRDriveHealth {
         $nvme = $null
         if ($bus -eq 'NVMe' -and (Test-DRAdministrator)) { $nvme = Get-DRNvmeHealth -DiskNumber ([int](Get-DRDiskProperty $disk 'DeviceId')) }
         if ($nvme -and $null -eq $hours) { $hours = $nvme.PowerOnHours }
+        $wear = Get-DRDriveWear -WindowsWear $wear -Nvme $nvme
         $readErrors = Get-DRDiskProperty $counter 'ReadErrorsUncorrected'
 
         if ($null -ne $hours) {

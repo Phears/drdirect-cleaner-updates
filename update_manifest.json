@@ -1,7 +1,7 @@
 {
-  "version": "1.4.604",
-  "notes": "Important fix: Windows Defender was blocking cleanings by mistake, so they stopped with red messages. Cleanings work again. Your files, passwords and sign-ins were never touched.",
-  "published": "2026-12-19T19:28:49.3466125-05:00",
+  "version": "1.4.605",
+  "notes": "The Drive health check now shows the real life left on fast NVMe drives. Before, it could say 100% even on a drive that was partly worn. It can now also warn you in time when such a drive should be replaced.",
+  "published": "2026-12-20T11:51:16.8483235-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -15,8 +15,8 @@
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
-      "sha256": "ABD200760D8BBC15E37C19014C0439959E03EFE6609F59F5E13CB053CE2FE938",
-      "size": 592262
+      "sha256": "531E37068CE25D2787A2CA82876483B66A9F8D5B9D5AC80A19EC73DF8A5AFE37",
+      "size": 592729
     },
     {
       "name": "DRDirect Updater.ps1",
