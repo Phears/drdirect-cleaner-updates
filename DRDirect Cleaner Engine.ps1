@@ -1225,30 +1225,14 @@ function Lock-DRWatchtowerFolder {
     return $ok
 }
 
-# JW Library (Microsoft Store app): Windows' own "non-removable app" setting, so Start, Settings and PowerShell cannot
-# uninstall it. The Store still updates it. Only set when it is installed; needs administrator rights.
-$script:DRJwFamily = 'WatchtowerBibleandTractSo.45909CDBADF3C_5rz59y55nfz3e'
-function Lock-DRJwLibrary {
-    param([switch]$Wait)
-    $pkgs = @(Get-AppxPackage -AllUsers -Name 'WatchtowerBibleandTractSo.45909CDBADF3C' -ErrorAction Stop | Where-Object { $_.PackageFamilyName -eq $script:DRJwFamily })
+# JW Library (Microsoft Store app): version 1.4.602 locked it through a hidden task under the system account. Windows
+# Defender took the whole Cleaner for a hacking tool (PsExec) because of it and blocked every cleaning, so that is gone.
+# Never bring back a task under the system account here. A PC that already has the lock keeps it; this only looks.
+function Get-DRJwLibraryState {
+    $pkgs = @(Get-AppxPackage -AllUsers -Name 'WatchtowerBibleandTractSo.45909CDBADF3C' -ErrorAction Stop)
     if (-not $pkgs.Count) { return 'not installed' }
-    if (-not @($pkgs | Where-Object { -not $_.NonRemovable }).Count) { return 'already locked' }
-    if (-not (Get-Command Set-NonRemovableAppsPolicy -ErrorAction SilentlyContinue)) { return 'this Windows version cannot lock it' }
-    # Windows keeps this setting for its own SYSTEM account (an administrator gets "Access is denied"), so a one-time
-    # task runs this one fixed command as SYSTEM and then removes itself. The next start of the Cleaner checks the result.
-    $taskName = 'DRDirect JW Library lock'
-    $command = "try { Set-NonRemovableAppsPolicy -Online -PackageFamilyName '" + $script:DRJwFamily + "' -NonRemovable 1 -ErrorAction Stop | Out-Null } finally { Unregister-ScheduledTask -TaskName '" + $taskName + "' -Confirm:`$false }"
-    $action = New-ScheduledTaskAction -Execute (Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe') -Argument ('-NoProfile -NonInteractive -WindowStyle Hidden -EncodedCommand ' + [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($command)))
-    $principal = New-ScheduledTaskPrincipal -UserId 'S-1-5-18' -LogonType ServiceAccount -RunLevel Highest
-    $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Minutes 5)
-    $null = Register-ScheduledTask -TaskName $taskName -Action $action -Principal $principal -Settings $settings -Force -ErrorAction Stop
-    Start-ScheduledTask -TaskName $taskName -ErrorAction Stop
-    if (-not $Wait) { return 'lock started, checked at the next start' }
-    $until = (Get-Date).AddSeconds(60)
-    while ((Get-Date) -lt $until -and (Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue)) { Start-Sleep -Milliseconds 500 }
-    $left = @(Get-AppxPackage -AllUsers -Name 'WatchtowerBibleandTractSo.45909CDBADF3C' -ErrorAction Stop | Where-Object { -not $_.NonRemovable })
-    if ($left.Count) { return 'NOT locked: Windows still allows removing it' }
-    return 'locked'
+    if (@($pkgs | Where-Object { -not $_.NonRemovable }).Count) { return 'not locked by Windows' }
+    return 'locked by Windows'
 }
 
 # New World Scheduler: only its folder is locked, so it cannot be deleted, moved or renamed by accident. Its files stay
@@ -1273,7 +1257,7 @@ function Update-DRUninstallGuard {
         $roots = @('HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall')
         if ($isAdmin) { $roots += @('HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall') }
         if ($isAdmin) {
-            try { Write-DRGuardLog ('JW Library: ' + (Lock-DRJwLibrary)) } catch { Write-DRGuardLog ('ERROR (JW Library lock): ' + $_.Exception.Message) }
+            try { Write-DRGuardLog ('JW Library: ' + (Get-DRJwLibraryState)) } catch { Write-DRGuardLog ('ERROR (JW Library): ' + $_.Exception.Message) }
         }
         $targets = @()
         foreach ($root in $roots) {

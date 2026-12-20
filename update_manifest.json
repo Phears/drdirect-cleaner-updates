@@ -1,7 +1,7 @@
 {
-  "version": "1.4.603",
-  "notes": "New World Scheduler is now better protected: its folder cannot be deleted by mistake, and a small window asks if you want to keep it before it is uninstalled. Its own updates keep working as usual. JW Library and Watchtower Library stay protected too.",
-  "published": "2026-12-19T17:32:37.9028476-05:00",
+  "version": "1.4.604",
+  "notes": "Important fix: Windows Defender was blocking cleanings by mistake, so they stopped with red messages. Cleanings work again. Your files, passwords and sign-ins were never touched.",
+  "published": "2026-12-19T19:28:49.3466125-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -15,8 +15,8 @@
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
-      "sha256": "83B7D1815C6FEFEB5858FC782E5527B15819FC2883DFDD82C75CAC9A18E9BD56",
-      "size": 594157
+      "sha256": "ABD200760D8BBC15E37C19014C0439959E03EFE6609F59F5E13CB053CE2FE938",
+      "size": 592262
     },
     {
       "name": "DRDirect Updater.ps1",
