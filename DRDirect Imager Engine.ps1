@@ -359,7 +359,7 @@ public class DRImgJob
                             // fast images hash the stored (encrypted) bytes; older ones hash the raw chunk, as before
                             hc.Initialize(); hc.TransformBlock(iv, 0, iv.Length, null, 0); hc.TransformFinalBlock(ct, 0, ctLen); ch[i] = (byte[])hc.Hash.Clone();
                         }
-                        else { ch[i] = hc.ComputeHash(it.B, 0, it.Len); }
+                        else { hc.Initialize(); ch[i] = hc.ComputeHash(it.B, 0, it.Len); }
                         long t3 = System.Diagnostics.Stopwatch.GetTimestamp();
                         Interlocked.Add(ref tkPack, t1 - t0); Interlocked.Add(ref tkLock, t2 - t1); Interlocked.Add(ref tkSum, t3 - t2);
                     });

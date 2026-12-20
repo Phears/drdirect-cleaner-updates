@@ -1,7 +1,7 @@
 {
-  "version": "1.4.605",
-  "notes": "The Drive health check now shows the real life left on fast NVMe drives. Before, it could say 100% even on a drive that was partly worn. It can now also warn you in time when such a drive should be replaced.",
-  "published": "2026-12-20T11:51:16.8483235-05:00",
+  "version": "1.4.606",
+  "notes": "Making a \"Smallest file\" backup right after a fast one now works every time, without an error.",
+  "published": "2026-12-20T17:05:45.4607305-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "AA12B27A00DBB2049CDC56C5534E443DF7E84BBCCF75F77F2C87BB88E353A97E",
-      "size": 2437840
+      "sha256": "0E6E66ACB1BD8154E0988FAF2B77A91AB5818A813732BFED01E5CB9B04D0DFC8",
+      "size": 2439954
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
@@ -35,8 +35,8 @@
     },
     {
       "name": "DRDirect Imager Engine.ps1",
-      "sha256": "79E6137487E08E17D5BEF77594E2239C34AF8B6D20119187D7EE4849A6937A96",
-      "size": 118617
+      "sha256": "40F7BED7F181BA3DF82A816625F38BA2139CB5E98D310BF7514994B52D1A305D",
+      "size": 118634
     },
     {
       "name": "DRDirect Imager.ps1",

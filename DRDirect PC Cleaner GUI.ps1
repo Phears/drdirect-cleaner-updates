@@ -14844,6 +14844,7 @@ function Show-DRDriveCopy {
   <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,46,0,0">
     <Button x:Name="Close0" Content="Close" Style="{StaticResource Steel3D}"/>
     <Button x:Name="TileCheck" Style="{StaticResource Steel3D}" MinWidth="300"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" FontSize="22" VerticalAlignment="Center" Margin="0,0,12,0"/><TextBlock Text="Check a backup file" VerticalAlignment="Center"/></StackPanel></Button>
+    <Button x:Name="TileEnterprise" Style="{StaticResource Steel3D}" MinWidth="220" Visibility="Collapsed"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE72E;" FontFamily="Segoe MDL2 Assets" FontSize="22" VerticalAlignment="Center" Margin="0,0,12,0"/><TextBlock Text="Enterprise" VerticalAlignment="Center"/></StackPanel></Button>
   </StackPanel>
 </StackPanel>
       <Grid x:Name="JobPanel" Grid.Row="1" Visibility="Collapsed">
@@ -15144,7 +15145,7 @@ function Show-DRDriveCopy {
         } catch { }
     })
     $c = @{}
-    $names = 'TitleScale', 'Title1', 'Sub1', 'HomePanel', 'JobPanel', 'Close0', 'Back1', 'Agree', 'TileCheck', 'Flow', 'PipeGlow', 'ArrowNudge', 'DstFill',
+    $names = 'TitleScale', 'Title1', 'Sub1', 'HomePanel', 'JobPanel', 'Close0', 'Back1', 'Agree', 'TileCheck', 'TileEnterprise', 'Flow', 'PipeGlow', 'ArrowNudge', 'DstFill',
         'Form', 'ALabel', 'Src', 'APathRow', 'APath', 'ABrowse', 'ConfirmPanel', 'SpeedPanel', 'Speed', 'AfterPanel', 'AfterOff', 'AfterRestart', 'BLabel', 'Dst', 'BPathRow', 'BPath', 'BBrowse',
         'Warn', 'Go', 'Prog', 'PctBox', 'Pct', 'DoneBadge', 'DoneScale', 'Track', 'Fill', 'ShineMove', 'PText', 'PMsg', 'Stop', 'CheckNow'
     foreach ($p in 'A', 'B') { foreach ($n in 'Card', 'Bob', 'SpotColor', 'Face', 'Head', 'Sub', 'Hdd', 'File', 'FileText', 'Glyph', 'GlyphScale', 'GlyphText', 'GlyphBack1', 'GlyphBack2', 'Letter', 'Info', 'Led', 'LedGlow', 'Spin') { $names += "$n$p"; $names += "$p$n" } }
@@ -15580,6 +15581,19 @@ function Show-DRDriveCopy {
         $w.Add_Closed({ try { $flatTimer.Stop() } catch { } })
     }
     $c.TileCheck.Add_Click({ try { & $showJob 'check' } catch { [DRDirect.MsgBox]::Show($w, "Clone & Backup could not open that screen:`n$($_.Exception.Message)`n$($_.InvocationInfo.PositionMessage)", 'DRDirect Clone & Backup', 'OK', 'Error') | Out-Null } })
+    # Owner only: the Enterprise button shows only on the owner's own PC, and only when DRDirect Clone Enterprise is
+    # on it. Enterprise itself is never in the update. It opens only after the owner password.
+    $entApp = Find-DREnterpriseApp
+    if ($script:DROwnerPcHere -and $entApp) { $c.TileEnterprise.Visibility = 'Visible' }
+    $c.TileEnterprise.Add_Click({
+        $typed = Read-DRResetPassword -Owner $w
+        if ($null -eq $typed) { return }
+        if (-not (Test-DRResetPassword $typed)) { [DRDirect.MsgBox]::Show($w, 'That password is not right.', 'Enterprise', 'OK', 'Warning') | Out-Null; return }
+        $app = Find-DREnterpriseApp
+        if (-not $app) { [DRDirect.MsgBox]::Show($w, 'DRDirect Clone Enterprise is not on this PC.', 'Enterprise', 'OK', 'Information') | Out-Null; return }
+        try { Start-Process -FilePath 'powershell.exe' -ArgumentList @('-NoProfile', '-STA', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', "`"$app`"") }
+        catch { [DRDirect.MsgBox]::Show($w, "Enterprise could not be opened:`n$($_.Exception.Message)", 'Enterprise', 'OK', 'Warning') | Out-Null }
+    })
     $c.Close0.Add_Click({ $w.Close() })
     $c.Back1.Add_Click({ & $showHome })
     $c.CheckNow.Add_Click({
@@ -17065,8 +17079,8 @@ function Show-DRNote {
     [void]$win.ShowDialog()
 }
 # Owner-only: clears the crash history Reliability Monitor draws. Only a salted hash of the password is kept here.
-$script:DRResetSalt = 'jzY6qABxSZRWhKhIaB+DCQ=='
-$script:DRResetHash = 'FrOK88j12U/O7Fw7NbMoaes6GOOHSrAo0sspW0/FKF4='
+$script:DRResetSalt = 'bnFAZcVqwN5IezqWl0egfg=='
+$script:DRResetHash = 'jfmxb0jmphcajwVv2if5kaLx/g4WaZ5bNE6N2gAHlq8='
 function Test-DRResetPassword {
     param([string]$Password)
     if ([string]::IsNullOrEmpty($Password)) { return $false }
@@ -17089,13 +17103,14 @@ function Set-DRNoCapture {
     } catch { }
 }
 function Read-DRResetPassword {
+    param($Owner)
     $dialog = New-Object Windows.Window
     $dialog.Title = 'Owner password'
     $dialog.SizeToContent = 'WidthAndHeight'
     $dialog.WindowStartupLocation = 'CenterOwner'
     $dialog.ResizeMode = 'NoResize'
     Set-DRNoCapture $dialog
-    try { $dialog.Owner = $window } catch { }
+    try { $dialog.Owner = $(if ($Owner) { $Owner } else { $window }) } catch { }
     $panel = New-Object Windows.Controls.StackPanel
     $panel.Margin = '20'
     $label = New-Object Windows.Controls.TextBlock
@@ -17177,6 +17192,18 @@ function Start-DREndUsersWindow {
     } catch {
         [void][DRDirect.MsgBox]::Show("Could not open the End Users window:`n$($_.Exception.Message)", 'Owner tools', [Windows.MessageBoxButton]::OK, [Windows.MessageBoxImage]::Warning)
     }
+}
+
+# Owner-only: where DRDirect Clone Enterprise is on the owner's PC (it is never shipped), or $null.
+function Find-DREnterpriseApp {
+    $places = @()
+    try { $places += Join-Path ([Environment]::GetFolderPath('Desktop')) 'DRDirect Clone Enterprise' } catch { }
+    if ($env:USERPROFILE) { $places += Join-Path $env:USERPROFILE 'DRDirect Clone Enterprise' }
+    foreach ($p in $places) {
+        $f = Join-Path $p 'DRDirect Clone Enterprise.ps1'
+        if (Test-Path -LiteralPath $f -PathType Leaf) { return $f }
+    }
+    $null
 }
 
 # Owner-only: the PC ID of the PC this is running on (same shape the Cleaner's lock uses), for the consent record.
