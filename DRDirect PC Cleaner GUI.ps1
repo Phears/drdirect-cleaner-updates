@@ -13328,7 +13328,7 @@ function Update-WTLibrary($App, [string]$WorkRoot) {
         } else { $web.DownloadFile($pkg.Url, $file) }
         if ((Get-FileHash -LiteralPath $file -Algorithm MD5).Hash -ne $pkg.Md5) { throw 'the download was damaged' }
         Write-Host (RGB 0 255 200 '   📖 Installing the new publications...')
-        # The DRDirect lock on its folder is opened for the update only, and always closed again after it.
+        # A lock left by an older DRDirect version is taken off first, and stays off.
         $steps = @(
             '$root = [IO.Path]::GetFullPath((Join-Path $app ''..\..''))',
             '$icacls = Join-Path $env:SystemRoot ''System32\icacls.exe''',
@@ -13341,12 +13341,7 @@ function Update-WTLibrary($App, [string]$WorkRoot) {
             '    }',
             '    $p = Start-Process -FilePath (Join-Path $app ''wtlibrary.exe'') -ArgumentList (''/Update "'' + $pkg + ''" /Silent'') -PassThru',
             '    $null = $p.Handle; $p.WaitForExit(); $code = $p.ExitCode',
-            '} finally {',
-            '    if ($lock) {',
-            '        $null = & $icacls $root /deny ''*S-1-1-0:(OI)(CI)(DE,DC)'' /C /Q',
-            '        foreach ($un in @(Get-ChildItem -LiteralPath $root -Filter ''uninst*.exe'' -File -Recurse -Depth 2)) { $null = & $icacls $un.FullName /deny ''*S-1-1-0:(X)'' /C /Q }',
-            '    }',
-            '}',
+            '} catch { $code = 1 }',
             'exit $code'
         ) -join "`r`n"
         $steps = '$app = ''' + $App.Folder.Replace("'", "''") + '''; $pkg = ''' + $file.Replace("'", "''") + "'`r`n" + $steps

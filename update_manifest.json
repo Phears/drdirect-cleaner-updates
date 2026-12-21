@@ -1,7 +1,7 @@
 {
-  "version": "1.4.615",
-  "notes": "New: Repair Adobe Reader, on the Fix Windows page. Use it when Adobe Reader will not open, closes by itself or shows errors. Your PDF files are not touched.",
-  "published": "2026-12-21T12:30:38.7269480-05:00",
+  "version": "1.4.616",
+  "notes": "Watchtower Library can now be installed and updated normally: DRDirect no longer locks it. Cleaning still never touches it.",
+  "published": "2026-12-21T14:43:34.0093517-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,13 +10,13 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "52A0D486DA61771FCB1BCC6B64CCF76D371CAA73778BFE343885055959C879E1",
-      "size": 2455413
+      "sha256": "5214D6BBA65E561AE272C809C6D919CDD4ACBF503BE457E419D1936C27AD9F86",
+      "size": 2455051
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
-      "sha256": "8FE72D54E623D96BFE81112DFED47299486EA37ECF0994E32E23819096D07956",
-      "size": 605381
+      "sha256": "6E9782B190693F9B68C98EFD0F1A33BC3AC52CF98C2B571521F0B6162A9971ED",
+      "size": 606016
     },
     {
       "name": "DRDirect Updater.ps1",

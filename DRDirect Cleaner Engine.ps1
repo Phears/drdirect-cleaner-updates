@@ -958,14 +958,14 @@ function Test-DRNeverTouch {
     return $false
 }
 
-# Uninstall warning for programs the owner protects (New World Scheduler). Watchtower Library is refused outright.
+# Uninstall warning for programs the owner protects (New World Scheduler). Watchtower Library is not locked (Dec 2026): the lock stopped its own installer and updates.
 # Windows' Add or remove programs, Settings > Apps and the DRDirect Uninstaller all run the
 # program's UninstallString. The Cleaner points it at a small DRDirect script that first asks,
 # in French or English, "Do you really want to remove it?" with No as the default. Yes runs the
 # program's own uninstaller exactly as before. The program's own command is kept beside it
 # (DRDirectOriginalUninstallString) and is put back in place by the program itself on every update,
 # so this is checked again each time the Cleaner starts or runs a scan.
-$script:DRGuardNamePattern = '(?i)(new world scheduler|nws desktop|(^|[^a-z0-9])nw scheduler|^nws$|^nws[^a-z0-9]|watch ?tower library)'
+$script:DRGuardNamePattern = '(?i)(new world scheduler|nws desktop|(^|[^a-z0-9])nw scheduler|^nws$|^nws[^a-z0-9])'
 $script:DRGuardScriptName = 'DRDirect Confirm Uninstall.ps1'
 $script:DRGuardDone = $false
 $script:DRShortcutsDone = $false
@@ -985,17 +985,6 @@ catch { try { $fr = (Get-UICulture).TwoLetterISOLanguageName -eq 'fr' } catch { 
 $es = $false
 try { $es = ([string](Get-ItemProperty -LiteralPath 'HKCU:\Software\DRDirect\PC Cleaner' -Name 'Language' -ErrorAction Stop).Language) -eq 'es' } catch { }
 $nl = [Environment]::NewLine
-# Watchtower Library is locked: there is no Yes, it is simply never removed.
-if ($name -match '(?i)watch ?tower') {
-    if ($es) { $text = "$name está protegido por DRDirect." + $nl + $nl + "No se puede quitar de este PC." }
-    elseif ($fr) { $text = "$name est protégé par DRDirect." + $nl + $nl + "Il ne peut pas être supprimé de ce PC." }
-    else { $text = "$name is protected by DRDirect." + $nl + $nl + "It cannot be removed from this PC." }
-    try {
-        Add-Type -AssemblyName System.Windows.Forms
-        $null = [System.Windows.Forms.MessageBox]::Show($text, 'DRDirect PC Cleaner', 'OK', 'Information', 'Button1', [System.Windows.Forms.MessageBoxOptions]::DefaultDesktopOnly)
-    } catch { }
-    exit 1602
-}
 if ($es) {
     $title = 'DRDirect PC Cleaner'
     $l1 = "¿Quiere conservar ${name}?"; $l2 = 'Lo necesita para ver sus reuniones, horarios y plantillas.'
@@ -1201,9 +1190,8 @@ function Enable-DRDeleteConfirm {
     } catch { Write-DRGuardLog ('ERROR (delete question): ' + $_.Exception.Message) }
 }
 
-# Watchtower Library, every language, with all its files: locked so Windows itself refuses to delete, move or rename
-# anything in its folder, even for an administrator, and refuses to start its uninstaller. Reading and using it is not
-# affected. The App Updater opens the lock only while it installs new publications, and the Cleaner's full remover takes it off.
+# Watchtower Library, every language: earlier versions locked its folder and its uninstaller. That stopped its official
+# installer and its own updates half way, so the lock is taken off on every PC. No cleaning ever touches its files.
 function Get-DRWatchtowerRoot {
     param([string]$InstallLocation)
     # ...\Watchtower\Watchtower Library\F  ->  ...\Watchtower. Any other place: $null, nothing is locked by guesswork.
@@ -1212,18 +1200,47 @@ function Get-DRWatchtowerRoot {
     return $null
 }
 
-function Lock-DRWatchtowerFolder {
+function Unlock-DRWatchtowerFolder {
     param([string]$Root)
     $ErrorActionPreference = 'Continue'   # one file icacls cannot change must not stop the rest
     if ((Split-Path -Leaf $Root) -ne 'Watchtower' -or -not (Test-Path -LiteralPath $Root -PathType Container)) { return $false }
     $icacls = Join-Path $env:SystemRoot 'System32\icacls.exe'
-    $null = & $icacls $Root /deny '*S-1-1-0:(OI)(CI)(DE,DC)' /C /Q 2>&1
+    $null = & $icacls $Root /remove:d '*S-1-1-0' /C /Q 2>&1
     $ok = ($LASTEXITCODE -eq 0)
     foreach ($un in @(Get-ChildItem -LiteralPath $Root -Filter 'uninst*.exe' -File -Recurse -Depth 2 -ErrorAction SilentlyContinue)) {
-        $null = & $icacls $un.FullName /deny '*S-1-1-0:(X)' /C /Q 2>&1
+        $null = & $icacls $un.FullName /remove:d '*S-1-1-0' /C /Q 2>&1
         if ($LASTEXITCODE -ne 0) { $ok = $false }
     }
     return $ok
+}
+
+function Unlock-DRWatchtower {
+    # Puts back what the lock changed: the folder, the uninstaller and the program's own uninstall command.
+    param([string[]]$Roots = @('HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall'),
+        [string[]]$Folders = @(${env:ProgramFiles(x86)}, $env:ProgramFiles))
+    $open = @{}
+    foreach ($pf in $Folders) { if ($pf) { $open[(Join-Path $pf 'Watchtower')] = $true } }
+    foreach ($root in $Roots) {
+        foreach ($item in @(Get-ChildItem -LiteralPath $root -ErrorAction SilentlyContinue)) {
+            if ([string]$item.GetValue('DisplayName') -notmatch '(?i)watch ?tower library') { continue }
+            $wtRoot = Get-DRWatchtowerRoot ([string]$item.GetValue('InstallLocation'))
+            if ($wtRoot) { $open[$wtRoot] = $true }
+            $orig = [string]$item.GetValue('DRDirectOriginalUninstallString')
+            if (-not $orig) { continue }
+            try {
+                if ([string]$item.GetValue('UninstallString') -like ('*' + $script:DRGuardScriptName + '*')) { Set-ItemProperty -LiteralPath $item.PSPath -Name 'UninstallString' -Value $orig -ErrorAction Stop }
+                Remove-ItemProperty -LiteralPath $item.PSPath -Name 'NoRemove' -ErrorAction SilentlyContinue
+                Remove-ItemProperty -LiteralPath $item.PSPath -Name 'DRDirectOriginalUninstallString' -ErrorAction Stop
+                Write-DRGuardLog ('Watchtower Library lock taken off: ' + $item.Name)
+            } catch { Write-DRGuardLog ('ERROR (Watchtower lock): ' + $_.Exception.Message) }
+        }
+    }
+    foreach ($folder in @($open.Keys)) {
+        if (-not (Test-Path -LiteralPath $folder -PathType Container)) { continue }
+        $locked = $true
+        try { $locked = [bool]@((Get-Acl -LiteralPath $folder -ErrorAction Stop).Access | Where-Object { [string]$_.AccessControlType -eq 'Deny' }).Count } catch { }
+        if ($locked) { Write-DRGuardLog ('Watchtower Library folder opened ({0}): {1}' -f (Unlock-DRWatchtowerFolder $folder), $folder) }
+    }
 }
 
 # JW Library (Microsoft Store app): version 1.4.602 locked it through a hidden task under the system account. Windows
@@ -1258,6 +1275,7 @@ function Update-DRUninstallGuard {
         $roots = @('HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall')
         if ($isAdmin) { $roots += @('HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall') }
         if ($isAdmin) {
+            try { Unlock-DRWatchtower } catch { Write-DRGuardLog ('ERROR (Watchtower lock): ' + $_.Exception.Message) }
             try { Write-DRGuardLog ('JW Library: ' + (Get-DRJwLibraryState)) } catch { Write-DRGuardLog ('ERROR (JW Library): ' + $_.Exception.Message) }
         }
         $targets = @()
@@ -1276,20 +1294,9 @@ function Update-DRUninstallGuard {
         $have = $null; try { $have = [IO.File]::ReadAllText($scriptPath) } catch { }
         if ($have -ne $want) { [IO.File]::WriteAllText($scriptPath, $want, (New-Object System.Text.UTF8Encoding($true))) }
         $ps = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
-        $locked = @{}
         foreach ($item in $targets) {
             $p = Get-ItemProperty -LiteralPath $item.PSPath -ErrorAction SilentlyContinue
-            if ([string](Get-DRDiskProperty $p 'DisplayName') -match '(?i)watch ?tower library') {
-                try {
-                    Set-ItemProperty -LiteralPath $item.PSPath -Name 'NoRemove' -Value 1 -Type DWord -ErrorAction Stop
-                    $wtRoot = Get-DRWatchtowerRoot ([string](Get-DRDiskProperty $p 'InstallLocation'))
-                    if ($wtRoot -and -not $locked.ContainsKey($wtRoot)) {
-                        $locked[$wtRoot] = Lock-DRWatchtowerFolder $wtRoot
-                        Write-DRGuardLog ('Watchtower Library locked ({0}): {1}' -f $locked[$wtRoot], $wtRoot)
-                    }
-                } catch { Write-DRGuardLog ('ERROR (lock): ' + $_.Exception.Message) }
-            }
-            elseif ($isAdmin) { Write-DRGuardLog ('New World Scheduler folder locked: ' + (Lock-DRNwsFolder ([string](Get-DRDiskProperty $p 'InstallLocation')))) }
+            if ($isAdmin) { Write-DRGuardLog ('New World Scheduler folder locked: ' + (Lock-DRNwsFolder ([string](Get-DRDiskProperty $p 'InstallLocation')))) }
             $current = [string](Get-DRDiskProperty $p 'UninstallString')
             if (-not $current -or $current -like ('*' + $script:DRGuardScriptName + '*')) { Write-DRGuardLog ('Already protected: ' + $item.Name); continue }
             $keyName = $item.Name   # e.g. HKEY_LOCAL_MACHINE\SOFTWARE\...\New World Scheduler_is1
