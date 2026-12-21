@@ -13323,7 +13323,9 @@ function Update-WTLibrary($App, [string]$WorkRoot) {
         Write-Host (RGB 0 255 200 "   ⬇️  Downloading from jw.org ($([math]::Ceiling($pkg.Size / 1MB)) MB)...")
         $curl = Join-Path $env:SystemRoot 'System32\curl.exe'
         if (Test-Path -LiteralPath $curl) {
-            & $curl --progress-bar --fail --location --proto-redir '=https' --retry 3 --output $file $pkg.Url
+            # As wide as the title above it, not the whole window: the percentage stays next to the text.
+            $wide = $env:COLUMNS; $env:COLUMNS = '90'
+            try { & $curl --progress-bar --fail --location --proto-redir '=https' --retry 3 --output $file $pkg.Url } finally { $env:COLUMNS = $wide }
             if ($LASTEXITCODE -ne 0) { throw 'the download did not finish' }
         } else { $web.DownloadFile($pkg.Url, $file) }
         if ((Get-FileHash -LiteralPath $file -Algorithm MD5).Hash -ne $pkg.Md5) { throw 'the download was damaged' }
