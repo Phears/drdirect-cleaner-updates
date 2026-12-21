@@ -14875,7 +14875,7 @@ function Show-DRDriveCopy {
   <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,46,0,0">
     <Button x:Name="Close0" Content="Close" Style="{StaticResource Steel3D}"/>
     <Button x:Name="TileCheck" Style="{StaticResource Steel3D}" MinWidth="300"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" FontSize="22" VerticalAlignment="Center" Margin="0,0,12,0"/><TextBlock Text="Check a backup file" VerticalAlignment="Center"/></StackPanel></Button>
-    <Button x:Name="TileEnterprise" Style="{StaticResource Steel3D}" MinWidth="220" Visibility="Collapsed"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE72E;" FontFamily="Segoe MDL2 Assets" FontSize="22" VerticalAlignment="Center" Margin="0,0,12,0"/><TextBlock Text="Enterprise" VerticalAlignment="Center"/></StackPanel></Button>
+    <Button x:Name="TileEnterprise" Style="{StaticResource Steel3D}" MinWidth="220" Visibility="Collapsed"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE72E;" FontFamily="Segoe MDL2 Assets" FontSize="22" VerticalAlignment="Center" Margin="0,0,12,0"/><TextBlock Text="Clone Pro" VerticalAlignment="Center"/></StackPanel></Button>
   </StackPanel>
 </StackPanel>
       <Grid x:Name="JobPanel" Grid.Row="1" Visibility="Collapsed">
@@ -15615,18 +15615,18 @@ function Show-DRDriveCopy {
         $w.Add_Closed({ try { $flatTimer.Stop() } catch { } })
     }
     $c.TileCheck.Add_Click({ try { & $showJob 'check' } catch { [DRDirect.MsgBox]::Show($w, "Clone & Backup could not open that screen:`n$($_.Exception.Message)`n$($_.InvocationInfo.PositionMessage)", 'DRDirect Clone & Backup', 'OK', 'Error') | Out-Null } })
-    # Owner only: the Enterprise button shows only on the owner's own PC, and only when DRDirect Clone Enterprise is
+    # Owner only: the Clone Pro button (its folder and file are still named Clone Enterprise) shows only on the owner's own PC, and only when DRDirect Clone Enterprise is
     # on it. Enterprise itself is never in the update. It opens only after the owner password.
     $entApp = Find-DREnterpriseApp
     if ($script:DROwnerPcHere -and $entApp) { $c.TileEnterprise.Visibility = 'Visible' }
     $c.TileEnterprise.Add_Click({
         $typed = Read-DRResetPassword -Owner $w
         if ($null -eq $typed) { return }
-        if (-not (Test-DRResetPassword $typed)) { [DRDirect.MsgBox]::Show($w, 'That password is not right.', 'Enterprise', 'OK', 'Warning') | Out-Null; return }
+        if (-not (Test-DRResetPassword $typed)) { [DRDirect.MsgBox]::Show($w, 'That password is not right.', 'DRDirect Clone Pro', 'OK', 'Warning') | Out-Null; return }
         $app = Find-DREnterpriseApp
-        if (-not $app) { [DRDirect.MsgBox]::Show($w, 'DRDirect Clone Enterprise is not on this PC.', 'Enterprise', 'OK', 'Information') | Out-Null; return }
+        if (-not $app) { [DRDirect.MsgBox]::Show($w, 'DRDirect Clone Pro is not on this PC.', 'DRDirect Clone Pro', 'OK', 'Information') | Out-Null; return }
         try { Start-Process -FilePath 'powershell.exe' -ArgumentList @('-NoProfile', '-STA', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', "`"$app`"") }
-        catch { [DRDirect.MsgBox]::Show($w, "Enterprise could not be opened:`n$($_.Exception.Message)", 'Enterprise', 'OK', 'Warning') | Out-Null }
+        catch { [DRDirect.MsgBox]::Show($w, "DRDirect Clone Pro could not be opened:`n$($_.Exception.Message)", 'DRDirect Clone Pro', 'OK', 'Warning') | Out-Null }
     })
     $c.Close0.Add_Click({ $w.Close() })
     $c.Back1.Add_Click({ & $showHome })

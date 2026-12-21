@@ -1,7 +1,7 @@
 {
-  "version": "1.4.609",
-  "notes": "A new Rescue USB now saves backups faster at MAX speed too. To get this on a Rescue USB you already have, make it again in Clone & Backup.",
-  "published": "2026-12-20T23:23:21.5604915-05:00",
+  "version": "1.4.610",
+  "notes": "Small behind-the-scenes update. Nothing changes in how you use the Cleaner.",
+  "published": "2026-12-20T23:27:54.2387208-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "9B480B9E795786AEC32BC41E9A735524CF5AAEF2C57C741A1F348B67C1A7072A",
-      "size": 2446381
+      "sha256": "F879D7B12C8C2F505155498B62597E6BE2C877797CCB78081077CFEC08EAEE52",
+      "size": 2446459
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
