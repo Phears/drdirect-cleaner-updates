@@ -1,7 +1,7 @@
 {
-  "version": "1.4.617",
-  "notes": "App Updater: the download percentage for Watchtower Library is now close to the text, easier to see.",
-  "published": "2026-12-21T14:55:15.2029174-05:00",
+  "version": "1.4.618",
+  "notes": "App Updater: Notepad++ now updates even when it is open. The updater closes it for you first. If it asks, save your work.",
+  "published": "2026-12-21T17:40:20.5690349-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "604153CA68FC0DFB8B373ACB4B8E955405B4ABE561281FF73BE0C00C6571CBF0",
-      "size": 2435449
+      "sha256": "374FDA4156EC4FC52D3203A64FE06CB87418CEE1525255DE0E9C0601FCECF52E",
+      "size": 2456638
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",

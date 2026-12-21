@@ -13477,6 +13477,19 @@ foreach ($p in $pkgs) {
     Write-Host (RGB 255 230 0 "⚡ [$i/$($pkgs.Count)] $($p.Name)") -NoNewline
     Write-Host (RGB 150 150 255 "  [$($p.Id)]  ($(if ($TimeoutMinutes -gt 0) { "up to ${TimeoutMinutes} min" } else { 'no time limit' }))")
 
+    # Notepad++ refuses to update while any copy of it is open. Close it the normal way (never by force), so it can
+    # keep or ask about unsaved work, and give the person two minutes to answer. Still open = left alone this time.
+    if ($p.Id -eq 'Notepad++.Notepad++' -and @(Get-Process -Name 'notepad++' -ErrorAction SilentlyContinue).Count) {
+        Write-Host (RGB 0 255 200 "📝 $($p.Name) is open - closing it for the update. If it asks, save your work")
+        foreach ($n in @(Get-Process -Name 'notepad++' -ErrorAction SilentlyContinue)) { try { [void]$n.CloseMainWindow() } catch { } }
+        $until = (Get-Date).AddSeconds(120)
+        while (@(Get-Process -Name 'notepad++' -ErrorAction SilentlyContinue).Count -and (Get-Date) -lt $until) { Start-Sleep -Milliseconds 500 }
+        if (@(Get-Process -Name 'notepad++' -ErrorAction SilentlyContinue).Count) {
+            Write-Host (RGB 255 160 0 "⏭️  $($p.Name) is open. Close it, then run this again to update it")
+            continue
+        }
+    }
+
     $a = @('upgrade', '--id', $p.Id, '--exact', '--silent', '--accept-source-agreements', '--accept-package-agreements')
     if ($p.Id -eq $acroId) { $a += @('--source', 'winget') }
     $proc = Start-Process $wingetExe -ArgumentList $a -NoNewWindow -PassThru   # shares console => real progress bar
@@ -13611,6 +13624,7 @@ Read-Host 'Press Enter to close' | Out-Null
         @('$($app.Name) is up to date"', '$($app.Name) est à jour"'),
         @('✅ $($app.Name) updated"', '✅ $($app.Name) mis à jour"'),
         @(' is open. Close it, then run this again to update it"', ' est ouvert. Fermez-le, puis relancez cette fenêtre pour le mettre à jour"'),
+        @(' is open - closing it for the update. If it asks, save your work"', ' est ouvert - fermeture pour la mise à jour. S’’il le demande, enregistrez votre travail"'),
         @('⬇️  Downloading from jw.org (', '⬇️  Téléchargement depuis jw.org ('),
         @('📖 Installing the new publications...', '📖 Installation des nouvelles publications...'),
         @('$($app.Name) could not be updated: ', '$($app.Name) n’’a pas pu être mis à jour : '),
@@ -13662,6 +13676,7 @@ Read-Host 'Press Enter to close' | Out-Null
         @('$($app.Name) is up to date"', '$($app.Name) está al día"'),
         @('✅ $($app.Name) updated"', '✅ $($app.Name) actualizado"'),
         @(' is open. Close it, then run this again to update it"', ' está abierto. Ciérrelo y vuelva a abrir esta ventana para actualizarlo"'),
+        @(' is open - closing it for the update. If it asks, save your work"', ' está abierto - se cierra para la actualización. Si lo pide, guarde su trabajo"'),
         @('⬇️  Downloading from jw.org (', '⬇️  Descargando desde jw.org ('),
         @('📖 Installing the new publications...', '📖 Instalando las publicaciones nuevas...'),
         @('$($app.Name) could not be updated: ', '$($app.Name) no se pudo actualizar: '),
