@@ -1,7 +1,7 @@
 {
-  "version": "1.4.607",
-  "notes": "Clone & Backup can now check your backup by itself. Tick \"Check the backup when done\" before you save it, and it makes sure the backup file is good. If you also ticked Shut down or Restart, that happens only when the backup passed the check.",
-  "published": "2026-12-20T22:24:56.2755555-05:00",
+  "version": "1.4.608",
+  "notes": "Saving a backup at MAX speed is now faster on PCs with a fast backup drive.",
+  "published": "2026-12-20T22:59:34.1059246-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -35,8 +35,8 @@
     },
     {
       "name": "DRDirect Imager Engine.ps1",
-      "sha256": "40F7BED7F181BA3DF82A816625F38BA2139CB5E98D310BF7514994B52D1A305D",
-      "size": 118634
+      "sha256": "C1106A60F70E30D8FB2D78A5C5FB86AD9BC89F1146088AA30CA61589BA53ADFE",
+      "size": 120285
     },
     {
       "name": "DRDirect Imager.ps1",

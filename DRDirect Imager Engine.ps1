@@ -159,33 +159,55 @@ public class DRImgJob
 
     // Writes a file straight to the drive, past the Windows cache, in big aligned pieces. The last piece that is not a
     // whole 4 KB is added the normal way when the file is closed, so the file is byte for byte the same as before.
+    // The image goes straight to the drive in 16 MB pieces. Filling a piece and writing one go on at the same time, so
+    // the drive does not wait for the copying.
     class DirectOut : Stream
     {
-        Microsoft.Win32.SafeHandles.SafeFileHandle h; IntPtr buf; int cap; int fill; long written; string path; bool done;
+        const int Pieces = 4;
+        Microsoft.Win32.SafeHandles.SafeFileHandle h; IntPtr buf; int cap; int fill; int cur; long written; string path; bool done;
+        readonly BlockingCollection<int[]> full = new BlockingCollection<int[]>(); readonly BlockingCollection<int> free = new BlockingCollection<int>();
+        Thread t; volatile Exception err;
         public static DirectOut Open(string path, int cap)
         {
             Microsoft.Win32.SafeHandles.SafeFileHandle fh = CreateFileW(path, GENERIC_WRITE, 0, IntPtr.Zero, 2, NO_BUF, IntPtr.Zero);
             if (fh.IsInvalid) { fh.Dispose(); return null; }
-            IntPtr b = VirtualAlloc(IntPtr.Zero, (UIntPtr)(ulong)cap, 0x3000, 4);
+            IntPtr b = VirtualAlloc(IntPtr.Zero, (UIntPtr)((ulong)cap * Pieces), 0x3000, 4);
             if (b == IntPtr.Zero) { fh.Dispose(); return null; }
             DirectOut d = new DirectOut(); d.h = fh; d.buf = b; d.cap = cap; d.path = path;
+            for (int i = 1; i < Pieces; i++) d.free.Add(i);
+            d.t = new Thread(d.Run); d.t.IsBackground = true; d.t.Start();
             return d;
         }
-        void Put(int n)
+        IntPtr At(int piece) { return new IntPtr(buf.ToInt64() + (long)piece * cap); }
+        // One thread, in order. After a problem the rest is thrown away, but the pieces still come back, so nothing hangs.
+        void Run()
         {
-            uint w;
-            if (!WriteFile(h, buf, (uint)n, out w, IntPtr.Zero) || w != (uint)n)
-                throw new IOException("Cannot write the image file (error " + System.Runtime.InteropServices.Marshal.GetLastWin32Error() + ").");
-            written += n;
+            foreach (int[] p in full.GetConsumingEnumerable())
+            {
+                if (err == null)
+                {
+                    try
+                    {
+                        uint w;
+                        if (!WriteFile(h, At(p[0]), (uint)p[1], out w, IntPtr.Zero) || w != (uint)p[1])
+                            throw new IOException("Cannot write the image file (error " + System.Runtime.InteropServices.Marshal.GetLastWin32Error() + ").");
+                    }
+                    catch (Exception ex) { err = ex; }
+                }
+                free.Add(p[0]);
+            }
         }
+        void Check() { if (err != null) throw new IOException(err.Message, err); }
+        void Put(int n) { full.Add(new int[] { cur, n }); written += n; }
         public override void Write(byte[] a, int off, int n)
         {
+            Check();
             while (n > 0)
             {
                 int k = Math.Min(n, cap - fill);
-                System.Runtime.InteropServices.Marshal.Copy(a, off, (IntPtr)(buf.ToInt64() + fill), k);
+                System.Runtime.InteropServices.Marshal.Copy(a, off, new IntPtr(At(cur).ToInt64() + fill), k);
                 fill += k; off += k; n -= k;
-                if (fill == cap) { Put(fill); fill = 0; }
+                if (fill == cap) { Put(fill); cur = free.Take(); fill = 0; Check(); }
             }
         }
         protected override void Dispose(bool disposing)
@@ -195,11 +217,13 @@ public class DRImgJob
             try
             {
                 int aligned = fill & ~4095;
-                if (aligned > 0) Put(aligned);
                 int rest = fill - aligned;
                 byte[] tail = new byte[rest];
-                if (rest > 0) System.Runtime.InteropServices.Marshal.Copy((IntPtr)(buf.ToInt64() + aligned), tail, 0, rest);
+                if (rest > 0) System.Runtime.InteropServices.Marshal.Copy(new IntPtr(At(cur).ToInt64() + aligned), tail, 0, rest);
+                if (aligned > 0) Put(aligned);
+                full.CompleteAdding(); t.Join();
                 h.Dispose(); h = null;
+                Check();   // a write that failed after the last piece was handed over must not be missed
                 if (rest > 0)
                 {
                     using (FileStream f = new FileStream(path, FileMode.Open, FileAccess.Write, FileShare.None, 4096))
@@ -208,6 +232,8 @@ public class DRImgJob
             }
             finally
             {
+                if (!full.IsAddingCompleted) full.CompleteAdding();
+                t.Join();   // never free the memory while the drive may still be reading it
                 if (h != null) h.Dispose();
                 if (buf != IntPtr.Zero) { VirtualFree(buf, UIntPtr.Zero, 0x8000); buf = IntPtr.Zero; }
                 base.Dispose(disposing);
