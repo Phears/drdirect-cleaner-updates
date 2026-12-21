@@ -1,7 +1,7 @@
 {
-  "version": "1.4.613",
-  "notes": "Easier to read: the letters are sharp at every window size, and the cleaning page has darker, bigger writing and clear circles. Update my apps no longer stops to ask a confusing question after Watchtower Library.",
-  "published": "2026-12-21T12:16:10.0871829-05:00",
+  "version": "1.4.614",
+  "notes": "Easier to read: the grey writing on the Dashboard and the other pages is now almost black.",
+  "published": "2026-12-21T12:21:17.8597766-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "8CCC673DEB961D34DFCD83AF16D74035AE7C5C1577F4A1A606A4DE1416DFC8AB",
-      "size": 2451685
+      "sha256": "4E096A4E0F10974B9695DB98DE7996C5386A8E169CA1FA03C4E9BC11D5EC2CE5",
+      "size": 2451803
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
