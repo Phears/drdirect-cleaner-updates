@@ -1,7 +1,7 @@
 {
-  "version": "1.4.618",
-  "notes": "App Updater: Notepad++ now updates even when it is open. The updater closes it for you first. If it asks, save your work.",
-  "published": "2026-12-21T17:40:20.5690349-05:00",
+  "version": "1.4.619",
+  "notes": "Protects your SSD: a service from AMD graphics that keeps writing to the drive for nothing is now turned off as soon as the Cleaner opens. No scan needed. PCs without it are not changed.",
+  "published": "2026-12-21T17:46:52.2485269-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,13 +10,13 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "374FDA4156EC4FC52D3203A64FE06CB87418CEE1525255DE0E9C0601FCECF52E",
-      "size": 2456638
+      "sha256": "C918D6F24946C7D49A927FDC0AC82BB5D4C5B50C4091673CD5B6A2D1EF7E6D0A",
+      "size": 2458511
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
-      "sha256": "6E9782B190693F9B68C98EFD0F1A33BC3AC52CF98C2B571521F0B6162A9971ED",
-      "size": 606016
+      "sha256": "F938DA0648DDAFFAA6043583E312890E0EB12ABED821249F91AA99270E720AA6",
+      "size": 606069
     },
     {
       "name": "DRDirect Updater.ps1",
