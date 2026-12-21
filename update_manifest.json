@@ -1,7 +1,7 @@
 {
-  "version": "1.4.612",
-  "notes": "Your desktop icons now stay exactly where you put them during an Advanced cleaning. The screen may still blink for a moment while the pictures of the icons are refreshed.",
-  "published": "2026-12-21T10:51:50.5335713-05:00",
+  "version": "1.4.613",
+  "notes": "Easier to read: the letters are sharp at every window size, and the cleaning page has darker, bigger writing and clear circles. Update my apps no longer stops to ask a confusing question after Watchtower Library.",
+  "published": "2026-12-21T12:16:10.0871829-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "1249A2A3AE4C6FB93A4BBF74E31DED5FD2D028067E13A2CCBF212C80257A56DE",
-      "size": 2451365
+      "sha256": "8CCC673DEB961D34DFCD83AF16D74035AE7C5C1577F4A1A606A4DE1416DFC8AB",
+      "size": 2451685
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",

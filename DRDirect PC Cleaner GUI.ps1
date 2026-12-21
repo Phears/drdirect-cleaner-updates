@@ -6301,7 +6301,7 @@ $ErrorActionPreference = 'Stop'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="DRDirect PC Cleaner" Width="1020" Height="840" MinWidth="940" MinHeight="560"
-        WindowStartupLocation="CenterScreen" FontFamily="Segoe UI" FontSize="14" TextOptions.TextFormattingMode="Ideal"
+        UseLayoutRounding="True" WindowStartupLocation="CenterScreen" FontFamily="Segoe UI" FontSize="14" TextOptions.TextFormattingMode="Ideal"
         WindowStyle="None" ResizeMode="CanResize" BorderBrush="#D7DFEA" BorderThickness="1">
     <Window.Background>
         <!-- Darker toward the edges, so the page sits far back and the cards stand out in front of it -->
@@ -6317,7 +6317,6 @@ $ErrorActionPreference = 'Stop'
         <DropShadowEffect x:Key="DR3DHeroText" Color="#000820" Direction="300" ShadowDepth="3.5" BlurRadius="3" Opacity="0.85"/>
         <DropShadowEffect x:Key="DR3DCardSoft" Color="#6B82A6" BlurRadius="26" ShadowDepth="5" Direction="270" Opacity="0.22"/>
         <LinearGradientBrush x:Key="DR3DCardFace" StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#EEF6FF" Offset="0"/><GradientStop Color="#DFEDFF" Offset="0.5"/><GradientStop Color="#CFE2FB" Offset="1"/></LinearGradientBrush>
-        <DropShadowEffect x:Key="DR3DLetter" Color="#0A1438" Direction="270" ShadowDepth="1" BlurRadius="1.5" Opacity="0.18"/>
         <SolidColorBrush x:Key="DR3DSlabA" Color="#B0000814"/>
         <SolidColorBrush x:Key="DR3DSlabB" Color="#B3000A30"/>
         <Visibility x:Key="DR3DParts">Visible</Visibility>
@@ -6365,8 +6364,8 @@ $ErrorActionPreference = 'Stop'
             <Setter Property="CornerRadius" Value="11"/><Setter Property="Margin" Value="0,0,12,0"/>
         </Style>
 
-        <Style TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource Ink}"/><Setter Property="Effect" Value="{DynamicResource DR3DLetter}"/></Style>
-        <Style x:Key="MutedText" TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource Muted}"/><Setter Property="Effect" Value="{DynamicResource DR3DLetter}"/></Style>
+        <Style TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource Ink}"/></Style>
+        <Style x:Key="MutedText" TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource Muted}"/></Style>
         <Style x:Key="TitleText" TargetType="TextBlock"><Setter Property="FontSize" Value="30"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Margin" Value="0,2,0,0"/></Style>
         <Style x:Key="SectionText" TargetType="TextBlock"><Setter Property="FontSize" Value="20"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
 
@@ -7289,7 +7288,7 @@ $ErrorActionPreference = 'Stop'
 
                 <Grid x:Name="PageProgress" Visibility="Collapsed">
                     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                    <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><StackPanel><TextBlock x:Name="ProgressScanLevel" Text="SELECTED SCAN" Foreground="{StaticResource Blue}" FontSize="24" FontWeight="Bold" Margin="0,0,0,6"/><TextBlock x:Name="ProgressHeading" Text="Running maintenance plan" Style="{StaticResource SectionText}"/><TextBlock x:Name="ProgressMessage" Text="Preparing…" Style="{StaticResource MutedText}" Margin="0,5,0,0"/><StackPanel x:Name="RunLevelPanel" Visibility="Collapsed" HorizontalAlignment="Left" Width="380" Margin="0,10,0,4"><TextBlock x:Name="RunLevelEta" HorizontalAlignment="Center" FontSize="15" FontWeight="Bold" Foreground="#0057D9" Margin="0,0,0,6"/><Grid><Border CornerRadius="16" Background="#1E3A9E" Margin="0,8,0,-8"/><Border x:Name="RunLevelBadge" CornerRadius="16" Padding="16,12" BorderBrush="#FFE45C" BorderThickness="3"><Border.Effect><DropShadowEffect BlurRadius="10" ShadowDepth="3" Opacity="0.45"/></Border.Effect><TextBlock x:Name="RunLevelName" HorizontalAlignment="Center" Foreground="White" FontSize="17" FontWeight="ExtraBold"><TextBlock.Effect><DropShadowEffect Color="#40000000" ShadowDepth="2" BlurRadius="2"/></TextBlock.Effect></TextBlock></Border></Grid><ProgressBar x:Name="RunLevelBar" Height="14" Minimum="0" Maximum="100" Margin="8,18,8,0" Foreground="#12C25B" Background="#33405A80"/><StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,6,0,0"><Ellipse Width="11" Height="11" Fill="#2F8BFF" Margin="0,0,6,0" VerticalAlignment="Center"><Ellipse.Effect><DropShadowEffect Color="#2F8BFF" ShadowDepth="0" BlurRadius="8"/></Ellipse.Effect><Ellipse.Triggers><EventTrigger RoutedEvent="Loaded"><BeginStoryboard><Storyboard RepeatBehavior="Forever" AutoReverse="True"><DoubleAnimation Storyboard.TargetProperty="Opacity" From="1" To="0.15" Duration="0:0:0.5"/></Storyboard></BeginStoryboard></EventTrigger></Ellipse.Triggers></Ellipse><Ellipse Width="11" Height="11" Fill="#2F8BFF" Margin="0,0,10,0" VerticalAlignment="Center"><Ellipse.Effect><DropShadowEffect Color="#2F8BFF" ShadowDepth="0" BlurRadius="8"/></Ellipse.Effect><Ellipse.Triggers><EventTrigger RoutedEvent="Loaded"><BeginStoryboard><Storyboard RepeatBehavior="Forever" AutoReverse="True" BeginTime="0:0:0.5"><DoubleAnimation Storyboard.TargetProperty="Opacity" From="1" To="0.15" Duration="0:0:0.5"/></Storyboard></BeginStoryboard></EventTrigger></Ellipse.Triggers></Ellipse><TextBlock x:Name="RunLevelLeft" FontSize="16" FontWeight="Bold" Foreground="#0057D9" TextWrapping="Wrap" MaxWidth="320" VerticalAlignment="Center"/></StackPanel></StackPanel></StackPanel><TextBlock x:Name="ProgressPercent" Grid.Column="1" Text="0%" Foreground="{StaticResource Blue}" FontWeight="SemiBold" FontSize="18" VerticalAlignment="Center"/></Grid>
+                    <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><StackPanel><TextBlock x:Name="ProgressScanLevel" Text="SELECTED SCAN" Foreground="{StaticResource Blue}" FontSize="24" FontWeight="Bold" Margin="0,0,0,6"/><TextBlock x:Name="ProgressHeading" Text="Running maintenance plan" Style="{StaticResource SectionText}"/><TextBlock x:Name="ProgressMessage" Text="Preparing…" Foreground="#0B1730" FontWeight="SemiBold" Margin="0,5,0,0"/><StackPanel x:Name="RunLevelPanel" Visibility="Collapsed" HorizontalAlignment="Left" Width="380" Margin="0,10,0,4"><TextBlock x:Name="RunLevelEta" HorizontalAlignment="Center" FontSize="15" FontWeight="Bold" Foreground="#0057D9" Margin="0,0,0,6"/><Grid><Border CornerRadius="16" Background="#1E3A9E" Margin="0,8,0,-8"/><Border x:Name="RunLevelBadge" CornerRadius="16" Padding="16,12" BorderBrush="#FFE45C" BorderThickness="3"><Border.Effect><DropShadowEffect BlurRadius="10" ShadowDepth="3" Opacity="0.45"/></Border.Effect><TextBlock x:Name="RunLevelName" HorizontalAlignment="Center" Foreground="White" FontSize="17" FontWeight="ExtraBold"><TextBlock.Effect><DropShadowEffect Color="#40000000" ShadowDepth="2" BlurRadius="2"/></TextBlock.Effect></TextBlock></Border></Grid><ProgressBar x:Name="RunLevelBar" Height="14" Minimum="0" Maximum="100" Margin="8,18,8,0" Foreground="#12C25B" Background="#33405A80"/><StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,6,0,0"><Ellipse Width="11" Height="11" Fill="#2F8BFF" Margin="0,0,6,0" VerticalAlignment="Center"><Ellipse.Effect><DropShadowEffect Color="#2F8BFF" ShadowDepth="0" BlurRadius="8"/></Ellipse.Effect><Ellipse.Triggers><EventTrigger RoutedEvent="Loaded"><BeginStoryboard><Storyboard RepeatBehavior="Forever" AutoReverse="True"><DoubleAnimation Storyboard.TargetProperty="Opacity" From="1" To="0.15" Duration="0:0:0.5"/></Storyboard></BeginStoryboard></EventTrigger></Ellipse.Triggers></Ellipse><Ellipse Width="11" Height="11" Fill="#2F8BFF" Margin="0,0,10,0" VerticalAlignment="Center"><Ellipse.Effect><DropShadowEffect Color="#2F8BFF" ShadowDepth="0" BlurRadius="8"/></Ellipse.Effect><Ellipse.Triggers><EventTrigger RoutedEvent="Loaded"><BeginStoryboard><Storyboard RepeatBehavior="Forever" AutoReverse="True" BeginTime="0:0:0.5"><DoubleAnimation Storyboard.TargetProperty="Opacity" From="1" To="0.15" Duration="0:0:0.5"/></Storyboard></BeginStoryboard></EventTrigger></Ellipse.Triggers></Ellipse><TextBlock x:Name="RunLevelLeft" FontSize="16" FontWeight="Bold" Foreground="#0057D9" TextWrapping="Wrap" MaxWidth="320" VerticalAlignment="Center"/></StackPanel></StackPanel></StackPanel><TextBlock x:Name="ProgressPercent" Grid.Column="1" Text="0%" Foreground="{StaticResource Blue}" FontWeight="SemiBold" FontSize="18" VerticalAlignment="Center"/></Grid>
                     <!-- A sweeping brush over a bar that fills as tasks finish: it is
                          obvious the PC is being worked on, even during a long silent
                          step where the percentage does not move for minutes. -->
@@ -7358,7 +7357,7 @@ $ErrorActionPreference = 'Stop'
                     </Border>
                     <ProgressBar x:Name="OverallProgress" Grid.Row="1" Height="8" Minimum="0" Maximum="100" Value="0" Margin="0,96,0,18" Foreground="{StaticResource Blue}" Background="#DEE5F0" BorderThickness="0"/>
                     <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto"><StackPanel x:Name="ProgressList"/></ScrollViewer>
-                    <Grid Grid.Row="3" Margin="0,16,0,0"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><Border x:Name="RunRestartPanel" Grid.Row="0" Grid.ColumnSpan="3" Visibility="Collapsed" Background="#EEF4FF" BorderBrush="#C7D7F5" BorderThickness="1" CornerRadius="10" Padding="14,10" Margin="0,0,0,12"><Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="When the clean-up finishes, restart Windows:" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,14,0"/><ComboBox x:Name="RunRestartCombo" Grid.Column="1" MinWidth="290" FontSize="13" Padding="10,6" SelectedIndex="0"><ComboBoxItem Tag="0" Content="I will restart myself, when I am ready"/><ComboBoxItem Tag="10" Content="Right away (10 seconds after it finishes)"/><ComboBoxItem Tag="300" Content="In 5 minutes after it finishes"/><ComboBoxItem Tag="600" Content="In 10 minutes after it finishes"/><ComboBoxItem Tag="-1" Content="Shut down my PC when it finishes"/></ComboBox></Grid></Border><TextBlock Grid.Row="1" x:Name="ProgressSafetyText" Text="Long-running Windows commands finish before the next task begins." Style="{StaticResource MutedText}" FontSize="12" VerticalAlignment="Center"/><Button x:Name="RestartButton" Grid.Row="1" Grid.Column="1" Content="Restart now" Style="{StaticResource PrimaryButton}" Margin="0,0,10,0" Visibility="Collapsed"/><Button x:Name="PauseRunButton" Grid.Row="1" Grid.Column="1" Content="Pause" Style="{StaticResource SecondaryButton}" Margin="0,0,10,0" Visibility="Collapsed" ToolTip="Pauses after the step that is running now. Press Start to carry on."/><Button x:Name="CancelPlanButton" Grid.Row="1" Grid.Column="2" Content="Stop after current task" Style="{StaticResource SecondaryButton}"/></Grid>
+                    <Grid Grid.Row="3" Margin="0,16,0,0"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><Border x:Name="RunRestartPanel" Grid.Row="0" Grid.ColumnSpan="3" Visibility="Collapsed" Background="#EEF4FF" BorderBrush="#C7D7F5" BorderThickness="1" CornerRadius="10" Padding="14,10" Margin="0,0,0,12"><Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="When the clean-up finishes, restart Windows:" Foreground="#000B24" FontSize="15" FontWeight="Bold" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,14,0"/><ComboBox x:Name="RunRestartCombo" Grid.Column="1" MinWidth="290" FontSize="13" Padding="10,6" SelectedIndex="0"><ComboBoxItem Tag="0" Content="I will restart myself, when I am ready"/><ComboBoxItem Tag="10" Content="Right away (10 seconds after it finishes)"/><ComboBoxItem Tag="300" Content="In 5 minutes after it finishes"/><ComboBoxItem Tag="600" Content="In 10 minutes after it finishes"/><ComboBoxItem Tag="-1" Content="Shut down my PC when it finishes"/></ComboBox></Grid></Border><TextBlock Grid.Row="1" x:Name="ProgressSafetyText" Text="Long-running Windows commands finish before the next task begins." Foreground="#0B1730" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center"/><Button x:Name="RestartButton" Grid.Row="1" Grid.Column="1" Content="Restart now" Style="{StaticResource PrimaryButton}" Margin="0,0,10,0" Visibility="Collapsed"/><Button x:Name="PauseRunButton" Grid.Row="1" Grid.Column="1" Content="Pause" Style="{StaticResource SecondaryButton}" Margin="0,0,10,0" Visibility="Collapsed" ToolTip="Pauses after the step that is running now. Press Start to carry on."/><Button x:Name="CancelPlanButton" Grid.Row="1" Grid.Column="2" Content="Stop after current task" Style="{StaticResource SecondaryButton}"/></Grid>
                 </Grid>
 
                 <Grid x:Name="PageHistory" Visibility="Collapsed">
@@ -9640,26 +9639,31 @@ function Show-Confirmation {
 function New-ProgressRow {
     param($Task)
     $border = New-Object Windows.Controls.Border
-    $border.Style = $window.Resources['Card']; $border.Margin = '0,0,0,10'; $border.Tag = $Task.Id
+    # The card's shadow sits on its own layer behind the writing: a shadow on the card itself would make Windows draw the text blurry.
+    $face = New-Object Windows.Controls.Border; $face.Style = $window.Resources['Card']; $face.IsHitTestVisible = $false
+    $pad = $face.Padding; $face.Padding = '0'; $face.Margin = New-Object Windows.Thickness (-$pad.Left), (-$pad.Top), (-$pad.Right), (-$pad.Bottom)
+    $border.Padding = $pad; $border.Margin = '0,0,0,10'; $border.Tag = $Task.Id
+    [Windows.Media.TextOptions]::SetTextFormattingMode($border, 'Display')
     $grid = New-Object Windows.Controls.Grid
     $grid.ColumnDefinitions.Add((New-Object Windows.Controls.ColumnDefinition -Property @{ Width='Auto' }))
     $grid.ColumnDefinitions.Add((New-Object Windows.Controls.ColumnDefinition -Property @{ Width='*' }))
-    # Big and bright with a soft glow, so each task's state reads at a glance
+    # Big and bright with a sharp dark edge and no glow, so each task's state reads at a glance
     # Two lights side by side; while a task works they blink in turn
-    $dot = New-Object Windows.Controls.StackPanel -Property @{ Orientation='Horizontal'; VerticalAlignment='Center'; Margin='0,0,16,0' }
+    $dot = New-Object Windows.Controls.StackPanel -Property @{ Orientation='Horizontal'; VerticalAlignment='Center'; Margin='0,0,16,0'; UseLayoutRounding=$false }
     foreach ($gap in '0,0,7,0', '0') {
-        $light = New-Object Windows.Shapes.Ellipse -Property @{ Width=22; Height=22; Fill='#98A2B3'; Stroke='White'; StrokeThickness=3; Margin=$gap; VerticalAlignment='Center' }
-        $light.Effect = New-Object Windows.Media.Effects.DropShadowEffect -Property @{ ShadowDepth=0; BlurRadius=16; Opacity=0.9; Color=[Windows.Media.ColorConverter]::ConvertFromString('#98A2B3') }
+        $light = New-Object Windows.Shapes.Ellipse -Property @{ Width=22; Height=22; Fill='#98A2B3'; Stroke='#0B1730'; StrokeThickness=2; Margin=$gap; VerticalAlignment='Center' }
         [void]$dot.Children.Add($light)
     }
     $panel = New-Object Windows.Controls.StackPanel; [Windows.Controls.Grid]::SetColumn($panel,1)
-    $panel.Children.Add((New-Object Windows.Controls.TextBlock -Property @{ Text=$Task.Name; FontWeight='SemiBold' })) | Out-Null
-    $state = New-Object Windows.Controls.TextBlock -Property @{ Text='Waiting'; Foreground='#667085'; FontSize=12; Margin='0,3,0,0'; Name='StateText' }
+    $panel.Children.Add((New-Object Windows.Controls.TextBlock -Property @{ Text=$Task.Name; Foreground='#000B24'; FontSize=16; FontWeight='Bold'; TextWrapping='Wrap' })) | Out-Null
+    $state = New-Object Windows.Controls.TextBlock -Property @{ Text='Waiting'; Foreground='#0B1730'; FontSize=14; FontWeight='SemiBold'; TextWrapping='Wrap'; Margin='0,3,0,0'; Name='StateText' }
     $panel.Children.Add($state) | Out-Null
     # What a read-only check found (drive by drive, stick by stick) is shown here.
     $found = New-Object Windows.Controls.StackPanel -Property @{ Visibility='Collapsed'; Name='ResultText' }
     $panel.Children.Add($found) | Out-Null
-    $grid.Children.Add($dot) | Out-Null; $grid.Children.Add($panel) | Out-Null; $border.Child = $grid
+    $grid.Children.Add($dot) | Out-Null; $grid.Children.Add($panel) | Out-Null
+    [Windows.Controls.Grid]::SetColumnSpan($face, 2); [Windows.Controls.Panel]::SetZIndex($face, -1); $grid.Children.Add($face) | Out-Null
+    $border.Child = $grid
     return $border
 }
 
@@ -9899,9 +9903,9 @@ function New-DRResultCard {
     $body = (@($parts | Select-Object -Skip 1 | ForEach-Object { $_.Trim() } | Where-Object { $_ }) -join "`n")
     $good = ($State -eq 'Information') -and ($head -match 'NO PROBLEMS FOUND|great health|All good')
     $bad = ($State -eq 'Warning')
-    if ($good) { $fill = '#E4F6EE'; $edge = '#8FD3B4'; $ink = '#0E8A5F'; $mark = [string][char]0x2714 + '  ' }
-    elseif ($bad) { $fill = '#FFF4E3'; $edge = '#F0C98C'; $ink = '#A86412'; $mark = [string][char]0x26A0 + '  ' }
-    else { $fill = '#F3F6FB'; $edge = '#D9E1EE'; $ink = '#344054'; $mark = '' }
+    if ($good) { $fill = '#E4F6EE'; $edge = '#8FD3B4'; $ink = '#075E3F'; $mark = [string][char]0x2714 + '  ' }
+    elseif ($bad) { $fill = '#FFF4E3'; $edge = '#F0C98C'; $ink = '#7A3E00'; $mark = [string][char]0x26A0 + '  ' }
+    else { $fill = '#F3F6FB'; $edge = '#D9E1EE'; $ink = '#0B1730'; $mark = '' }
     $box = New-Object Windows.Controls.Border -Property @{ Background=$fill; BorderBrush=$edge; BorderThickness='1'; CornerRadius='10'; Padding='16,12'; Margin='0,10,0,0' }
     $stack = New-Object Windows.Controls.StackPanel
     $title = New-Object Windows.Controls.TextBlock -Property @{ Foreground=$ink; FontSize=$(if ($good -or $bad) { 17 } else { 14 }); FontWeight='SemiBold'; TextWrapping='Wrap' }
@@ -9923,7 +9927,7 @@ function New-DRResultCard {
     } else { $title.Text = ($mark + $head) }
     [void]$stack.Children.Add($title)
     if ($body) {
-        [void]$stack.Children.Add((New-Object Windows.Controls.TextBlock -Property @{ Text=$body; Foreground='#475467'; FontSize=13; TextWrapping='Wrap'; Margin='0,6,0,0'; LineHeight=20 }))
+        [void]$stack.Children.Add((New-Object Windows.Controls.TextBlock -Property @{ Text=$body; Foreground='#0B1730'; FontSize=14; FontWeight='SemiBold'; TextWrapping='Wrap'; Margin='0,6,0,0'; LineHeight=21 }))
     }
     $box.Child = $stack
     return $box
@@ -9998,7 +10002,7 @@ function Set-ProgressRowState {
     $text.Text = $shown
     if ($TaskId -eq $script:activeTaskId) { Set-Variable -Name activeTaskMessage -Value $Message -Scope Script }
     if ($State -eq 'Failed') {
-        $text.Foreground = '#C63C3C'
+        $text.Foreground = '#A01212'
         $text.Text = "$Message`nDon't worry - this is often very easy to fix. A restart often sorts it."
     }
 }
@@ -13336,8 +13340,11 @@ function Update-WTLibrary($App, [string]$WorkRoot) {
         if ($proc.ExitCode -ne 0 -or -not $now -or $now.Version -lt $offered) { throw "exit code $($proc.ExitCode)" }
         return 'updated'
     } finally {
-        foreach ($left in @(Get-ChildItem -LiteralPath $work -File -ErrorAction SilentlyContinue)) { Remove-Item -LiteralPath $left.FullName -Force -ErrorAction SilentlyContinue }
-        Remove-Item -LiteralPath $work -Force -ErrorAction SilentlyContinue
+        # Watchtower's own installer can leave a folder in here, so everything inside goes too. Without -Recurse, Windows stops and asks.
+        # Only ever this update's own download folder, directly in the work folder.
+        if ((Split-Path -Leaf $work) -match '^DRDirect-WTLibrary-[0-9a-f]{32}$' -and (Split-Path -Parent $work) -eq $WorkRoot.TrimEnd('\')) {
+            Remove-Item -LiteralPath $work -Recurse -Force -Confirm:$false -ErrorAction SilentlyContinue
+        }
     }
 }
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
@@ -16091,7 +16098,6 @@ $script:DR3DEffects = @{
     HeroText = $window.Resources['DR3DHeroText'].psobject.BaseObject
     CardSoft = $window.Resources['DR3DCardSoft'].psobject.BaseObject
     CardFace = $window.Resources['DR3DCardFace'].psobject.BaseObject
-    Letter   = $window.Resources['DR3DLetter'].psobject.BaseObject
 }
 # The Max 3D card face: a bright top edge that fades into a deeper blue at the bottom, so the card looks like a raised pillow.
 $script:DR3DMaxCardFace = New-Object Windows.Media.LinearGradientBrush
@@ -16117,7 +16123,6 @@ $script:DR3DMaxEffects = @{
     Button   = New-DRShadow '#2147A8' 24 32 0.6
     Card     = New-DRShadow '#3A63C4' 18 0 1.0
     HeroText = New-DRShadow '#000820' 8 4 0.9 300
-    Letter   = New-DRShadow '#0A1438' 1.5 2 0.26
 }
 function Set-DR3DButtons {
     param([bool]$On, [bool]$Max = $false)
@@ -16129,8 +16134,6 @@ function Set-DR3DButtons {
         $window.Resources['DR3DButton'] = $set.Button
         $window.Resources['DR3DCard'] = $set.Card
         $window.Resources['DR3DHeroText'] = $set.HeroText
-        # A little shadow under every letter, a touch deeper in Max 3D.
-        $window.Resources['DR3DLetter'] = $set.Letter
         # The cards keep their soft shadow in the normal look and get a thick solid slab in Max 3D.
         $window.Resources['DR3DCardSoft'] = $(if ($Max) { $script:DR3DMaxEffects.Card } else { $script:DR3DEffects.CardSoft })
         $window.Resources['DR3DCardFace'] = $(if ($Max) { $script:DR3DMaxCardFace.psobject.BaseObject } else { $script:DR3DEffects.CardFace.psobject.BaseObject })
@@ -16151,7 +16154,6 @@ function Set-DR3DButtons {
         $window.Resources['DR3DButton'] = $null
         $window.Resources['DR3DCard'] = $null
         $window.Resources['DR3DHeroText'] = $null
-        $window.Resources['DR3DLetter'] = $null
         $window.Resources['DR3DCardSoft'] = $script:DR3DEffects.CardSoft
         $window.Resources['DR3DCardFace'] = $script:DR3DEffects.CardFace.psobject.BaseObject
         $window.Resources['DR3DParts'] = [Windows.Visibility]::Collapsed
