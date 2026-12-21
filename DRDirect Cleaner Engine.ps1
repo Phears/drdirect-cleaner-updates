@@ -188,6 +188,7 @@ function Get-DRTaskCatalog {
         [pscustomobject]@{ Id='repair.windows-update'; Category='Repair'; Name='Windows Update repair'; Description='Repairs Windows Update only when it needs it (no update for over 30 days, or switched off): resets its services, caches, Winsock and the WinHTTP proxy. When Windows Update is working, nothing is changed.'; Risk='Advanced'; Duration='5-15 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$true ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='repair.font-cache'; Category='Repair'; Name='Font cache reset'; Description='Rebuilds the Windows font cache. It fixes missing, blank or wrong-looking fonts. Fonts themselves are not touched. A restart is recommended afterwards.'; Risk='Advanced'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$true ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='repair.network-reset'; Category='Repair'; Name='Network reset'; Description='Flushes the DNS cache, releases and renews the IP address, resets Winsock, the TCP/IP stack, and the WinHTTP proxy, restores TCP auto-tuning to normal, disables TCP heuristics, and clears the ARP cache. The connection drops briefly during renew, a restart is required afterward, and any static IP or manual DNS configuration may need to be re-entered.'; Risk='Advanced'; Duration='< 2 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$true ; Interruptible=$false ; CloudService=$null }
+        [pscustomobject]@{ Id='repair.adobe-reader'; Category='Repair'; Name='Repair Adobe Reader'; Description='Fixes Adobe Reader or Adobe Acrobat when it will not open, closes by itself or shows errors. Adobe''s own installer puts its program files back. Your PDF files are not touched. Close Adobe first. On a PC without Adobe, nothing is changed.'; Risk='Safe'; Duration='2-15 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
 
         [pscustomobject]@{ Id='security.checkup'; Category='Security'; Name='Security checkup'; Description='Checks that the firewall, virus protection and Windows Update are all switched on. It only looks - nothing is changed.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='security.checkup-fix'; Category='Security'; Name='Turn protection back on'; Description='Switches the Windows firewall, Microsoft Defender real-time protection and Windows Update back on if any of them are off. When another antivirus or firewall is in charge, that part is left alone.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
@@ -4611,6 +4612,59 @@ function Set-DRFastStartupOffDesktop {
     }
 }
 
+function Test-DRAdobeReaderEntry {
+    # Only Adobe Reader / Acrobat itself, installed by Windows Installer - never Adobe's updater, language packs or other Adobe programs.
+    param([string]$Key, [string]$Name, [string]$Publisher)
+    return ($Key -match '^\{AC76BA86-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}\}$' -and
+        $Name -match '^Adobe (Acrobat|Reader)' -and
+        $Name -notmatch 'Refresh Manager|Language|Spelling|Dictionar|Font|Update' -and
+        $Publisher -match '^Adobe')
+}
+
+function Get-DRAdobeReader {
+    $seen = @{}
+    foreach ($root in 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall') {
+        foreach ($key in @(Get-ChildItem -LiteralPath $root -ErrorAction SilentlyContinue)) {
+            $name = [string]$key.GetValue('DisplayName')
+            if ($seen.ContainsKey($key.PSChildName) -or -not (Test-DRAdobeReaderEntry -Key $key.PSChildName -Name $name -Publisher ([string]$key.GetValue('Publisher')))) { continue }
+            $seen[$key.PSChildName] = $true
+            [pscustomobject]@{ Code = $key.PSChildName; Name = $name }
+        }
+    }
+}
+
+function Repair-DRAdobeReader {
+    # Runs Windows Installer's own repair for Adobe Reader / Acrobat: every program file, its settings and its shortcuts
+    # are put back from Adobe's installer. Adobe is never closed for the person, because a PDF may not be saved yet.
+    param([string]$TaskId)
+    $apps = @(Get-DRAdobeReader)
+    if (-not $apps.Count) {
+        New-DREvent -TaskId $TaskId -State Information -Message 'Adobe Reader is not installed on this PC, so there is nothing to repair.'
+        return
+    }
+    if (@(Get-Process -Name 'Acrobat', 'AcroRd32' -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne [IntPtr]::Zero }).Count) {
+        $script:DRTaskUnfinished = $true
+        New-DREvent -TaskId $TaskId -State Warning -Message 'Adobe is open. Save your PDF, close Adobe, then run this again. Nothing was changed.'
+        return
+    }
+    foreach ($app in $apps) {
+        New-DREvent -TaskId $TaskId -State Progress -Message ('Repairing {0}. This can take several minutes...' -f $app.Name)
+        # MSIRESTARTMANAGERCONTROL: Windows Installer must not close other programs by itself.
+        $result = Start-DRHiddenProcess -FilePath (Join-Path $env:SystemRoot 'System32\msiexec.exe') -Arguments @('/famus', $app.Code, '/qn', '/norestart', 'MSIRESTARTMANAGERCONTROL=Disable') -Publish
+        if ($result.ExitCode -eq 0) {
+            New-DREvent -TaskId $TaskId -State Information -Message ('{0} was repaired. Open it to check that it works.' -f $app.Name)
+        } elseif ($result.ExitCode -in 3010, 1641) {
+            New-DREvent -TaskId $TaskId -State Information -Message ('{0} was repaired. Restart the PC to finish, then open it to check that it works.' -f $app.Name)
+        } elseif ($result.ExitCode -eq 1618) {
+            $script:DRTaskUnfinished = $true
+            New-DREvent -TaskId $TaskId -State Warning -Message 'Windows is installing another program right now. Wait until it is finished, then run this again. Nothing was changed.'
+        } else {
+            $script:DRTaskUnfinished = $true
+            New-DREvent -TaskId $TaskId -State Warning -Message ('{0} could not be repaired (code {1}). Uninstall it and install it again from get.adobe.com/reader. Your PDF files stay where they are.' -f $app.Name, $result.ExitCode)
+        }
+    }
+}
+
 function Set-DRAcrobatChromeBlock {
     # The Adobe Acrobat extension for Google Chrome (efaidnbmnnnibpcajpcglclefindmkaj) has been reported to keep
     # writing to the SSD all day, even with Chrome closed. Adobe's Acrobat installer puts it back after updates,
@@ -8498,6 +8552,10 @@ function Invoke-DRTask {
                 else { New-DREvent -TaskId $TaskId -State Information -Message $wuWhy }
             }
             'repair.network-reset' { Invoke-DRNetworkReset -TaskId $TaskId -TestRoot $TestRoot }
+            'repair.adobe-reader' {
+                if ($TestRoot) { New-DREvent -TaskId $TaskId -State Information -Message 'TEST MODE: Adobe Reader was not changed.' }
+                else { Repair-DRAdobeReader -TaskId $TaskId }
+            }
             'security.defender-update' { Invoke-DRExternalCommand -TaskId $TaskId -FilePath (Find-DRMpCmdRun) -Arguments @('-SignatureUpdate') -TestRoot $TestRoot | Out-Null }
             'security.quick-scan' { Invoke-DRDefenderScan -TaskId $TaskId -Which 'Quick' -TestRoot $TestRoot }
             'security.full-scan' { Invoke-DRDefenderScan -TaskId $TaskId -Which 'Full' -TestRoot $TestRoot }

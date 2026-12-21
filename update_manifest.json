@@ -1,7 +1,7 @@
 {
-  "version": "1.4.614",
-  "notes": "Easier to read: the grey writing on the Dashboard and the other pages is now almost black.",
-  "published": "2026-12-21T12:21:17.8597766-05:00",
+  "version": "1.4.615",
+  "notes": "New: Repair Adobe Reader, on the Fix Windows page. Use it when Adobe Reader will not open, closes by itself or shows errors. Your PDF files are not touched.",
+  "published": "2026-12-21T12:30:38.7269480-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,13 +10,13 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "4E096A4E0F10974B9695DB98DE7996C5386A8E169CA1FA03C4E9BC11D5EC2CE5",
-      "size": 2451803
+      "sha256": "52A0D486DA61771FCB1BCC6B64CCF76D371CAA73778BFE343885055959C879E1",
+      "size": 2455413
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
-      "sha256": "F8455841DF08FCDC307EC9B9D31EE520548586C840B3D7135C60163CE429330B",
-      "size": 601068
+      "sha256": "8FE72D54E623D96BFE81112DFED47299486EA37ECF0994E32E23819096D07956",
+      "size": 605381
     },
     {
       "name": "DRDirect Updater.ps1",
