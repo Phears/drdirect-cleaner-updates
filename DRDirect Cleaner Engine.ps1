@@ -6640,6 +6640,115 @@ function Open-DRForUser {
     Start-Process -FilePath (Join-Path $env:WINDIR 'explorer.exe') -ArgumentList ('"{0}"' -f $Target)
 }
 
+# Desktop icons stay where the person put them (Dec 2026). The Icon cache step has to close Explorer, and Windows then
+# shows the icons where it last saved them, not where they are now. So every icon's place is read first (through the
+# desktop's own IFolderView, the documented way) and put back once the desktop has returned. Nothing on the desktop is
+# opened, renamed or deleted.
+function Initialize-DRDesktopIcons {
+    if ('DRDirect.DesktopIcons' -as [type]) { return }
+    Add-Type -ErrorAction Stop -TypeDefinition @'
+using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using System.Threading;
+namespace DRDirect {
+    public sealed class DesktopIcons {
+        [StructLayout(LayoutKind.Sequential)] public struct POINT { public int X, Y; }
+        [ComImport, Guid("6D5140C1-7436-11CE-8034-00AA006009FA"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+        interface IServiceProvider { [return: MarshalAs(UnmanagedType.IUnknown)] object QueryService([MarshalAs(UnmanagedType.LPStruct)] Guid service, [MarshalAs(UnmanagedType.LPStruct)] Guid iid); }
+        [ComImport, Guid("000214E2-0000-0000-C000-000000000046"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+        interface IShellBrowser {
+            void GetWindow(); void ContextSensitiveHelp(); void InsertMenusSB(); void SetMenuSB(); void RemoveMenusSB(); void SetStatusTextSB();
+            void EnableModelessSB(); void TranslateAcceleratorSB(); void BrowseObject(); void GetViewStateStream(); void GetControlWindow(); void SendControlMsg();
+            [return: MarshalAs(UnmanagedType.IUnknown)] object QueryActiveShellView();
+        }
+        [ComImport, Guid("CDE725B0-CCC9-4519-917E-325D72FAB4CE"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+        interface IFolderView {
+            void GetCurrentViewMode(); void SetCurrentViewMode(); void GetFolder();
+            IntPtr Item(int index);
+            int ItemCount(uint flags);
+            void Items(); void GetSelectionMarkedItem(); void GetFocusedItem();
+            POINT GetItemPosition(IntPtr pidl);
+            void GetSpacing(); void GetDefaultSpacing();
+            [PreserveSig] int GetAutoArrange();
+            void SelectItem();
+            void SelectAndPositionItems(uint count, [MarshalAs(UnmanagedType.LPArray)] IntPtr[] pidls, [MarshalAs(UnmanagedType.LPArray)] POINT[] points, uint flags);
+        }
+        [DllImport("shell32.dll", PreserveSig = false)] static extern IntPtr SHGetNameFromIDList(IntPtr pidl, uint form);
+
+        static IFolderView View() {
+            Type t = Type.GetTypeFromCLSID(new Guid("9BA05972-F6A8-11CF-A442-00A0C90A8F39"));
+            object windows = Activator.CreateInstance(t);
+            object[] a = new object[] { 0, null, 8, 0, 1 };   // the desktop itself
+            System.Reflection.ParameterModifier m = new System.Reflection.ParameterModifier(5); m[3] = true;
+            object desk = t.InvokeMember("FindWindowSW", System.Reflection.BindingFlags.InvokeMethod, null, windows, a, new System.Reflection.ParameterModifier[] { m }, null, null);
+            if (desk == null) throw new InvalidOperationException("The desktop is not there.");
+            Guid top = new Guid("4C96BE40-915C-11CF-99D3-00AA004AE837");
+            IShellBrowser b = (IShellBrowser)((IServiceProvider)desk).QueryService(top, typeof(IShellBrowser).GUID);
+            return (IFolderView)b.QueryActiveShellView();
+        }
+        static string Name(IntPtr pidl) {
+            IntPtr s = SHGetNameFromIDList(pidl, 0x80028000);   // the full path, or the ::{id} of This PC and the like
+            try { return Marshal.PtrToStringUni(s); } finally { Marshal.FreeCoTaskMem(s); }
+        }
+        delegate void Work();
+        static void OnSta(Work w) {
+            Exception err = null;
+            Thread th = new Thread(delegate() { try { w(); } catch (Exception ex) { err = ex; } });
+            th.IsBackground = true; th.SetApartmentState(ApartmentState.STA); th.Start();
+            if (!th.Join(15000)) throw new TimeoutException("The desktop did not answer.");
+            if (err != null) throw new InvalidOperationException(err.Message, err);
+        }
+        static Dictionary<string, POINT> ReadNow(IFolderView v) {
+            Dictionary<string, POINT> d = new Dictionary<string, POINT>(StringComparer.OrdinalIgnoreCase);
+            int n = v.ItemCount(2);
+            for (int i = 0; i < n; i++) { IntPtr p = v.Item(i); try { d[Name(p)] = v.GetItemPosition(p); } finally { Marshal.FreeCoTaskMem(p); } }
+            return d;
+        }
+        // Every icon and its place.
+        public static Dictionary<string, POINT> Read() { Dictionary<string, POINT> d = null; OnSta(delegate() { d = ReadNow(View()); }); return d; }
+        // Windows lines the icons up by itself, so there are no places to put back.
+        public static bool AutoArrange() { bool on = false; OnSta(delegate() { on = View().GetAutoArrange() == 0; }); return on; }
+        // Puts the icons back. Returns how many are still not in their place.
+        public static int Write(Dictionary<string, POINT> want) {
+            int wrong = 0;
+            OnSta(delegate() {
+                IFolderView v = View(); List<IntPtr> ids = new List<IntPtr>(); List<POINT> at = new List<POINT>();
+                int n = v.ItemCount(2);
+                try {
+                    for (int i = 0; i < n; i++) {
+                        IntPtr p = v.Item(i); POINT to;
+                        if (!want.TryGetValue(Name(p), out to)) { Marshal.FreeCoTaskMem(p); continue; }
+                        POINT now = v.GetItemPosition(p);
+                        if (now.X == to.X && now.Y == to.Y) { Marshal.FreeCoTaskMem(p); continue; }
+                        ids.Add(p); at.Add(to);
+                    }
+                    if (ids.Count > 0) v.SelectAndPositionItems((uint)ids.Count, ids.ToArray(), at.ToArray(), 0x80);   // only the position
+                } finally { foreach (IntPtr p in ids) Marshal.FreeCoTaskMem(p); }
+                Dictionary<string, POINT> d = ReadNow(v);
+                foreach (KeyValuePair<string, POINT> k in want) { POINT q; if (!d.TryGetValue(k.Key, out q) || q.X != k.Value.X || q.Y != k.Value.Y) wrong++; }
+            });
+            return wrong;
+        }
+    }
+}
+'@
+}
+
+function Restore-DRDesktopIcons {
+    # Waits for the desktop to come back, then puts every icon in its saved place. Returns how many could not be put back.
+    param($Places, [int]$Seconds = 30)
+    if ($null -eq $Places -or $Places.Count -eq 0) { return 0 }
+    $until = (Get-Date).AddSeconds($Seconds); $left = $Places.Count; $good = 0
+    while ((Get-Date) -lt $until) {
+        try { $left = [DRDirect.DesktopIcons]::Write($Places) } catch { $left = $Places.Count }
+        # Explorer can still be loading its icons, so the places must hold on two looks in a row.
+        if ($left -eq 0) { $good++; if ($good -ge 3) { return 0 } } else { $good = 0 }
+        Start-Sleep -Milliseconds 1000
+    }
+    return $left
+}
+
 function Test-DRShellRunning {
     $sessionId = [Diagnostics.Process]::GetCurrentProcess().SessionId
     return [bool](@(Get-Process -Name explorer -ErrorAction SilentlyContinue | Where-Object { $_.SessionId -eq $sessionId }).Count)
@@ -8134,6 +8243,18 @@ function Invoke-DRTask {
                 if ($TestRoot) { Clear-DRFolderContents -FolderPath $TestRoot -TaskId $TaskId -TestRoot $TestRoot | Out-Null }
                 else {
                     $folder = Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\Explorer'
+                    # Where every desktop icon is right now. If that cannot be read, this step is left out: tidying the
+                    # icon cache is never worth moving somebody's icons.
+                    $iconPlaces = $null
+                    if (Test-DRShellRunning) {
+                        try {
+                            Initialize-DRDesktopIcons
+                            if (-not [DRDirect.DesktopIcons]::AutoArrange()) { $iconPlaces = [DRDirect.DesktopIcons]::Read() }
+                        } catch {
+                            New-DREvent -TaskId $TaskId -State Information -Message 'The icon cache was left alone, so your desktop icons stay exactly where they are.'
+                            break
+                        }
+                    }
                     # Remember the folder windows that are already open. With
                     # "separate process" folder windows turned on they survive the
                     # restart, and they must not be closed along with the stray one.
@@ -8168,6 +8289,10 @@ function Invoke-DRTask {
                                 }
                             } catch { }
                         }
+                    }
+                    if ($iconPlaces -and $iconPlaces.Count) {
+                        if ((Restore-DRDesktopIcons -Places $iconPlaces) -eq 0) { New-DREvent -TaskId $TaskId -State Information -Message 'Your desktop icons are exactly where they were.' }
+                        else { New-DREvent -TaskId $TaskId -State Warning -Message 'Some desktop icons may not be in their old place.' }
                     }
                 }
             }

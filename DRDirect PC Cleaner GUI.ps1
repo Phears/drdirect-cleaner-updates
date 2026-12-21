@@ -1725,6 +1725,9 @@ No duplicates found	Aucun doublon trouvé
 No exact duplicates found.	Aucun doublon exact trouvé.
 No files over 100 MB were found in your user folders. Nothing was changed.	Aucun fichier de plus de 100 Mo n’a été trouvé dans vos dossiers personnels. Rien n’a été changé.
 No font cache folder was found. Nothing was changed.	Aucun dossier de cache des polices n’a été trouvé. Rien n’a été changé.
+The icon cache was left alone, so your desktop icons stay exactly where they are.	Le cache d’icônes n’a pas été touché, donc les icônes de votre bureau restent exactement à leur place.
+Your desktop icons are exactly where they were.	Les icônes de votre bureau sont exactement à leur place.
+Some desktop icons may not be in their old place.	Certaines icônes du bureau ne sont peut-être plus à leur place.
 No graphics shader caches were found on this PC.	Aucun cache de shaders graphiques n’a été trouvé sur ce PC.
 No maintenance reports yet.	Aucun rapport d’entretien pour l’instant.
 No memory for the copy buffer.	Pas assez de mémoire pour la copie.
@@ -4528,6 +4531,9 @@ No duplicates found	No se encontraron duplicados
 No exact duplicates found.	No se encontraron duplicados exactos.
 No files over 100 MB were found in your user folders. Nothing was changed.	No se encontraron archivos de más de 100 MB en sus carpetas de usuario. No se cambió nada.
 No font cache folder was found. Nothing was changed.	No se encontró ninguna carpeta de caché de fuentes. No se cambió nada.
+The icon cache was left alone, so your desktop icons stay exactly where they are.	La caché de iconos no se tocó, así que los iconos de su escritorio se quedan exactamente donde están.
+Your desktop icons are exactly where they were.	Los iconos de su escritorio están exactamente donde estaban.
+Some desktop icons may not be in their old place.	Es posible que algunos iconos del escritorio no estén en su lugar anterior.
 No graphics shader caches were found on this PC.	No se encontraron cachés de sombreadores gráficos en esta PC.
 No maintenance reports yet.	Todavía no hay informes de mantenimiento.
 No memory for the copy buffer.	No hay memoria para el búfer de copia.

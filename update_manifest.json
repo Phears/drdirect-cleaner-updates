@@ -1,7 +1,7 @@
 {
-  "version": "1.4.611",
-  "notes": "Advanced cleaning is shorter: if you finished a full scan in the last 7 days, it is no longer done again. You will see when your last one was done, and you can still tick it if you want another one. The quick scan still runs every time.",
-  "published": "2026-12-21T08:17:40.7349421-05:00",
+  "version": "1.4.612",
+  "notes": "Your desktop icons now stay exactly where you put them during an Advanced cleaning. The screen may still blink for a moment while the pictures of the icons are refreshed.",
+  "published": "2026-12-21T10:51:50.5335713-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,13 +10,13 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "C5E3772CB9F514660C19C827EC3FB5E3191E65E4156BE65EECA2884FBF94221A",
-      "size": 2450515
+      "sha256": "1249A2A3AE4C6FB93A4BBF74E31DED5FD2D028067E13A2CCBF212C80257A56DE",
+      "size": 2451365
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
-      "sha256": "531E37068CE25D2787A2CA82876483B66A9F8D5B9D5AC80A19EC73DF8A5AFE37",
-      "size": 592729
+      "sha256": "F8455841DF08FCDC307EC9B9D31EE520548586C840B3D7135C60163CE429330B",
+      "size": 601068
     },
     {
       "name": "DRDirect Updater.ps1",
