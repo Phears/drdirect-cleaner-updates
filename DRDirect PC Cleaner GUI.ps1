@@ -13133,7 +13133,7 @@ Read-Host 'Press Enter to close this window'
     }
     try {
         # Own console window so progress is visible; 'pause' keeps it open to read the result.
-        Start-Process -FilePath 'cmd.exe' -ArgumentList "/c winget $WingetArgs & echo. & pause" | Out-Null
+        Start-Process -FilePath 'cmd.exe' -ArgumentList "/c chcp 65001 >nul & winget $WingetArgs & echo. & pause" | Out-Null
         $ui.AppUpdatesStatus.Text = $StartedText
     } catch {
         $ui.AppUpdatesStatus.Text = "Could not start winget: $($_.Exception.Message)"
@@ -13141,7 +13141,8 @@ Read-Host 'Press Enter to close this window'
 }
 
 $ui.ListAppUpdatesButton.Add_Click({
-    Start-DRWingetWindow 'upgrade --source winget' 'Listing available updates in a console window. Nothing is installed.'
+    # Proton Mail is left out of the list; Proton VPN stays.
+    Start-DRWingetWindow 'upgrade --source winget | findstr /v /i /c:"Proton Mail" /c:"ProtonMail"' 'Listing available updates in a console window. Nothing is installed.'
 })
 function Start-DRFlashyUpgrade {
     # Colourful winget upgrade in its own PowerShell window (live progress, per-app timeout).
@@ -13436,6 +13437,8 @@ foreach ($ps7 in @($pkgs | Where-Object { $_.Id -eq 'Microsoft.PowerShell' -and 
 $skipIds = @('Warp.Warp', 'Logitech.GHUB', 'Microsoft.AppInstaller')
 # Adobe Express Photos is not used here and its download keeps failing winget's checksum check.
 $skipName = 'Adobe Express*'
+# Proton Mail is never offered or updated here, and not even mentioned (asked for on 21 Dec 2026). Proton VPN is updated as usual.
+$pkgs = @($pkgs | Where-Object { $_.Id -notlike 'Proton*Mail*' -and $_.Name -notlike 'Proton*Mail*' })
 foreach ($s in @($pkgs | Where-Object { ($skipIds -contains $_.Id) -or ($_.Name -like $skipName) })) {
     Write-Host (RGB 150 150 255 "⏭️  Skipping $($s.Name) [$($s.Id)]")
 }

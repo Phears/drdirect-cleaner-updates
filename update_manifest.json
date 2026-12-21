@@ -1,7 +1,7 @@
 {
-  "version": "1.4.622",
-  "notes": "The Cleaner now finds its updates when it opens even if GitHub is busy.",
-  "published": "2026-12-21T18:18:13.3896324-05:00",
+  "version": "1.4.623",
+  "notes": "The App Updater no longer shows or updates Proton Mail. Proton VPN is still kept up to date.",
+  "published": "2026-12-21T18:41:27.8069049-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "56F040EB6C5CF6E23D4F6BA457E8B5BC9CE6E96C8A52AB105657566F93FCE652",
-      "size": 2466107
+      "sha256": "FF7C1E3E3A5B580F256C9947AAAE4B2BFB878FA17BA02C1CF30A7536B884F7FD",
+      "size": 2466472
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
