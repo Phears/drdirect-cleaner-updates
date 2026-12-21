@@ -14203,6 +14203,21 @@ function Write-RescueUsb {
                 try {
                     $inDir = Join-Path $fixMount 'Imager'; $null = New-Item -ItemType Directory -Force -Path $inDir
                     Copy-Item -LiteralPath $newRescue -Destination (Join-Path $inDir 'Rescue.ps1') -Force -ErrorAction Stop
+                    # The saving engine too: a Rescue system kept on this PC still has the engine from the day it was made.
+                    # The script and its compiled copy go in together, or the older pair stays as it was.
+                    $newEngine = Join-Path (Split-Path -Parent $newRescue) 'DRDirect Imager Engine.ps1'
+                    if (Test-Path -LiteralPath $newEngine -PathType Leaf) {
+                        $engSrc = Join-Path $fixDir 'engine.cs'; $engDll = Join-Path $fixDir 'DRImgEngine.dll'
+                        $m = [regex]::Match([IO.File]::ReadAllText($newEngine), "(?s)\`$script:DRImgSource = @'\r?\n(.*?)\r?\n'@")
+                        if ($m.Success) {
+                            [IO.File]::WriteAllText($engSrc, $m.Groups[1].Value)
+                            & powershell.exe -NoProfile -Command "Add-Type -Language CSharp -TypeDefinition ([IO.File]::ReadAllText('$engSrc')) -OutputAssembly '$engDll' -OutputType Library" 2>&1 | Out-Null
+                            if (Test-Path -LiteralPath $engDll -PathType Leaf) {
+                                Copy-Item -LiteralPath $engDll -Destination (Join-Path $inDir 'DRImgEngine.dll') -Force -ErrorAction Stop
+                                Copy-Item -LiteralPath $newEngine -Destination (Join-Path $inDir 'DRDirect Imager Engine.ps1') -Force -ErrorAction Stop
+                            }
+                        }
+                    }
                     & $dism /Unmount-Image "/MountDir:$fixMount" /Commit | Out-Null
                     if ($LASTEXITCODE -ne 0) { throw "The Rescue screen could not be saved on the USB (DISM code $LASTEXITCODE)." }
                     $ok = $true
