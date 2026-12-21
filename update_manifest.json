@@ -1,7 +1,7 @@
 {
-  "version": "1.4.606",
-  "notes": "Making a \"Smallest file\" backup right after a fast one now works every time, without an error.",
-  "published": "2026-12-20T17:05:45.4607305-05:00",
+  "version": "1.4.607",
+  "notes": "Clone & Backup can now check your backup by itself. Tick \"Check the backup when done\" before you save it, and it makes sure the backup file is good. If you also ticked Shut down or Restart, that happens only when the backup passed the check.",
+  "published": "2026-12-20T22:24:56.2755555-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "0E6E66ACB1BD8154E0988FAF2B77A91AB5818A813732BFED01E5CB9B04D0DFC8",
-      "size": 2439954
+      "sha256": "335F3E332F97E6367638D993234B6349655D2D3F2F81AC4AD4FD439A27DF7CE8",
+      "size": 2444935
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",

@@ -2226,6 +2226,14 @@ Shut down my PC when it finishes	Éteindre mon PC à la fin
 Shut down my PC when it finishes (60 seconds, you can cancel)	Éteindre mon PC à la fin (60 secondes, vous pouvez annuler)
 Shut down now	Éteindre maintenant
 Shut down when done	Éteindre à la fin
+Check the backup when done	Vérifier la sauvegarde à la fin
+The backup file is saved.	Le fichier de sauvegarde est enregistré.
+Now checking that it is good...	Vérification du fichier en cours...
+The backup file is saved, but the check was stopped.	Le fichier de sauvegarde est enregistré, mais la vérification a été arrêtée.
+The backup file did not pass the check. Do not rely on it - please make it again.	Le fichier de sauvegarde n’a pas passé la vérification. Ne vous y fiez pas : veuillez le refaire.
+It is not the backup that was just made.	Ce n’est pas la sauvegarde qui vient d’être faite.
+Your PC stays on so you can read this.	Votre PC reste allumé pour que vous puissiez lire ceci.
+Stop the check? The backup file is kept.	Arrêter la vérification ? Le fichier de sauvegarde est conservé.
 Shutting down…	Arrêt en cours…
 Sign in to the browser first.	Connectez-vous d’abord au navigateur.
 Signed in	Connecté
@@ -5018,6 +5026,14 @@ Shut down my PC when it finishes	Apagar mi PC cuando termine
 Shut down my PC when it finishes (60 seconds, you can cancel)	Apagar mi PC cuando termine (60 segundos, puede cancelar)
 Shut down now	Apagar ahora
 Shut down when done	Apagar al terminar
+Check the backup when done	Comprobar la copia al terminar
+The backup file is saved.	El archivo de copia de seguridad está guardado.
+Now checking that it is good...	Ahora se comprueba que esté bien...
+The backup file is saved, but the check was stopped.	El archivo de copia de seguridad está guardado, pero la comprobación se detuvo.
+The backup file did not pass the check. Do not rely on it - please make it again.	El archivo de copia de seguridad no pasó la comprobación. No confíe en él: vuelva a crearlo.
+It is not the backup that was just made.	No es la copia que se acaba de crear.
+Your PC stays on so you can read this.	Su PC sigue encendida para que pueda leer esto.
+Stop the check? The backup file is kept.	¿Detener la comprobación? El archivo de copia de seguridad se conserva.
 Shutting down…	Apagando…
 Sign in to the browser first.	Inicie sesión primero en el navegador.
 Signed in	Sesión iniciada
@@ -14920,6 +14936,7 @@ function Show-DRDriveCopy {
         <Grid Grid.Column="1" VerticalAlignment="Top" Margin="6,120,6,0">
           <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
           <StackPanel x:Name="AfterPanel" Grid.Row="2" HorizontalAlignment="Center" Margin="0,34,0,0" Visibility="Collapsed">
+            <CheckBox x:Name="AfterCheck" Content="Check the backup when done" Visibility="Collapsed" Foreground="White" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" VerticalContentAlignment="Center" Cursor="Hand"><CheckBox.LayoutTransform><ScaleTransform ScaleX="1.2" ScaleY="1.2"/></CheckBox.LayoutTransform></CheckBox>
             <CheckBox x:Name="AfterOff" Content="Shut down when done" Foreground="White" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" VerticalContentAlignment="Center" Cursor="Hand"><CheckBox.LayoutTransform><ScaleTransform ScaleX="1.2" ScaleY="1.2"/></CheckBox.LayoutTransform></CheckBox>
             <CheckBox x:Name="AfterRestart" Content="Restart when done" Foreground="White" FontSize="15" FontWeight="SemiBold" VerticalContentAlignment="Center" Cursor="Hand"><CheckBox.LayoutTransform><ScaleTransform ScaleX="1.2" ScaleY="1.2"/></CheckBox.LayoutTransform></CheckBox>
           </StackPanel>
@@ -15146,7 +15163,7 @@ function Show-DRDriveCopy {
     })
     $c = @{}
     $names = 'TitleScale', 'Title1', 'Sub1', 'HomePanel', 'JobPanel', 'Close0', 'Back1', 'Agree', 'TileCheck', 'TileEnterprise', 'Flow', 'PipeGlow', 'ArrowNudge', 'DstFill',
-        'Form', 'ALabel', 'Src', 'APathRow', 'APath', 'ABrowse', 'ConfirmPanel', 'SpeedPanel', 'Speed', 'AfterPanel', 'AfterOff', 'AfterRestart', 'BLabel', 'Dst', 'BPathRow', 'BPath', 'BBrowse',
+        'Form', 'ALabel', 'Src', 'APathRow', 'APath', 'ABrowse', 'ConfirmPanel', 'SpeedPanel', 'Speed', 'AfterPanel', 'AfterCheck', 'AfterOff', 'AfterRestart', 'BLabel', 'Dst', 'BPathRow', 'BPath', 'BBrowse',
         'Warn', 'Go', 'Prog', 'PctBox', 'Pct', 'DoneBadge', 'DoneScale', 'Track', 'Fill', 'ShineMove', 'PText', 'PMsg', 'Stop', 'CheckNow'
     foreach ($p in 'A', 'B') { foreach ($n in 'Card', 'Bob', 'SpotColor', 'Face', 'Head', 'Sub', 'Hdd', 'File', 'FileText', 'Glyph', 'GlyphScale', 'GlyphText', 'GlyphBack1', 'GlyphBack2', 'Letter', 'Info', 'Led', 'LedGlow', 'Spin') { $names += "$n$p"; $names += "$p$n" } }
     foreach ($t in 'clone', 'create', 'restore', 'rescue') { foreach ($n in '', 'Scale', 'Bob', 'Shine', 'Wobble') { $names += "Tile$t$n" } }
@@ -15157,6 +15174,7 @@ function Show-DRDriveCopy {
         # Every entry the screens read, present from the start: strict mode stops on a missing one (a Rescue USB
         # finished but the window froze on 'The property Fit cannot be found').
         After = $null; AgreeFor = $null; AutoFree = $null; AutoPath = $null; Fit = $null; InRefresh = $false; JustSaved = $null; LastDone = $null; LastMove = $null
+        CheckAfter = $false; Checking = $false; FitBack = $null; Saved = $null; Spent = [TimeSpan]::Zero
         LookAgain = $null; RescueDownload = $null; RescueSrc = $null; RescueSteps = 5; RescueWhat = $null; RestoreFit = $null; Speeds = $null; WinIso = $null }
     $bc = New-Object Windows.Media.BrushConverter
 
@@ -15298,6 +15316,7 @@ function Show-DRDriveCopy {
         $c.ConfirmPanel.Visibility = 'Collapsed'; $c.SpeedPanel.Visibility = 'Collapsed'
         # What the PC does when a copy, backup or restore is done (shown for those three only)
         if ($c.AfterPanel) { $c.AfterPanel.Visibility = if ($m -in @('clone', 'create', 'restore')) { 'Visible' } else { 'Collapsed' } }
+        if ($c.AfterCheck) { $c.AfterCheck.Visibility = if ($m -eq 'create') { 'Visible' } else { 'Collapsed' } }
         $c.BLabel.Text = ''
         switch ($m) {
             'clone' {
@@ -15630,6 +15649,8 @@ function Show-DRDriveCopy {
         $demoNote = if ($state.Demo) { "`n`n(Test mode: nothing is read or written. This only shows the animation.)" } else { '' }
         $job = $null; $state.Sync = $null
         $state.After = 0
+        $state.CheckAfter = ($m -eq 'create' -and $c.AfterCheck -and [bool]$c.AfterCheck.IsChecked)
+        $state.Checking = $false; $state.Saved = $null; $state.FitBack = $null; $state.Spent = [TimeSpan]::Zero
         if ($c.AfterPanel -and $c.AfterPanel.Visibility -eq 'Visible') { if ($c.AfterOff.IsChecked) { $state.After = 1 } elseif ($c.AfterRestart.IsChecked) { $state.After = 2 } }
         try {
             & $showProgress
@@ -15874,36 +15895,55 @@ function Show-DRDriveCopy {
                     }
                 }
             }
+            # Secure with "Check the backup when done": the file is saved, now read it back before saying it is done.
+            if ($j.Finished -and $j.Ok -and $m -eq 'create' -and $state.CheckAfter -and -not $state.Checking) {
+                $state.Checking = $true; $state.Saved = $j
+                $state.Spent = $state.Clock.Elapsed
+                if ($state.Fit) { $state.FitBack = Restore-CloneFitSource $state.Fit; $state.Fit = $null }
+                if ($state.Demo) { $state.Job = [pscustomobject]@{ Done = [long]0; Total = $j.Total; FileDone = 0; FileTotal = 0; Finished = $false; Ok = $false; Error = $null; Cancel = $false } }
+                else {
+                    Write-ImagerTiming $j $state.Clock.Elapsed.TotalSeconds $c.BPath.Text
+                    try { $v = New-ImagerJob; $v.StartVerify($c.BPath.Text); $state.Job = $v }
+                    catch { $state.Job = [pscustomobject]@{ Done = [long]0; Total = [long]1; FileDone = 0; FileTotal = 0; Finished = $true; Ok = $false; Error = $_.Exception.GetBaseException().Message; Cancel = $false } }
+                }
+                $c.PMsg.Text = "The backup file is saved.`nNow checking that it is good..."
+                & $setBars 0 0; $c.Pct.Text = '0%'
+                $state.LastDone = [double]-1; $state.LastMove.Restart(); $state.Clock.Restart()
+                return
+            }
             if ($j.Finished) {
                 $state.Clock.Stop()
+                # the checksum must also be the one of the backup just made, not of some other good file
+                if ($state.Checking -and $j.Ok -and -not $state.Demo -and $j.Hash -ne $state.Saved.Hash) { $j.Ok = $false; $j.Error = 'It is not the backup that was just made.' }
+                $spent = $state.Spent + $state.Clock.Elapsed
                 $state.Timer.Stop(); $state.Busy = $false
                 Set-DRStayAwake $false
                 # Never wait here: waiting for the worker to close could freeze this window at "Checking...". It is closed in the background instead.
                 if ($state.Ps) { $oldPs = $state.Ps; $state.Ps = $null; try { $oldPs.Ps.Dispose() } catch { }; try { $oldPs.Rs.CloseAsync() } catch { } }
-                $fitBack = $null
+                $fitBack = $state.FitBack
                 if ($state.Fit) { $fitBack = Restore-CloneFitSource $state.Fit; $state.Fit = $null }
                 $c.Stop.Content = 'Back'; $c.Stop.Tag = 'done'; $c.Stop.IsEnabled = $true
                 # The line under the bar must not keep saying "Checking... Please do not remove the USB" once it is over.
-                $c.PText.Text = $(if ($j.Ok) { 'Finished.' } else { 'Stopped.' }) + '   Time taken: ' + (Format-DRRunTime $state.Clock.Elapsed)
+                $c.PText.Text = $(if ($j.Ok) { 'Finished.' } else { 'Stopped.' }) + '   Time taken: ' + (Format-DRRunTime $spent)
                 & $setFlow 'off'
                 if ($j.Ok) {
                     if (-not $state.Demo) {
                         if ($m -eq 'clone' -or $m -eq 'restore') { Complete-RestoreTarget $state.Target }
                         if ($m -eq 'restore' -and $state.RestoreFit) { Expand-RestoreFitTarget $state.RestoreFit; $state.RestoreFit = $null }
-                        if ($m -eq 'create') { Write-ImagerTiming $j $state.Clock.Elapsed.TotalSeconds $c.BPath.Text; Set-DRLastBackupFile $c.BPath.Text }
+                        if ($m -eq 'create') { if (-not $state.Checking) { Write-ImagerTiming $j $spent.TotalSeconds $c.BPath.Text }; Set-DRLastBackupFile $c.BPath.Text }
                         if ($m -eq 'rescue' -and $state.RescueWhat) { Set-DRRescueUsbRecord $state.RescueWhat }
                     }
                     & $setBars ([Math]::Max(0, $c.Track.ActualWidth - 5)) 280
                     $c.PctBox.Visibility = 'Collapsed'; $c.DoneBadge.Visibility = 'Visible'
-                    if ($m -eq 'create') { $state.JustSaved = $c.BPath.Text; if ($state.Demo) { Set-DRLastBackupFile $c.BPath.Text }; $c.CheckNow.Visibility = 'Visible' }
+                    if ($m -eq 'create') { $state.JustSaved = $c.BPath.Text; if ($state.Demo) { Set-DRLastBackupFile $c.BPath.Text }; if (-not $state.Checking) { $c.CheckNow.Visibility = 'Visible' } }
                     $bounce = New-Object Windows.Media.Animation.DoubleAnimation(0.2, 1, (New-Object Windows.Duration([TimeSpan]::FromSeconds(0.9))))
                     $bounce.EasingFunction = New-Object Windows.Media.Animation.ElasticEase -Property @{ Oscillations = 2; Springiness = 4 }
                     $c.DoneScale.BeginAnimation($sxP, $bounce); $c.DoneScale.BeginAnimation($syP, $bounce.Clone())
                     $c.LedB.Fill = $bc.ConvertFromString('#39FF7A'); $c.LedGlowB.Color = [Windows.Media.ColorConverter]::ConvertFromString('#39FF7A')
-                    $took = try { Format-TookTime $state.Clock.Elapsed.TotalSeconds } catch { Format-DRRunTime $state.Clock.Elapsed }
+                    $took = try { Format-TookTime $spent.TotalSeconds } catch { Format-DRRunTime $spent }
                     $c.PMsg.Text = switch ($m) {
                         'clone' { "The drive has been copied.`nTime taken: $took" + $(if ($fitBack) { "`n$fitBack" } else { '' }) }
-                        'create' { "Backup file saved:`n$($c.BPath.Text)`nTime taken: $took" + $(if ($fitBack) { "`n$fitBack" } else { '' }) }
+                        'create' { "Backup file saved:`n$($c.BPath.Text)" + $(if ($state.Checking) { "`nThe backup file is complete and not damaged." } else { '' }) + "`nTime taken: $took" + $(if ($fitBack) { "`n$fitBack" } else { '' }) }
                         'check' { "The backup file is complete and not damaged.`nTime taken: $took" }
                         'restore' { "The drive has been restored.`nTime taken: $took" }
                         'rescue' { "$($j.Error)`nTime taken: $took`nKeep it somewhere safe. If you lose it or it breaks, come back here and make a new one." }
@@ -15923,8 +15963,13 @@ function Show-DRDriveCopy {
                     }
                 } else {
                     $c.PMsg.Foreground = $bc.ConvertFromString('#FFB4B4')
-                    $c.PMsg.Text = if ($m -eq 'rescue') { $j.Error } else { "Stopped: $($j.Error)" }
-                    $c.PMsg.Text += "`nIt ran for $(Format-TookTime $state.Clock.Elapsed.TotalSeconds) before it stopped."
+                    $c.PMsg.Text = if ($m -eq 'rescue') { $j.Error }
+                        elseif ($state.Checking -and $j.Cancel) { "The backup file is saved, but the check was stopped.`n$($c.BPath.Text)" }
+                        elseif ($state.Checking) { "The backup file did not pass the check. Do not rely on it - please make it again.`n$($c.BPath.Text)`n$($j.Error)" }
+                        else { "Stopped: $($j.Error)" }
+                    if ($state.Checking -and $j.Cancel) { $state.JustSaved = $c.BPath.Text; Set-DRLastBackupFile $c.BPath.Text; $c.CheckNow.Visibility = 'Visible' }
+                    if ($state.Checking -and $state.After -in @(1, 2)) { $c.PMsg.Text += "`nYour PC stays on so you can read this." }
+                    if (-not $state.Checking) { $c.PMsg.Text += "`nIt ran for $(Format-TookTime $spent.TotalSeconds) before it stopped." }
                     if ($m -eq 'restore' -or $m -eq 'clone') { $c.PMsg.Text += "`nThe target drive was only partly written. Run it again before using that drive." }
                     if ($fitBack) { $c.PMsg.Text += "`n$fitBack" }
                 }
@@ -15961,7 +16006,7 @@ function Show-DRDriveCopy {
             return
         }
         if (-not $state.Job) { return }
-        $msg = if ($state.Mode -eq 'restore' -or $state.Mode -eq 'clone') { 'Stop now? The target drive will be left only partly written.' } else { 'Stop now?' }
+        $msg = if ($state.Checking) { 'Stop the check? The backup file is kept.' } elseif ($state.Mode -eq 'restore' -or $state.Mode -eq 'clone') { 'Stop now? The target drive will be left only partly written.' } else { 'Stop now?' }
         if ([DRDirect.MsgBox]::Show($w, $msg, $jobs[$state.Mode].Title, 'YesNo', 'Question') -eq 'Yes') { $state.Job.Cancel = $true }
     })
     $w.Add_Closing({
