@@ -1,7 +1,7 @@
 {
-  "version": "1.4.620",
-  "notes": "The Cleaner now installs its own updates when it opens. It closes and opens again by itself, and never in the middle of a cleaning or a drive copy.",
-  "published": "2026-12-21T18:07:10.8426654-05:00",
+  "version": "1.4.621",
+  "notes": "Checks that the Cleaner can update itself when it opens. Nothing else has changed.",
+  "published": "2026-12-21T18:12:16.5867410-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
