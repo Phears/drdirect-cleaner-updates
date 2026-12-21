@@ -1534,6 +1534,7 @@ Installed memory	Mémoire installée
 Installed on	Installé le
 Installer	Installateur
 Installing the update	Installation de la mise à jour
+A new version is being installed. The Cleaner then closes and opens again by itself. Please leave this window open.	Une nouvelle version est en cours d’installation. Le nettoyeur se ferme ensuite et s’ouvre de nouveau tout seul. Laissez cette fenêtre ouverte.
 Installing winget from Microsoft in a console window. It then runs the update by itself.	Installation de winget depuis Microsoft dans une fenêtre de console. Il lance ensuite la mise à jour tout seul.
 Installing winget...	Installation de winget...
 Installs a program and records everything it adds, so it can be fully removed later.	Installe un programme et note tout ce qu’il ajoute, pour pouvoir le retirer complètement plus tard.
@@ -4349,6 +4350,7 @@ Installed memory	Memoria instalada
 Installed on	Instalado el
 Installer	Instalador
 Installing the update	Instalando la actualización
+A new version is being installed. The Cleaner then closes and opens again by itself. Please leave this window open.	Se está instalando una versión nueva. Después el Cleaner se cierra y se abre de nuevo solo. Deje esta ventana abierta.
 Installing winget from Microsoft in a console window. It then runs the update by itself.	Instalando winget desde Microsoft en una ventana de consola. Después ejecuta la actualización solo.
 Installing winget...	Instalando winget...
 Installs a program and records everything it adds, so it can be fully removed later.	Instala un programa y anota todo lo que agrega, para poder quitarlo por completo más tarde.
@@ -18372,6 +18374,8 @@ function Start-DRQuietUpdateCheck {
                     try { Start-DRUpdateFlash } catch { }
                     $ui.CheckUpdatesButton.ToolTip =
                         "Version $version is ready. Click to see what changed and install it."
+                    # Since 21 Dec 2026 it also installs by itself. The green button stays for when it cannot.
+                    try { Start-DRAutoUpdate -Version $version } catch { }
                 }
                 try { [System.IO.File]::WriteAllText($script:DRCheckStamp, (Get-Date).ToString('yyyy-MM-dd')) } catch { }
             } catch { }
@@ -18468,13 +18472,15 @@ function Get-DRLauncherPath {
 function Complete-DRUpdateInstall {
     # What used to happen straight after Install-DRUpdate returned, now run once
     # the background install has finished.
-    param($Result)
+    # -Auto: the update installed by itself at opening, so nothing asks for a click; if it failed, the green button stays.
+    param($Result, [switch]$Auto)
+    if ($Auto -and -not ($Result -and $Result.Success)) { return }
     if ($Result -and $Result.Success) {
         $launcher = Get-DRLauncherPath
         if ($launcher) {
-            [DRDirect.MsgBox]::Show("Updated to $($Result.Version)." + [Environment]::NewLine + [Environment]::NewLine +
+            if (-not $Auto) { [DRDirect.MsgBox]::Show("Updated to $($Result.Version)." + [Environment]::NewLine + [Environment]::NewLine +
                 'DRDirect PC Cleaner will now close and open again by itself.', 'DRDirect PC Cleaner',
-                [Windows.MessageBoxButton]::OK, [Windows.MessageBoxImage]::Information) | Out-Null
+                [Windows.MessageBoxButton]::OK, [Windows.MessageBoxImage]::Information) | Out-Null }
             try {
                 # The exe is a PyInstaller onefile. A copy started from inside a running one
                 # inherits its markers and takes itself for a child of that copy, then fails
@@ -18575,6 +18581,8 @@ function Start-DRUpdateInstall {
     $script:DRInstallTimer.Interval = [TimeSpan]::FromMilliseconds(300)
     $script:DRInstallTimer.Add_Tick({
         if (-not $script:DRInstallAsync.IsCompleted) { return }
+        # Installed by itself: a question that came up meanwhile is answered first, then the Cleaner closes and reopens.
+        if ($script:DRAutoUpdating -and -not (Test-DRAutoUpdateSafe)) { return }
         $script:DRInstallTimer.Stop()
         $result = $null
         try {
@@ -18591,7 +18599,8 @@ function Start-DRUpdateInstall {
         $ui.OverlayProgress.IsIndeterminate = $false
         $ui.OverlayPercent.Visibility = 'Visible'
 
-        Complete-DRUpdateInstall $result
+        Complete-DRUpdateInstall $result -Auto:$script:DRAutoUpdating
+        $script:DRAutoUpdating = $false
 
         $script:DRUpdateRunning = $false
         $ui.CheckUpdatesButton.IsEnabled = $true
@@ -18599,6 +18608,100 @@ function Start-DRUpdateInstall {
     })
     $script:DRInstallTimer.Start()
     return $true
+}
+
+# Updates install by themselves when the Cleaner opens (21 Dec 2026). Same signature and checksum checks as the button.
+$script:DRAutoUpdating = $false
+$script:DRAskingCode = @'
+using System; using System.Runtime.InteropServices; using System.Text;
+public static class DRAsking {
+    delegate bool Each(IntPtr w, IntPtr l);
+    [DllImport("user32.dll")] static extern bool EnumThreadWindows(uint t, Each e, IntPtr l);
+    [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
+    [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr w);
+    [DllImport("user32.dll")] static extern bool IsWindowEnabled(IntPtr w);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr w, StringBuilder s, int n);
+    // True while a Windows question box or file window of the Cleaner is open, or its main window is waiting behind another one.
+    public static bool Now(IntPtr main) {
+        bool open = main != IntPtr.Zero && !IsWindowEnabled(main);
+        EnumThreadWindows(GetCurrentThreadId(), delegate(IntPtr w, IntPtr l) {
+            StringBuilder s = new StringBuilder(64); GetClassName(w, s, 64);
+            if (IsWindowVisible(w) && s.ToString() == "#32770") open = true;
+            return true;
+        }, IntPtr.Zero);
+        return open;
+    }
+}
+'@
+function Test-DRAutoUpdateSafe {
+    # Closing the Cleaner now must never cut anything off: a cleaning, a restart countdown, a drive copy in Clone & Backup,
+    # any question on screen, a background download, the Duplicate Finder or the Uninstaller. Not sure = not safe.
+    try {
+        if (-not $window.IsVisible) { return $false }
+        if (Test-DRRunBusy) { return $false }
+        foreach ($name in 'restartCountdownTimer', 'DRPaused', 'DRAdBusy', 'DRBadBusy') {
+            if (Get-Variable -Name $name -Scope Script -ValueOnly -ErrorAction SilentlyContinue) { return $false }
+        }
+        foreach ($name in 'DRWinUsbAsync', 'DRUnUpdateAsync') {
+            $work = Get-Variable -Name $name -Scope Script -ValueOnly -ErrorAction SilentlyContinue
+            if ($work -and -not $work.IsCompleted) { return $false }
+        }
+        if ([DRAsking]::Now((New-Object Windows.Interop.WindowInteropHelper($window)).Handle)) { return $false }
+        foreach ($source in @([Windows.PresentationSource]::CurrentSources)) {
+            $root = $source.RootVisual
+            if ($root -is [Windows.Window] -and $root -ne $window -and $root.IsVisible) { return $false }
+        }
+        if (Get-Process -Name 'powershell', 'DRDirect*' -ErrorAction SilentlyContinue |
+                Where-Object { $_.Id -ne $PID -and $_.MainWindowTitle -eq 'DRDirect Duplicate Finder' }) { return $false }
+        if (Get-Process -Name 'BCUninstaller', 'DRDirect Uninstaller' -ErrorAction SilentlyContinue |
+                Where-Object { $_.MainWindowHandle -ne [IntPtr]::Zero }) { return $false }
+        return $true
+    } catch { return $false }
+}
+function Test-DRAutoUpdateTried {
+    # A version is tried by itself at most once in 20 hours, so a PC where it does not take never keeps closing and reopening.
+    param([string]$Version)
+    try {
+        $was = [string](Get-ItemProperty -LiteralPath 'HKCU:\Software\DRDirect\PC Cleaner' -Name 'AutoUpdateTried' -ErrorAction Stop).AutoUpdateTried -split '\|'
+        $when = [datetime]::Parse($was[1], [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::RoundtripKind)
+        return ($was[0] -eq $Version -and [Math]::Abs(((Get-Date) - $when).TotalHours) -lt 20)
+    } catch { return $false }
+}
+function Start-DRAutoUpdate {
+    param([string]$Version)
+    if ($TestMode -or $NoShow -or $script:DRAutoUpdating -or (Test-DRAutoUpdateTried $Version)) { return }
+    # Only the installed Cleaner can open itself again afterwards.
+    if (-not (Get-DRLauncherPath)) { return }
+    if (-not ('DRAsking' -as [type])) { Add-DRFastType -Code $script:DRAskingCode }
+    # Waits for three quiet seconds, for two minutes at most. After that the person is working: the next opening does it.
+    $script:DRAutoQuiet = 0
+    $script:DRAutoUntil = (Get-Date).AddMinutes(2)
+    $script:DRAutoVersion = $Version
+    $script:DRAutoTimer = New-Object Windows.Threading.DispatcherTimer
+    $script:DRAutoTimer.Interval = [TimeSpan]::FromSeconds(1)
+    $script:DRAutoTimer.Add_Tick({
+        if ($script:DRUpdateRunning -or $script:DRUpdatePendingManifest -or (Get-Date) -gt $script:DRAutoUntil) { $script:DRAutoTimer.Stop(); return }
+        if (-not $ui.CheckUpdatesButton.IsEnabled -or -not (Test-DRAutoUpdateSafe)) { $script:DRAutoQuiet = 0; return }
+        $script:DRAutoQuiet++
+        if ($script:DRAutoQuiet -lt 3) { return }
+        $script:DRAutoTimer.Stop()
+        try {
+            $check = Test-DRUpdateAvailable
+            if (-not $check.Available) { return }
+            # Written down before anything is installed. If it cannot be written, the button is there instead.
+            $key = 'HKCU:\Software\DRDirect\PC Cleaner'
+            if (-not (Test-Path -LiteralPath $key)) { $null = New-Item -Path $key -Force -ErrorAction Stop }
+            Set-ItemProperty -LiteralPath $key -Name 'AutoUpdateTried' -Value ($script:DRAutoVersion + '|' + (Get-Date).ToString('o')) -Type String -ErrorAction Stop
+            $script:DRAutoUpdating = $true
+            if (Start-DRUpdateInstall -Manifest $check.Manifest) {
+                $script:DRUpdateRunning = $true
+                $ui.CheckUpdatesButton.IsEnabled = $false
+                $ui.CheckUpdatesButton.Content = 'Updating...'
+                $ui.OverlayMessage.Text = 'A new version is being installed. The Cleaner then closes and opens again by itself. Please leave this window open.'
+            } else { $script:DRAutoUpdating = $false }
+        } catch { if (-not $script:DRUpdateRunning) { $script:DRAutoUpdating = $false } }
+    })
+    $script:DRAutoTimer.Start()
 }
 
 $ui.CheckUpdatesButton.Add_Click({

@@ -1,7 +1,7 @@
 {
-  "version": "1.4.619",
-  "notes": "Protects your SSD: a service from AMD graphics that keeps writing to the drive for nothing is now turned off as soon as the Cleaner opens. No scan needed. PCs without it are not changed.",
-  "published": "2026-12-21T17:46:52.2485269-05:00",
+  "version": "1.4.620",
+  "notes": "The Cleaner now installs its own updates when it opens. It closes and opens again by itself, and never in the middle of a cleaning or a drive copy.",
+  "published": "2026-12-21T18:07:10.8426654-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "C918D6F24946C7D49A927FDC0AC82BB5D4C5B50C4091673CD5B6A2D1EF7E6D0A",
-      "size": 2458511
+      "sha256": "A4FCF8C59B6AEC95A955D4FBC0FBBA65CFE1DD54EFBB7ED7801B98DEE6BE5648",
+      "size": 2465718
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
