@@ -1489,6 +1489,9 @@ I will restart myself, when I am ready	Je redémarrerai moi-même, quand je sera
 Icon cache	Cache des icônes
 If it did not do the job, or you want your PC spotless, use DRDirect PC Cleaner for a deeper clean-up.	Si cela n’a pas suffi, ou si vous voulez un PC impeccable, utilisez DRDirect Nettoyeur PC pour un nettoyage plus profond.
 If the Copilot button still shows on the toolbar, open Edge Settings, search for "Copilot" and switch the button off.	Si le bouton Copilot apparaît encore dans la barre d’outils, ouvrez les Paramètres d’Edge, cherchez « Copilot » et désactivez le bouton.
+Your last full scan was finished today, so Advanced leaves it unticked. You can still tick it if you want another one.	Votre dernière analyse complète s’est terminée aujourd’hui, donc Avancé la laisse décochée. Vous pouvez quand même la cocher si vous en voulez une autre.
+Your last full scan was finished yesterday, so Advanced leaves it unticked. You can still tick it if you want another one.	Votre dernière analyse complète s’est terminée hier, donc Avancé la laisse décochée. Vous pouvez quand même la cocher si vous en voulez une autre.
+Your last full scan was finished {0} days ago, so Advanced leaves it unticked. You can still tick it if you want another one.	Votre dernière analyse complète s’est terminée il y a {0} jours, donc Avancé la laisse décochée. Vous pouvez quand même la cocher si vous en voulez une autre.
 If you have not done a full scan for a while, please do one. A full scan reads every file, so it is a long scan. You can keep using the PC while it runs, but it may feel slower. Only tick it if you are ready to wait.	Si vous n’avez pas fait d’analyse complète depuis un moment, faites-en une. Une analyse complète lit chaque fichier, donc elle est longue. Vous pouvez continuer à utiliser le PC pendant ce temps, mais il peut sembler plus lent. Cochez-la seulement si vous êtes prêt à attendre.
 If you press No, the red and blue lights stay on until the scan is done.	Si vous appuyez sur Non, les lumières rouge et bleue restent allumées jusqu’à ce que l’analyse soit faite.
 Ignore files smaller than	Ignorer les fichiers de moins de
@@ -4289,6 +4292,9 @@ I will restart myself, when I am ready	Yo mismo reiniciaré, cuando esté listo
 Icon cache	Caché de iconos
 If it did not do the job, or you want your PC spotless, use DRDirect PC Cleaner for a deeper clean-up.	Si no resolvió el problema, o quiere su PC impecable, use DRDirect PC Cleaner para una limpieza más a fondo.
 If the Copilot button still shows on the toolbar, open Edge Settings, search for "Copilot" and switch the button off.	Si el botón de Copilot todavía aparece en la barra de herramientas, abra la Configuración de Edge, busque "Copilot" y desactive el botón.
+Your last full scan was finished today, so Advanced leaves it unticked. You can still tick it if you want another one.	Su último análisis completo terminó hoy, así que Avanzado lo deja sin marcar. Puede marcarlo si quiere hacer otro.
+Your last full scan was finished yesterday, so Advanced leaves it unticked. You can still tick it if you want another one.	Su último análisis completo terminó ayer, así que Avanzado lo deja sin marcar. Puede marcarlo si quiere hacer otro.
+Your last full scan was finished {0} days ago, so Advanced leaves it unticked. You can still tick it if you want another one.	Su último análisis completo terminó hace {0} días, así que Avanzado lo deja sin marcar. Puede marcarlo si quiere hacer otro.
 If you have not done a full scan for a while, please do one. A full scan reads every file, so it is a long scan. You can keep using the PC while it runs, but it may feel slower. Only tick it if you are ready to wait.	Si hace tiempo que no hace un análisis completo, hágalo por favor. Un análisis completo lee cada archivo, así que es un análisis largo. Puede seguir usando la PC mientras funciona, pero puede sentirse más lenta. Márquelo solo si está listo para esperar.
 If you press No, the red and blue lights stay on until the scan is done.	Si presiona No, las luces roja y azul se quedan encendidas hasta que termine el análisis.
 Ignore files smaller than	Omitir archivos de menos de
@@ -7989,6 +7995,24 @@ function Get-CleanupPresetDescription {
     return 'Custom selection. Security and drive-health operations remain manual.'
 }
 
+function Get-DRRecentFullScan {
+    # When the last Defender full scan the Cleaner ran to the end was in the last 7 days: that date. Otherwise $null.
+    # Same record as the Last clean card. A missing, unreadable or future date never counts, so the scan stays ticked.
+    $when = [datetime]::MinValue
+    try {
+        if ($env:DR_SCAN_PREVIEW -match '^\s*([\d.]+)\s*,\s*([\d.]+)\s*$') { $when = (Get-Date).AddDays(-[double]$Matches[2]) }
+        else {
+            $path = Join-Path (Join-Path $env:ProgramData 'DRDirect') 'last-full-scan.txt'
+            if (-not (Test-Path -LiteralPath $path)) { return $null }
+            if (-not [datetime]::TryParse(([IO.File]::ReadAllText($path)).Trim(), [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::RoundtripKind, [ref]$when)) { return $null }
+            $when = $when.ToLocalTime()
+        }
+    } catch { return $null }
+    $age = ((Get-Date) - $when).TotalDays
+    if ($age -ge 0 -and $age -lt 7) { return $when }
+    return $null
+}
+
 function Test-TaskInOrderedPreset {
     param(
         [object]$Task,
@@ -8104,6 +8128,8 @@ function Test-TaskInOrderedPreset {
     }
 
     if ($Preset -eq 'Advanced') {
+        # The full scan is left unticked when one was finished in the last 7 days. The person can still tick it.
+        if ([string]$Task.Id -eq 'security.full-scan' -and (Get-DRRecentFullScan)) { return $false }
         # A quick Defender scan rides along with the full sweep. It stays on the
         # Security page too, so it can still be run on its own in a few minutes.
         #
@@ -8129,9 +8155,13 @@ function Test-CleanupPresetMatch {
     param([ValidateSet('Safe','Medium','Advanced')][string]$Preset)
 
     foreach ($task in @($catalog)) {
+        # Speed and space is always ticked and is not part of any level.
+        if ([string]$task.Category -eq 'Speed') { continue }
         # On Advanced the cookie item (6) may be ticked or not: either way it is still an Advanced scan, and it is
         # named "Advanced scan" in the history in red, not "Custom".
         if ($Preset -eq 'Advanced' -and [string]$task.Risk -eq 'SignOut') { continue }
+        # The same for the full scan when one was done in the last 7 days: ticked by hand or not, it is Advanced.
+        if ($Preset -eq 'Advanced' -and [string]$task.Id -eq 'security.full-scan' -and (Get-DRRecentFullScan)) { continue }
         $expected = Test-TaskInOrderedPreset -Task $task -Preset $Preset
 
         if ([bool]$selection[$task.Id] -ne [bool]$expected) {
@@ -8706,6 +8736,14 @@ function New-TaskRow {
         'security.remote-check'   = @{ Badge = 'ONLY LOOKS'; Icon = '✔'; Caution = 'It only looks. Nothing is ever closed or removed.' }
         'security.sweep'          = @{ Badge = 'ONLY LOOKS'; Icon = '✔'; Caution = 'Looks for signs of spyware and adware and shows a list. Nothing is ever changed or removed, because some of these can be normal on your PC.' }
         'health.chkdsk'           = @{ Badge = 'LONG TEST'; Caution = 'A deep drive test is a long test. Windows keeps running, but the PC may feel slower. Only tick it if you are ready to wait.' }
+    }
+    if ([string]$Task.Id -eq 'security.full-scan') {
+        $lastFull = Get-DRRecentFullScan
+        if ($lastFull) {
+            $days = [int]((Get-Date).Date - $lastFull.Date).TotalDays
+            $ago = if ($days -le 0) { 'today' } elseif ($days -eq 1) { 'yesterday' } else { "$days days ago" }
+            $longTasks['security.full-scan'] = @{ Badge = 'LONG SCAN'; Caution = "Your last full scan was finished $ago, so Advanced leaves it unticked. You can still tick it if you want another one." }
+        }
     }
     $longInfo = $longTasks[[string]$Task.Id]
     $isLongTest = [bool]$longInfo
@@ -9380,7 +9418,7 @@ function Get-DRExtraTickedSeconds {
     $secs = 0.0
     # Items that Advanced itself ticks (repairs, security, scans) are not extras someone added by hand, so a
     # lower level never counts them; otherwise Safe shows Advanced's hours.
-    foreach ($task in @($catalog | Where-Object { $selection[$_.Id] -and $_.Category -ne 'Cleanup' -and [string]$_.Id -ne 'safety.restore-point' -and -not (Test-TaskInOrderedPreset -Task $_ -Preset $Level) -and -not (Test-TaskInOrderedPreset -Task $_ -Preset 'Advanced') })) {
+    foreach ($task in @($catalog | Where-Object { $selection[$_.Id] -and $_.Category -ne 'Cleanup' -and ($Level -eq 'Advanced' -or [string]$_.Id -ne 'security.full-scan') -and [string]$_.Id -ne 'safety.restore-point' -and -not (Test-TaskInOrderedPreset -Task $_ -Preset $Level) -and -not (Test-TaskInOrderedPreset -Task $_ -Preset 'Advanced') })) {
         try { $secs += Get-DRTaskEstimateSeconds -TaskId ([string]$task.Id) } catch { }
     }
     return $secs
@@ -9569,6 +9607,7 @@ function Show-Confirmation {
             $chosenIds = @($selected | Where-Object { $_.Category -ne 'Speed' } | ForEach-Object { [string]$_.Id } | Sort-Object)
             foreach ($lv in 'Safe','Medium','Advanced') {
                 $levelIds = @($catalog | Where-Object { Test-TaskInOrderedPreset -Task $_ -Preset $lv -and ([string]$_.Risk -ne 'SignOut' -or $lv -eq 'Advanced') -and $_.Category -ne 'Speed' } | ForEach-Object { [string]$_.Id } | Where-Object { $_ -ne 'safety.restore-point' } | Sort-Object)
+                if ($lv -eq 'Advanced' -and $chosenIds -contains 'security.full-scan' -and $levelIds -notcontains 'security.full-scan' -and (Get-DRRecentFullScan)) { $levelIds = @($levelIds + 'security.full-scan' | Sort-Object) }
                 if ($levelIds.Count -and (@($levelIds) -join '|') -eq ($chosenIds -join '|')) {
                     $top = switch ($lv) { 'Safe' { '#7BE8A8' } 'Medium' { '#4FC3FF' } default { '#FF8A80' } }
                     $bottom = switch ($lv) { 'Safe' { '#1FA860' } 'Medium' { '#1E6FE8' } default { '#D32020' } }

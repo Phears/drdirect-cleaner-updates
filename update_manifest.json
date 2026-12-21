@@ -1,7 +1,7 @@
 {
-  "version": "1.4.610",
-  "notes": "Small behind-the-scenes update. Nothing changes in how you use the Cleaner.",
-  "published": "2026-12-20T23:27:54.2387208-05:00",
+  "version": "1.4.611",
+  "notes": "Advanced cleaning is shorter: if you finished a full scan in the last 7 days, it is no longer done again. You will see when your last one was done, and you can still tick it if you want another one. The quick scan still runs every time.",
+  "published": "2026-12-21T08:17:40.7349421-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "F879D7B12C8C2F505155498B62597E6BE2C877797CCB78081077CFEC08EAEE52",
-      "size": 2446459
+      "sha256": "C5E3772CB9F514660C19C827EC3FB5E3191E65E4156BE65EECA2884FBF94221A",
+      "size": 2450515
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
