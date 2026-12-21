@@ -1,7 +1,7 @@
 {
-  "version": "1.4.621",
-  "notes": "Checks that the Cleaner can update itself when it opens. Nothing else has changed.",
-  "published": "2026-12-21T18:12:16.5867410-05:00",
+  "version": "1.4.622",
+  "notes": "The Cleaner now finds its updates when it opens even if GitHub is busy.",
+  "published": "2026-12-21T18:18:13.3896324-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "A4FCF8C59B6AEC95A955D4FBC0FBBA65CFE1DD54EFBB7ED7801B98DEE6BE5648",
-      "size": 2465718
+      "sha256": "56F040EB6C5CF6E23D4F6BA457E8B5BC9CE6E96C8A52AB105657566F93FCE652",
+      "size": 2466107
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",

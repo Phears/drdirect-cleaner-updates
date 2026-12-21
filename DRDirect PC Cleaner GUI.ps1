@@ -18338,7 +18338,9 @@ function Start-DRQuietUpdateCheck {
                 [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
             $headers = @{ Accept = 'application/vnd.github.raw'; 'User-Agent' = 'DRDirect-Updater' }
             $uri = 'https://api.github.com/repos/Phears/drdirect-cleaner-updates/contents/update_manifest.json?ref=main'
-            $response = Invoke-WebRequest -Uri $uri -Headers $headers -UseBasicParsing -TimeoutSec 20
+            # GitHub answers one address only so many times an hour. The mirror has no such limit (see DRDirect Updater.ps1).
+            $response = try { Invoke-WebRequest -Uri $uri -Headers $headers -UseBasicParsing -TimeoutSec 20 }
+                catch { Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/update_manifest.json' -Headers @{ 'User-Agent' = 'DRDirect-Updater'; 'Cache-Control' = 'no-cache' } -UseBasicParsing -TimeoutSec 20 }
             $text = if ($response.Content -is [byte[]]) {
                 [Text.Encoding]::UTF8.GetString([byte[]]$response.Content)
             } else { [string]$response.Content }
