@@ -1,7 +1,7 @@
 {
-  "version": "1.4.632",
-  "notes": "The Uninstaller and the small windows are now black and gold too, with words that are easy to read. The window that shows what a cleaning will do is taller, so you can see more of the list before you say yes.",
-  "published": "2026-12-22T16:47:50.8377357-05:00",
+  "version": "1.4.633",
+  "notes": "The list \"What AI is on this PC?\" now has an On/Off switch on each line, so you can turn one thing off or back on right there. Adobe Acrobat no longer shows as ON when its AI is already off.",
+  "published": "2026-12-22T17:00:35.3335397-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,13 +10,13 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "D086D7E766A02B078E0D1FA82594CC25B5626B1330FAA3F7847D2D43003D9D0E",
-      "size": 2566193
+      "sha256": "E8F7F8732FBCC547ADFDF38BCBF22F13585626A3B67E91DE8CFC16A766948C07",
+      "size": 2570826
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
-      "sha256": "F938DA0648DDAFFAA6043583E312890E0EB12ABED821249F91AA99270E720AA6",
-      "size": 606069
+      "sha256": "213BEBE37E7CDBDBCD20566F0410793CFDF97AD412E204AE33263D20F0F1DA23",
+      "size": 606501
     },
     {
       "name": "DRDirect Updater.ps1",

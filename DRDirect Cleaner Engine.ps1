@@ -6959,6 +6959,8 @@ function Test-DRAIPolicyApplied {
     # True when every switch for that target is set to the value that turns the AI off.
     param([ValidateSet('Windows','Edge','Chrome','Brave','Firefox','Adobe','Search')][string]$Target, [string]$Root = 'HKLM:\SOFTWARE')
     foreach ($value in @(Get-DRAIPolicyValues -Target $Target -Root $Root)) {
+        # Acrobat's free-trial pop-ups are not AI: without that switch its AI is still off.
+        if ($value.Name -eq 'bAcroSuppressUpsell') { continue }
         $state = Get-DRRegistryValueState -Key $value.Key -Name $value.Name
         if (-not $state.Existed -or [string]$state.Value -ne [string]$value.Off) { return $false }
     }
@@ -6981,19 +6983,20 @@ function Get-DRAIReport {
     #>
     param([object[]]$Status = @(Get-DRAIStatus))
     $isPresent = { param([string]$Id) [bool]@($Status | Where-Object { $_.TaskId -eq $Id -and $_.Present }).Count }
-    $row = { param([bool]$On, [string]$Text) [pscustomobject]@{ On = $On; Text = $Text } }
+    # TaskId is the item on the page that switches this line off, so the list can carry a switch.
+    $row = { param([bool]$On, [string]$Text, [string]$TaskId = '') [pscustomobject]@{ On = $On; Text = $Text; TaskId = $TaskId } }
 
     if (& $isPresent 'ai.windows') {
         $off = Test-DRAIPolicyApplied -Target Windows
-        & $row (-not $off) ('Recall, Click to Do and the AI in Paint and Notepad: {0}' -f $(if ($off) { 'switched off' } else { 'ON' }))
+        & $row (-not $off) ('Recall, Click to Do and the AI in Paint and Notepad: {0}' -f $(if ($off) { 'switched off' } else { 'ON' })) 'ai.windows'
     }
     if (& $isPresent 'ai.search') {
         $off = Test-DRAIPolicyApplied -Target Search
-        & $row (-not $off) ('Web and Bing results in Start search: {0}' -f $(if ($off) { 'switched off' } else { 'ON' }))
+        & $row (-not $off) ('Web and Bing results in Start search: {0}' -f $(if ($off) { 'switched off' } else { 'ON' })) 'ai.search'
     }
     if (& $isPresent 'ai.adobe') {
         $off = Test-DRAIPolicyApplied -Target Adobe
-        & $row (-not $off) ('Adobe Acrobat AI Assistant: {0}' -f $(if ($off) { 'switched off' } else { 'ON' }))
+        & $row (-not $off) ('Adobe Acrobat AI Assistant: {0}' -f $(if ($off) { 'switched off' } else { 'ON' })) 'ai.adobe'
     }
     foreach ($app in @(
             @{ Id = 'ai.copilot-app'; Label = 'Copilot app' },
@@ -7001,20 +7004,20 @@ function Get-DRAIReport {
             @{ Id = 'ai.chatgpt-app'; Label = 'ChatGPT app' },
             @{ Id = 'ai.claude-app';  Label = 'Claude app' })) {
         # Claude is kept on purpose, so it is listed but not counted as AI still on.
-        if (& $isPresent $app.Id) { & $row ($app.Id -ne 'ai.claude-app') ('{0}: installed{1}' -f $app.Label, $(if ($app.Id -eq 'ai.claude-app') { ' (kept)' } else { '' })) }
+        if (& $isPresent $app.Id) { & $row ($app.Id -ne 'ai.claude-app') ('{0}: installed{1}' -f $app.Label, $(if ($app.Id -eq 'ai.claude-app') { ' (kept)' } else { '' })) $app.Id }
     }
     $browsers = @(@('Edge','Chrome','Brave','Firefox') | Where-Object { Test-DRAIBrowserPresent -Browser $_ })
     foreach ($browser in $browsers) {
         $off = Test-DRAIPolicyApplied -Target $browser
-        & $row (-not $off) ('{0} built-in AI: {1}' -f $browser, $(if ($off) { 'switched off' } else { 'ON' }))
+        & $row (-not $off) ('{0} built-in AI: {1}' -f $browser, $(if ($off) { 'switched off' } else { 'ON' })) ('ai.' + $browser.ToLowerInvariant())
     }
     if ($browsers.Count) {
         $open = @($browsers | Where-Object { -not (Test-DRAISitesBlocked -Browser $_) })
-        if ($open.Count) { & $row $true ('AI websites: open in {0}' -f ($open -join ', ')) }
-        else { & $row $false 'AI websites: blocked in every browser' }
+        if ($open.Count) { & $row $true ('AI websites: open in {0}' -f ($open -join ', ')) 'ai.block-sites' }
+        else { & $row $false 'AI websites: blocked in every browser' 'ai.block-sites' }
     }
     foreach ($model in @(Get-DRAIModelFolders | Where-Object { $_.Bytes -gt 0 })) {
-        & $row $true ('AI model downloaded by {0}: {1}' -f $model.Browser, (Format-DRAIBytes $model.Bytes))
+        & $row $true ('AI model downloaded by {0}: {1}' -f $model.Browser, (Format-DRAIBytes $model.Bytes)) 'ai.remove-models'
     }
 }
 

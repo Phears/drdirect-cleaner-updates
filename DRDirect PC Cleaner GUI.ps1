@@ -6976,6 +6976,16 @@ $ErrorActionPreference = 'Stop'
         </Style>
         <!-- The choices on each AI Remover row: rose for "off", green for "back on", violet for
              "only looks". Coloured before they are picked; picked ones fill in, pop and glow. -->
+        <!-- The On / Off switch on each line of "What AI is on this PC?". -->
+        <Style x:Key="AILineSwitch" TargetType="CheckBox"><Setter Property="Cursor" Value="Hand"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
+            <Border x:Name="Track" Width="62" Height="30" CornerRadius="15" BorderThickness="2" BorderBrush="#475467"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#667085" Offset="0"/><GradientStop Color="#98A2B3" Offset="1"/></LinearGradientBrush></Border.Background>
+                <Ellipse x:Name="Knob" Width="22" Height="22" Margin="2,0" HorizontalAlignment="Left" Stroke="#B08A2E" StrokeThickness="1"><Ellipse.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FFFFFF" Offset="0"/><GradientStop Color="#D5DAE3" Offset="1"/></LinearGradientBrush></Ellipse.Fill></Ellipse>
+            </Border>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsChecked" Value="True"><Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/><Setter TargetName="Track" Property="BorderBrush" Value="#0B6B34"/><Setter TargetName="Track" Property="Background"><Setter.Value><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#0F8A43" Offset="0"/><GradientStop Color="#34D178" Offset="1"/></LinearGradientBrush></Setter.Value></Setter></Trigger>
+                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Track" Property="BorderBrush" Value="#F2C24A"/></Trigger>
+                <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Track" Property="Opacity" Value="0.45"/></Trigger>
+            </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
         <Style x:Key="AIChoice" TargetType="ToggleButton"><Setter Property="Effect" Value="{DynamicResource DR3DButton}"/>
             <Setter Property="Foreground" Value="#0B1730"/><Setter Property="Background" Value="White"/><Setter Property="BorderBrush" Value="#D0D5DD"/>
             <Setter Property="FontSize" Value="12.5"/><Setter Property="FontWeight" Value="Bold"/><Setter Property="Padding" Value="12,7"/>
@@ -8550,6 +8560,35 @@ function Set-DRAIRowTint {
     } catch { }
 }
 
+function New-DRAICheckControl {
+    # The switch at the end of a line in "What AI is on this PC?": green is on, grey is off. A click runs the same
+    # item as the row below. Apps and downloaded AI models are removed, not switched, so they get a button.
+    # Nothing when there is no choice to give (Claude is kept).
+    param($Item)
+    $id = [string](Get-DRPropertyValue -InputObject $Item -Name 'TaskId')
+    if (-not $id -or $id -eq 'ai.claude-app') { return $null }
+    if (-not @($catalog | Where-Object { $_.Id -eq $id }).Count) { return $null }
+    $status = @($script:DRAIStatus | Where-Object { $_.TaskId -eq $id }) | Select-Object -First 1
+    $signIn = [bool]($status -and $status.NeedsSignIn -and -not $status.SignedIn)
+    if ($id -like 'ai.*-app' -or $id -eq 'ai.remove-models') {
+        return (New-DRAIChoiceButton -Label $(if ($id -eq 'ai.remove-models') { '✕  Delete' } else { '✕  Remove' }) -Kind 'Off' -TaskId $id -Enabled $true -Active $false)
+    }
+    $isOn = [bool]$Item.On
+    $can = if ($isOn) { -not $signIn } else { [bool]($status -and $status.CanOn) }
+    $switch = New-Object Windows.Controls.CheckBox -Property @{ IsChecked = $isOn; VerticalAlignment = 'Center'; IsEnabled = $can }
+    $switch.Style = $window.Resources['AILineSwitch']
+    $switch.Tag = if ($isOn) { $id } else { "$id.on" }
+    $tip = if ($can) { if ($isOn) { 'Turn off' } else { 'Turn back on' } } elseif ($isOn) { 'Sign in to the browser first.' } else { $null }
+    if ($tip) { $switch.ToolTip = $tip; [Windows.Controls.ToolTipService]::SetShowOnDisabled($switch, $true) }
+    [Windows.Automation.AutomationProperties]::SetName($switch, [string]$Item.Text)
+    $switch.Add_Click({
+        # The switch stays where it was until the work is really done and the list is read again.
+        $this.IsChecked = -not [bool]$this.IsChecked
+        Invoke-DRAIRunNow -TaskIds @([string]$this.Tag)
+    })
+    return $switch
+}
+
 function Show-DRAICheckResults {
     # The answer to "What AI is on this PC?", shown straight away inside its own row.
     # It only reads, so it never joins the plan or asks for a restart.
@@ -8578,7 +8617,16 @@ function Show-DRAICheckResults {
         $text = New-Object Windows.Documents.Run -ArgumentList ([string]$item.Text)
         $text.Foreground = '#0B1730'
         [void]$line.Inlines.Add($dot); [void]$line.Inlines.Add($text)
-        [void]$panel.Children.Add($line)
+        $control = New-DRAICheckControl -Item $item
+        if ($control) {
+            $line.VerticalAlignment = 'Center'; $line.Margin = '0,0,14,0'
+            $both = New-Object Windows.Controls.Grid -Property @{ Margin = '0,6,0,0' }
+            $both.ColumnDefinitions.Add((New-Object Windows.Controls.ColumnDefinition -Property @{ Width = '*' }))
+            $both.ColumnDefinitions.Add((New-Object Windows.Controls.ColumnDefinition -Property @{ Width = 'Auto' }))
+            [Windows.Controls.Grid]::SetColumn($control, 1)
+            [void]$both.Children.Add($line); [void]$both.Children.Add($control)
+            [void]$panel.Children.Add($both)
+        } else { [void]$panel.Children.Add($line) }
     }
     if (-not $failed) {
         $on = @($rows | Where-Object { $_.On }).Count
@@ -8695,7 +8743,10 @@ function New-DRAIChoicePanel {
     elseif (-not $canOff) { $offReason = 'Already removed from this PC.' }
     # Rows that can tell whether their AI is on show it in dark green (on) or dark red (off).
     $isOff = $null
-    if ($Status -and $offKind -eq 'Off') { $isOff = [bool]($Status.CanOn -or -not $Status.CanOff) }
+    if ($Status -and $offKind -eq 'Off') {
+        # What is really true on this PC wins; an old backup alone does not mean it is still off.
+        $isOff = if ([string]$Status.State -in @('On','Off')) { [string]$Status.State -eq 'Off' } else { [bool]($Status.CanOn -or -not $Status.CanOff) }
+    }
     if ($id -eq 'ai.claude-app') {
         # The Claude app has no setting to switch, so Turn off and Turn back on act on the Claude website
         # (blocked or open in the browsers). The app itself is only touched by Remove below.
