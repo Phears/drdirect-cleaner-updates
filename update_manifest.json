@@ -1,7 +1,7 @@
 {
-  "version": "1.4.623",
-  "notes": "The App Updater no longer shows or updates Proton Mail. Proton VPN is still kept up to date.",
-  "published": "2026-12-21T18:41:27.8069049-05:00",
+  "version": "1.4.624",
+  "notes": "The update button is now under the version number. It turns bright red and says New Update Available when a new version is ready, and green when you are up to date.",
+  "published": "2026-12-22T13:41:58.8992529-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "FF7C1E3E3A5B580F256C9947AAAE4B2BFB878FA17BA02C1CF30A7536B884F7FD",
-      "size": 2466472
+      "sha256": "816B2242347E6BE223A60C9D7C9A4D841A43F1ADBDCC62106BFE757EF59270D0",
+      "size": 2467518
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
