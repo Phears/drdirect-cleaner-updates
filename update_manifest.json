@@ -1,17 +1,17 @@
 {
-  "version": "1.4.633",
-  "notes": "The list \"What AI is on this PC?\" now has an On/Off switch on each line, so you can turn one thing off or back on right there. Adobe Acrobat no longer shows as ON when its AI is already off.",
-  "published": "2026-12-22T17:00:35.3335397-05:00",
+  "version": "1.4.634",
+  "notes": "Clone & Backup and the Duplicate Finder now have the same black and gold look as the rest of the Cleaner. Words, lists and buttons are easier to read. Everything works the same way as before.",
+  "published": "2026-12-22T17:10:09.1632789-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
-      "sha256": "8CC504AB082656E7FFA30D400EB40230E110D085494912A5D8D34716333C9C2F",
-      "size": 771695
+      "sha256": "81A071634CD0D735C3D0326CE3E069A0D3ADA7D22127C33C30E565DCAD789D30",
+      "size": 795072
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "E8F7F8732FBCC547ADFDF38BCBF22F13585626A3B67E91DE8CFC16A766948C07",
-      "size": 2570826
+      "sha256": "FA90C9007894FA694C161ACED17D282BCCBB2B0E5D4B502A6B49A4F7DE91D634",
+      "size": 2572292
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
@@ -40,8 +40,8 @@
     },
     {
       "name": "DRDirect Imager.ps1",
-      "sha256": "078E9B38D28E804351EC8D0450B5E9FA5C5E0BC5C612280C3256A37D4F0ECEA6",
-      "size": 72604
+      "sha256": "6BC32E25D9D455A760188CCA2623E341614683968983EA4FDB061172CB32C266",
+      "size": 97826
     },
     {
       "name": "DRDirect Rescue.ps1",

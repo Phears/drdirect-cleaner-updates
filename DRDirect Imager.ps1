@@ -13,6 +13,216 @@ if ([Threading.Thread]::CurrentThread.GetApartmentState() -ne 'STA') {
 }
 
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms
+# Black and gold windows and message boxes, the same as in the Cleaner. If this part cannot start, Windows' own
+# message boxes are used, so every question is still asked.
+$DRBox = [System.Windows.MessageBox]
+try {
+    if (-not ('DRDirect.MsgBox' -as [type])) {
+        Add-Type -ErrorAction Stop -ReferencedAssemblies 'PresentationFramework', 'PresentationCore', 'WindowsBase', 'System.Xaml' -TypeDefinition @'
+using System;
+using System.Windows;
+namespace DRDirect
+{
+    // Black and gold (22 Dec 2026): the colours and controls every small DRDirect window shares.
+    public static class Gold
+    {
+        const string Xaml = @"<ResourceDictionary xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml'>
+<LinearGradientBrush x:Key='GoldEdge' StartPoint='0,0' EndPoint='1,1'><GradientStop Color='#FFF6C9' Offset='0'/><GradientStop Color='#F2C24A' Offset='0.18'/><GradientStop Color='#B77A12' Offset='0.36'/><GradientStop Color='#FFE9A0' Offset='0.52'/><GradientStop Color='#C98A1B' Offset='0.7'/><GradientStop Color='#FFDF85' Offset='1'/></LinearGradientBrush>
+<LinearGradientBrush x:Key='GoldFace' StartPoint='0,0' EndPoint='0,1'><GradientStop Color='#FFF3BF' Offset='0'/><GradientStop Color='#F6C955' Offset='0.5'/><GradientStop Color='#C98A1B' Offset='1'/></LinearGradientBrush>
+<LinearGradientBrush x:Key='BlackPage' StartPoint='0,0' EndPoint='0.35,1'><GradientStop Color='#30333E' Offset='0'/><GradientStop Color='#15171D' Offset='0.5'/><GradientStop Color='#050608' Offset='1'/></LinearGradientBrush>
+<LinearGradientBrush x:Key='SteelFace' StartPoint='0,0' EndPoint='0,1'><GradientStop Color='#4A4F5E' Offset='0'/><GradientStop Color='#262A34' Offset='0.5'/><GradientStop Color='#12141A' Offset='1'/></LinearGradientBrush>
+<SolidColorBrush x:Key='GoldText' Color='#FFE9A8'/><SolidColorBrush x:Key='GoldHead' Color='#FFD970'/>
+<SolidColorBrush x:Key='{x:Static SystemColors.ControlBrushKey}' Color='#14161C'/><SolidColorBrush x:Key='{x:Static SystemColors.ControlLightLightBrushKey}' Color='#14161C'/><SolidColorBrush x:Key='{x:Static SystemColors.WindowBrushKey}' Color='#14161C'/>
+<Style TargetType='TextBlock'><Setter Property='Foreground' Value='{StaticResource GoldText}'/></Style>
+<Style TargetType='CheckBox'><Setter Property='Foreground' Value='{StaticResource GoldText}'/></Style>
+<Style TargetType='GroupBox'><Setter Property='Foreground' Value='{StaticResource GoldHead}'/><Setter Property='BorderBrush' Value='#8A6A24'/><Setter Property='Template'><Setter.Value><ControlTemplate TargetType='GroupBox'><Border CornerRadius='9' BorderBrush='{TemplateBinding BorderBrush}' BorderThickness='1.5' Background='#14FFD970' Padding='8,6'><DockPanel><ContentPresenter DockPanel.Dock='Top' ContentSource='Header' Margin='6,0,0,2' TextElement.FontWeight='Bold'/><ContentPresenter/></DockPanel></Border></ControlTemplate></Setter.Value></Setter></Style>
+<Style TargetType='Button'>
+<Setter Property='Foreground' Value='{StaticResource GoldText}'/><Setter Property='Background' Value='{StaticResource SteelFace}'/><Setter Property='BorderBrush' Value='{StaticResource GoldEdge}'/><Setter Property='BorderThickness' Value='1.5'/><Setter Property='FontWeight' Value='SemiBold'/><Setter Property='Cursor' Value='Hand'/><Setter Property='Padding' Value='14,5'/>
+<Setter Property='Template'><Setter.Value><ControlTemplate TargetType='Button'><Grid>
+<Border CornerRadius='9' Background='{TemplateBinding Background}' BorderBrush='{TemplateBinding BorderBrush}' BorderThickness='{TemplateBinding BorderThickness}'/>
+<Border x:Name='Light' CornerRadius='9' Background='#33FFFFFF' Opacity='0' IsHitTestVisible='False'/>
+<ContentPresenter Margin='{TemplateBinding Padding}' HorizontalAlignment='{TemplateBinding HorizontalContentAlignment}' VerticalAlignment='{TemplateBinding VerticalContentAlignment}' RecognizesAccessKey='True'/></Grid>
+<ControlTemplate.Triggers><Trigger Property='IsMouseOver' Value='True'><Setter TargetName='Light' Property='Opacity' Value='1'/></Trigger><Trigger Property='IsKeyboardFocused' Value='True'><Setter TargetName='Light' Property='Opacity' Value='0.6'/></Trigger><Trigger Property='IsPressed' Value='True'><Setter TargetName='Light' Property='Background' Value='#44000000'/><Setter TargetName='Light' Property='Opacity' Value='1'/></Trigger><Trigger Property='IsEnabled' Value='False'><Setter Property='Opacity' Value='0.45'/></Trigger></ControlTemplate.Triggers>
+</ControlTemplate></Setter.Value></Setter>
+<Style.Triggers><Trigger Property='IsDefault' Value='True'><Setter Property='Background' Value='{StaticResource GoldFace}'/><Setter Property='Foreground' Value='#2A1B00'/></Trigger></Style.Triggers></Style>
+<Style TargetType='TextBox'><Setter Property='Background' Value='#1C1F27'/><Setter Property='Foreground' Value='#FFF6DC'/><Setter Property='CaretBrush' Value='#FFD970'/><Setter Property='BorderBrush' Value='#8A6A24'/><Setter Property='SelectionBrush' Value='#C98A1B'/></Style>
+<Style TargetType='PasswordBox'><Setter Property='Background' Value='#1C1F27'/><Setter Property='Foreground' Value='#FFF6DC'/><Setter Property='CaretBrush' Value='#FFD970'/><Setter Property='BorderBrush' Value='#8A6A24'/><Setter Property='Padding' Value='4'/></Style>
+<Style TargetType='ProgressBar'><Setter Property='Background' Value='#262A34'/><Setter Property='Foreground' Value='#F6C955'/><Setter Property='BorderBrush' Value='#8A6A24'/></Style>
+<Style TargetType='ComboBoxItem'><Setter Property='Foreground' Value='{StaticResource GoldText}'/><Setter Property='Padding' Value='10,6'/>
+<Setter Property='Template'><Setter.Value><ControlTemplate TargetType='ComboBoxItem'><Border x:Name='B' Background='Transparent' Padding='{TemplateBinding Padding}'><ContentPresenter/></Border><ControlTemplate.Triggers><Trigger Property='IsHighlighted' Value='True'><Setter TargetName='B' Property='Background' Value='#5A4310'/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
+<Style TargetType='ComboBox'><Setter Property='Foreground' Value='{StaticResource GoldText}'/><Setter Property='Padding' Value='10,5'/><Setter Property='ScrollViewer.CanContentScroll' Value='True'/>
+<Setter Property='Template'><Setter.Value><ControlTemplate TargetType='ComboBox'><Grid>
+<ToggleButton Focusable='False' ClickMode='Press' IsChecked='{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}'><ToggleButton.Template><ControlTemplate TargetType='ToggleButton'><Border CornerRadius='8' Background='{DynamicResource SteelFace}' BorderBrush='{DynamicResource GoldEdge}' BorderThickness='1.5'><Path HorizontalAlignment='Right' VerticalAlignment='Center' Margin='0,0,10,0' Data='M0,0 L5,5 L10,0' Stroke='#FFD970' StrokeThickness='2'/></Border></ControlTemplate></ToggleButton.Template></ToggleButton>
+<Border Padding='0,0,24,0' IsHitTestVisible='False'><ContentPresenter IsHitTestVisible='False' Content='{TemplateBinding SelectionBoxItem}' ContentTemplate='{TemplateBinding SelectionBoxItemTemplate}' Margin='{TemplateBinding Padding}' VerticalAlignment='Center'/></Border>
+<Popup x:Name='PART_Popup' Placement='Bottom' AllowsTransparency='True' Focusable='False' IsOpen='{TemplateBinding IsDropDownOpen}'><Border Background='#15171D' BorderBrush='{DynamicResource GoldEdge}' BorderThickness='1.5' CornerRadius='8' Padding='2' MinWidth='{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}' MaxHeight='{TemplateBinding MaxDropDownHeight}'><ScrollViewer VerticalScrollBarVisibility='Auto'><ItemsPresenter/></ScrollViewer></Border></Popup></Grid>
+<ControlTemplate.Triggers><Trigger Property='IsEnabled' Value='False'><Setter Property='Opacity' Value='0.45'/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
+<ControlTemplate x:Key='ThumbUp' TargetType='Thumb'><Border Margin='4,1' CornerRadius='4' Background='{DynamicResource GoldFace}'/></ControlTemplate>
+<ControlTemplate x:Key='ThumbSide' TargetType='Thumb'><Border Margin='1,4' CornerRadius='4' Background='{DynamicResource GoldFace}'/></ControlTemplate>
+<ControlTemplate x:Key='Clear' TargetType='RepeatButton'><Border Background='Transparent'/></ControlTemplate>
+<Style TargetType='ScrollBar'><Setter Property='Width' Value='16'/><Setter Property='Background' Value='#14161C'/><Setter Property='Template'><Setter.Value><ControlTemplate TargetType='ScrollBar'><Border Background='#14161C'><Track x:Name='PART_Track' IsDirectionReversed='True'><Track.DecreaseRepeatButton><RepeatButton Command='ScrollBar.PageUpCommand' Focusable='False' Template='{StaticResource Clear}'/></Track.DecreaseRepeatButton><Track.Thumb><Thumb Template='{StaticResource ThumbUp}'/></Track.Thumb><Track.IncreaseRepeatButton><RepeatButton Command='ScrollBar.PageDownCommand' Focusable='False' Template='{StaticResource Clear}'/></Track.IncreaseRepeatButton></Track></Border></ControlTemplate></Setter.Value></Setter>
+<Style.Triggers><Trigger Property='Orientation' Value='Horizontal'><Setter Property='Width' Value='Auto'/><Setter Property='Height' Value='16'/><Setter Property='Template'><Setter.Value><ControlTemplate TargetType='ScrollBar'><Border Background='#14161C'><Track x:Name='PART_Track'><Track.DecreaseRepeatButton><RepeatButton Command='ScrollBar.PageLeftCommand' Focusable='False' Template='{StaticResource Clear}'/></Track.DecreaseRepeatButton><Track.Thumb><Thumb Template='{StaticResource ThumbSide}'/></Track.Thumb><Track.IncreaseRepeatButton><RepeatButton Command='ScrollBar.PageRightCommand' Focusable='False' Template='{StaticResource Clear}'/></Track.IncreaseRepeatButton></Track></Border></ControlTemplate></Setter.Value></Setter></Trigger></Style.Triggers></Style>
+<Style TargetType='ListView'><Setter Property='Background' Value='#0D0F13'/><Setter Property='Foreground' Value='#FFF1CC'/><Setter Property='BorderBrush' Value='{StaticResource GoldEdge}'/><Setter Property='BorderThickness' Value='1.5'/></Style>
+<Style x:Key='GoldRow' TargetType='ListViewItem'><Setter Property='Foreground' Value='#FFF1CC'/><Setter Property='Background' Value='Transparent'/><Setter Property='HorizontalContentAlignment' Value='Stretch'/><Setter Property='Padding' Value='2,3'/>
+<Setter Property='Template'><Setter.Value><ControlTemplate TargetType='ListViewItem'><Border x:Name='B' Background='{TemplateBinding Background}' BorderBrush='#2A2416' BorderThickness='1' Padding='{TemplateBinding Padding}'><Grid><Border x:Name='L' Margin='-2,-3' Background='#26FFD970' Opacity='0'/><GridViewRowPresenter VerticalAlignment='Center'/></Grid></Border><ControlTemplate.Triggers><Trigger Property='IsMouseOver' Value='True'><Setter TargetName='L' Property='Opacity' Value='0.6'/></Trigger><Trigger Property='IsSelected' Value='True'><Setter TargetName='L' Property='Opacity' Value='1'/><Setter TargetName='B' Property='BorderBrush' Value='#FFD970'/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
+<Style TargetType='ListViewItem' BasedOn='{StaticResource GoldRow}'/>
+<Style TargetType='GridViewColumnHeader'><Setter Property='Foreground' Value='{StaticResource GoldHead}'/><Setter Property='FontWeight' Value='SemiBold'/>
+<Setter Property='Template'><Setter.Value><ControlTemplate TargetType='GridViewColumnHeader'><Grid><Border x:Name='B' Background='{DynamicResource SteelFace}' BorderBrush='#8A6A24' BorderThickness='0,0,1,1' Padding='8,5'><ContentPresenter HorizontalAlignment='Center' VerticalAlignment='Center'/></Border><Thumb x:Name='PART_HeaderGripper' HorizontalAlignment='Right' Width='10' Margin='0,0,-5,0' Cursor='SizeWE'><Thumb.Template><ControlTemplate TargetType='Thumb'><Border Background='Transparent'/></ControlTemplate></Thumb.Template></Thumb></Grid></ControlTemplate></Setter.Value></Setter></Style>
+</ResourceDictionary>";
+        public static ResourceDictionary Styles() { return (ResourceDictionary)System.Windows.Markup.XamlReader.Parse(Xaml); }
+        [System.Runtime.InteropServices.DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int what, ref int value, int size);
+        // The title bar too: dark on Windows 10, black with gold words on Windows 11. Older Windows keeps its own.
+        static void Bar(Window w)
+        {
+            try
+            {
+                IntPtr h = new System.Windows.Interop.WindowInteropHelper(w).Handle; if (h == IntPtr.Zero) return;
+                int on = 1, black = 0x171515, gold = 0x70D9FF;
+                DwmSetWindowAttribute(h, 20, ref on, 4); DwmSetWindowAttribute(h, 35, ref black, 4); DwmSetWindowAttribute(h, 36, ref gold, 4);
+            }
+            catch { }
+        }
+        // Paints a small window black and gold. If anything goes wrong the window simply keeps its old look.
+        public static void Dress(Window w)
+        {
+            try
+            {
+                w.Resources.MergedDictionaries.Add(Styles());
+                w.Background = (System.Windows.Media.Brush)w.FindResource("BlackPage");
+                w.Foreground = (System.Windows.Media.Brush)w.FindResource("GoldText");
+                Bar(w); w.SourceInitialized += delegate { Bar(w); };
+            }
+            catch { }
+        }
+    }
+    // MessageBox.Show in black and gold, with the text and title in the chosen language (Tr is set by the language part; English when it is not).
+    // It answers exactly like the Windows box. If it cannot be drawn, the Windows box is shown, so no question is ever lost.
+    public static class MsgBox
+    {
+        public static Func<string, string> Tr;
+        static string T(string s) { Func<string, string> f = Tr; if (f == null || s == null) return s; try { return f(s); } catch { return s; } }
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr GetActiveWindow();
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+        public static MessageBoxResult Show(string text) { return Box(null, text, "", MessageBoxButton.OK, MessageBoxImage.None, MessageBoxResult.None); }
+        public static MessageBoxResult Show(string text, string title) { return Box(null, text, title, MessageBoxButton.OK, MessageBoxImage.None, MessageBoxResult.None); }
+        public static MessageBoxResult Show(string text, string title, MessageBoxButton b) { return Box(null, text, title, b, MessageBoxImage.None, MessageBoxResult.None); }
+        public static MessageBoxResult Show(string text, string title, MessageBoxButton b, MessageBoxImage i) { return Box(null, text, title, b, i, MessageBoxResult.None); }
+        public static MessageBoxResult Show(string text, string title, MessageBoxButton b, MessageBoxImage i, MessageBoxResult r) { return Box(null, text, title, b, i, r); }
+        public static MessageBoxResult Show(Window owner, string text) { return Box(owner, text, "", MessageBoxButton.OK, MessageBoxImage.None, MessageBoxResult.None); }
+        public static MessageBoxResult Show(Window owner, string text, string title) { return Box(owner, text, title, MessageBoxButton.OK, MessageBoxImage.None, MessageBoxResult.None); }
+        public static MessageBoxResult Show(Window owner, string text, string title, MessageBoxButton b) { return Box(owner, text, title, b, MessageBoxImage.None, MessageBoxResult.None); }
+        public static MessageBoxResult Show(Window owner, string text, string title, MessageBoxButton b, MessageBoxImage i) { return Box(owner, text, title, b, i, MessageBoxResult.None); }
+        public static MessageBoxResult Show(Window owner, string text, string title, MessageBoxButton b, MessageBoxImage i, MessageBoxResult r) { return Box(owner, text, title, b, i, r); }
+
+        const string Page = @"<Window xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' WindowStyle='None' AllowsTransparency='True' Background='Transparent' ResizeMode='NoResize' SizeToContent='WidthAndHeight' FontFamily='Segoe UI' FontSize='15'>
+<Grid Margin='16'><Border CornerRadius='16' Background='#0B0C10'><Border.Effect><DropShadowEffect Color='#FFC23A' BlurRadius='16' ShadowDepth='0' Opacity='0.6'/></Border.Effect></Border>
+<Border x:Name='Frame' CornerRadius='16' BorderThickness='3' MinWidth='380' MaxWidth='600'><DockPanel Margin='22,16,22,18'>
+<TextBlock x:Name='Head' DockPanel.Dock='Top' FontSize='19' FontWeight='Bold' TextWrapping='Wrap' Margin='0,0,0,10'/>
+<Border x:Name='Line' DockPanel.Dock='Top' Height='1.5' Margin='0,0,0,14'/>
+<StackPanel x:Name='Keys' DockPanel.Dock='Bottom' Orientation='Horizontal' HorizontalAlignment='Right' Margin='0,18,0,0'/>
+<Grid x:Name='Mark' DockPanel.Dock='Left' Width='44' Height='44' Margin='0,0,16,0' VerticalAlignment='Top'><Ellipse x:Name='Ball' StrokeThickness='2'/><TextBlock x:Name='Sign' FontSize='25' FontWeight='Black' HorizontalAlignment='Center' VerticalAlignment='Center' Margin='0,-3,0,0'/></Grid>
+<ScrollViewer x:Name='Scroll' VerticalScrollBarVisibility='Auto'><TextBlock x:Name='Words' TextWrapping='Wrap' LineHeight='21' VerticalAlignment='Center'/></ScrollViewer>
+</DockPanel></Border></Grid></Window>";
+
+        static MessageBoxResult Box(Window owner, string text, string title, MessageBoxButton b, MessageBoxImage i, MessageBoxResult r)
+        {
+            text = T(text) ?? ""; title = T(title) ?? "";
+            bool shown = false;
+            MessageBoxResult answer = MessageBoxResult.None;
+            try
+            {
+                if (System.Threading.Thread.CurrentThread.GetApartmentState() != System.Threading.ApartmentState.STA) return Plain(owner, text, title, b, i, r);
+                Window w = (Window)System.Windows.Markup.XamlReader.Parse(Page);
+                w.Resources.MergedDictionaries.Add(Gold.Styles());
+                System.Windows.Media.Brush gold = (System.Windows.Media.Brush)w.FindResource("GoldEdge");
+                System.Windows.Controls.Border frame = (System.Windows.Controls.Border)w.FindName("Frame");
+                frame.Background = (System.Windows.Media.Brush)w.FindResource("BlackPage"); frame.BorderBrush = gold;
+                ((System.Windows.Controls.Border)w.FindName("Line")).Background = gold;
+                System.Windows.Controls.TextBlock head = (System.Windows.Controls.TextBlock)w.FindName("Head");
+                head.Foreground = (System.Windows.Media.Brush)w.FindResource("GoldHead"); head.Text = title.Length == 0 ? "DRDirect" : title;
+                w.Title = head.Text;
+                ((System.Windows.Controls.TextBlock)w.FindName("Words")).Text = text;
+                ((System.Windows.Controls.ScrollViewer)w.FindName("Scroll")).MaxHeight = Math.Max(160, SystemParameters.WorkArea.Height - 260);
+
+                System.Windows.Controls.TextBlock sign = (System.Windows.Controls.TextBlock)w.FindName("Sign");
+                string mark = null, back = null, ink = "#FFFFFF";
+                if (i == MessageBoxImage.Question) { mark = "?"; back = "#1E5FE0"; }
+                else if (i == MessageBoxImage.Warning) { mark = "!"; back = "#FFC23A"; ink = "#2A1B00"; }
+                else if (i == MessageBoxImage.Error) { mark = "\u00D7"; back = "#D32020"; }
+                else if (i == MessageBoxImage.Information) { mark = "i"; back = "#1E5FE0"; }
+                if (mark == null) ((FrameworkElement)w.FindName("Mark")).Visibility = Visibility.Collapsed;
+                else
+                {
+                    System.Windows.Media.BrushConverter c = new System.Windows.Media.BrushConverter();
+                    System.Windows.Shapes.Ellipse ball = (System.Windows.Shapes.Ellipse)w.FindName("Ball");
+                    ball.Fill = (System.Windows.Media.Brush)c.ConvertFromString(back); ball.Stroke = gold;
+                    sign.Text = mark; sign.Foreground = (System.Windows.Media.Brush)c.ConvertFromString(ink);
+                }
+
+                MessageBoxResult[] keys = b == MessageBoxButton.YesNo ? new MessageBoxResult[] { MessageBoxResult.Yes, MessageBoxResult.No }
+                    : b == MessageBoxButton.YesNoCancel ? new MessageBoxResult[] { MessageBoxResult.Yes, MessageBoxResult.No, MessageBoxResult.Cancel }
+                    : b == MessageBoxButton.OKCancel ? new MessageBoxResult[] { MessageBoxResult.OK, MessageBoxResult.Cancel }
+                    : new MessageBoxResult[] { MessageBoxResult.OK };
+                // Escape: OK closes an OK box, Cancel answers a box that has Cancel, and a Yes / No box has to be answered - as in Windows.
+                MessageBoxResult escape = b == MessageBoxButton.OK ? MessageBoxResult.OK : b == MessageBoxButton.YesNo ? MessageBoxResult.None : MessageBoxResult.Cancel;
+                int first = Array.IndexOf(keys, r); if (first < 0) first = 0;
+                System.Windows.Controls.StackPanel row = (System.Windows.Controls.StackPanel)w.FindName("Keys");
+                System.Windows.Controls.Button start = null;
+                for (int n = 0; n < keys.Length; n++)
+                {
+                    MessageBoxResult mine = keys[n];
+                    System.Windows.Controls.Button k = new System.Windows.Controls.Button();
+                    k.Content = mine == MessageBoxResult.OK ? "OK" : T(mine.ToString());
+                    k.MinWidth = 104; k.Padding = new Thickness(18, 7, 18, 7); k.Margin = new Thickness(n == 0 ? 0 : 12, 0, 0, 0);
+                    k.IsDefault = n == first;
+                    k.Click += delegate { answer = mine; w.Close(); };
+                    row.Children.Add(k);
+                    if (n == first) start = k;
+                }
+                w.PreviewKeyDown += delegate (object s, System.Windows.Input.KeyEventArgs e)
+                {
+                    if (e.Key == System.Windows.Input.Key.Escape) { e.Handled = true; if (escape != MessageBoxResult.None) { answer = escape; w.Close(); } }
+                    else if (e.Key == System.Windows.Input.Key.C && System.Windows.Input.Keyboard.Modifiers == System.Windows.Input.ModifierKeys.Control) { try { Clipboard.SetText(head.Text + "\r\n\r\n" + text); } catch { } e.Handled = true; }
+                };
+                w.Closing += delegate (object s, System.ComponentModel.CancelEventArgs e) { if (answer == MessageBoxResult.None) { if (escape == MessageBoxResult.None) e.Cancel = true; else answer = escape; } };
+                frame.MouseLeftButtonDown += delegate { try { w.DragMove(); } catch { } };
+                w.ContentRendered += delegate { w.Activate(); if (start != null) start.Focus(); };
+
+                IntPtr h = owner != null ? new System.Windows.Interop.WindowInteropHelper(owner).Handle : IntPtr.Zero;
+                if (h == IntPtr.Zero) h = GetActiveWindow();
+                if (h != IntPtr.Zero && IsWindowVisible(h)) new System.Windows.Interop.WindowInteropHelper(w).Owner = h; else h = IntPtr.Zero;
+                bool middle = h == IntPtr.Zero || IsIconic(h);
+                w.WindowStartupLocation = middle ? WindowStartupLocation.CenterScreen : WindowStartupLocation.CenterOwner;
+                w.ShowInTaskbar = h == IntPtr.Zero;
+                if (h == IntPtr.Zero) w.Topmost = true;
+                try
+                {
+                    if (i == MessageBoxImage.Error) System.Media.SystemSounds.Hand.Play();
+                    else if (i == MessageBoxImage.Warning) System.Media.SystemSounds.Exclamation.Play();
+                    else if (i == MessageBoxImage.Information) System.Media.SystemSounds.Asterisk.Play();
+                }
+                catch { }
+                w.Loaded += delegate { shown = true; };
+                w.ShowDialog();
+                return answer;
+            }
+            catch
+            {
+                if (shown && answer != MessageBoxResult.None) return answer;
+                return Plain(owner, text, title, b, i, r);
+            }
+        }
+        static MessageBoxResult Plain(Window owner, string text, string title, MessageBoxButton b, MessageBoxImage i, MessageBoxResult r)
+        {
+            return owner == null ? MessageBox.Show(text, title, b, i, r) : MessageBox.Show(owner, text, title, b, i, r);
+        }
+    }
+}
+'@
+    }
+    $DRBox = [DRDirect.MsgBox]
+} catch { }
+function Set-GoldLook($win) { if ('DRDirect.Gold' -as [type]) { try { [DRDirect.Gold]::Dress($win) } catch { } } }
 # Master (owner-only) USB maker: works only beside the owner key file, which is never copied onto a customer's stick.
 if ($Master -and -not (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'OWNER ONLY - master key.txt'))) { $Master = [switch]$false }
 . (Join-Path $PSScriptRoot 'DRDirect Imager Engine.ps1')
@@ -33,7 +243,7 @@ $ownerLockFile = Join-Path $PSScriptRoot 'owner.id'
 if ((Test-Path -LiteralPath $rescueLockFile) -or (Test-Path -LiteralPath $ownerLockFile)) {
     $qual = Split-Path -Qualifier $PSScriptRoot
     if ($qual -and -not (Test-StickSerial $qual.Substring(0, 1) (Join-Path $PSScriptRoot 'usb.id'))) {
-        [void][System.Windows.MessageBox]::Show("This USB is a copy and cannot be used. Ask DRDirect for a new Rescue USB.", 'DRDirect Clone & Backup', 'OK', 'Information')
+        [void]$DRBox::Show("This USB is a copy and cannot be used. Ask DRDirect for a new Rescue USB.", 'DRDirect Clone & Backup', 'OK', 'Information')
         return
     }
 }
@@ -59,12 +269,12 @@ if (Test-Path -LiteralPath $ownerLockFile) {
     $wait = Get-OwnerWait $waitFile
     $left = [math]::Ceiling(($wait.Until - [datetime]::UtcNow).TotalMinutes)
     if ($left -gt 0) {
-        [System.Windows.MessageBox]::Show("Too many wrong owner passwords.`n`nThis stick is locked. Try again in $left minute(s).", 'DRDirect Clone & Backup', 'OK', 'Warning') | Out-Null
+        $DRBox::Show("Too many wrong owner passwords.`n`nThis stick is locked. Try again in $left minute(s).", 'DRDirect Clone & Backup', 'OK', 'Warning') | Out-Null
         return
     }
     $okOwner = $false
     for ($try = 1; $try -le 3 -and -not $okOwner; $try++) {
-        $pw = New-Object System.Windows.Window
+        $pw = New-Object System.Windows.Window; Set-GoldLook $pw
         $pw.Title = 'DRDirect Clone & Backup'; $pw.SizeToContent = 'WidthAndHeight'; $pw.WindowStartupLocation = 'CenterScreen'; $pw.ResizeMode = 'NoResize'; $pw.Topmost = $true
         $pp = New-Object System.Windows.Controls.StackPanel; $pp.Margin = '24,18'
         $pl = New-Object System.Windows.Controls.TextBlock; $pl.Text = 'Owner password'; $pl.FontSize = 16; $pl.Margin = '0,0,0,8'; [void]$pp.Children.Add($pl)
@@ -77,7 +287,7 @@ if (Test-Path -LiteralPath $ownerLockFile) {
     }
     if (-not $okOwner) {
         $mins = Set-OwnerWait $waitFile ($wait.Rounds + 1)
-        [System.Windows.MessageBox]::Show("Wrong owner password 3 times.`n`nThis stick is now locked for $mins minutes.", 'DRDirect Clone & Backup', 'OK', 'Warning') | Out-Null
+        $DRBox::Show("Wrong owner password 3 times.`n`nThis stick is now locked for $mins minutes.", 'DRDirect Clone & Backup', 'OK', 'Warning') | Out-Null
         return
     }
     Remove-Item -LiteralPath $waitFile -Force -ErrorAction SilentlyContinue
@@ -94,7 +304,7 @@ elseif (Test-Path -LiteralPath $rescueLockFile) {
     $okLock = $false
     foreach ($h in $mineHashes) { if ($allowedHashes -contains $h.ToUpperInvariant()) { $okLock = $true } }
     if (-not $okLock) {
-        [void][System.Windows.MessageBox]::Show("This Rescue USB was made for a different PC, so the app will not open here.", 'DRDirect Clone & Backup', 'OK', 'Information')
+        [void]$DRBox::Show("This Rescue USB was made for a different PC, so the app will not open here.", 'DRDirect Clone & Backup', 'OK', 'Information')
         return
     }
 }
@@ -125,14 +335,14 @@ $Styles = @'
     </ControlTemplate></Setter.Value></Setter>
   </Style>
   <Style x:Key="Act" TargetType="Button">
-    <Setter Property="Height" Value="40"/><Setter Property="MinWidth" Value="120"/><Setter Property="Margin" Value="8,0,0,10"/><Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="BorderThickness" Value="0"/><Setter Property="Height" Value="40"/><Setter Property="MinWidth" Value="120"/><Setter Property="Margin" Value="8,0,0,10"/><Setter Property="Cursor" Value="Hand"/>
     <Setter Property="Foreground" Value="White"/><Setter Property="FontSize" Value="14"/><Setter Property="FontWeight" Value="SemiBold"/>
     <Setter Property="Background"><Setter.Value><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#4FC3FF" Offset="0"/><GradientStop Color="#1E6FE8" Offset="1"/></LinearGradientBrush></Setter.Value></Setter>
     <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
       <Grid>
         <Border CornerRadius="9" Background="#B0000814" Margin="0,6,0,-6" IsHitTestVisible="False"/>
         <Grid x:Name="Face">
-          <Border CornerRadius="9" Background="{TemplateBinding Background}"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"><ContentPresenter.Effect><DropShadowEffect Color="Black" Direction="270" ShadowDepth="1.5" BlurRadius="2" Opacity="0.45"/></ContentPresenter.Effect></ContentPresenter></Border>
+          <Border CornerRadius="9" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"><ContentPresenter.Effect><DropShadowEffect Color="Black" Direction="270" ShadowDepth="1.5" BlurRadius="2" Opacity="0.45"/></ContentPresenter.Effect></ContentPresenter></Border>
           <Border CornerRadius="9,9,0,0" VerticalAlignment="Top" Height="14" Margin="1,1,1,0" Background="#3CFFFFFF" IsHitTestVisible="False"/>
           <Border CornerRadius="0,0,9,9" VerticalAlignment="Bottom" Height="3" Margin="1,0,1,1" Background="#40000000" IsHitTestVisible="False"/>
           <Border x:Name="Hover" CornerRadius="9" Background="#22FFFFFF" Opacity="0" IsHitTestVisible="False"/>
@@ -146,7 +356,7 @@ $Styles = @'
     </ControlTemplate></Setter.Value></Setter>
   </Style>
   <Style x:Key="Steel" TargetType="Button" BasedOn="{StaticResource Act}">
-    <Setter Property="Background"><Setter.Value><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#5272AD" Offset="0"/><GradientStop Color="#28396B" Offset="0.5"/><GradientStop Color="#111C3B" Offset="1"/></LinearGradientBrush></Setter.Value></Setter>
+    <Setter Property="Background"><Setter.Value><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#4A4F5E" Offset="0"/><GradientStop Color="#262A34" Offset="0.5"/><GradientStop Color="#12141A" Offset="1"/></LinearGradientBrush></Setter.Value></Setter><Setter Property="Foreground" Value="#FFE9A8"/><Setter Property="BorderThickness" Value="1.5"/><Setter Property="BorderBrush"><Setter.Value><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FFF6C9" Offset="0"/><GradientStop Color="#F2C24A" Offset="0.18"/><GradientStop Color="#B77A12" Offset="0.36"/><GradientStop Color="#FFE9A0" Offset="0.52"/><GradientStop Color="#C98A1B" Offset="0.7"/><GradientStop Color="#FFDF85" Offset="1"/></LinearGradientBrush></Setter.Value></Setter>
   </Style>
   <Style x:Key="Nav" TargetType="Button">
     <Setter Property="Height" Value="70"/><Setter Property="Margin" Value="0,0,0,22"/><Setter Property="Cursor" Value="Hand"/>
@@ -176,7 +386,8 @@ $Styles = @'
     </ControlTemplate></Setter.Value></Setter>
   </Style>
     <LinearGradientBrush x:Key="HeroBrush" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#2B5FE3" Offset="0"/><GradientStop Color="#1E40AF" Offset="0.55"/><GradientStop Color="#3D2C8D" Offset="1"/></LinearGradientBrush>
-    <LinearGradientBrush x:Key="CardFace" StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FFFFFF" Offset="0"/><GradientStop Color="#EEF6FF" Offset="1"/></LinearGradientBrush>
+    <LinearGradientBrush x:Key="CardFace" StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#30333E" Offset="0"/><GradientStop Color="#0B0C10" Offset="1"/></LinearGradientBrush>
+    <LinearGradientBrush x:Key="GoldRing" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FFF6C9" Offset="0"/><GradientStop Color="#F2C24A" Offset="0.18"/><GradientStop Color="#B77A12" Offset="0.36"/><GradientStop Color="#FFE9A0" Offset="0.52"/><GradientStop Color="#C98A1B" Offset="0.7"/><GradientStop Color="#FFDF85" Offset="1"/></LinearGradientBrush>
 </ResourceDictionary>
 '@
 
@@ -193,7 +404,7 @@ function Add-Styles($win) { }
 $main = New-Window @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="DRDirect Clone &amp; Backup" Width="1160" Height="760" WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanResize" FontFamily="Segoe UI" BorderBrush="#1B3E86" BorderThickness="1">
-  <Window.Background><RadialGradientBrush Center="0.5,0.38" GradientOrigin="0.5,0.3" RadiusX="0.95" RadiusY="0.95"><GradientStop Color="#D9E0EE" Offset="0"/><GradientStop Color="#BAC6DD" Offset="0.6"/><GradientStop Color="#97A7C5" Offset="1"/></RadialGradientBrush></Window.Background>
+  <Window.Background><RadialGradientBrush Center="0.5,0.38" GradientOrigin="0.5,0.3" RadiusX="0.95" RadiusY="0.95"><GradientStop Color="#30333E" Offset="0"/><GradientStop Color="#15171D" Offset="0.6"/><GradientStop Color="#050608" Offset="1"/></RadialGradientBrush></Window.Background>
   <Grid>
     <Grid.RowDefinitions><RowDefinition Height="40"/><RowDefinition Height="*"/></Grid.RowDefinitions>
     <Border Grid.Row="0" BorderBrush="#1B3E86" BorderThickness="0,0,0,1">
@@ -210,7 +421,7 @@ $main = New-Window @'
     </Border>
     <Grid Grid.Row="1">
       <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-      <Border Grid.Column="0"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#1A2E4C" Offset="0"/><GradientStop Color="#12203A" Offset="1"/></LinearGradientBrush></Border.Background>
+      <Border Grid.Column="0" BorderBrush="{StaticResource GoldRing}" BorderThickness="0,0,4,0"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#1A2E4C" Offset="0"/><GradientStop Color="#12203A" Offset="1"/></LinearGradientBrush></Border.Background>
         <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
           <StackPanel Grid.Row="0" Margin="24,26,22,0">
             <StackPanel Orientation="Horizontal" Margin="0,0,0,34">
@@ -227,10 +438,10 @@ $main = New-Window @'
       </Border>
       <Grid Grid.Column="1" Margin="30,22,30,24">
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-        <StackPanel Grid.Row="0" Margin="0,0,0,16"><TextBlock Text="THIS PC" Foreground="#5B6B86" FontSize="13" FontWeight="SemiBold"/><TextBlock Text="Cloning" Foreground="#172033" FontSize="38" FontWeight="SemiBold"/></StackPanel>
+        <StackPanel Grid.Row="0" Margin="0,0,0,16"><TextBlock Text="THIS PC" Foreground="#D8CBA0" FontSize="13" FontWeight="SemiBold"/><TextBlock Text="Cloning" Foreground="#FFE9A8" FontSize="38" FontWeight="SemiBold"/></StackPanel>
         <Grid Grid.Row="1" Margin="0,0,0,26">
-          <Border CornerRadius="26" Background="#B3000A30" Margin="0,10,0,-10"/>
-          <Border CornerRadius="26" Background="{StaticResource HeroBrush}" BorderBrush="#99FFFFFF" BorderThickness="2">
+          <Border CornerRadius="26" Background="#8A5F14" Margin="0,10,0,-10"/>
+          <Border CornerRadius="26" Background="{StaticResource HeroBrush}" BorderBrush="{StaticResource GoldRing}" BorderThickness="4">
             <Grid>
               <Border CornerRadius="24,24,0,0" VerticalAlignment="Top" Height="70" Background="#1FFFFFFF" IsHitTestVisible="False"/>
               <StackPanel VerticalAlignment="Center">
@@ -245,21 +456,18 @@ $main = New-Window @'
         </Grid>
         <Grid Grid.Row="2" Margin="0,8,0,0">
           <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-        <Border Grid.Column="0" Margin="0,0,10,10" CornerRadius="18" Background="{StaticResource CardFace}" BorderBrush="#99FFFFFF" BorderThickness="1" Padding="22,18">
-          <Border.Effect><DropShadowEffect Color="#16275A" Direction="270" ShadowDepth="7" BlurRadius="14" Opacity="0.35"/></Border.Effect>
-          <StackPanel><TextBlock Text="DRIVES FOUND" Foreground="#0F7B72" FontWeight="Bold" FontSize="13"/>
-            <TextBlock x:Name="CardA" Text="" Foreground="#172033" FontSize="28" FontWeight="SemiBold" Margin="0,8,0,0"/>
-            <TextBlock x:Name="CardASub" Text="" Foreground="#5B6B86" FontSize="13" Margin="0,4,0,0" TextWrapping="Wrap"/></StackPanel></Border>
-        <Border Grid.Column="1" Margin="5,0,5,10" CornerRadius="18" Background="{StaticResource CardFace}" BorderBrush="#99FFFFFF" BorderThickness="1" Padding="22,18">
-          <Border.Effect><DropShadowEffect Color="#16275A" Direction="270" ShadowDepth="7" BlurRadius="14" Opacity="0.35"/></Border.Effect>
-          <StackPanel><TextBlock Text="FREE SPACE" Foreground="#0F7B72" FontWeight="Bold" FontSize="13"/>
-            <TextBlock x:Name="CardB" Text="" Foreground="#172033" FontSize="28" FontWeight="SemiBold" Margin="0,8,0,0"/>
-            <TextBlock x:Name="CardBSub" Text="" Foreground="#5B6B86" FontSize="13" Margin="0,4,0,0" TextWrapping="Wrap"/></StackPanel></Border>
-        <Border Grid.Column="2" Margin="10,0,0,10" CornerRadius="18" Background="{StaticResource CardFace}" BorderBrush="#99FFFFFF" BorderThickness="1" Padding="22,18">
-          <Border.Effect><DropShadowEffect Color="#16275A" Direction="270" ShadowDepth="7" BlurRadius="14" Opacity="0.35"/></Border.Effect>
-          <StackPanel><TextBlock Text="IMAGE SIZE" Foreground="#0F7B72" FontWeight="Bold" FontSize="13"/>
-            <TextBlock x:Name="CardC" Text="" Foreground="#172033" FontSize="28" FontWeight="SemiBold" Margin="0,8,0,0"/>
-            <TextBlock x:Name="CardCSub" Text="" Foreground="#5B6B86" FontSize="13" Margin="0,4,0,0" TextWrapping="Wrap"/></StackPanel></Border>
+        <Border Grid.Column="0" Margin="0,0,10,10" CornerRadius="18" Background="{StaticResource CardFace}" BorderBrush="{StaticResource GoldRing}" BorderThickness="2" Padding="22,18">
+          <StackPanel><TextBlock Text="DRIVES FOUND" Foreground="#FFD970" FontWeight="Bold" FontSize="13"/>
+            <TextBlock x:Name="CardA" Text="" Foreground="#FFE9A8" FontSize="28" FontWeight="SemiBold" Margin="0,8,0,0"/>
+            <TextBlock x:Name="CardASub" Text="" Foreground="#D8CBA0" FontSize="13" Margin="0,4,0,0" TextWrapping="Wrap"/></StackPanel></Border>
+        <Border Grid.Column="1" Margin="5,0,5,10" CornerRadius="18" Background="{StaticResource CardFace}" BorderBrush="{StaticResource GoldRing}" BorderThickness="2" Padding="22,18">
+          <StackPanel><TextBlock Text="FREE SPACE" Foreground="#FFD970" FontWeight="Bold" FontSize="13"/>
+            <TextBlock x:Name="CardB" Text="" Foreground="#FFE9A8" FontSize="28" FontWeight="SemiBold" Margin="0,8,0,0"/>
+            <TextBlock x:Name="CardBSub" Text="" Foreground="#D8CBA0" FontSize="13" Margin="0,4,0,0" TextWrapping="Wrap"/></StackPanel></Border>
+        <Border Grid.Column="2" Margin="10,0,0,10" CornerRadius="18" Background="{StaticResource CardFace}" BorderBrush="{StaticResource GoldRing}" BorderThickness="2" Padding="22,18">
+          <StackPanel><TextBlock Text="IMAGE SIZE" Foreground="#FFD970" FontWeight="Bold" FontSize="13"/>
+            <TextBlock x:Name="CardC" Text="" Foreground="#FFE9A8" FontSize="28" FontWeight="SemiBold" Margin="0,8,0,0"/>
+            <TextBlock x:Name="CardCSub" Text="" Foreground="#D8CBA0" FontSize="13" Margin="0,4,0,0" TextWrapping="Wrap"/></StackPanel></Border>
         </Grid>
       </Grid>
     </Grid>
@@ -320,14 +528,14 @@ function Get-RescueUsbDisks {
 
 # The big red warning. Returns $true only if the person typed the drive letter (or ERASE when the stick has no letter).
 function Confirm-RescueUsbErase($Usb) {
-    $win = New-Object System.Windows.Window
+    $win = New-Object System.Windows.Window; Set-GoldLook $win
     $win.Title = 'DRDirect Clone & Backup - Rescue USB'; Set-WinBrand $win
     $win.SizeToContent = 'WidthAndHeight'; $win.MaxWidth = 560; $win.ResizeMode = 'NoResize'
     $win.WindowStartupLocation = 'CenterScreen'; $win.Topmost = $true
     $panel = New-Object System.Windows.Controls.StackPanel; $panel.Margin = '24,20,24,18'
     $head = New-Object System.Windows.Controls.TextBlock
     $head.Text = 'This USB flash drive will be erased'
-    $head.Foreground = (New-Object System.Windows.Media.SolidColorBrush ([System.Windows.Media.ColorConverter]::ConvertFromString('#B45309'))); $head.FontWeight = 'SemiBold'; $head.FontSize = 20; $head.TextWrapping = 'Wrap'
+    $head.Foreground = (New-Object System.Windows.Media.SolidColorBrush ([System.Windows.Media.ColorConverter]::ConvertFromString('#FFD970'))); $head.FontWeight = 'SemiBold'; $head.FontSize = 20; $head.TextWrapping = 'Wrap'
     [void]$panel.Children.Add($head)
     $letterText = if ($Usb.Letters.Count) { ($Usb.Letters | ForEach-Object { "$($_):" }) -join ' ' } else { 'no drive letter' }
     $what = if ($Usb.Files -gt 0) { "It holds $($Usb.Files) file(s), about $(Format-ImgSize $Usb.UsedBytes). Please copy anything you want to keep first." } else { 'It looks empty, so there is nothing to lose.' }
@@ -449,7 +657,7 @@ function Write-RescueUsb {
 
 # When more than one USB stick is plugged in, the person picks the right one. Returns the chosen stick, or $null.
 function Select-RescueUsb($Sticks) {
-    $win = New-Object System.Windows.Window
+    $win = New-Object System.Windows.Window; Set-GoldLook $win
     $win.Title = 'DRDirect Clone & Backup - Rescue USB'; Set-WinBrand $win; $win.SizeToContent = 'WidthAndHeight'; $win.MinWidth = 520; $win.MaxWidth = 640; $win.ResizeMode = 'NoResize'
     $win.WindowStartupLocation = 'CenterScreen'; $win.Topmost = $true
     $panel = New-Object System.Windows.Controls.StackPanel; $panel.Margin = '24,20,24,18'
@@ -458,7 +666,7 @@ function Select-RescueUsb($Sticks) {
     $sub = New-Object System.Windows.Controls.TextBlock; $sub.TextWrapping = 'Wrap'; $sub.Margin = '0,8,0,10'
     $sub.Text = 'More than one USB flash drive is plugged in. Pick the one to turn into the Rescue USB. Make sure it is the right one: DRDirect is not responsible for files lost on a stick you choose.'
     [void]$panel.Children.Add($sub)
-    $list = New-Object System.Windows.Controls.ListBox; $list.FontSize = 15; $list.MinHeight = 90
+    $list = New-Object System.Windows.Controls.ListBox; $list.FontSize = 15; $list.Background = '#1C1F27'; $list.Foreground = '#FFE9A8'; $list.BorderBrush = '#8A6A24'; $list.MinHeight = 90
     foreach ($s in $Sticks) {
         $letters = if ($s.Letters.Count) { ($s.Letters | ForEach-Object { "$($_):" }) -join ' ' } else { 'no letter' }
         $item = New-Object System.Windows.Controls.ListBoxItem; $item.Padding = '8,6'; $item.Tag = $s
@@ -479,7 +687,7 @@ function Select-RescueUsb($Sticks) {
 }
 # Asks the owner for a new password twice. Returns the password, or $null if cancelled.
 function Read-NewOwnerPassword {
-    $w2 = New-Object System.Windows.Window
+    $w2 = New-Object System.Windows.Window; Set-GoldLook $w2
     $w2.Title = 'DRDirect Clone & Backup - Master Rescue USB'; Set-WinBrand $w2; $w2.SizeToContent = 'WidthAndHeight'; $w2.WindowStartupLocation = 'CenterScreen'; $w2.ResizeMode = 'NoResize'; $w2.Topmost = $true
     $p2 = New-Object System.Windows.Controls.StackPanel; $p2.Margin = '24,18'
     $t0 = New-Object System.Windows.Controls.TextBlock; $t0.TextWrapping = 'Wrap'; $t0.MaxWidth = 380; $t0.Margin = '0,0,0,10'
@@ -488,7 +696,7 @@ function Read-NewOwnerPassword {
     $b1 = New-Object System.Windows.Controls.PasswordBox; $b1.Width = 260; $b1.FontSize = 16
     $l2 = New-Object System.Windows.Controls.TextBlock; $l2.Text = 'Type it again'; $l2.Margin = '0,8,0,0'
     $b2 = New-Object System.Windows.Controls.PasswordBox; $b2.Width = 260; $b2.FontSize = 16
-    $msg = New-Object System.Windows.Controls.TextBlock; $msg.Foreground = 'DarkRed'; $msg.Margin = '0,8,0,0'
+    $msg = New-Object System.Windows.Controls.TextBlock; $msg.Foreground = '#FF9A9A'; $msg.Margin = '0,8,0,0'
     $ok = New-Object System.Windows.Controls.Button; $ok.Content = 'Next'; $ok.Margin = '0,12,0,0'; $ok.Padding = '20,5'; $ok.IsDefault = $true; $ok.HorizontalAlignment = 'Right'
     foreach ($e in $t0, $l1, $b1, $l2, $b2, $msg, $ok) { [void]$p2.Children.Add($e) }
     $ok.Add_Click({
@@ -505,12 +713,12 @@ function Show-RescueUsb {
     $dry = [bool]$env:DRIMG_USB_DRYRUN       # test switch: shows the whole flow, erases and writes nothing
     $iso = Join-Path $PSScriptRoot 'DRDirect Imager Rescue.iso'
     if (-not $dry -and -not (Test-Path -LiteralPath $iso)) {
-        [System.Windows.MessageBox]::Show("The Rescue USB is not ready yet.`n`nThe rescue system it boots from is still being built on this PC. This button will make the USB as soon as that is finished.`n`nWhen it is ready, it will clear the USB flash drive you choose and set it up. It always asks you first.", 'Rescue USB', 'OK', 'Information') | Out-Null
+        $DRBox::Show("The Rescue USB is not ready yet.`n`nThe rescue system it boots from is still being built on this PC. This button will make the USB as soon as that is finished.`n`nWhen it is ready, it will clear the USB flash drive you choose and set it up. It always asks you first.", 'Rescue USB', 'OK', 'Information') | Out-Null
         return
     }
     $sticks = @(Get-RescueUsbDisks)
     if (-not $sticks.Count) {
-        [System.Windows.MessageBox]::Show("No USB flash drive was found.`n`nPlug in the USB flash drive you want to turn into a Rescue USB, then press the button again. The stick will be cleared, so use one you do not need.", 'Rescue USB', 'OK', 'Information') | Out-Null
+        $DRBox::Show("No USB flash drive was found.`n`nPlug in the USB flash drive you want to turn into a Rescue USB, then press the button again. The stick will be cleared, so use one you do not need.", 'Rescue USB', 'OK', 'Information') | Out-Null
         return
     }
     $usb = $sticks[0]
@@ -525,16 +733,16 @@ function Show-RescueUsb {
     }
     if (-not (Confirm-RescueUsbErase $usb)) { return }
     if ($dry) {
-        [System.Windows.MessageBox]::Show("Dry run: nothing was erased or written.", 'Rescue USB', 'OK', 'Information') | Out-Null
+        $DRBox::Show("Dry run: nothing was erased or written.", 'Rescue USB', 'OK', 'Information') | Out-Null
         return
     }
-    $work = New-Object System.Windows.Window
+    $work = New-Object System.Windows.Window; Set-GoldLook $work
     $work.Title = 'DRDirect Clone & Backup - Rescue USB'; Set-WinBrand $work; $work.SizeToContent = 'WidthAndHeight'; $work.WindowStartupLocation = 'CenterScreen'; $work.Topmost = $true; $work.ResizeMode = 'NoResize'
     $note = New-Object System.Windows.Controls.TextBlock; $note.Margin = '30,24'; $note.FontSize = 16; $note.Text = 'Starting...'
     $work.Content = $note; $work.Show()
     $r = Write-RescueUsb -DiskNumber $usb.Number -IsoPath $iso -ExpectLetter $(if ($usb.Letters.Count) { $usb.Letters[0] } else { '' }) -OwnerPassword $ownerPw -Say { param($t) $note.Text = "$t`nPlease do not remove the USB."; $work.Dispatcher.Invoke([Action]{}, 'Render') }
     $work.Close()
-    [System.Windows.MessageBox]::Show($r.Message, 'Rescue USB', 'OK', $(if ($r.Ok) { 'Information' } else { 'Warning' })) | Out-Null
+    $DRBox::Show($r.Message, 'Rescue USB', 'OK', $(if ($r.Ok) { 'Information' } else { 'Warning' })) | Out-Null
 }
 
 # ---------- job dialog (form page + progress page) ----------
@@ -545,29 +753,29 @@ function Show-JobDialog {
     $w = New-Window @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Width="640" SizeToContent="Height" WindowStartupLocation="CenterOwner" ResizeMode="NoResize" FontFamily="Segoe UI">
-  <Window.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#EEF6FF" Offset="0"/><GradientStop Color="#CFE2FB" Offset="1"/></LinearGradientBrush></Window.Background>
+  <Window.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#30333E" Offset="0"/><GradientStop Color="#050608" Offset="1"/></LinearGradientBrush></Window.Background>
   <Grid Margin="26,22,26,12">
     <StackPanel x:Name="Form">
-      <TextBlock x:Name="Head" FontSize="24" FontWeight="SemiBold" Foreground="#16275A"/>
-      <TextBlock x:Name="Sub" TextWrapping="Wrap" Foreground="#3A4A6A" FontSize="14" Margin="0,4,0,16"/>
-      <StackPanel x:Name="DiskRow"><TextBlock x:Name="DiskLabel" FontWeight="SemiBold" Foreground="#16275A" Margin="0,0,0,4"/><ComboBox x:Name="Disk" FontSize="14" Height="30"/></StackPanel>
-      <StackPanel x:Name="Disk2Row" Margin="0,14,0,0" Visibility="Collapsed"><TextBlock x:Name="Disk2Label" FontWeight="SemiBold" Foreground="#16275A" Margin="0,0,0,4"/><ComboBox x:Name="Disk2" FontSize="14" Height="30"/></StackPanel>
-      <StackPanel x:Name="FileRow" Margin="0,14,0,0"><TextBlock x:Name="FileLabel" FontWeight="SemiBold" Foreground="#16275A" Margin="0,0,0,4"/>
+      <TextBlock x:Name="Head" FontSize="24" FontWeight="SemiBold" Foreground="#FFE9A8"/>
+      <TextBlock x:Name="Sub" TextWrapping="Wrap" Foreground="#FFF1CC" FontSize="14" Margin="0,4,0,16"/>
+      <StackPanel x:Name="DiskRow"><TextBlock x:Name="DiskLabel" FontWeight="SemiBold" Foreground="#FFE9A8" Margin="0,0,0,4"/><ComboBox x:Name="Disk" FontSize="14" Height="30"/></StackPanel>
+      <StackPanel x:Name="Disk2Row" Margin="0,14,0,0" Visibility="Collapsed"><TextBlock x:Name="Disk2Label" FontWeight="SemiBold" Foreground="#FFE9A8" Margin="0,0,0,4"/><ComboBox x:Name="Disk2" FontSize="14" Height="30"/></StackPanel>
+      <StackPanel x:Name="FileRow" Margin="0,14,0,0"><TextBlock x:Name="FileLabel" FontWeight="SemiBold" Foreground="#FFE9A8" Margin="0,0,0,4"/>
         <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
           <TextBox x:Name="Path" FontSize="14" Height="30" VerticalContentAlignment="Center" IsReadOnly="True"/>
           <Button x:Name="Browse" Grid.Column="1" Content="Browse..." Style="{StaticResource Steel}" Height="30" MinWidth="90" Margin="8,0,0,6"/></Grid></StackPanel>
-      <StackPanel x:Name="SpeedRow" Margin="0,14,0,0" Visibility="Collapsed"><TextBlock Text="Speed" FontWeight="SemiBold" Foreground="#16275A" Margin="0,0,0,4"/><ComboBox x:Name="Speed" FontSize="14" Height="30"/></StackPanel>
+      <StackPanel x:Name="SpeedRow" Margin="0,14,0,0" Visibility="Collapsed"><TextBlock Text="Speed" FontWeight="SemiBold" Foreground="#FFE9A8" Margin="0,0,0,4"/><ComboBox x:Name="Speed" FontSize="14" Height="30"/></StackPanel>
       <StackPanel x:Name="ConfirmRow" Margin="0,14,0,0" Visibility="Collapsed">
-        <TextBlock x:Name="ConfirmLabel" TextWrapping="Wrap" Foreground="#9A1B1B" FontWeight="SemiBold" FontSize="14" Margin="0,0,0,4"/>
+        <TextBlock x:Name="ConfirmLabel" TextWrapping="Wrap" Foreground="#FFB4B4" FontWeight="SemiBold" FontSize="14" Margin="0,0,0,4"/>
         <TextBox x:Name="Confirm" FontSize="16" Height="30" Width="90" HorizontalAlignment="Left" VerticalContentAlignment="Center"/></StackPanel>
-      <TextBlock x:Name="Warn" TextWrapping="Wrap" Foreground="#9A1B1B" FontSize="13" Margin="0,12,0,0"/>
+      <TextBlock x:Name="Warn" TextWrapping="Wrap" Foreground="#FFB4B4" FontSize="13" Margin="0,12,0,0"/>
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
         <Button x:Name="Cancel1" Content="Close" Style="{StaticResource Steel}"/><Button x:Name="Go" Style="{StaticResource Act}"/></StackPanel>
     </StackPanel>
     <StackPanel x:Name="Prog" Visibility="Collapsed">
       <Grid>
         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-        <TextBlock x:Name="PHead" FontSize="24" FontWeight="SemiBold" Foreground="#16275A" VerticalAlignment="Center"/>
+        <TextBlock x:Name="PHead" FontSize="24" FontWeight="SemiBold" Foreground="#FFE9A8" VerticalAlignment="Center"/>
         <Grid x:Name="DoneBadge" Grid.Column="1" Visibility="Collapsed" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,0,10">
           <Border CornerRadius="14" Background="#B0000814" Margin="0,8,0,-8" IsHitTestVisible="False"/>
           <Border CornerRadius="14" BorderBrush="#99FFFFFF" BorderThickness="1.5,1.5,1.5,0" Padding="26,12">
@@ -582,14 +790,14 @@ function Show-JobDialog {
         </Grid>
       </Grid>
       <ProgressBar x:Name="Bar" Height="22" Minimum="0" Maximum="100" Margin="0,18,0,8"/>
-      <TextBlock x:Name="PText" FontSize="14" Foreground="#16275A"/>
+      <TextBlock x:Name="PText" FontSize="14" Foreground="#FFE9A8"/>
       <TextBlock x:Name="PMsg" TextWrapping="Wrap" FontSize="14" FontWeight="SemiBold" Margin="0,10,0,0"/>
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0"><Button x:Name="Stop" Content="Stop" Style="{StaticResource Steel}"/></StackPanel>
     </StackPanel>
   </Grid>
 </Window>
 '@
-    Add-Styles $w
+    Add-Styles $w; Set-GoldLook $w
     $w.Owner = $main
     $w.Title = "DRDirect Clone & Backup - $title"
     Set-WinBrand $w
@@ -751,7 +959,7 @@ function Show-JobDialog {
                     & $analyzed
                     $bytes = [double]$d.Size
                     if ($ext) { $bytes = 2MB; for ($i = 1; $i -lt $ext.Data.Count; $i += 2) { $bytes += $ext.Data[$i] } }
-                    $ok = [System.Windows.MessageBox]::Show("Copy $(Get-DriveWords $d) into:`n$($c.Path.Text)`n`nOnly the used parts of the drive are read (about $(Format-ImgSize $bytes) of $(Format-ImgSize $d.Size)), so the empty space costs no time.$(if ($ext -and $ext.Whole.Count) { '`n`nCopied whole, because they cannot be mapped: ' + ($ext.Whole -join ', ') + '.' })`nThe image is locked to this PC (its PC ID), so it can only be opened and restored on this PC.`nThe drive is only read. Continue?", 'Secure', 'YesNo', 'Question')
+                    $ok = $DRBox::Show("Copy $(Get-DriveWords $d) into:`n$($c.Path.Text)`n`nOnly the used parts of the drive are read (about $(Format-ImgSize $bytes) of $(Format-ImgSize $d.Size)), so the empty space costs no time.$(if ($ext -and $ext.Whole.Count) { '`n`nCopied whole, because they cannot be mapped: ' + ($ext.Whole -join ', ') + '.' })`nThe image is locked to this PC (its PC ID), so it can only be opened and restored on this PC.`nThe drive is only read. Continue?", 'Secure', 'YesNo', 'Question')
                     if ($ok -ne 'Yes') { return }
                     Sync-DiskVolumes $d.Number
                     $job.Quick = (-not $smallest); $job.Fast = $false; $job.Workers = $workers
@@ -766,7 +974,7 @@ function Show-JobDialog {
                     $bytes = [double]$d.Size
                     if ($ext) { $bytes = 0; for ($i = 1; $i -lt $ext.Data.Count; $i += 2) { $bytes += $ext.Data[$i] }; $bytes += 2MB }
                     & $analyzed
-                    $ok = [System.Windows.MessageBox]::Show("LAST CHANCE.`n`n$(Get-DriveWords $d2 -Cap) will be erased and replaced with a copy of $(Get-DriveWords $d).`n`nOnly the used parts are copied: about $(Format-ImgSize $bytes).`n`nThis cannot be undone. Continue?", 'SmartCopy', 'YesNo', 'Warning')
+                    $ok = $DRBox::Show("LAST CHANCE.`n`n$(Get-DriveWords $d2 -Cap) will be erased and replaced with a copy of $(Get-DriveWords $d).`n`nOnly the used parts are copied: about $(Format-ImgSize $bytes).`n`nThis cannot be undone. Continue?", 'SmartCopy', 'YesNo', 'Warning')
                     if ($ok -ne 'Yes') { return }
                     $state.Target = $d2.Number
                     Sync-DiskVolumes $d.Number
@@ -774,7 +982,7 @@ function Show-JobDialog {
                     if ($ext) { $job.StartSmartClone($d.Path, $d2.Path, $d.Size, $ext.Data, $ext.Tail) } else { $job.StartClone($d.Path, $d2.Path, $d.Size) }
                 }
                 'restore' {
-                    $ok = [System.Windows.MessageBox]::Show("LAST CHANCE.`n`n$(Get-DriveWords $d -Cap) will be erased and overwritten with:`n$($c.Path.Text)`n`nThis cannot be undone. Continue?", 'Restore Image', 'YesNo', 'Warning')
+                    $ok = $DRBox::Show("LAST CHANCE.`n`n$(Get-DriveWords $d -Cap) will be erased and overwritten with:`n$($c.Path.Text)`n`nThis cannot be undone. Continue?", 'Restore Image', 'YesNo', 'Warning')
                     if ($ok -ne 'Yes') { return }
                     $state.Target = $d.Number
                     Initialize-RestoreTarget $d.Number
@@ -782,7 +990,7 @@ function Show-JobDialog {
                 }
             }
         }
-        catch { [System.Windows.MessageBox]::Show($_.Exception.Message, $title, 'OK', 'Error') | Out-Null; return }
+        catch { $DRBox::Show($_.Exception.Message, $title, 'OK', 'Error') | Out-Null; return }
 
         $state.Job = $job
         $state.Clock = [Diagnostics.Stopwatch]::StartNew()
@@ -812,13 +1020,13 @@ function Show-JobDialog {
                 if ($j.Ok -and $Mode -eq 'create') { Write-ImagerTiming $j $state.Clock.Elapsed.TotalSeconds $c.Path.Text }
                 if ($j.Ok) {
                     $c.Bar.Value = 100
-                    $c.PMsg.Foreground = New-Object Windows.Media.SolidColorBrush ([Windows.Media.ColorConverter]::ConvertFromString('#0B9A3E')); $c.PMsg.FontSize = 20; $c.PMsg.FontWeight = 'Bold'
+                    $c.PMsg.Foreground = New-Object Windows.Media.SolidColorBrush ([Windows.Media.ColorConverter]::ConvertFromString('#5DF29A')); $c.PMsg.FontSize = 20; $c.PMsg.FontWeight = 'Bold'
                     $c.PMsg.Text = $(switch ($Mode) { 'create' { "Image saved:`n$($c.Path.Text)" } 'check' { 'The image is complete and undamaged.' } 'restore' { 'The drive has been restored.' } 'clone' { 'The drive has been copied.' } }) + "`nTime taken: $(Format-TookTime $state.Clock.Elapsed.TotalSeconds)"
                     $c.DoneBadge.Visibility = 'Visible'
                     if ($Mode -eq 'restore' -or $Mode -eq 'clone') { Complete-RestoreTarget $state.Target }
                 }
                 else {
-                    $c.PMsg.Foreground = [Windows.Media.Brushes]::DarkRed; $c.PMsg.FontSize = 14
+                    $c.PMsg.Foreground = [Windows.Media.Brushes]::LightCoral; $c.PMsg.FontSize = 14
                     $c.PMsg.Text = "Stopped: $($j.Error)`nIt ran for $(Format-TookTime $state.Clock.Elapsed.TotalSeconds) before it stopped."
                     if ($Mode -eq 'restore' -or $Mode -eq 'clone') { $c.PMsg.Text += "`nThe target drive was only partly written. Run it again before using that drive." }
                 }
@@ -831,7 +1039,7 @@ function Show-JobDialog {
     $c.Stop.Add_Click({
         if ($c.Stop.Tag -eq 'done') { $w.Close(); return }
         $msg = if ($Mode -eq 'restore' -or $Mode -eq 'clone') { 'Stop now? The drive will be left only partly written.' } else { 'Stop now?' }
-        if ([System.Windows.MessageBox]::Show($msg, $title, 'YesNo', 'Question') -eq 'Yes') { $state.Job.Cancel = $true }
+        if ($DRBox::Show($msg, $title, 'YesNo', 'Question') -eq 'Yes') { $state.Job.Cancel = $true }
     })
 
     $w.Add_Closing({
@@ -891,7 +1099,7 @@ function Invoke-ImagerUpdateCheck {
         default   { "Could not reach the update server.`n`nCheck your internet connection and try again." }
     }
     $icon = if ($r.State -eq 'Offline') { 'Warning' } else { 'Information' }
-    [System.Windows.MessageBox]::Show($msg, 'Check for updates', 'OK', $icon) | Out-Null
+    $DRBox::Show($msg, 'Check for updates', 'OK', $icon) | Out-Null
 }
 $main.FindName('NavUpdate').Add_Click({ Invoke-ImagerUpdateCheck })
 

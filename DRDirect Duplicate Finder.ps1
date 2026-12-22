@@ -202,21 +202,199 @@ using System;
 using System.Windows;
 namespace DRDirect
 {
-    // MessageBox.Show with the text and title in the chosen language (Tr is set by the language part; English when it is not).
+    // Black and gold (22 Dec 2026): the colours and controls every small DRDirect window shares.
+    public static class Gold
+    {
+        const string Xaml = @"<ResourceDictionary xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml'>
+<LinearGradientBrush x:Key='GoldEdge' StartPoint='0,0' EndPoint='1,1'><GradientStop Color='#FFF6C9' Offset='0'/><GradientStop Color='#F2C24A' Offset='0.18'/><GradientStop Color='#B77A12' Offset='0.36'/><GradientStop Color='#FFE9A0' Offset='0.52'/><GradientStop Color='#C98A1B' Offset='0.7'/><GradientStop Color='#FFDF85' Offset='1'/></LinearGradientBrush>
+<LinearGradientBrush x:Key='GoldFace' StartPoint='0,0' EndPoint='0,1'><GradientStop Color='#FFF3BF' Offset='0'/><GradientStop Color='#F6C955' Offset='0.5'/><GradientStop Color='#C98A1B' Offset='1'/></LinearGradientBrush>
+<LinearGradientBrush x:Key='BlackPage' StartPoint='0,0' EndPoint='0.35,1'><GradientStop Color='#30333E' Offset='0'/><GradientStop Color='#15171D' Offset='0.5'/><GradientStop Color='#050608' Offset='1'/></LinearGradientBrush>
+<LinearGradientBrush x:Key='SteelFace' StartPoint='0,0' EndPoint='0,1'><GradientStop Color='#4A4F5E' Offset='0'/><GradientStop Color='#262A34' Offset='0.5'/><GradientStop Color='#12141A' Offset='1'/></LinearGradientBrush>
+<SolidColorBrush x:Key='GoldText' Color='#FFE9A8'/><SolidColorBrush x:Key='GoldHead' Color='#FFD970'/>
+<SolidColorBrush x:Key='{x:Static SystemColors.ControlBrushKey}' Color='#14161C'/><SolidColorBrush x:Key='{x:Static SystemColors.ControlLightLightBrushKey}' Color='#14161C'/><SolidColorBrush x:Key='{x:Static SystemColors.WindowBrushKey}' Color='#14161C'/>
+<Style TargetType='TextBlock'><Setter Property='Foreground' Value='{StaticResource GoldText}'/></Style>
+<Style TargetType='CheckBox'><Setter Property='Foreground' Value='{StaticResource GoldText}'/></Style>
+<Style TargetType='GroupBox'><Setter Property='Foreground' Value='{StaticResource GoldHead}'/><Setter Property='BorderBrush' Value='#8A6A24'/><Setter Property='Template'><Setter.Value><ControlTemplate TargetType='GroupBox'><Border CornerRadius='9' BorderBrush='{TemplateBinding BorderBrush}' BorderThickness='1.5' Background='#14FFD970' Padding='8,6'><DockPanel><ContentPresenter DockPanel.Dock='Top' ContentSource='Header' Margin='6,0,0,2' TextElement.FontWeight='Bold'/><ContentPresenter/></DockPanel></Border></ControlTemplate></Setter.Value></Setter></Style>
+<Style TargetType='Button'>
+<Setter Property='Foreground' Value='{StaticResource GoldText}'/><Setter Property='Background' Value='{StaticResource SteelFace}'/><Setter Property='BorderBrush' Value='{StaticResource GoldEdge}'/><Setter Property='BorderThickness' Value='1.5'/><Setter Property='FontWeight' Value='SemiBold'/><Setter Property='Cursor' Value='Hand'/><Setter Property='Padding' Value='14,5'/>
+<Setter Property='Template'><Setter.Value><ControlTemplate TargetType='Button'><Grid>
+<Border CornerRadius='9' Background='{TemplateBinding Background}' BorderBrush='{TemplateBinding BorderBrush}' BorderThickness='{TemplateBinding BorderThickness}'/>
+<Border x:Name='Light' CornerRadius='9' Background='#33FFFFFF' Opacity='0' IsHitTestVisible='False'/>
+<ContentPresenter Margin='{TemplateBinding Padding}' HorizontalAlignment='{TemplateBinding HorizontalContentAlignment}' VerticalAlignment='{TemplateBinding VerticalContentAlignment}' RecognizesAccessKey='True'/></Grid>
+<ControlTemplate.Triggers><Trigger Property='IsMouseOver' Value='True'><Setter TargetName='Light' Property='Opacity' Value='1'/></Trigger><Trigger Property='IsKeyboardFocused' Value='True'><Setter TargetName='Light' Property='Opacity' Value='0.6'/></Trigger><Trigger Property='IsPressed' Value='True'><Setter TargetName='Light' Property='Background' Value='#44000000'/><Setter TargetName='Light' Property='Opacity' Value='1'/></Trigger><Trigger Property='IsEnabled' Value='False'><Setter Property='Opacity' Value='0.45'/></Trigger></ControlTemplate.Triggers>
+</ControlTemplate></Setter.Value></Setter>
+<Style.Triggers><Trigger Property='IsDefault' Value='True'><Setter Property='Background' Value='{StaticResource GoldFace}'/><Setter Property='Foreground' Value='#2A1B00'/></Trigger></Style.Triggers></Style>
+<Style TargetType='TextBox'><Setter Property='Background' Value='#1C1F27'/><Setter Property='Foreground' Value='#FFF6DC'/><Setter Property='CaretBrush' Value='#FFD970'/><Setter Property='BorderBrush' Value='#8A6A24'/><Setter Property='SelectionBrush' Value='#C98A1B'/></Style>
+<Style TargetType='PasswordBox'><Setter Property='Background' Value='#1C1F27'/><Setter Property='Foreground' Value='#FFF6DC'/><Setter Property='CaretBrush' Value='#FFD970'/><Setter Property='BorderBrush' Value='#8A6A24'/><Setter Property='Padding' Value='4'/></Style>
+<Style TargetType='ProgressBar'><Setter Property='Background' Value='#262A34'/><Setter Property='Foreground' Value='#F6C955'/><Setter Property='BorderBrush' Value='#8A6A24'/></Style>
+<Style TargetType='ComboBoxItem'><Setter Property='Foreground' Value='{StaticResource GoldText}'/><Setter Property='Padding' Value='10,6'/>
+<Setter Property='Template'><Setter.Value><ControlTemplate TargetType='ComboBoxItem'><Border x:Name='B' Background='Transparent' Padding='{TemplateBinding Padding}'><ContentPresenter/></Border><ControlTemplate.Triggers><Trigger Property='IsHighlighted' Value='True'><Setter TargetName='B' Property='Background' Value='#5A4310'/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
+<Style TargetType='ComboBox'><Setter Property='Foreground' Value='{StaticResource GoldText}'/><Setter Property='Padding' Value='10,5'/><Setter Property='ScrollViewer.CanContentScroll' Value='True'/>
+<Setter Property='Template'><Setter.Value><ControlTemplate TargetType='ComboBox'><Grid>
+<ToggleButton Focusable='False' ClickMode='Press' IsChecked='{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}'><ToggleButton.Template><ControlTemplate TargetType='ToggleButton'><Border CornerRadius='8' Background='{DynamicResource SteelFace}' BorderBrush='{DynamicResource GoldEdge}' BorderThickness='1.5'><Path HorizontalAlignment='Right' VerticalAlignment='Center' Margin='0,0,10,0' Data='M0,0 L5,5 L10,0' Stroke='#FFD970' StrokeThickness='2'/></Border></ControlTemplate></ToggleButton.Template></ToggleButton>
+<Border Padding='0,0,24,0' IsHitTestVisible='False'><ContentPresenter IsHitTestVisible='False' Content='{TemplateBinding SelectionBoxItem}' ContentTemplate='{TemplateBinding SelectionBoxItemTemplate}' Margin='{TemplateBinding Padding}' VerticalAlignment='Center'/></Border>
+<Popup x:Name='PART_Popup' Placement='Bottom' AllowsTransparency='True' Focusable='False' IsOpen='{TemplateBinding IsDropDownOpen}'><Border Background='#15171D' BorderBrush='{DynamicResource GoldEdge}' BorderThickness='1.5' CornerRadius='8' Padding='2' MinWidth='{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}' MaxHeight='{TemplateBinding MaxDropDownHeight}'><ScrollViewer VerticalScrollBarVisibility='Auto'><ItemsPresenter/></ScrollViewer></Border></Popup></Grid>
+<ControlTemplate.Triggers><Trigger Property='IsEnabled' Value='False'><Setter Property='Opacity' Value='0.45'/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
+<ControlTemplate x:Key='ThumbUp' TargetType='Thumb'><Border Margin='4,1' CornerRadius='4' Background='{DynamicResource GoldFace}'/></ControlTemplate>
+<ControlTemplate x:Key='ThumbSide' TargetType='Thumb'><Border Margin='1,4' CornerRadius='4' Background='{DynamicResource GoldFace}'/></ControlTemplate>
+<ControlTemplate x:Key='Clear' TargetType='RepeatButton'><Border Background='Transparent'/></ControlTemplate>
+<Style TargetType='ScrollBar'><Setter Property='Width' Value='16'/><Setter Property='Background' Value='#14161C'/><Setter Property='Template'><Setter.Value><ControlTemplate TargetType='ScrollBar'><Border Background='#14161C'><Track x:Name='PART_Track' IsDirectionReversed='True'><Track.DecreaseRepeatButton><RepeatButton Command='ScrollBar.PageUpCommand' Focusable='False' Template='{StaticResource Clear}'/></Track.DecreaseRepeatButton><Track.Thumb><Thumb Template='{StaticResource ThumbUp}'/></Track.Thumb><Track.IncreaseRepeatButton><RepeatButton Command='ScrollBar.PageDownCommand' Focusable='False' Template='{StaticResource Clear}'/></Track.IncreaseRepeatButton></Track></Border></ControlTemplate></Setter.Value></Setter>
+<Style.Triggers><Trigger Property='Orientation' Value='Horizontal'><Setter Property='Width' Value='Auto'/><Setter Property='Height' Value='16'/><Setter Property='Template'><Setter.Value><ControlTemplate TargetType='ScrollBar'><Border Background='#14161C'><Track x:Name='PART_Track'><Track.DecreaseRepeatButton><RepeatButton Command='ScrollBar.PageLeftCommand' Focusable='False' Template='{StaticResource Clear}'/></Track.DecreaseRepeatButton><Track.Thumb><Thumb Template='{StaticResource ThumbSide}'/></Track.Thumb><Track.IncreaseRepeatButton><RepeatButton Command='ScrollBar.PageRightCommand' Focusable='False' Template='{StaticResource Clear}'/></Track.IncreaseRepeatButton></Track></Border></ControlTemplate></Setter.Value></Setter></Trigger></Style.Triggers></Style>
+<Style TargetType='ListView'><Setter Property='Background' Value='#0D0F13'/><Setter Property='Foreground' Value='#FFF1CC'/><Setter Property='BorderBrush' Value='{StaticResource GoldEdge}'/><Setter Property='BorderThickness' Value='1.5'/></Style>
+<Style x:Key='GoldRow' TargetType='ListViewItem'><Setter Property='Foreground' Value='#FFF1CC'/><Setter Property='Background' Value='Transparent'/><Setter Property='HorizontalContentAlignment' Value='Stretch'/><Setter Property='Padding' Value='2,3'/>
+<Setter Property='Template'><Setter.Value><ControlTemplate TargetType='ListViewItem'><Border x:Name='B' Background='{TemplateBinding Background}' BorderBrush='#2A2416' BorderThickness='1' Padding='{TemplateBinding Padding}'><Grid><Border x:Name='L' Margin='-2,-3' Background='#26FFD970' Opacity='0'/><GridViewRowPresenter VerticalAlignment='Center'/></Grid></Border><ControlTemplate.Triggers><Trigger Property='IsMouseOver' Value='True'><Setter TargetName='L' Property='Opacity' Value='0.6'/></Trigger><Trigger Property='IsSelected' Value='True'><Setter TargetName='L' Property='Opacity' Value='1'/><Setter TargetName='B' Property='BorderBrush' Value='#FFD970'/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
+<Style TargetType='ListViewItem' BasedOn='{StaticResource GoldRow}'/>
+<Style TargetType='GridViewColumnHeader'><Setter Property='Foreground' Value='{StaticResource GoldHead}'/><Setter Property='FontWeight' Value='SemiBold'/>
+<Setter Property='Template'><Setter.Value><ControlTemplate TargetType='GridViewColumnHeader'><Grid><Border x:Name='B' Background='{DynamicResource SteelFace}' BorderBrush='#8A6A24' BorderThickness='0,0,1,1' Padding='8,5'><ContentPresenter HorizontalAlignment='Center' VerticalAlignment='Center'/></Border><Thumb x:Name='PART_HeaderGripper' HorizontalAlignment='Right' Width='10' Margin='0,0,-5,0' Cursor='SizeWE'><Thumb.Template><ControlTemplate TargetType='Thumb'><Border Background='Transparent'/></ControlTemplate></Thumb.Template></Thumb></Grid></ControlTemplate></Setter.Value></Setter></Style>
+</ResourceDictionary>";
+        public static ResourceDictionary Styles() { return (ResourceDictionary)System.Windows.Markup.XamlReader.Parse(Xaml); }
+        [System.Runtime.InteropServices.DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int what, ref int value, int size);
+        // The title bar too: dark on Windows 10, black with gold words on Windows 11. Older Windows keeps its own.
+        static void Bar(Window w)
+        {
+            try
+            {
+                IntPtr h = new System.Windows.Interop.WindowInteropHelper(w).Handle; if (h == IntPtr.Zero) return;
+                int on = 1, black = 0x171515, gold = 0x70D9FF;
+                DwmSetWindowAttribute(h, 20, ref on, 4); DwmSetWindowAttribute(h, 35, ref black, 4); DwmSetWindowAttribute(h, 36, ref gold, 4);
+            }
+            catch { }
+        }
+        // Paints a small window black and gold. If anything goes wrong the window simply keeps its old look.
+        public static void Dress(Window w)
+        {
+            try
+            {
+                w.Resources.MergedDictionaries.Add(Styles());
+                w.Background = (System.Windows.Media.Brush)w.FindResource("BlackPage");
+                w.Foreground = (System.Windows.Media.Brush)w.FindResource("GoldText");
+                Bar(w); w.SourceInitialized += delegate { Bar(w); };
+            }
+            catch { }
+        }
+    }
+    // MessageBox.Show in black and gold, with the text and title in the chosen language (Tr is set by the language part; English when it is not).
+    // It answers exactly like the Windows box. If it cannot be drawn, the Windows box is shown, so no question is ever lost.
     public static class MsgBox
     {
         public static Func<string, string> Tr;
         static string T(string s) { Func<string, string> f = Tr; if (f == null || s == null) return s; try { return f(s); } catch { return s; } }
-        public static MessageBoxResult Show(string text) { return MessageBox.Show(T(text)); }
-        public static MessageBoxResult Show(string text, string title) { return MessageBox.Show(T(text), T(title)); }
-        public static MessageBoxResult Show(string text, string title, MessageBoxButton b) { return MessageBox.Show(T(text), T(title), b); }
-        public static MessageBoxResult Show(string text, string title, MessageBoxButton b, MessageBoxImage i) { return MessageBox.Show(T(text), T(title), b, i); }
-        public static MessageBoxResult Show(string text, string title, MessageBoxButton b, MessageBoxImage i, MessageBoxResult r) { return MessageBox.Show(T(text), T(title), b, i, r); }
-        public static MessageBoxResult Show(Window owner, string text) { return owner == null ? MessageBox.Show(T(text)) : MessageBox.Show(owner, T(text)); }
-        public static MessageBoxResult Show(Window owner, string text, string title) { return owner == null ? MessageBox.Show(T(text), T(title)) : MessageBox.Show(owner, T(text), T(title)); }
-        public static MessageBoxResult Show(Window owner, string text, string title, MessageBoxButton b) { return owner == null ? MessageBox.Show(T(text), T(title), b) : MessageBox.Show(owner, T(text), T(title), b); }
-        public static MessageBoxResult Show(Window owner, string text, string title, MessageBoxButton b, MessageBoxImage i) { return owner == null ? MessageBox.Show(T(text), T(title), b, i) : MessageBox.Show(owner, T(text), T(title), b, i); }
-        public static MessageBoxResult Show(Window owner, string text, string title, MessageBoxButton b, MessageBoxImage i, MessageBoxResult r) { return owner == null ? MessageBox.Show(T(text), T(title), b, i, r) : MessageBox.Show(owner, T(text), T(title), b, i, r); }
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr GetActiveWindow();
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+        public static MessageBoxResult Show(string text) { return Box(null, text, "", MessageBoxButton.OK, MessageBoxImage.None, MessageBoxResult.None); }
+        public static MessageBoxResult Show(string text, string title) { return Box(null, text, title, MessageBoxButton.OK, MessageBoxImage.None, MessageBoxResult.None); }
+        public static MessageBoxResult Show(string text, string title, MessageBoxButton b) { return Box(null, text, title, b, MessageBoxImage.None, MessageBoxResult.None); }
+        public static MessageBoxResult Show(string text, string title, MessageBoxButton b, MessageBoxImage i) { return Box(null, text, title, b, i, MessageBoxResult.None); }
+        public static MessageBoxResult Show(string text, string title, MessageBoxButton b, MessageBoxImage i, MessageBoxResult r) { return Box(null, text, title, b, i, r); }
+        public static MessageBoxResult Show(Window owner, string text) { return Box(owner, text, "", MessageBoxButton.OK, MessageBoxImage.None, MessageBoxResult.None); }
+        public static MessageBoxResult Show(Window owner, string text, string title) { return Box(owner, text, title, MessageBoxButton.OK, MessageBoxImage.None, MessageBoxResult.None); }
+        public static MessageBoxResult Show(Window owner, string text, string title, MessageBoxButton b) { return Box(owner, text, title, b, MessageBoxImage.None, MessageBoxResult.None); }
+        public static MessageBoxResult Show(Window owner, string text, string title, MessageBoxButton b, MessageBoxImage i) { return Box(owner, text, title, b, i, MessageBoxResult.None); }
+        public static MessageBoxResult Show(Window owner, string text, string title, MessageBoxButton b, MessageBoxImage i, MessageBoxResult r) { return Box(owner, text, title, b, i, r); }
+
+        const string Page = @"<Window xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' WindowStyle='None' AllowsTransparency='True' Background='Transparent' ResizeMode='NoResize' SizeToContent='WidthAndHeight' FontFamily='Segoe UI' FontSize='15'>
+<Grid Margin='16'><Border CornerRadius='16' Background='#0B0C10'><Border.Effect><DropShadowEffect Color='#FFC23A' BlurRadius='16' ShadowDepth='0' Opacity='0.6'/></Border.Effect></Border>
+<Border x:Name='Frame' CornerRadius='16' BorderThickness='3' MinWidth='380' MaxWidth='600'><DockPanel Margin='22,16,22,18'>
+<TextBlock x:Name='Head' DockPanel.Dock='Top' FontSize='19' FontWeight='Bold' TextWrapping='Wrap' Margin='0,0,0,10'/>
+<Border x:Name='Line' DockPanel.Dock='Top' Height='1.5' Margin='0,0,0,14'/>
+<StackPanel x:Name='Keys' DockPanel.Dock='Bottom' Orientation='Horizontal' HorizontalAlignment='Right' Margin='0,18,0,0'/>
+<Grid x:Name='Mark' DockPanel.Dock='Left' Width='44' Height='44' Margin='0,0,16,0' VerticalAlignment='Top'><Ellipse x:Name='Ball' StrokeThickness='2'/><TextBlock x:Name='Sign' FontSize='25' FontWeight='Black' HorizontalAlignment='Center' VerticalAlignment='Center' Margin='0,-3,0,0'/></Grid>
+<ScrollViewer x:Name='Scroll' VerticalScrollBarVisibility='Auto'><TextBlock x:Name='Words' TextWrapping='Wrap' LineHeight='21' VerticalAlignment='Center'/></ScrollViewer>
+</DockPanel></Border></Grid></Window>";
+
+        static MessageBoxResult Box(Window owner, string text, string title, MessageBoxButton b, MessageBoxImage i, MessageBoxResult r)
+        {
+            text = T(text) ?? ""; title = T(title) ?? "";
+            bool shown = false;
+            MessageBoxResult answer = MessageBoxResult.None;
+            try
+            {
+                if (System.Threading.Thread.CurrentThread.GetApartmentState() != System.Threading.ApartmentState.STA) return Plain(owner, text, title, b, i, r);
+                Window w = (Window)System.Windows.Markup.XamlReader.Parse(Page);
+                w.Resources.MergedDictionaries.Add(Gold.Styles());
+                System.Windows.Media.Brush gold = (System.Windows.Media.Brush)w.FindResource("GoldEdge");
+                System.Windows.Controls.Border frame = (System.Windows.Controls.Border)w.FindName("Frame");
+                frame.Background = (System.Windows.Media.Brush)w.FindResource("BlackPage"); frame.BorderBrush = gold;
+                ((System.Windows.Controls.Border)w.FindName("Line")).Background = gold;
+                System.Windows.Controls.TextBlock head = (System.Windows.Controls.TextBlock)w.FindName("Head");
+                head.Foreground = (System.Windows.Media.Brush)w.FindResource("GoldHead"); head.Text = title.Length == 0 ? "DRDirect" : title;
+                w.Title = head.Text;
+                ((System.Windows.Controls.TextBlock)w.FindName("Words")).Text = text;
+                ((System.Windows.Controls.ScrollViewer)w.FindName("Scroll")).MaxHeight = Math.Max(160, SystemParameters.WorkArea.Height - 260);
+
+                System.Windows.Controls.TextBlock sign = (System.Windows.Controls.TextBlock)w.FindName("Sign");
+                string mark = null, back = null, ink = "#FFFFFF";
+                if (i == MessageBoxImage.Question) { mark = "?"; back = "#1E5FE0"; }
+                else if (i == MessageBoxImage.Warning) { mark = "!"; back = "#FFC23A"; ink = "#2A1B00"; }
+                else if (i == MessageBoxImage.Error) { mark = "\u00D7"; back = "#D32020"; }
+                else if (i == MessageBoxImage.Information) { mark = "i"; back = "#1E5FE0"; }
+                if (mark == null) ((FrameworkElement)w.FindName("Mark")).Visibility = Visibility.Collapsed;
+                else
+                {
+                    System.Windows.Media.BrushConverter c = new System.Windows.Media.BrushConverter();
+                    System.Windows.Shapes.Ellipse ball = (System.Windows.Shapes.Ellipse)w.FindName("Ball");
+                    ball.Fill = (System.Windows.Media.Brush)c.ConvertFromString(back); ball.Stroke = gold;
+                    sign.Text = mark; sign.Foreground = (System.Windows.Media.Brush)c.ConvertFromString(ink);
+                }
+
+                MessageBoxResult[] keys = b == MessageBoxButton.YesNo ? new MessageBoxResult[] { MessageBoxResult.Yes, MessageBoxResult.No }
+                    : b == MessageBoxButton.YesNoCancel ? new MessageBoxResult[] { MessageBoxResult.Yes, MessageBoxResult.No, MessageBoxResult.Cancel }
+                    : b == MessageBoxButton.OKCancel ? new MessageBoxResult[] { MessageBoxResult.OK, MessageBoxResult.Cancel }
+                    : new MessageBoxResult[] { MessageBoxResult.OK };
+                // Escape: OK closes an OK box, Cancel answers a box that has Cancel, and a Yes / No box has to be answered - as in Windows.
+                MessageBoxResult escape = b == MessageBoxButton.OK ? MessageBoxResult.OK : b == MessageBoxButton.YesNo ? MessageBoxResult.None : MessageBoxResult.Cancel;
+                int first = Array.IndexOf(keys, r); if (first < 0) first = 0;
+                System.Windows.Controls.StackPanel row = (System.Windows.Controls.StackPanel)w.FindName("Keys");
+                System.Windows.Controls.Button start = null;
+                for (int n = 0; n < keys.Length; n++)
+                {
+                    MessageBoxResult mine = keys[n];
+                    System.Windows.Controls.Button k = new System.Windows.Controls.Button();
+                    k.Content = mine == MessageBoxResult.OK ? "OK" : T(mine.ToString());
+                    k.MinWidth = 104; k.Padding = new Thickness(18, 7, 18, 7); k.Margin = new Thickness(n == 0 ? 0 : 12, 0, 0, 0);
+                    k.IsDefault = n == first;
+                    k.Click += delegate { answer = mine; w.Close(); };
+                    row.Children.Add(k);
+                    if (n == first) start = k;
+                }
+                w.PreviewKeyDown += delegate (object s, System.Windows.Input.KeyEventArgs e)
+                {
+                    if (e.Key == System.Windows.Input.Key.Escape) { e.Handled = true; if (escape != MessageBoxResult.None) { answer = escape; w.Close(); } }
+                    else if (e.Key == System.Windows.Input.Key.C && System.Windows.Input.Keyboard.Modifiers == System.Windows.Input.ModifierKeys.Control) { try { Clipboard.SetText(head.Text + "\r\n\r\n" + text); } catch { } e.Handled = true; }
+                };
+                w.Closing += delegate (object s, System.ComponentModel.CancelEventArgs e) { if (answer == MessageBoxResult.None) { if (escape == MessageBoxResult.None) e.Cancel = true; else answer = escape; } };
+                frame.MouseLeftButtonDown += delegate { try { w.DragMove(); } catch { } };
+                w.ContentRendered += delegate { w.Activate(); if (start != null) start.Focus(); };
+
+                IntPtr h = owner != null ? new System.Windows.Interop.WindowInteropHelper(owner).Handle : IntPtr.Zero;
+                if (h == IntPtr.Zero) h = GetActiveWindow();
+                if (h != IntPtr.Zero && IsWindowVisible(h)) new System.Windows.Interop.WindowInteropHelper(w).Owner = h; else h = IntPtr.Zero;
+                bool middle = h == IntPtr.Zero || IsIconic(h);
+                w.WindowStartupLocation = middle ? WindowStartupLocation.CenterScreen : WindowStartupLocation.CenterOwner;
+                w.ShowInTaskbar = h == IntPtr.Zero;
+                if (h == IntPtr.Zero) w.Topmost = true;
+                try
+                {
+                    if (i == MessageBoxImage.Error) System.Media.SystemSounds.Hand.Play();
+                    else if (i == MessageBoxImage.Warning) System.Media.SystemSounds.Exclamation.Play();
+                    else if (i == MessageBoxImage.Information) System.Media.SystemSounds.Asterisk.Play();
+                }
+                catch { }
+                w.Loaded += delegate { shown = true; };
+                w.ShowDialog();
+                return answer;
+            }
+            catch
+            {
+                if (shown && answer != MessageBoxResult.None) return answer;
+                return Plain(owner, text, title, b, i, r);
+            }
+        }
+        static MessageBoxResult Plain(Window owner, string text, string title, MessageBoxButton b, MessageBoxImage i, MessageBoxResult r)
+        {
+            return owner == null ? MessageBox.Show(text, title, b, i, r) : MessageBox.Show(owner, text, title, b, i, r);
+        }
     }
 }
 
@@ -6147,8 +6325,8 @@ $xaml = @'
         FontFamily="Segoe UI" FontSize="15" TextOptions.TextFormattingMode="Ideal">
   <Window.Background>
     <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-      <GradientStop Color="#EEF3FB" Offset="0"/>
-      <GradientStop Color="#CBD8EA" Offset="1"/>
+      <GradientStop Color="#30333E" Offset="0"/>
+      <GradientStop Color="#050608" Offset="1"/>
     </LinearGradientBrush>
   </Window.Background>
   <Window.Resources>
@@ -6172,11 +6350,11 @@ $xaml = @'
               <Border CornerRadius="6" Background="#B3000A30" Margin="0,8,0,-8" IsHitTestVisible="False" Visibility="{DynamicResource DR3DParts}"/>
               <Border x:Name="shade" CornerRadius="6" Background="Black" Opacity="0"
                       Margin="0,2,0,-2" IsHitTestVisible="False"/>
-              <Border x:Name="b" CornerRadius="6" Background="{TemplateBinding Background}"
+              <Border x:Name="b" CornerRadius="6" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
                       Padding="{TemplateBinding Padding}">
                 <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
               </Border>
-              <Border CornerRadius="6" IsHitTestVisible="False" Visibility="{DynamicResource DR3DParts}" BorderThickness="0,0,0,4" BorderBrush="#55000000"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#A6FFFFFF" Offset="0"/><GradientStop Color="#00FFFFFF" Offset="0.55"/></LinearGradientBrush></Border.Background></Border>
+              <Border CornerRadius="6" IsHitTestVisible="False" Visibility="{DynamicResource DR3DParts}" BorderThickness="0,0,0,4" BorderBrush="#55000000"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#40FFFFFF" Offset="0"/><GradientStop Color="#00FFFFFF" Offset="0.55"/></LinearGradientBrush></Border.Background></Border>
               <Border x:Name="glow" CornerRadius="6" Background="White" Opacity="0"
                       IsHitTestVisible="False"/>
             </Grid>
@@ -6245,7 +6423,7 @@ $xaml = @'
               </EventTrigger>
 
               <Trigger Property="IsEnabled" Value="False">
-                <Setter TargetName="b" Property="Background" Value="#98A2B3"/>
+                <Setter TargetName="b" Property="Background" Value="#4A4F5E"/>
                 <Setter Property="Cursor" Value="Arrow"/>
               </Trigger>
             </ControlTemplate.Triggers>
@@ -6254,11 +6432,13 @@ $xaml = @'
       </Setter>
     </Style>
     <Style x:Key="GhostBtn" TargetType="Button" BasedOn="{StaticResource Btn}">
-      <Setter Property="Background" Value="#E3E8F0"/>
-      <Setter Property="Foreground" Value="#1E40AF"/>
+      <Setter Property="Background" Value="#262A34"/>
+      <Setter Property="BorderBrush"><Setter.Value><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FFF6C9" Offset="0"/><GradientStop Color="#F2C24A" Offset="0.18"/><GradientStop Color="#B77A12" Offset="0.36"/><GradientStop Color="#FFE9A0" Offset="0.52"/><GradientStop Color="#C98A1B" Offset="0.7"/><GradientStop Color="#FFDF85" Offset="1"/></LinearGradientBrush></Setter.Value></Setter>
+      <Setter Property="BorderThickness" Value="1.5"/>
+      <Setter Property="Foreground" Value="#FFE9A8"/>
     </Style>
     <!-- file-type chips: pick what you are hunting for -->
-    <Style x:Key="Chip" TargetType="ToggleButton"><Setter Property="Effect" Value="{DynamicResource DR3DButton}"/>
+    <Style x:Key="Chip" TargetType="ToggleButton"><Setter Property="Effect" Value="{DynamicResource DR3DButton}"/><Setter Property="Foreground" Value="#FFE9A8"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Margin" Value="0,0,8,0"/>
       <Setter Property="Template">
@@ -6267,17 +6447,17 @@ $xaml = @'
             <Grid RenderTransformOrigin="0.5,0.5">
               <Grid.RenderTransform><ScaleTransform x:Name="csc" ScaleX="1" ScaleY="1"/></Grid.RenderTransform>
               <Border CornerRadius="16" Background="#B3000A30" Margin="0,8,0,-8" IsHitTestVisible="False" Visibility="{DynamicResource DR3DParts}"/>
-              <Border x:Name="cb" CornerRadius="16" Background="White" BorderBrush="#C9D4E6"
+              <Border x:Name="cb" CornerRadius="16" Background="#1C1F27" BorderBrush="#8A6A24"
                       BorderThickness="1.5" Padding="14,7">
                 <ContentPresenter VerticalAlignment="Center"/>
               </Border>
-              <Border CornerRadius="16" IsHitTestVisible="False" Visibility="{DynamicResource DR3DParts}" BorderThickness="0,0,0,4" BorderBrush="#55000000"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#A6FFFFFF" Offset="0"/><GradientStop Color="#00FFFFFF" Offset="0.55"/></LinearGradientBrush></Border.Background></Border>
+              <Border CornerRadius="16" IsHitTestVisible="False" Visibility="{DynamicResource DR3DParts}" BorderThickness="0,0,0,4" BorderBrush="#55000000"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#40FFFFFF" Offset="0"/><GradientStop Color="#00FFFFFF" Offset="0.55"/></LinearGradientBrush></Border.Background></Border>
             </Grid>
             <ControlTemplate.Triggers>
               <Trigger Property="IsChecked" Value="True">
-                <Setter TargetName="cb" Property="Background" Value="#2563EB"/>
-                <Setter TargetName="cb" Property="BorderBrush" Value="#1E40AF"/>
-                <Setter Property="Foreground" Value="White"/>
+                <Setter TargetName="cb" Property="Background" Value="#F2C24A"/>
+                <Setter TargetName="cb" Property="BorderBrush" Value="#FFF3BF"/>
+                <Setter Property="Foreground" Value="#1A1204"/>
               </Trigger>
               <EventTrigger RoutedEvent="MouseEnter">
                 <BeginStoryboard><Storyboard>
@@ -6298,8 +6478,8 @@ $xaml = @'
     </Style>
 
     <Style x:Key="TinyBtn" TargetType="Button" BasedOn="{StaticResource Btn}">
-      <Setter Property="Background" Value="#E8F0FF"/>
-      <Setter Property="Foreground" Value="#1E40AF"/>
+      <Setter Property="Background" Value="#262A34"/><Setter Property="BorderBrush" Value="#B08A2E"/><Setter Property="BorderThickness" Value="1.2"/>
+      <Setter Property="Foreground" Value="#FFE9A8"/>
       <Setter Property="Padding" Value="10,4"/>
       <Setter Property="FontSize" Value="12"/>
     </Style>
@@ -6335,12 +6515,13 @@ $xaml = @'
     </Grid.RowDefinitions>
 
     <!-- header -->
-    <Border Grid.Row="0" ClipToBounds="True">
+    <Border Grid.Row="0" ClipToBounds="True" BorderThickness="0,0,0,3">
+      <Border.BorderBrush><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FFF6C9" Offset="0"/><GradientStop Color="#F2C24A" Offset="0.18"/><GradientStop Color="#B77A12" Offset="0.36"/><GradientStop Color="#FFE9A0" Offset="0.52"/><GradientStop Color="#C98A1B" Offset="0.7"/><GradientStop Color="#FFDF85" Offset="1"/></LinearGradientBrush></Border.BorderBrush>
       <Border.Background>
         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-          <GradientStop Color="#08301D" Offset="0"/>
-          <GradientStop Color="#15A05C" Offset="0.5"/>
-          <GradientStop Color="#0B6B3C" Offset="1"/>
+          <GradientStop Color="#3A3E4B" Offset="0"/>
+          <GradientStop Color="#15171D" Offset="0.5"/>
+          <GradientStop Color="#050608" Offset="1"/>
         </LinearGradientBrush>
       </Border.Background>
 
@@ -6406,13 +6587,13 @@ $xaml = @'
           </Grid>
 
           <StackPanel Grid.Column="1" VerticalAlignment="Center">
-            <TextBlock Foreground="White" FontSize="28" FontWeight="Bold"><Run Text="DRDirect" Foreground="#9DBBFF"/><Run Text=" Duplicate Finder"/></TextBlock>
+            <TextBlock Foreground="White" FontSize="28" FontWeight="Bold"><Run Text="DRDirect" Foreground="#8DB4FF"/><Run Text=" Duplicate Finder" Foreground="#FFD970"/></TextBlock>
             <Border x:Name="TrialBadge" Background="#FFD166" CornerRadius="4" Padding="10,3"
                     HorizontalAlignment="Left" Margin="0,6,0,0" Visibility="Collapsed">
               <TextBlock x:Name="TrialBadgeText" Text="FREE TRY" Foreground="#7A4A00" FontSize="13" FontWeight="Bold"/>
             </Border>
             <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
-            <TextBlock Foreground="#E8F1FF" FontSize="16" VerticalAlignment="Center"><Run Text="Only files that are 100% identical."/><Run Text="  One copy is always kept." Foreground="#9DBBFF" FontSize="20" FontWeight="Bold"/></TextBlock>
+            <TextBlock Foreground="#FFF1CC" FontSize="16" VerticalAlignment="Center"><Run Text="Only files that are 100% identical."/><Run Text="  One copy is always kept." Foreground="#FFD970" FontSize="20" FontWeight="Bold"/></TextBlock>
             <StackPanel Orientation="Horizontal" Margin="18,0,0,0" VerticalAlignment="Center">
               <Image x:Name="DRLogo" Width="30" Height="30" RenderOptions.BitmapScalingMode="HighQuality"/>
               <TextBlock x:Name="VersionText" Foreground="#FFE14D" FontSize="14" FontWeight="SemiBold"
@@ -6423,17 +6604,17 @@ $xaml = @'
 
           <!-- the three checks that earn the word 'identical' -->
           <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-            <Border Background="#33FFFFFF" BorderBrush="#55FFFFFF" BorderThickness="1"
+            <Border Background="#1C1F27" BorderBrush="#8A6A24" BorderThickness="1"
                     CornerRadius="8" Padding="12,6" Margin="0,0,10,0">
               <StackPanel>
-                <TextBlock Text="STEP 1" Foreground="#9DBBFF" FontSize="12" FontWeight="Bold"/>
+                <TextBlock Text="STEP 1" Foreground="#FFD970" FontSize="12" FontWeight="Bold"/>
                 <TextBlock Text="Same size" Foreground="White" FontSize="15" FontWeight="SemiBold"/>
               </StackPanel>
             </Border>
-            <Border Background="#33FFFFFF" BorderBrush="#55FFFFFF" BorderThickness="1"
+            <Border Background="#1C1F27" BorderBrush="#8A6A24" BorderThickness="1"
                     CornerRadius="8" Padding="12,6" Margin="0,0,10,0">
               <StackPanel>
-                <TextBlock Text="STEP 2" Foreground="#9DBBFF" FontSize="12" FontWeight="Bold"/>
+                <TextBlock Text="STEP 2" Foreground="#FFD970" FontSize="12" FontWeight="Bold"/>
                 <TextBlock Text="Same SHA-256" Foreground="White" FontSize="15" FontWeight="SemiBold"/>
               </StackPanel>
             </Border>
@@ -6449,7 +6630,7 @@ $xaml = @'
     </Border>
 
     <!-- controls -->
-    <Border Grid.Row="1" Background="White" BorderBrush="#DEE5F0" BorderThickness="0,0,0,1" Padding="22,10">
+    <Border Grid.Row="1" Background="#15171D" BorderBrush="#8A6A24" BorderThickness="0,0,0,1" Padding="22,10">
       <StackPanel>
         <Grid>
           <Grid.ColumnDefinitions>
@@ -6462,9 +6643,9 @@ $xaml = @'
             <ColumnDefinition Width="Auto"/>
           </Grid.ColumnDefinitions>
           <TextBlock Grid.Column="0" Text="Folder" VerticalAlignment="Center"
-                     FontWeight="SemiBold" Foreground="#344054" Margin="0,0,10,0"/>
+                     FontWeight="SemiBold" Foreground="#FFE9A8" Margin="0,0,10,0"/>
           <TextBox x:Name="TxtFolder" Grid.Column="1" Padding="8,7" VerticalContentAlignment="Center"
-                   BorderBrush="#C9D4E6" Background="#FBFCFE"/>
+                   BorderBrush="#8A6A24" Background="#1C1F27"/>
           <Button x:Name="BtnBrowse" Grid.Column="2" Content="Browse" Style="{StaticResource GhostBtn}" Margin="10,0,0,0"/>
           <Button x:Name="BtnScan"   Grid.Column="3" Content="Scan for duplicates" Style="{StaticResource Btn}" Margin="10,0,0,0"/>
           <Button x:Name="BtnCancel" Grid.Column="4" Content="Stop" Style="{StaticResource GhostBtn}" Margin="10,0,0,0" Visibility="Collapsed"/>
@@ -6472,29 +6653,29 @@ $xaml = @'
           <Button x:Name="BtnActivate" Grid.Column="6" Content="Activate" Style="{StaticResource GhostBtn}" Margin="10,0,0,0"/>
         </Grid>
         <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-          <CheckBox x:Name="ChkSub" Content="Include subfolders" IsChecked="True" VerticalAlignment="Center" Foreground="#344054"/>
-          <TextBlock Text="Ignore files smaller than" VerticalAlignment="Center" Margin="24,0,8,0" Foreground="#344054"/>
-          <ComboBox x:Name="CmbMin" Width="170" VerticalContentAlignment="Center" SelectedIndex="0">
+          <CheckBox x:Name="ChkSub" Content="Include subfolders" IsChecked="True" VerticalAlignment="Center" Foreground="#FFE9A8"/>
+          <TextBlock Text="Ignore files smaller than" VerticalAlignment="Center" Margin="24,0,8,0" Foreground="#FFE9A8"/>
+          <ComboBox x:Name="CmbMin" Width="215" VerticalContentAlignment="Center" SelectedIndex="0">
             <ComboBoxItem Content="100 KB (recommended)"/>
             <ComboBoxItem Content="Any size"/>
           </ComboBox>
           <TextBlock Text="Also scan drives" VerticalAlignment="Center" FontWeight="SemiBold"
-                     Foreground="#344054" Margin="28,0,12,0"/>
+                     Foreground="#FFE9A8" Margin="28,0,12,0"/>
           <WrapPanel x:Name="DrivePanel" VerticalAlignment="Center"/>
         </StackPanel>
         <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
           <TextBlock Text="Include cloud files from" VerticalAlignment="Center" FontWeight="SemiBold"
-                     Foreground="#344054" Margin="0,0,12,0"/>
-          <CheckBox x:Name="ChkCloudICloud"   Content="iCloud"    VerticalAlignment="Center" Margin="0,0,14,0" Foreground="#344054"/>
-          <CheckBox x:Name="ChkCloudGoogle"   Content="Google Drive" VerticalAlignment="Center" Margin="0,0,14,0" Foreground="#344054"/>
-          <CheckBox x:Name="ChkCloudOneDrive" Content="OneDrive"  VerticalAlignment="Center" Margin="0,0,14,0" Foreground="#344054"/>
-          <CheckBox x:Name="ChkCloudDropbox"  Content="Dropbox"   VerticalAlignment="Center" Margin="0,0,14,0" Foreground="#344054"/>
-          <CheckBox x:Name="ChkCloudMega"     Content="MEGA"      VerticalAlignment="Center" Margin="0,0,14,0" Foreground="#344054"/>
-          <TextBlock x:Name="LblCloudHint" VerticalAlignment="Center" Foreground="#96500A" FontSize="14" TextWrapping="Wrap" MaxWidth="420"/>
+                     Foreground="#FFE9A8" Margin="0,0,12,0"/>
+          <CheckBox x:Name="ChkCloudICloud"   Content="iCloud"    VerticalAlignment="Center" Margin="0,0,14,0" Foreground="#FFE9A8"/>
+          <CheckBox x:Name="ChkCloudGoogle"   Content="Google Drive" VerticalAlignment="Center" Margin="0,0,14,0" Foreground="#FFE9A8"/>
+          <CheckBox x:Name="ChkCloudOneDrive" Content="OneDrive"  VerticalAlignment="Center" Margin="0,0,14,0" Foreground="#FFE9A8"/>
+          <CheckBox x:Name="ChkCloudDropbox"  Content="Dropbox"   VerticalAlignment="Center" Margin="0,0,14,0" Foreground="#FFE9A8"/>
+          <CheckBox x:Name="ChkCloudMega"     Content="MEGA"      VerticalAlignment="Center" Margin="0,0,14,0" Foreground="#FFE9A8"/>
+          <TextBlock x:Name="LblCloudHint" VerticalAlignment="Center" Foreground="#FFD98A" FontSize="14" TextWrapping="Wrap" MaxWidth="420"/>
         </StackPanel>
         <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
           <TextBlock Text="Look for" VerticalAlignment="Center" FontWeight="SemiBold"
-                     Foreground="#344054" Margin="0,0,12,0"/>
+                     Foreground="#FFE9A8" Margin="0,0,12,0"/>
           <ToggleButton x:Name="ChipAll" Style="{StaticResource Chip}" Content="Everything"/>
           <ToggleButton x:Name="ChipPic" Style="{StaticResource Chip}" Content="Pictures"/>
           <ToggleButton x:Name="ChipVid" Style="{StaticResource Chip}" Content="Videos"/>
@@ -6502,12 +6683,12 @@ $xaml = @'
           <ToggleButton x:Name="ChipDoc" Style="{StaticResource Chip}" Content="Documents"/>
           <ToggleButton x:Name="ChipArc" Style="{StaticResource Chip}" Content="Archives"/>
           <TextBlock x:Name="LblChips" VerticalAlignment="Center" Margin="8,0,0,0"
-                     Foreground="#667085" FontSize="14"/>
+                     Foreground="#D8CBA0" FontSize="14"/>
         </StackPanel>
 
-        <Border x:Name="CloudNote" Background="#FFF4E3" BorderBrush="#F0C88A" BorderThickness="1"
+        <Border x:Name="CloudNote" Background="#3A2A08" BorderBrush="#8A6A24" BorderThickness="1"
                 CornerRadius="6" Padding="12,8" Margin="0,10,0,0" Visibility="Collapsed">
-          <TextBlock x:Name="CloudNoteText" Foreground="#96500A" TextWrapping="Wrap" FontSize="13"/>
+          <TextBlock x:Name="CloudNoteText" Foreground="#FFD98A" TextWrapping="Wrap" FontSize="13"/>
         </Border>
       </StackPanel>
     </Border>
@@ -6518,7 +6699,7 @@ $xaml = @'
         <StackPanel>
 
           <!-- Result of a clean-up: how much room you got back. -->
-          <Border x:Name="SavedPanel" Visibility="Collapsed" Opacity="0" Background="#E7F6EF"
+          <Border x:Name="SavedPanel" Visibility="Collapsed" Opacity="0" Background="#12301F"
                   BorderBrush="#16835B" BorderThickness="2" CornerRadius="10"
                   Padding="24,20" Margin="0,0,0,18">
             <Border.RenderTransform>
@@ -6542,8 +6723,8 @@ $xaml = @'
 
               <StackPanel Grid.Column="1" VerticalAlignment="Center">
                 <TextBlock x:Name="SavedBig" Text="You saved 0 bytes" FontSize="26" FontWeight="Bold"
-                           Foreground="#0F5F42"/>
-                <TextBlock x:Name="SavedSub" FontSize="13" Foreground="#16835B" Margin="0,3,0,0"
+                           Foreground="#5DF29A"/>
+                <TextBlock x:Name="SavedSub" FontSize="13" Foreground="#5DF29A" Margin="0,3,0,0"
                            Text="Duplicates moved to the Recycle Bin."/>
               </StackPanel>
 
@@ -6560,73 +6741,69 @@ $xaml = @'
 
           <!-- A quiet 'done' beat when a scan finishes: the tick draws itself in. -->
           <Border x:Name="ScanDone" Visibility="Collapsed" Opacity="0" Margin="0,0,0,8"
-                  Padding="14,6" Background="#F3FAF6" BorderBrush="#BCE3D0" BorderThickness="1" CornerRadius="12"
+                  Padding="14,6" Background="#12301F" BorderBrush="#2F9E6B" BorderThickness="1" CornerRadius="12"
                   RenderTransformOrigin="0.5,0.5">
             <Border.RenderTransform><ScaleTransform x:Name="ScanDoneScale" ScaleX="1" ScaleY="1"/></Border.RenderTransform>
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
               <Grid Width="34" Height="34" Margin="0,0,13,0">
                 <Grid.LayoutTransform><ScaleTransform ScaleX="0.8" ScaleY="0.8"/></Grid.LayoutTransform>
-                <Ellipse Stroke="#16835B" StrokeThickness="2.5"/>
-                <Path x:Name="ScanDoneTick" Stroke="#16835B" StrokeThickness="3"
+                <Ellipse Stroke="#5DF29A" StrokeThickness="2.5"/>
+                <Path x:Name="ScanDoneTick" Stroke="#5DF29A" StrokeThickness="3"
                       StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
                       StrokeDashArray="9 100" StrokeDashOffset="9" Data="M9,17.5 L14,22.5 L25,11"/>
               </Grid>
               <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="Scan complete" Foreground="#16835B" FontSize="14" FontWeight="SemiBold"/>
-                <TextBlock x:Name="ScanDoneSub" Foreground="#667085" FontSize="14"/>
+                <TextBlock Text="Scan complete" Foreground="#5DF29A" FontSize="14" FontWeight="SemiBold"/>
+                <TextBlock x:Name="ScanDoneSub" Foreground="#D8CBA0" FontSize="14"/>
               </StackPanel>
             </StackPanel>
           </Border>
 
           <UniformGrid x:Name="StatStrip" Columns="3" Margin="0,0,0,8" Visibility="Collapsed">
-            <Border Background="White" CornerRadius="12" BorderBrush="#7C5CD6" BorderThickness="5,1,1,1" Padding="16,8" Margin="0,0,12,0">
-              <Border.Effect><DropShadowEffect Color="#6B82A6" BlurRadius="22" ShadowDepth="4" Direction="270" Opacity="0.20"/></Border.Effect>
+            <Border Background="#1C1F27" CornerRadius="12" BorderBrush="#B9A2FF" BorderThickness="5,1,1,1" Padding="16,8" Margin="0,0,12,0">
               <StackPanel>
-                <TextBlock Text="DUPLICATE SETS" Foreground="#7C5CD6" FontSize="13" FontWeight="Bold"/>
-                <TextBlock x:Name="StatSets" Text="0" FontSize="22" FontWeight="SemiBold" Margin="0,2,0,0"/>
-                <TextBlock Text="Groups of identical files" Foreground="#667085" FontSize="14"/>
+                <TextBlock Text="DUPLICATE SETS" Foreground="#B9A2FF" FontSize="13" FontWeight="Bold"/>
+                <TextBlock x:Name="StatSets" Foreground="#FFF6DC" Text="0" FontSize="22" FontWeight="SemiBold" Margin="0,2,0,0"/>
+                <TextBlock Text="Groups of identical files" Foreground="#D8CBA0" FontSize="14"/>
               </StackPanel>
             </Border>
-            <Border Background="White" CornerRadius="12" BorderBrush="#0E9C86" BorderThickness="5,1,1,1" Padding="16,8" Margin="0,0,12,0">
-              <Border.Effect><DropShadowEffect Color="#6B82A6" BlurRadius="22" ShadowDepth="4" Direction="270" Opacity="0.20"/></Border.Effect>
+            <Border Background="#1C1F27" CornerRadius="12" BorderBrush="#3FE0C5" BorderThickness="5,1,1,1" Padding="16,8" Margin="0,0,12,0">
               <StackPanel>
-                <TextBlock Text="FILES TICKED" Foreground="#0E9C86" FontSize="13" FontWeight="Bold"/>
-                <TextBlock x:Name="StatFiles" Text="0" FontSize="22" FontWeight="SemiBold" Margin="0,2,0,0"/>
-                <TextBlock Text="Copies marked to remove" Foreground="#667085" FontSize="14"/>
+                <TextBlock Text="FILES TICKED" Foreground="#3FE0C5" FontSize="13" FontWeight="Bold"/>
+                <TextBlock x:Name="StatFiles" Foreground="#FFF6DC" Text="0" FontSize="22" FontWeight="SemiBold" Margin="0,2,0,0"/>
+                <TextBlock Text="Copies marked to remove" Foreground="#D8CBA0" FontSize="14"/>
               </StackPanel>
             </Border>
-            <Border Background="White" CornerRadius="12" BorderBrush="#D97706" BorderThickness="5,1,1,1" Padding="16,8">
-              <Border.Effect><DropShadowEffect Color="#6B82A6" BlurRadius="22" ShadowDepth="4" Direction="270" Opacity="0.20"/></Border.Effect>
+            <Border Background="#1C1F27" CornerRadius="12" BorderBrush="#FFB547" BorderThickness="5,1,1,1" Padding="16,8">
               <StackPanel>
-                <TextBlock Text="SPACE TO FREE" Foreground="#D97706" FontSize="13" FontWeight="Bold"/>
-                <TextBlock x:Name="StatSpace" Text="0 bytes" FontSize="22" FontWeight="SemiBold" Margin="0,2,0,0"/>
-                <TextBlock Text="Recovered once removed" Foreground="#667085" FontSize="14"/>
+                <TextBlock Text="SPACE TO FREE" Foreground="#FFB547" FontSize="13" FontWeight="Bold"/>
+                <TextBlock x:Name="StatSpace" Foreground="#FFF6DC" Text="0 bytes" FontSize="22" FontWeight="SemiBold" Margin="0,2,0,0"/>
+                <TextBlock Text="Recovered once removed" Foreground="#D8CBA0" FontSize="14"/>
               </StackPanel>
             </Border>
           </UniformGrid>
 
-          <Border x:Name="EmptyState" Background="White" CornerRadius="16" BorderBrush="#15A05C"
-                  BorderThickness="0,5,0,0" Padding="48" Margin="0,40,0,0">
-            <Border.Effect><DropShadowEffect Color="#6B82A6" BlurRadius="30" ShadowDepth="6" Direction="270" Opacity="0.24"/></Border.Effect>
+          <Border x:Name="EmptyState" Background="#15171D" CornerRadius="16" BorderBrush="#F2C24A"
+                  BorderThickness="2" Padding="48" Margin="0,40,0,0">
             <StackPanel HorizontalAlignment="Center">
               <Border Width="82" Height="82" CornerRadius="41" HorizontalAlignment="Center" Margin="0,0,0,22">
                 <Border.Background>
                   <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                    <GradientStop Color="#15A05C" Offset="0"/>
-                    <GradientStop Color="#0B6B3C" Offset="1"/>
+                    <GradientStop Color="#FFE9A0" Offset="0"/>
+                    <GradientStop Color="#B77A12" Offset="1"/>
                   </LinearGradientBrush>
                 </Border.Background>
-                <TextBlock Text="&#9906;" Foreground="White" FontSize="40" FontWeight="Bold"
+                <TextBlock Text="&#9906;" Foreground="#1A1204" FontSize="40" FontWeight="Bold"
                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
               </Border>
               <TextBlock x:Name="EmptyTitle" Text="No scan yet" FontSize="26" FontWeight="SemiBold"
-                         Foreground="#1D2939" HorizontalAlignment="Center"/>
-              <TextBlock x:Name="EmptyHint" Margin="0,10,0,0" Foreground="#667085" TextAlignment="Center"
+                         Foreground="#FFF6DC" HorizontalAlignment="Center"/>
+              <TextBlock x:Name="EmptyHint" Margin="0,10,0,0" Foreground="#D8CBA0" TextAlignment="Center"
                          MaxWidth="460" TextWrapping="Wrap"
                          Text="Pick a folder and press Scan. Every match is proved byte-for-byte before it is shown."/>
-              <Border Background="#EAF7F0" BorderBrush="#BCE3D0" BorderThickness="1" CornerRadius="20"
+              <Border Background="#12301F" BorderBrush="#2F9E6B" BorderThickness="1" CornerRadius="20"
                       Padding="16,8" Margin="0,22,0,0" HorizontalAlignment="Center">
-                <TextBlock Text="Nothing is ever deleted without your say-so" Foreground="#0F5F42"
+                <TextBlock Text="Nothing is ever deleted without your say-so" Foreground="#5DF29A"
                            FontSize="14" FontWeight="SemiBold"/>
               </Border>
             </StackPanel>
@@ -6634,23 +6811,22 @@ $xaml = @'
 
           <!-- While a scan runs: a magnifier sweeping a circle, so it is obvious
                the program is looking rather than stuck. -->
-          <Border x:Name="ScanBusy" Background="White" CornerRadius="10" BorderBrush="#DEE5F0"
+          <Border x:Name="ScanBusy" Background="#15171D" CornerRadius="10" BorderBrush="#8A6A24"
                   BorderThickness="1" Padding="40" Margin="0,40,0,0" Visibility="Collapsed">
-            <Border.Effect><DropShadowEffect Color="#6B82A6" BlurRadius="26" ShadowDepth="5" Direction="270" Opacity="0.22"/></Border.Effect>
             <StackPanel HorizontalAlignment="Center">
               <Grid Width="120" Height="120" HorizontalAlignment="Center">
-                <Ellipse Width="104" Height="104" Stroke="#D6F0E2" StrokeThickness="10"/>
+                <Ellipse Width="104" Height="104" Stroke="#8A6A24" StrokeThickness="10"/>
                 <Grid x:Name="SweepHost" Width="120" Height="120" RenderTransformOrigin="0.5,0.5">
                   <Grid.RenderTransform>
                     <RotateTransform x:Name="SweepSpin" Angle="0"/>
                   </Grid.RenderTransform>
-                  <TextBlock Text="&#128269;" FontSize="38" HorizontalAlignment="Center"
+                  <TextBlock Text="&#128269;" Foreground="#FFD970" FontSize="38" HorizontalAlignment="Center"
                              VerticalAlignment="Top" Margin="0,-4,0,0"/>
                 </Grid>
               </Grid>
               <TextBlock x:Name="ScanBusyTitle" Text="Searching..." FontSize="20" FontWeight="SemiBold"
-                         Foreground="#0B6B3C" HorizontalAlignment="Center" Margin="0,14,0,0"/>
-              <TextBlock x:Name="ScanBusyHint" Margin="0,8,0,0" Foreground="#667085" TextAlignment="Center"
+                         Foreground="#FFD970" HorizontalAlignment="Center" Margin="0,14,0,0"/>
+              <TextBlock x:Name="ScanBusyHint" Margin="0,8,0,0" Foreground="#D8CBA0" TextAlignment="Center"
                          Text="Looking through your files."/>
             </StackPanel>
           </Border>
@@ -6658,11 +6834,10 @@ $xaml = @'
           <ItemsControl x:Name="GroupList">
             <ItemsControl.ItemTemplate>
               <DataTemplate>
-                <Border Background="White" CornerRadius="10" BorderBrush="#F0B4B4" BorderThickness="2"
+                <Border Background="#15171D" CornerRadius="10" BorderBrush="#B08A2E" BorderThickness="2"
                         Margin="0,0,0,10">
-                  <Border.Effect><DropShadowEffect Color="#6B82A6" BlurRadius="22" ShadowDepth="4" Direction="270" Opacity="0.20"/></Border.Effect>
                   <StackPanel>
-                    <Border Background="#FDECEC" CornerRadius="8,8,0,0" Padding="14,6">
+                    <Border Background="#3A1B1E" CornerRadius="8,8,0,0" Padding="14,6">
                       <Grid>
                         <Grid.ColumnDefinitions>
                           <ColumnDefinition Width="Auto"/>
@@ -6683,9 +6858,9 @@ $xaml = @'
                         </Border>
 
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                          <TextBlock Text="{Binding HeaderText}" FontSize="17" FontWeight="Bold" Foreground="#990F17"/>
-                          <TextBlock Text="{Binding KindText}" FontSize="13" Foreground="#96500A" Margin="0,2,0,0"/>
-                          <TextBlock Text="{Binding HashText}" FontSize="13" Foreground="#A86412"
+                          <TextBlock Text="{Binding HeaderText}" FontSize="17" FontWeight="Bold" Foreground="#FFC2C2"/>
+                          <TextBlock Text="{Binding KindText}" FontSize="13" Foreground="#FFD98A" Margin="0,2,0,0"/>
+                          <TextBlock Text="{Binding HashText}" FontSize="13" Foreground="#E0B878"
                                      FontFamily="Consolas" Margin="0,4,0,0"/>
                         </StackPanel>
                         <Border Grid.Column="2" Background="#C63C3C" CornerRadius="5" Padding="12,6" VerticalAlignment="Center">
@@ -6697,7 +6872,7 @@ $xaml = @'
                     <ItemsControl ItemsSource="{Binding Files}" Margin="0,3,0,4">
                       <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                          <Border x:Name="row" Padding="12,5" Margin="8,2" CornerRadius="6" Background="#FFF9F9">
+                          <Border x:Name="row" Padding="12,5" Margin="8,2" CornerRadius="6" Background="#2B1A1D">
                             <Grid>
                               <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
@@ -6729,20 +6904,20 @@ $xaml = @'
                               </Grid>
 
                               <StackPanel Grid.Column="2" Margin="14,0,0,0">
-                                <TextBlock Text="{Binding FileName}" FontWeight="SemiBold" Foreground="#1D2939"
+                                <TextBlock Text="{Binding FileName}" FontWeight="SemiBold" Foreground="#FFF6DC"
                                            TextTrimming="CharacterEllipsis"/>
-                                <TextBlock Text="{Binding Folder}" FontSize="14" Foreground="#667085"
+                                <TextBlock Text="{Binding Folder}" FontSize="14" Foreground="#D8CBA0"
                                            TextTrimming="CharacterEllipsis"/>
                               </StackPanel>
 
                               <StackPanel Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                                 <StackPanel Margin="0,0,14,0" VerticalAlignment="Center" MinWidth="120">
                                   <TextBlock Text="{Binding SizeText}" HorizontalAlignment="Right"
-                                             Foreground="#344054" FontWeight="SemiBold"/>
+                                             Foreground="#FFE9A8" FontWeight="SemiBold"/>
                                   <TextBlock Text="{Binding Modified}" HorizontalAlignment="Right"
-                                             FontSize="14" Foreground="#667085"/>
+                                             FontSize="14" Foreground="#D8CBA0"/>
                                   <TextBlock Text="{Binding RowNote}" HorizontalAlignment="Right"
-                                             FontSize="14" Foreground="#16835B" FontWeight="SemiBold">
+                                             FontSize="14" Foreground="#5DF29A" FontWeight="SemiBold">
                                     <TextBlock.Style>
                                       <Style TargetType="TextBlock">
                                         <Style.Triggers>
@@ -6818,18 +6993,18 @@ $xaml = @'
                                 <Condition Binding="{Binding IsSelected}" Value="False"/>
                                 <Condition Binding="{Binding IsRemoved}"  Value="False"/>
                               </MultiDataTrigger.Conditions>
-                              <Setter TargetName="row"   Property="Background" Value="#E7F6EF"/>
+                              <Setter TargetName="row"   Property="Background" Value="#12301F"/>
                               <Setter TargetName="badge" Property="Background" Value="#16835B"/>
                             </MultiDataTrigger>
 
                             <DataTrigger Binding="{Binding IsKeeper}" Value="True">
-                              <Setter TargetName="row"   Property="Background" Value="#E7F6EF"/>
+                              <Setter TargetName="row"   Property="Background" Value="#12301F"/>
                               <Setter TargetName="badge" Property="Background" Value="#16835B"/>
                               <Setter TargetName="cb"    Property="Visibility" Value="Hidden"/>
                             </DataTrigger>
 
                             <DataTrigger Binding="{Binding IsRemoved}" Value="True">
-                              <Setter TargetName="row"   Property="Background" Value="#F2F4F7"/>
+                              <Setter TargetName="row"   Property="Background" Value="#2A2D36"/>
                               <Setter TargetName="row"   Property="Opacity"    Value="0.55"/>
                               <Setter TargetName="badge" Property="Background" Value="#98A2B3"/>
                               <Setter TargetName="cb"    Property="Visibility" Value="Hidden"/>
@@ -6853,7 +7028,7 @@ $xaml = @'
     </Grid>
 
     <!-- footer -->
-    <Border Grid.Row="3" Background="White" BorderBrush="#DEE5F0" BorderThickness="0,1,0,0" Padding="22,14">
+    <Border Grid.Row="3" Background="#15171D" BorderBrush="#8A6A24" BorderThickness="0,1,0,0" Padding="22,14">
       <Grid>
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="*"/>
@@ -6870,19 +7045,19 @@ $xaml = @'
             <RowDefinition Height="Auto"/>
           </Grid.RowDefinitions>
           <TextBlock x:Name="LblSummary" Grid.Row="0" Grid.Column="0" Text="Ready." FontWeight="Bold" FontSize="17"
-                     Foreground="#1D2939" VerticalAlignment="Center" RenderTransformOrigin="0,0.5">
+                     Foreground="#FFF6DC" VerticalAlignment="Center" RenderTransformOrigin="0,0.5">
             <TextBlock.RenderTransform>
               <ScaleTransform x:Name="SummaryScale" ScaleX="1" ScaleY="1"/>
             </TextBlock.RenderTransform>
           </TextBlock>
           <Button x:Name="BtnBack" Grid.Row="0" Grid.Column="1" Style="{StaticResource Btn}" Margin="10,0,0,0" VerticalAlignment="Center" Padding="16,9" Foreground="White" FontWeight="Bold" FontSize="15"><Button.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#2EE6C8" Offset="0"/><GradientStop Color="#00A892" Offset="0.55"/><GradientStop Color="#00705F" Offset="1"/></LinearGradientBrush></Button.Background><StackPanel Orientation="Horizontal"><Viewbox Width="44" Height="44" VerticalAlignment="Center" Margin="0,-10,10,-10" IsHitTestVisible="False"><Canvas Width="64" Height="64"><Canvas.Resources><LinearGradientBrush x:Key="DbChrome" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FFFFFF" Offset="0"/><GradientStop Color="#A9B8CF" Offset="0.2"/><GradientStop Color="#4A5A73" Offset="0.45"/><GradientStop Color="#E8EEF8" Offset="0.65"/><GradientStop Color="#6B7A92" Offset="0.85"/><GradientStop Color="#C9D5E8" Offset="1"/></LinearGradientBrush><RadialGradientBrush x:Key="DbOrb" GradientOrigin="0.32,0.25" Center="0.4,0.4" RadiusX="0.75" RadiusY="0.75"><GradientStop Color="#E4F3FF" Offset="0"/><GradientStop Color="#6FAEFF" Offset="0.25"/><GradientStop Color="#1F5FE0" Offset="0.65"/><GradientStop Color="#061F66" Offset="1"/></RadialGradientBrush><LinearGradientBrush x:Key="DbGold" StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FFF4B8" Offset="0"/><GradientStop Color="#F2B91C" Offset="0.45"/><GradientStop Color="#9A6000" Offset="1"/></LinearGradientBrush><LinearGradientBrush x:Key="DbGloss" StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#E6FFFFFF" Offset="0"/><GradientStop Color="#1AFFFFFF" Offset="0.6"/><GradientStop Color="#00FFFFFF" Offset="1"/></LinearGradientBrush></Canvas.Resources><Canvas.Effect><DropShadowEffect BlurRadius="7" ShadowDepth="4" Direction="270" Opacity="0.6"/></Canvas.Effect><Ellipse Canvas.Left="5" Canvas.Top="9" Width="54" Height="54" Fill="#2A3548"/><Ellipse Canvas.Left="5" Canvas.Top="5" Width="54" Height="54" Fill="{StaticResource DbChrome}"/><Ellipse Canvas.Left="10" Canvas.Top="10" Width="44" Height="44" Fill="{StaticResource DbOrb}" Stroke="#8FE6FF" StrokeThickness="1"/><Path Data="M32,15 L14,31 h5 v14 h10 v-9 h6 v9 h10 v-14 h5 z" Fill="#7A4A00"><Path.RenderTransform><TranslateTransform Y="3"/></Path.RenderTransform></Path><Path Data="M32,15 L14,31 h5 v14 h10 v-9 h6 v9 h10 v-14 h5 z" Fill="{StaticResource DbGold}" Stroke="#FFF6B8" StrokeThickness="1.2" StrokeLineJoin="Round"/><Path Data="M32,15 L14,31 h8 l10,-9 l10,9 h8 z" Fill="{StaticResource DbGloss}" Opacity="0.7"/><Ellipse Canvas.Left="11" Canvas.Top="11" Width="26" Height="12" Fill="{StaticResource DbGloss}"><Ellipse.RenderTransform><RotateTransform Angle="-25" CenterX="13" CenterY="6"/></Ellipse.RenderTransform></Ellipse></Canvas></Viewbox><TextBlock Text="Back to the Cleaner" VerticalAlignment="Center" Foreground="White"/></StackPanel></Button>
           <ProgressBar x:Name="Bar" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Height="6" Margin="0,8,16,0"
-                       Visibility="Collapsed" Foreground="#2563EB" Background="#E3E8F0" BorderThickness="0"/>
+                       Visibility="Collapsed" Foreground="#F6C955" Background="#262A34" BorderThickness="0"/>
         </Grid>
-        <Border Grid.Column="1" x:Name="AckBox" Background="#FEF3E2" BorderBrush="#F0C88A" BorderThickness="1"
+        <Border Grid.Column="1" x:Name="AckBox" Background="#3A2A08" BorderBrush="#8A6A24" BorderThickness="1"
                 CornerRadius="6" Padding="12,8" Margin="0,0,12,0" VerticalAlignment="Center"
                 Visibility="Collapsed">
-          <CheckBox x:Name="ChkAck" VerticalContentAlignment="Center" Foreground="#96500A" FontWeight="SemiBold">
+          <CheckBox x:Name="ChkAck" VerticalContentAlignment="Center" Foreground="#FFD98A" FontWeight="SemiBold">
             <TextBlock TextWrapping="Wrap" MaxWidth="300"
                        Text="I have looked at these files and agree to remove the ticked duplicates"/>
           </CheckBox>
@@ -6908,7 +7083,7 @@ function Set-DR3DFromCleaner {
         if ([int]$v.Buttons3D -eq 0) { $Window.Resources['DR3DButton'] = $null; $Window.Resources['DR3DParts'] = [Windows.Visibility]::Collapsed }
     } catch { }
 }
-$win = [Windows.Markup.XamlReader]::Load($reader)
+$win = [Windows.Markup.XamlReader]::Load($reader); if ('DRDirect.Gold' -as [type]) { try { [DRDirect.Gold]::Dress($win) } catch { } }
 Set-DR3DFromCleaner $win
 # Small screens (a 15 inch laptop): shrink everything to fit instead of opening
 # a window bigger than the screen. Big screens are left exactly as they were.
@@ -7257,8 +7432,8 @@ function Show-FolderPicker {
         FontFamily="Segoe UI" FontSize="14" TextOptions.TextFormattingMode="Ideal">
   <Window.Background>
     <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-      <GradientStop Color="#EEF3FB" Offset="0"/>
-      <GradientStop Color="#CBD8EA" Offset="1"/>
+      <GradientStop Color="#30333E" Offset="0"/>
+      <GradientStop Color="#050608" Offset="1"/>
     </LinearGradientBrush>
   </Window.Background>
 
@@ -7275,11 +7450,11 @@ function Show-FolderPicker {
           <ControlTemplate TargetType="Button">
             <Grid RenderTransformOrigin="0.5,0.5">
               <Grid.RenderTransform><ScaleTransform x:Name="sc" ScaleX="1" ScaleY="1"/></Grid.RenderTransform>
-              <Border x:Name="b" CornerRadius="6" Background="{TemplateBinding Background}"
+              <Border x:Name="b" CornerRadius="6" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
                       Padding="{TemplateBinding Padding}">
                 <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
               </Border>
-              <Border CornerRadius="6" IsHitTestVisible="False" Visibility="{DynamicResource DR3DParts}" BorderThickness="0,0,0,4" BorderBrush="#55000000"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#A6FFFFFF" Offset="0"/><GradientStop Color="#00FFFFFF" Offset="0.55"/></LinearGradientBrush></Border.Background></Border>
+              <Border CornerRadius="6" IsHitTestVisible="False" Visibility="{DynamicResource DR3DParts}" BorderThickness="0,0,0,4" BorderBrush="#55000000"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#40FFFFFF" Offset="0"/><GradientStop Color="#00FFFFFF" Offset="0.55"/></LinearGradientBrush></Border.Background></Border>
               <Border x:Name="glow" CornerRadius="6" Background="White" Opacity="0" IsHitTestVisible="False"/>
             </Grid>
             <ControlTemplate.Triggers>
@@ -7314,7 +7489,7 @@ function Show-FolderPicker {
                 </Storyboard></BeginStoryboard>
               </EventTrigger>
               <Trigger Property="IsEnabled" Value="False">
-                <Setter TargetName="b" Property="Background" Value="#98A2B3"/>
+                <Setter TargetName="b" Property="Background" Value="#4A4F5E"/>
               </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
@@ -7323,14 +7498,16 @@ function Show-FolderPicker {
     </Style>
 
     <Style x:Key="PGhost" TargetType="Button" BasedOn="{StaticResource PBtn}">
-      <Setter Property="Background" Value="#E3E8F0"/>
-      <Setter Property="Foreground" Value="#1E40AF"/>
+      <Setter Property="Background" Value="#262A34"/>
+      <Setter Property="BorderBrush"><Setter.Value><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FFF6C9" Offset="0"/><GradientStop Color="#F2C24A" Offset="0.18"/><GradientStop Color="#B77A12" Offset="0.36"/><GradientStop Color="#FFE9A0" Offset="0.52"/><GradientStop Color="#C98A1B" Offset="0.7"/><GradientStop Color="#FFDF85" Offset="1"/></LinearGradientBrush></Setter.Value></Setter>
+      <Setter Property="BorderThickness" Value="1.5"/>
+      <Setter Property="Foreground" Value="#FFE9A8"/>
     </Style>
 
     <!-- shortcuts down the left -->
     <Style x:Key="PlaceBtn" TargetType="Button"><Setter Property="Effect" Value="{DynamicResource DR3DButton}"/>
       <Setter Property="Background" Value="Transparent"/>
-      <Setter Property="Foreground" Value="#1D2939"/>
+      <Setter Property="Foreground" Value="#FFF6DC"/>
       <Setter Property="HorizontalContentAlignment" Value="Left"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Padding" Value="12,9"/>
@@ -7343,7 +7520,7 @@ function Show-FolderPicker {
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="pb" Property="Background" Value="#E8F0FF"/>
+                <Setter TargetName="pb" Property="Background" Value="#3A3E4A"/>
               </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
@@ -7360,12 +7537,13 @@ function Show-FolderPicker {
       <RowDefinition Height="Auto"/>
     </Grid.RowDefinitions>
 
-    <Border Grid.Row="0" Padding="24,18" ClipToBounds="True">
+    <Border Grid.Row="0" Padding="24,18" ClipToBounds="True" BorderThickness="0,0,0,3">
+      <Border.BorderBrush><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FFF6C9" Offset="0"/><GradientStop Color="#F2C24A" Offset="0.18"/><GradientStop Color="#B77A12" Offset="0.36"/><GradientStop Color="#FFE9A0" Offset="0.52"/><GradientStop Color="#C98A1B" Offset="0.7"/><GradientStop Color="#FFDF85" Offset="1"/></LinearGradientBrush></Border.BorderBrush>
       <Border.Background>
         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-          <GradientStop Color="#08301D" Offset="0"/>
-          <GradientStop Color="#15A05C" Offset="0.5"/>
-          <GradientStop Color="#0B6B3C" Offset="1"/>
+          <GradientStop Color="#3A3E4B" Offset="0"/>
+          <GradientStop Color="#15171D" Offset="0.5"/>
+          <GradientStop Color="#050608" Offset="1"/>
         </LinearGradientBrush>
       </Border.Background>
       <StackPanel Orientation="Horizontal">
@@ -7373,14 +7551,14 @@ function Show-FolderPicker {
               Fill="#FFD98A" Stretch="Uniform" Width="38" Height="38"
               VerticalAlignment="Center" Margin="0,0,16,0"/>
         <StackPanel VerticalAlignment="Center">
-          <TextBlock Text="CHOOSE A FOLDER" Foreground="White" FontSize="26" FontWeight="Bold"/>
+          <TextBlock Text="CHOOSE A FOLDER" Foreground="#FFD970" FontSize="26" FontWeight="Bold"/>
           <TextBlock Text="Pick where to look for duplicates. Subfolders are included."
-                     Foreground="#CBDCFF" FontSize="13" Margin="0,2,0,0"/>
+                     Foreground="#FFE9A8" FontSize="13" Margin="0,2,0,0"/>
         </StackPanel>
       </StackPanel>
     </Border>
 
-    <Border Grid.Row="1" Background="White" BorderBrush="#DEE5F0" BorderThickness="0,0,0,1" Padding="20,12">
+    <Border Grid.Row="1" Background="#15171D" BorderBrush="#8A6A24" BorderThickness="0,0,0,1" Padding="20,12">
       <Grid>
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="Auto"/>
@@ -7394,7 +7572,7 @@ function Show-FolderPicker {
           </StackPanel>
         </Button>
         <TextBox x:Name="TxtPath" Grid.Column="1" Padding="10,8" VerticalContentAlignment="Center"
-                 BorderBrush="#C9D4E6" Background="#FBFCFE" FontSize="13"/>
+                 BorderBrush="#8A6A24" Background="#1C1F27" FontSize="13"/>
       </Grid>
     </Border>
 
@@ -7404,7 +7582,7 @@ function Show-FolderPicker {
         <ColumnDefinition Width="*"/>
       </Grid.ColumnDefinitions>
 
-      <Border Grid.Column="0" Background="#FBFCFE" BorderBrush="#DEE5F0" BorderThickness="0,0,1,0">
+      <Border Grid.Column="0" Background="#1C1F27" BorderBrush="#8A6A24" BorderThickness="0,0,1,0">
         <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="10,12">
           <StackPanel x:Name="Places"/>
         </ScrollViewer>
@@ -7415,6 +7593,7 @@ function Show-FolderPicker {
                  ScrollViewer.HorizontalScrollBarVisibility="Disabled">
           <ListBox.ItemContainerStyle>
             <Style TargetType="ListBoxItem">
+              <Setter Property="Foreground" Value="#FFE9A8"/>
               <Setter Property="Padding" Value="10,9"/>
               <Setter Property="Margin" Value="0,1"/>
               <Setter Property="Cursor" Value="Hand"/>
@@ -7427,7 +7606,7 @@ function Show-FolderPicker {
                     </Border>
                     <ControlTemplate.Triggers>
                       <Trigger Property="IsMouseOver" Value="True">
-                        <Setter TargetName="lb" Property="Background" Value="#EEF3FC"/>
+                        <Setter TargetName="lb" Property="Background" Value="#2A2E39"/>
                       </Trigger>
                       <Trigger Property="IsSelected" Value="True">
                         <Setter TargetName="lb" Property="Background" Value="#2563EB"/>
@@ -7451,12 +7630,12 @@ function Show-FolderPicker {
           </ListBox.ItemTemplate>
         </ListBox>
 
-        <TextBlock x:Name="EmptyMsg" Text="No subfolders in here." Foreground="#98A2B3"
+        <TextBlock x:Name="EmptyMsg" Text="No subfolders in here." Foreground="#C9BC95"
                    HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
       </Grid>
     </Grid>
 
-    <Border Grid.Row="3" Background="White" BorderBrush="#DEE5F0" BorderThickness="0,1,0,0" Padding="20,14">
+    <Border Grid.Row="3" Background="#15171D" BorderBrush="#8A6A24" BorderThickness="0,1,0,0" Padding="20,14">
       <Grid>
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="*"/>
@@ -7464,8 +7643,8 @@ function Show-FolderPicker {
           <ColumnDefinition Width="Auto"/>
         </Grid.ColumnDefinitions>
         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
-          <TextBlock Text="SEARCHING IN" Foreground="#98A2B3" FontSize="10" FontWeight="Bold"/>
-          <TextBlock x:Name="LblChosen" Foreground="#1D2939" FontWeight="SemiBold"
+          <TextBlock Text="SEARCHING IN" Foreground="#C9BC95" FontSize="10" FontWeight="Bold"/>
+          <TextBlock x:Name="LblChosen" Foreground="#FFF6DC" FontWeight="SemiBold"
                      TextTrimming="CharacterEllipsis"/>
         </StackPanel>
         <Button x:Name="BtnCancelPick" Grid.Column="1" Content="Cancel" Style="{StaticResource PGhost}" Margin="0,0,10,0"/>
@@ -7478,7 +7657,7 @@ function Show-FolderPicker {
 
     # WPF event handlers do not run inside this function's scope, so anything
     # they touch has to live at script scope.
-    $script:PickerWin = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader ([xml]$pxaml)))
+    $script:PickerWin = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader ([xml]$pxaml))); if ('DRDirect.Gold' -as [type]) { try { [DRDirect.Gold]::Dress($script:PickerWin) } catch { } }
     $pw = $script:PickerWin
     Set-DR3DFromCleaner $pw
 
@@ -7542,7 +7721,7 @@ function Show-FolderPicker {
         $ic.FontFamily = New-Object System.Windows.Media.FontFamily 'Segoe MDL2 Assets'
         $ic.FontSize = 16
         $ic.Foreground = $pw.FindResource([System.Windows.SystemColors]::HighlightBrushKey)
-        $ic.Foreground = [System.Windows.Media.Brushes]::SteelBlue
+        $ic.Foreground = [System.Windows.Media.Brushes]::Gold
         $ic.VerticalAlignment = 'Center'
         $ic.Margin = '0,0,12,0'
         $tx = New-Object System.Windows.Controls.TextBlock
@@ -7570,7 +7749,7 @@ function Show-FolderPicker {
     $sep.Text = 'THIS PC'
     $sep.FontSize = 10
     $sep.FontWeight = 'Bold'
-    $sep.Foreground = [System.Windows.Media.Brushes]::Gray
+    $sep.Foreground = [System.Windows.Media.Brushes]::Khaki
     $sep.Margin = '12,16,0,6'
     $p.Places.Children.Add($sep) | Out-Null
 
@@ -7771,7 +7950,7 @@ function Initialize-DRDriveBoxes {
             $box.Tag = $d.RootDirectory.FullName
             $box.VerticalAlignment = 'Center'
             $box.Margin = '0,0,14,0'
-            $box.Foreground = New-Object System.Windows.Media.SolidColorBrush ([System.Windows.Media.ColorConverter]::ConvertFromString('#344054'))
+            $box.Foreground = New-Object System.Windows.Media.SolidColorBrush ([System.Windows.Media.ColorConverter]::ConvertFromString('#FFE9A8'))
             $box.ToolTip = "Scan all of $letter as well. $(Format-Size $d.TotalFreeSpace) free of $(Format-Size $d.TotalSize)."
             $ui.DrivePanel.Children.Add($box) | Out-Null
             $script:DRDriveBoxes.Add($box)

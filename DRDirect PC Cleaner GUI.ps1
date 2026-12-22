@@ -15061,14 +15061,14 @@ function Show-DRDriveCopy {
     <DropShadowEffect x:Key="Txt3D" Color="#000514" Direction="300" ShadowDepth="4" BlurRadius="3" Opacity="0.9"/>
     <DropShadowEffect x:Key="Txt3DSmall" Color="#000514" Direction="300" ShadowDepth="2" BlurRadius="2" Opacity="0.85"/>
     <Style x:Key="Big3D" TargetType="Button">
-      <Setter Property="Height" Value="76"/><Setter Property="MinWidth" Value="320"/><Setter Property="Margin" Value="14,0,14,22"/><Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="BorderBrush" Value="#E6FFFFFF"/><Setter Property="Height" Value="76"/><Setter Property="MinWidth" Value="320"/><Setter Property="Margin" Value="14,0,14,22"/><Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Foreground" Value="White"/><Setter Property="FontSize" Value="27"/><Setter Property="FontWeight" Value="Black"/>
       <Setter Property="Background"><Setter.Value><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#7CF5A6" Offset="0"/><GradientStop Color="#16B04F" Offset="0.5"/><GradientStop Color="#076A2A" Offset="1"/></LinearGradientBrush></Setter.Value></Setter>
       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
         <Grid>
-          <Border CornerRadius="20" Background="#030718" Margin="0,16,0,-16" IsHitTestVisible="False"/><Border CornerRadius="20" Background="#070E25" Margin="0,14,0,-14" IsHitTestVisible="False"/><Border CornerRadius="20" Background="#0C1533" Margin="0,12,0,-12" IsHitTestVisible="False"/><Border CornerRadius="20" Background="#111C41" Margin="0,10,0,-10" IsHitTestVisible="False"/><Border CornerRadius="20" Background="#16234F" Margin="0,8,0,-8" IsHitTestVisible="False"/><Border CornerRadius="20" Background="#1B2A5C" Margin="0,6,0,-6" IsHitTestVisible="False"/><Border CornerRadius="20" Background="#20316A" Margin="0,4,0,-4" IsHitTestVisible="False"/><Border CornerRadius="20" Background="#253878" Margin="0,2,0,-2" IsHitTestVisible="False"/>
+          <Border CornerRadius="20" Background="#2A1E08" Margin="0,16,0,-16" IsHitTestVisible="False"/><Border CornerRadius="20" Background="#34250A" Margin="0,14,0,-14" IsHitTestVisible="False"/><Border CornerRadius="20" Background="#3F2D0C" Margin="0,12,0,-12" IsHitTestVisible="False"/><Border CornerRadius="20" Background="#49350E" Margin="0,10,0,-10" IsHitTestVisible="False"/><Border CornerRadius="20" Background="#543C10" Margin="0,8,0,-8" IsHitTestVisible="False"/><Border CornerRadius="20" Background="#5E4412" Margin="0,6,0,-6" IsHitTestVisible="False"/><Border CornerRadius="20" Background="#694B14" Margin="0,4,0,-4" IsHitTestVisible="False"/><Border CornerRadius="20" Background="#735316" Margin="0,2,0,-2" IsHitTestVisible="False"/>
           <Grid x:Name="Face"><Grid.RenderTransform><TranslateTransform/></Grid.RenderTransform>
-            <Border CornerRadius="20" Background="{TemplateBinding Background}" BorderBrush="#E6FFFFFF" BorderThickness="2,2,2,0"/>
+            <Border CornerRadius="20" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="2,2,2,0"/>
             <Border CornerRadius="20,20,0,0" VerticalAlignment="Top" Height="34" Margin="3,3,3,0" Background="#55FFFFFF" IsHitTestVisible="False"/>
             <Border CornerRadius="0,0,20,20" VerticalAlignment="Bottom" Height="6" Margin="2,0,2,1" Background="#55000000" IsHitTestVisible="False"/>
             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="30,0" Effect="{StaticResource Txt3D}"/>
@@ -15084,19 +15084,19 @@ function Show-DRDriveCopy {
     </Style>
     <Style x:Key="Steel3D" TargetType="Button" BasedOn="{StaticResource Big3D}">
       <Setter Property="MinWidth" Value="180"/><Setter Property="FontSize" Value="21"/><Setter Property="Height" Value="64"/>
-      <Setter Property="Background"><Setter.Value><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#8FA8DC" Offset="0"/><GradientStop Color="#34508F" Offset="0.5"/><GradientStop Color="#16234A" Offset="1"/></LinearGradientBrush></Setter.Value></Setter>
+      <Setter Property="Background"><Setter.Value><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#5A6070" Offset="0"/><GradientStop Color="#262A34" Offset="0.5"/><GradientStop Color="#0B0C10" Offset="1"/></LinearGradientBrush></Setter.Value></Setter><Setter Property="Foreground" Value="#FFE9A8"/><Setter Property="BorderBrush"><Setter.Value><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FFF6C9" Offset="0"/><GradientStop Color="#F2C24A" Offset="0.18"/><GradientStop Color="#B77A12" Offset="0.36"/><GradientStop Color="#FFE9A0" Offset="0.52"/><GradientStop Color="#C98A1B" Offset="0.7"/><GradientStop Color="#FFDF85" Offset="1"/></LinearGradientBrush></Setter.Value></Setter>
     </Style>
     <Style x:Key="Small3D" TargetType="Button" BasedOn="{StaticResource Big3D}">
       <Setter Property="MinWidth" Value="96"/><Setter Property="FontSize" Value="15"/><Setter Property="Height" Value="42"/><Setter Property="Margin" Value="8,0,0,16"/>
-      <Setter Property="Background"><Setter.Value><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#8FA8DC" Offset="0"/><GradientStop Color="#34508F" Offset="0.5"/><GradientStop Color="#16234A" Offset="1"/></LinearGradientBrush></Setter.Value></Setter>
+      <Setter Property="Background"><Setter.Value><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#5A6070" Offset="0"/><GradientStop Color="#262A34" Offset="0.5"/><GradientStop Color="#0B0C10" Offset="1"/></LinearGradientBrush></Setter.Value></Setter><Setter Property="Foreground" Value="#FFE9A8"/><Setter Property="BorderBrush"><Setter.Value><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FFF6C9" Offset="0"/><GradientStop Color="#F2C24A" Offset="0.18"/><GradientStop Color="#B77A12" Offset="0.36"/><GradientStop Color="#FFE9A0" Offset="0.52"/><GradientStop Color="#C98A1B" Offset="0.7"/><GradientStop Color="#FFDF85" Offset="1"/></LinearGradientBrush></Setter.Value></Setter>
     </Style>
     <Style x:Key="Tab3D" TargetType="Button">
       <Setter Property="Height" Value="62"/><Setter Property="MinWidth" Value="200"/><Setter Property="Margin" Value="8,0,8,14"/><Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Foreground" Value="White"/><Setter Property="FontSize" Value="20"/><Setter Property="FontWeight" Value="ExtraBold"/>
-      <Setter Property="Background"><Setter.Value><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#7A92C8" Offset="0"/><GradientStop Color="#2F4583" Offset="0.5"/><GradientStop Color="#16234A" Offset="1"/></LinearGradientBrush></Setter.Value></Setter>
+      <Setter Property="Background"><Setter.Value><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#5A6070" Offset="0"/><GradientStop Color="#262A34" Offset="0.5"/><GradientStop Color="#0B0C10" Offset="1"/></LinearGradientBrush></Setter.Value></Setter>
       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
         <Grid>
-          <Border CornerRadius="16" Background="#030718" Margin="0,10,0,-10" IsHitTestVisible="False"/><Border CornerRadius="16" Background="#0A122E" Margin="0,8,0,-8" IsHitTestVisible="False"/><Border CornerRadius="16" Background="#121D44" Margin="0,6,0,-6" IsHitTestVisible="False"/><Border CornerRadius="16" Background="#1A285A" Margin="0,4,0,-4" IsHitTestVisible="False"/><Border CornerRadius="16" Background="#223370" Margin="0,2,0,-2" IsHitTestVisible="False"/>
+          <Border CornerRadius="16" Background="#2A1E08" Margin="0,10,0,-10" IsHitTestVisible="False"/><Border CornerRadius="16" Background="#3A2A0B" Margin="0,8,0,-8" IsHitTestVisible="False"/><Border CornerRadius="16" Background="#4B360E" Margin="0,6,0,-6" IsHitTestVisible="False"/><Border CornerRadius="16" Background="#5C4212" Margin="0,4,0,-4" IsHitTestVisible="False"/><Border CornerRadius="16" Background="#6D4E15" Margin="0,2,0,-2" IsHitTestVisible="False"/>
           <Grid x:Name="Face"><Grid.RenderTransform><TranslateTransform/></Grid.RenderTransform>
             <Border x:Name="Glow" CornerRadius="16" Margin="-6" Background="#00FFE600" IsHitTestVisible="False"/>
             <Border CornerRadius="16" Background="{TemplateBinding Background}" BorderBrush="#CCFFFFFF" BorderThickness="2,2,2,0"/>
@@ -15115,30 +15115,30 @@ function Show-DRDriveCopy {
       </ControlTemplate></Setter.Value></Setter>
     </Style>
     <Style x:Key="Bare" TargetType="Button"><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><ContentPresenter/></ControlTemplate></Setter.Value></Setter></Style>
-    <Style TargetType="ComboBox"><Setter Property="FontSize" Value="16"/><Setter Property="Height" Value="42"/><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="Padding" Value="10,4"/></Style>
+    <Style TargetType="ComboBox"><Setter Property="FontSize" Value="16"/><Setter Property="Height" Value="42"/><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="Padding" Value="10,4,32,4"/></Style>
     <Style TargetType="TextBox"><Setter Property="FontSize" Value="15"/><Setter Property="Height" Value="42"/><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="Padding" Value="8,0"/></Style>
   </Window.Resources>
   <Window.Background>
     <RadialGradientBrush Center="0.5,0.32" GradientOrigin="0.5,0.22" RadiusX="0.95" RadiusY="0.95">
-      <GradientStop Color="#3462D6" Offset="0"/><GradientStop Color="#1B2F82" Offset="0.5"/><GradientStop Color="#070D2E" Offset="1"/>
+      <GradientStop Color="#4A3A14" Offset="0"/><GradientStop Color="#17181E" Offset="0.5"/><GradientStop Color="#050608" Offset="1"/>
     </RadialGradientBrush>
   </Window.Background>
   <Viewbox Stretch="Uniform">
   <Grid Width="1280" Height="940">
     <!-- a glowing floor the cards stand on -->
     <Ellipse Width="1500" Height="420" VerticalAlignment="Top" Margin="-110,520,-110,0" IsHitTestVisible="False">
-      <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#552F7CFF" Offset="0"/><GradientStop Color="#002F7CFF" Offset="1"/></RadialGradientBrush></Ellipse.Fill></Ellipse>
+      <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#40F2A516" Offset="0"/><GradientStop Color="#00F2A516" Offset="1"/></RadialGradientBrush></Ellipse.Fill></Ellipse>
     <Grid Margin="36,14,36,10">
       <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
 
       <StackPanel>
         <Grid HorizontalAlignment="Center" RenderTransformOrigin="0.5,0.5">
   <Grid.RenderTransform><ScaleTransform x:Name="TitleScale"/></Grid.RenderTransform>
-  <TextBlock Text="{Binding Text, ElementName=Title1}" Foreground="#020614" FontSize="58" FontWeight="Black" HorizontalAlignment="Center" IsHitTestVisible="False"><TextBlock.RenderTransform><TranslateTransform X="10.00" Y="13.00"/></TextBlock.RenderTransform></TextBlock><TextBlock Text="{Binding Text, ElementName=Title1}" Foreground="#050C26" FontSize="58" FontWeight="Black" HorizontalAlignment="Center" IsHitTestVisible="False"><TextBlock.RenderTransform><TranslateTransform X="8.75" Y="11.38"/></TextBlock.RenderTransform></TextBlock><TextBlock Text="{Binding Text, ElementName=Title1}" Foreground="#081235" FontSize="58" FontWeight="Black" HorizontalAlignment="Center" IsHitTestVisible="False"><TextBlock.RenderTransform><TranslateTransform X="7.50" Y="9.75"/></TextBlock.RenderTransform></TextBlock><TextBlock Text="{Binding Text, ElementName=Title1}" Foreground="#0B1844" FontSize="58" FontWeight="Black" HorizontalAlignment="Center" IsHitTestVisible="False"><TextBlock.RenderTransform><TranslateTransform X="6.25" Y="8.12"/></TextBlock.RenderTransform></TextBlock><TextBlock Text="{Binding Text, ElementName=Title1}" Foreground="#0F1F55" FontSize="58" FontWeight="Black" HorizontalAlignment="Center" IsHitTestVisible="False"><TextBlock.RenderTransform><TranslateTransform X="5.00" Y="6.50"/></TextBlock.RenderTransform></TextBlock><TextBlock Text="{Binding Text, ElementName=Title1}" Foreground="#142766" FontSize="58" FontWeight="Black" HorizontalAlignment="Center" IsHitTestVisible="False"><TextBlock.RenderTransform><TranslateTransform X="3.75" Y="4.88"/></TextBlock.RenderTransform></TextBlock><TextBlock Text="{Binding Text, ElementName=Title1}" Foreground="#1A3078" FontSize="58" FontWeight="Black" HorizontalAlignment="Center" IsHitTestVisible="False"><TextBlock.RenderTransform><TranslateTransform X="2.50" Y="3.25"/></TextBlock.RenderTransform></TextBlock><TextBlock Text="{Binding Text, ElementName=Title1}" Foreground="#213A8A" FontSize="58" FontWeight="Black" HorizontalAlignment="Center" IsHitTestVisible="False"><TextBlock.RenderTransform><TranslateTransform X="1.25" Y="1.62"/></TextBlock.RenderTransform></TextBlock>
+  <TextBlock Text="{Binding Text, ElementName=Title1}" Foreground="#281C07" FontSize="58" FontWeight="Black" HorizontalAlignment="Center" IsHitTestVisible="False"><TextBlock.RenderTransform><TranslateTransform X="10.00" Y="13.00"/></TextBlock.RenderTransform></TextBlock><TextBlock Text="{Binding Text, ElementName=Title1}" Foreground="#33240A" FontSize="58" FontWeight="Black" HorizontalAlignment="Center" IsHitTestVisible="False"><TextBlock.RenderTransform><TranslateTransform X="8.75" Y="11.38"/></TextBlock.RenderTransform></TextBlock><TextBlock Text="{Binding Text, ElementName=Title1}" Foreground="#3C2B0C" FontSize="58" FontWeight="Black" HorizontalAlignment="Center" IsHitTestVisible="False"><TextBlock.RenderTransform><TranslateTransform X="7.50" Y="9.75"/></TextBlock.RenderTransform></TextBlock><TextBlock Text="{Binding Text, ElementName=Title1}" Foreground="#46320D" FontSize="58" FontWeight="Black" HorizontalAlignment="Center" IsHitTestVisible="False"><TextBlock.RenderTransform><TranslateTransform X="6.25" Y="8.12"/></TextBlock.RenderTransform></TextBlock><TextBlock Text="{Binding Text, ElementName=Title1}" Foreground="#513B10" FontSize="58" FontWeight="Black" HorizontalAlignment="Center" IsHitTestVisible="False"><TextBlock.RenderTransform><TranslateTransform X="5.00" Y="6.50"/></TextBlock.RenderTransform></TextBlock><TextBlock Text="{Binding Text, ElementName=Title1}" Foreground="#5E4312" FontSize="58" FontWeight="Black" HorizontalAlignment="Center" IsHitTestVisible="False"><TextBlock.RenderTransform><TranslateTransform X="3.75" Y="4.88"/></TextBlock.RenderTransform></TextBlock><TextBlock Text="{Binding Text, ElementName=Title1}" Foreground="#6B4D15" FontSize="58" FontWeight="Black" HorizontalAlignment="Center" IsHitTestVisible="False"><TextBlock.RenderTransform><TranslateTransform X="2.50" Y="3.25"/></TextBlock.RenderTransform></TextBlock><TextBlock Text="{Binding Text, ElementName=Title1}" Foreground="#7A5718" FontSize="58" FontWeight="Black" HorizontalAlignment="Center" IsHitTestVisible="False"><TextBlock.RenderTransform><TranslateTransform X="1.25" Y="1.62"/></TextBlock.RenderTransform></TextBlock>
   <TextBlock x:Name="Title1" FontSize="58" FontWeight="Black" HorizontalAlignment="Center">
     <TextBlock.Foreground><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FFFFFF" Offset="0"/><GradientStop Color="#FFFFFF" Offset="0.45"/><GradientStop Color="#FFE97A" Offset="0.55"/><GradientStop Color="#FFC400" Offset="1"/></LinearGradientBrush></TextBlock.Foreground></TextBlock>
 </Grid>
-        <TextBlock x:Name="Sub1" Foreground="#FFE600" FontSize="18" FontWeight="Bold" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="1150" Margin="0,4,0,0" Effect="{StaticResource Txt3DSmall}"/>
+        <TextBlock x:Name="Sub1" Foreground="#FFD970" FontSize="18" FontWeight="Bold" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="1150" Margin="0,4,0,0" Effect="{StaticResource Txt3DSmall}"/>
       </StackPanel>
 
       <StackPanel x:Name="HomePanel" Grid.Row="1" VerticalAlignment="Center" Margin="0,0,0,40">
@@ -15289,7 +15289,7 @@ function Show-DRDriveCopy {
   <Grid x:Name="ACard" Width="340" Height="350">
     <Grid.RenderTransform><TranslateTransform x:Name="ABob"/></Grid.RenderTransform>
     <Ellipse Width="330" Height="46" VerticalAlignment="Bottom" Margin="0,0,0,-58" IsHitTestVisible="False"><Ellipse.Fill><RadialGradientBrush><GradientStop Color="#C0000614" Offset="0"/><GradientStop Color="#00000614" Offset="1"/></RadialGradientBrush></Ellipse.Fill></Ellipse>
-    <Border CornerRadius="30" Background="#030718" Margin="0,26,0,-26" IsHitTestVisible="False"/><Border CornerRadius="30" Background="#070D23" Margin="0,24,0,-24" IsHitTestVisible="False"/><Border CornerRadius="30" Background="#0B132E" Margin="0,22,0,-22" IsHitTestVisible="False"/><Border CornerRadius="30" Background="#0F1939" Margin="0,20,0,-20" IsHitTestVisible="False"/><Border CornerRadius="30" Background="#131F44" Margin="0,18,0,-18" IsHitTestVisible="False"/><Border CornerRadius="30" Background="#18254F" Margin="0,16,0,-16" IsHitTestVisible="False"/><Border CornerRadius="30" Background="#1C2B5A" Margin="0,14,0,-14" IsHitTestVisible="False"/><Border CornerRadius="30" Background="#203165" Margin="0,12,0,-12" IsHitTestVisible="False"/><Border CornerRadius="30" Background="#243770" Margin="0,10,0,-10" IsHitTestVisible="False"/><Border CornerRadius="30" Background="#293D7B" Margin="0,8,0,-8" IsHitTestVisible="False"/><Border CornerRadius="30" Background="#2D4386" Margin="0,6,0,-6" IsHitTestVisible="False"/><Border CornerRadius="30" Background="#314991" Margin="0,4,0,-4" IsHitTestVisible="False"/><Border CornerRadius="30" Background="#354F9C" Margin="0,2,0,-2" IsHitTestVisible="False"/>
+    <Border CornerRadius="30" Background="#2A1E08" Margin="0,26,0,-26" IsHitTestVisible="False"/><Border CornerRadius="30" Background="#33240A" Margin="0,24,0,-24" IsHitTestVisible="False"/><Border CornerRadius="30" Background="#3B2B0B" Margin="0,22,0,-22" IsHitTestVisible="False"/><Border CornerRadius="30" Background="#44310D" Margin="0,20,0,-20" IsHitTestVisible="False"/><Border CornerRadius="30" Background="#4D370F" Margin="0,18,0,-18" IsHitTestVisible="False"/><Border CornerRadius="30" Background="#563E11" Margin="0,16,0,-16" IsHitTestVisible="False"/><Border CornerRadius="30" Background="#5E4412" Margin="0,14,0,-14" IsHitTestVisible="False"/><Border CornerRadius="30" Background="#674A14" Margin="0,12,0,-12" IsHitTestVisible="False"/><Border CornerRadius="30" Background="#6F5016" Margin="0,10,0,-10" IsHitTestVisible="False"/><Border CornerRadius="30" Background="#785717" Margin="0,8,0,-8" IsHitTestVisible="False"/><Border CornerRadius="30" Background="#815D19" Margin="0,6,0,-6" IsHitTestVisible="False"/><Border CornerRadius="30" Background="#8A631B" Margin="0,4,0,-4" IsHitTestVisible="False"/><Border CornerRadius="30" Background="#92691D" Margin="0,2,0,-2" IsHitTestVisible="False"/>
     <Border x:Name="AFace" CornerRadius="30" BorderBrush="#E6FFFFFF" BorderThickness="2,2,2,0"/>
     <Border CornerRadius="30" BorderBrush="#55000000" BorderThickness="0,0,0,5" IsHitTestVisible="False"/>
     <Border CornerRadius="30,30,0,0" VerticalAlignment="Top" Height="92" Margin="3,3,3,0" IsHitTestVisible="False">
@@ -15297,10 +15297,10 @@ function Show-DRDriveCopy {
     <Border CornerRadius="30" IsHitTestVisible="False">
       <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#40FFFFFF" Offset="0"/><GradientStop Color="#00FFFFFF" Offset="0.35"/><GradientStop Color="#00FFFFFF" Offset="1"/></LinearGradientBrush></Border.Background></Border>
     <StackPanel Margin="0,16,0,0">
-      <TextBlock x:Name="AHead" Foreground="#FFE600" FontSize="23" FontWeight="ExtraBold" HorizontalAlignment="Center" Effect="{StaticResource Txt3D}"/>
-      <TextBlock x:Name="ASub" Foreground="#F2F6FF" FontSize="13.5" FontWeight="SemiBold" HorizontalAlignment="Center" Effect="{StaticResource Txt3DSmall}"/>
+      <TextBlock x:Name="AHead" Foreground="#FFFFFF" FontSize="23" FontWeight="ExtraBold" HorizontalAlignment="Center" Effect="{StaticResource Txt3D}"/>
+      <TextBlock x:Name="ASub" Foreground="#FFFFFF" FontSize="14.5" FontWeight="Bold" HorizontalAlignment="Center" Effect="{StaticResource Txt3DSmall}"/>
       <Grid Height="170" Margin="0,10,0,0"><Grid x:Name="AHdd" Width="176" Height="150">
-  <Border CornerRadius="16" Background="#1A2036" Margin="0,12,0,-12" IsHitTestVisible="False"/><Border CornerRadius="16" Background="#242B42" Margin="0,10,0,-10" IsHitTestVisible="False"/><Border CornerRadius="16" Background="#2F374E" Margin="0,8,0,-8" IsHitTestVisible="False"/><Border CornerRadius="16" Background="#3A435B" Margin="0,6,0,-6" IsHitTestVisible="False"/><Border CornerRadius="16" Background="#444E67" Margin="0,4,0,-4" IsHitTestVisible="False"/><Border CornerRadius="16" Background="#4F5A73" Margin="0,2,0,-2" IsHitTestVisible="False"/>
+  <Border CornerRadius="16" Background="#4A350E" Margin="0,12,0,-12" IsHitTestVisible="False"/><Border CornerRadius="16" Background="#583F11" Margin="0,10,0,-10" IsHitTestVisible="False"/><Border CornerRadius="16" Background="#674A14" Margin="0,8,0,-8" IsHitTestVisible="False"/><Border CornerRadius="16" Background="#765517" Margin="0,6,0,-6" IsHitTestVisible="False"/><Border CornerRadius="16" Background="#845F1A" Margin="0,4,0,-4" IsHitTestVisible="False"/><Border CornerRadius="16" Background="#92691D" Margin="0,2,0,-2" IsHitTestVisible="False"/>
   <Border CornerRadius="16" BorderBrush="#FFFFFF" BorderThickness="1.5,1.5,1.5,0">
     <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FFFFFF" Offset="0"/><GradientStop Color="#C3CCDD" Offset="0.45"/><GradientStop Color="#7C879E" Offset="1"/></LinearGradientBrush></Border.Background></Border>
   <Border CornerRadius="16,16,0,0" VerticalAlignment="Top" Height="40" Margin="2,2,2,0" Background="#66FFFFFF" IsHitTestVisible="False"/>
@@ -15356,9 +15356,9 @@ function Show-DRDriveCopy {
             <CheckBox x:Name="AfterRestart" Content="Restart when done" Foreground="White" FontSize="15" FontWeight="SemiBold" VerticalContentAlignment="Center" Cursor="Hand"><CheckBox.LayoutTransform><ScaleTransform ScaleX="1.2" ScaleY="1.2"/></CheckBox.LayoutTransform></CheckBox>
           </StackPanel>
           <Grid Height="76">
-            <Border CornerRadius="36" Background="#030718" Margin="0,18,0,-18" IsHitTestVisible="False"/><Border CornerRadius="36" Background="#060B21" Margin="0,16,0,-16" IsHitTestVisible="False"/><Border CornerRadius="36" Background="#09102B" Margin="0,14,0,-14" IsHitTestVisible="False"/><Border CornerRadius="36" Background="#0C1435" Margin="0,12,0,-12" IsHitTestVisible="False"/><Border CornerRadius="36" Background="#0F193F" Margin="0,10,0,-10" IsHitTestVisible="False"/><Border CornerRadius="36" Background="#121D48" Margin="0,8,0,-8" IsHitTestVisible="False"/><Border CornerRadius="36" Background="#152252" Margin="0,6,0,-6" IsHitTestVisible="False"/><Border CornerRadius="36" Background="#18265C" Margin="0,4,0,-4" IsHitTestVisible="False"/><Border CornerRadius="36" Background="#1B2B66" Margin="0,2,0,-2" IsHitTestVisible="False"/>
-            <Border CornerRadius="36" BorderBrush="#AA00E5FF" BorderThickness="2.5">
-              <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#050B2A" Offset="0"/><GradientStop Color="#1E3A8A" Offset="0.5"/><GradientStop Color="#050B2A" Offset="1"/></LinearGradientBrush></Border.Background>
+            <Border CornerRadius="36" Background="#2A1E08" Margin="0,18,0,-18" IsHitTestVisible="False"/><Border CornerRadius="36" Background="#312309" Margin="0,16,0,-16" IsHitTestVisible="False"/><Border CornerRadius="36" Background="#38280B" Margin="0,14,0,-14" IsHitTestVisible="False"/><Border CornerRadius="36" Background="#3F2D0C" Margin="0,12,0,-12" IsHitTestVisible="False"/><Border CornerRadius="36" Background="#46320E" Margin="0,10,0,-10" IsHitTestVisible="False"/><Border CornerRadius="36" Background="#4D370F" Margin="0,8,0,-8" IsHitTestVisible="False"/><Border CornerRadius="36" Background="#543C10" Margin="0,6,0,-6" IsHitTestVisible="False"/><Border CornerRadius="36" Background="#5B4112" Margin="0,4,0,-4" IsHitTestVisible="False"/><Border CornerRadius="36" Background="#624713" Margin="0,2,0,-2" IsHitTestVisible="False"/>
+            <Border CornerRadius="36" BorderBrush="#FFF2C24A" BorderThickness="2.5">
+              <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#110D06" Offset="0"/><GradientStop Color="#392D16" Offset="0.5"/><GradientStop Color="#110D06" Offset="1"/></LinearGradientBrush></Border.Background>
               <Border.Effect><DropShadowEffect x:Name="PipeGlow" Color="#00E5FF" ShadowDepth="0" BlurRadius="22" Opacity="0.55"/></Border.Effect></Border>
             <Canvas x:Name="Flow" ClipToBounds="True" Margin="22,0,22,0"/>
             <Border CornerRadius="36,36,0,0" Height="28" VerticalAlignment="Top" Margin="6,4,6,0" IsHitTestVisible="False">
@@ -15378,7 +15378,7 @@ function Show-DRDriveCopy {
   <Grid x:Name="BCard" Width="340" Height="350">
     <Grid.RenderTransform><TranslateTransform x:Name="BBob"/></Grid.RenderTransform>
     <Ellipse Width="330" Height="46" VerticalAlignment="Bottom" Margin="0,0,0,-58" IsHitTestVisible="False"><Ellipse.Fill><RadialGradientBrush><GradientStop Color="#C0000614" Offset="0"/><GradientStop Color="#00000614" Offset="1"/></RadialGradientBrush></Ellipse.Fill></Ellipse>
-    <Border CornerRadius="30" Background="#030718" Margin="0,26,0,-26" IsHitTestVisible="False"/><Border CornerRadius="30" Background="#070D23" Margin="0,24,0,-24" IsHitTestVisible="False"/><Border CornerRadius="30" Background="#0B132E" Margin="0,22,0,-22" IsHitTestVisible="False"/><Border CornerRadius="30" Background="#0F1939" Margin="0,20,0,-20" IsHitTestVisible="False"/><Border CornerRadius="30" Background="#131F44" Margin="0,18,0,-18" IsHitTestVisible="False"/><Border CornerRadius="30" Background="#18254F" Margin="0,16,0,-16" IsHitTestVisible="False"/><Border CornerRadius="30" Background="#1C2B5A" Margin="0,14,0,-14" IsHitTestVisible="False"/><Border CornerRadius="30" Background="#203165" Margin="0,12,0,-12" IsHitTestVisible="False"/><Border CornerRadius="30" Background="#243770" Margin="0,10,0,-10" IsHitTestVisible="False"/><Border CornerRadius="30" Background="#293D7B" Margin="0,8,0,-8" IsHitTestVisible="False"/><Border CornerRadius="30" Background="#2D4386" Margin="0,6,0,-6" IsHitTestVisible="False"/><Border CornerRadius="30" Background="#314991" Margin="0,4,0,-4" IsHitTestVisible="False"/><Border CornerRadius="30" Background="#354F9C" Margin="0,2,0,-2" IsHitTestVisible="False"/>
+    <Border CornerRadius="30" Background="#2A1E08" Margin="0,26,0,-26" IsHitTestVisible="False"/><Border CornerRadius="30" Background="#33240A" Margin="0,24,0,-24" IsHitTestVisible="False"/><Border CornerRadius="30" Background="#3B2B0B" Margin="0,22,0,-22" IsHitTestVisible="False"/><Border CornerRadius="30" Background="#44310D" Margin="0,20,0,-20" IsHitTestVisible="False"/><Border CornerRadius="30" Background="#4D370F" Margin="0,18,0,-18" IsHitTestVisible="False"/><Border CornerRadius="30" Background="#563E11" Margin="0,16,0,-16" IsHitTestVisible="False"/><Border CornerRadius="30" Background="#5E4412" Margin="0,14,0,-14" IsHitTestVisible="False"/><Border CornerRadius="30" Background="#674A14" Margin="0,12,0,-12" IsHitTestVisible="False"/><Border CornerRadius="30" Background="#6F5016" Margin="0,10,0,-10" IsHitTestVisible="False"/><Border CornerRadius="30" Background="#785717" Margin="0,8,0,-8" IsHitTestVisible="False"/><Border CornerRadius="30" Background="#815D19" Margin="0,6,0,-6" IsHitTestVisible="False"/><Border CornerRadius="30" Background="#8A631B" Margin="0,4,0,-4" IsHitTestVisible="False"/><Border CornerRadius="30" Background="#92691D" Margin="0,2,0,-2" IsHitTestVisible="False"/>
     <Border x:Name="BFace" CornerRadius="30" BorderBrush="#E6FFFFFF" BorderThickness="2,2,2,0"/>
     <Border CornerRadius="30" BorderBrush="#55000000" BorderThickness="0,0,0,5" IsHitTestVisible="False"/>
     <Border CornerRadius="30,30,0,0" VerticalAlignment="Top" Height="92" Margin="3,3,3,0" IsHitTestVisible="False">
@@ -15386,10 +15386,10 @@ function Show-DRDriveCopy {
     <Border CornerRadius="30" IsHitTestVisible="False">
       <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#40FFFFFF" Offset="0"/><GradientStop Color="#00FFFFFF" Offset="0.35"/><GradientStop Color="#00FFFFFF" Offset="1"/></LinearGradientBrush></Border.Background></Border>
     <StackPanel Margin="0,16,0,0">
-      <TextBlock x:Name="BHead" Foreground="#FFE600" FontSize="23" FontWeight="ExtraBold" HorizontalAlignment="Center" Effect="{StaticResource Txt3D}"/>
-      <TextBlock x:Name="BSub" Foreground="#F2F6FF" FontSize="13.5" FontWeight="SemiBold" HorizontalAlignment="Center" Effect="{StaticResource Txt3DSmall}"/>
+      <TextBlock x:Name="BHead" Foreground="#FFFFFF" FontSize="23" FontWeight="ExtraBold" HorizontalAlignment="Center" Effect="{StaticResource Txt3D}"/>
+      <TextBlock x:Name="BSub" Foreground="#FFFFFF" FontSize="14.5" FontWeight="Bold" HorizontalAlignment="Center" Effect="{StaticResource Txt3DSmall}"/>
       <Grid Height="170" Margin="0,10,0,0"><Grid x:Name="BHdd" Width="176" Height="150">
-  <Border CornerRadius="16" Background="#1A2036" Margin="0,12,0,-12" IsHitTestVisible="False"/><Border CornerRadius="16" Background="#242B42" Margin="0,10,0,-10" IsHitTestVisible="False"/><Border CornerRadius="16" Background="#2F374E" Margin="0,8,0,-8" IsHitTestVisible="False"/><Border CornerRadius="16" Background="#3A435B" Margin="0,6,0,-6" IsHitTestVisible="False"/><Border CornerRadius="16" Background="#444E67" Margin="0,4,0,-4" IsHitTestVisible="False"/><Border CornerRadius="16" Background="#4F5A73" Margin="0,2,0,-2" IsHitTestVisible="False"/>
+  <Border CornerRadius="16" Background="#4A350E" Margin="0,12,0,-12" IsHitTestVisible="False"/><Border CornerRadius="16" Background="#583F11" Margin="0,10,0,-10" IsHitTestVisible="False"/><Border CornerRadius="16" Background="#674A14" Margin="0,8,0,-8" IsHitTestVisible="False"/><Border CornerRadius="16" Background="#765517" Margin="0,6,0,-6" IsHitTestVisible="False"/><Border CornerRadius="16" Background="#845F1A" Margin="0,4,0,-4" IsHitTestVisible="False"/><Border CornerRadius="16" Background="#92691D" Margin="0,2,0,-2" IsHitTestVisible="False"/>
   <Border CornerRadius="16" BorderBrush="#FFFFFF" BorderThickness="1.5,1.5,1.5,0">
     <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FFFFFF" Offset="0"/><GradientStop Color="#C3CCDD" Offset="0.45"/><GradientStop Color="#7C879E" Offset="1"/></LinearGradientBrush></Border.Background></Border>
   <Border CornerRadius="16,16,0,0" VerticalAlignment="Top" Height="40" Margin="2,2,2,0" Background="#66FFFFFF" IsHitTestVisible="False"/>
@@ -15444,7 +15444,7 @@ function Show-DRDriveCopy {
           <Grid>
             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
             <StackPanel>
-              <TextBlock x:Name="ALabel" Foreground="#FFE600" FontWeight="Bold" FontSize="15" Margin="2,0,0,5" TextWrapping="Wrap" Effect="{StaticResource Txt3DSmall}"/>
+              <TextBlock x:Name="ALabel" Foreground="#FFD970" FontWeight="Bold" FontSize="15" Margin="2,0,0,5" TextWrapping="Wrap" Effect="{StaticResource Txt3DSmall}"/>
               <ComboBox x:Name="Src"/>
               <Grid x:Name="APathRow" Visibility="Collapsed"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                 <TextBox x:Name="APath" IsReadOnly="True" VerticalAlignment="Top" Height="Auto" MinHeight="42" TextWrapping="Wrap" FontSize="13.5" Padding="8,4" VerticalContentAlignment="Center" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/><Button x:Name="ABrowse" Grid.Column="1" Content="Browse..." Style="{StaticResource Small3D}"/></Grid>
@@ -15453,13 +15453,13 @@ function Show-DRDriveCopy {
               <StackPanel x:Name="ConfirmPanel"><ToggleButton x:Name="Agree" Cursor="Hand" HorizontalAlignment="Center">
   <ToggleButton.Template><ControlTemplate TargetType="ToggleButton">
     <Grid>
-      <Border CornerRadius="16" Background="#030718" Margin="0,10,0,-10" IsHitTestVisible="False"/><Border CornerRadius="16" Background="#0A122E" Margin="0,8,0,-8" IsHitTestVisible="False"/><Border CornerRadius="16" Background="#121D44" Margin="0,6,0,-6" IsHitTestVisible="False"/><Border CornerRadius="16" Background="#1A285A" Margin="0,4,0,-4" IsHitTestVisible="False"/><Border CornerRadius="16" Background="#223370" Margin="0,2,0,-2" IsHitTestVisible="False"/>
+      <Border CornerRadius="16" Background="#2A1E08" Margin="0,10,0,-10" IsHitTestVisible="False"/><Border CornerRadius="16" Background="#3A2A0B" Margin="0,8,0,-8" IsHitTestVisible="False"/><Border CornerRadius="16" Background="#4B360E" Margin="0,6,0,-6" IsHitTestVisible="False"/><Border CornerRadius="16" Background="#5C4212" Margin="0,4,0,-4" IsHitTestVisible="False"/><Border CornerRadius="16" Background="#6D4E15" Margin="0,2,0,-2" IsHitTestVisible="False"/>
       <Grid x:Name="Face"><Grid.RenderTransform><TranslateTransform/></Grid.RenderTransform>
         <Border x:Name="Bg" CornerRadius="16" BorderBrush="#CCFFFFFF" BorderThickness="2,2,2,0" Padding="18,10">
-          <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#7A92C8" Offset="0"/><GradientStop Color="#2F4583" Offset="0.5"/><GradientStop Color="#16234A" Offset="1"/></LinearGradientBrush></Border.Background>
+          <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#5A6070" Offset="0"/><GradientStop Color="#262A34" Offset="0.5"/><GradientStop Color="#0B0C10" Offset="1"/></LinearGradientBrush></Border.Background>
           <StackPanel Orientation="Horizontal">
             <Grid Width="40" Height="40" Margin="0,0,14,0">
-              <Border CornerRadius="9" Background="#060C2C" BorderBrush="#AAFFFFFF" BorderThickness="2"/>
+              <Border CornerRadius="9" Background="#0D0F13" BorderBrush="#AAFFFFFF" BorderThickness="2"/>
               <TextBlock x:Name="Tick" Text="&#x2714;" FontSize="30" FontWeight="Black" Foreground="#5BFF95" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0"><TextBlock.Effect><DropShadowEffect Color="#5BFF95" ShadowDepth="0" BlurRadius="12"/></TextBlock.Effect></TextBlock>
             </Grid>
             <StackPanel VerticalAlignment="Center">
@@ -15480,12 +15480,12 @@ function Show-DRDriveCopy {
   </ControlTemplate></ToggleButton.Template>
 </ToggleButton></StackPanel>
               <StackPanel x:Name="SpeedPanel" Visibility="Collapsed">
-                <TextBlock Text="Speed" Foreground="#FFE600" FontWeight="Bold" FontSize="15" HorizontalAlignment="Center" Effect="{StaticResource Txt3DSmall}"/>
+                <TextBlock Text="Speed" Foreground="#FFD970" FontWeight="Bold" FontSize="15" HorizontalAlignment="Center" Effect="{StaticResource Txt3DSmall}"/>
                 <ComboBox x:Name="Speed" Margin="0,5,0,0"/>
               </StackPanel>
             </StackPanel>
             <StackPanel Grid.Column="2">
-              <TextBlock x:Name="BLabel" Foreground="#FFE600" FontWeight="Bold" FontSize="15" Margin="2,0,0,5" TextWrapping="Wrap" Effect="{StaticResource Txt3DSmall}"/>
+              <TextBlock x:Name="BLabel" Foreground="#FFD970" FontWeight="Bold" FontSize="15" Margin="2,0,0,5" TextWrapping="Wrap" Effect="{StaticResource Txt3DSmall}"/>
               <ComboBox x:Name="Dst"/>
               <Grid x:Name="BPathRow" Visibility="Collapsed"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                 <TextBox x:Name="BPath" IsReadOnly="True" VerticalAlignment="Top" Height="Auto" MinHeight="42" TextWrapping="Wrap" FontSize="13.5" Padding="8,4" VerticalContentAlignment="Center" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/><Button x:Name="BBrowse" Grid.Column="1" Content="Browse..." Style="{StaticResource Small3D}"/></Grid>
@@ -15516,8 +15516,8 @@ function Show-DRDriveCopy {
             </Grid>
           </Grid>
           <Grid Height="50" Margin="0,10,0,0">
-            <Border CornerRadius="26" Background="#030718" Margin="0,12,0,-12" IsHitTestVisible="False"/><Border CornerRadius="26" Background="#070D26" Margin="0,10,0,-10" IsHitTestVisible="False"/><Border CornerRadius="26" Background="#0C1435" Margin="0,8,0,-8" IsHitTestVisible="False"/><Border CornerRadius="26" Background="#101B44" Margin="0,6,0,-6" IsHitTestVisible="False"/><Border CornerRadius="26" Background="#152252" Margin="0,4,0,-4" IsHitTestVisible="False"/><Border CornerRadius="26" Background="#192961" Margin="0,2,0,-2" IsHitTestVisible="False"/>
-            <Border x:Name="Track" CornerRadius="26" Background="#070E33" BorderBrush="#AA00E5FF" BorderThickness="2.5" ClipToBounds="True">
+            <Border CornerRadius="26" Background="#2A1E08" Margin="0,12,0,-12" IsHitTestVisible="False"/><Border CornerRadius="26" Background="#34250A" Margin="0,10,0,-10" IsHitTestVisible="False"/><Border CornerRadius="26" Background="#3F2D0C" Margin="0,8,0,-8" IsHitTestVisible="False"/><Border CornerRadius="26" Background="#49350E" Margin="0,6,0,-6" IsHitTestVisible="False"/><Border CornerRadius="26" Background="#543C10" Margin="0,4,0,-4" IsHitTestVisible="False"/><Border CornerRadius="26" Background="#5F4412" Margin="0,2,0,-2" IsHitTestVisible="False"/>
+            <Border x:Name="Track" CornerRadius="26" Background="#0D0F13" BorderBrush="#FFF2C24A" BorderThickness="2.5" ClipToBounds="True">
               <Grid>
                 <Border x:Name="Fill" HorizontalAlignment="Left" Width="0" CornerRadius="23">
                   <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#B4FFCB" Offset="0"/><GradientStop Color="#22C16F" Offset="0.5"/><GradientStop Color="#076A2A" Offset="1"/></LinearGradientBrush></Border.Background></Border>
@@ -15529,7 +15529,7 @@ function Show-DRDriveCopy {
             </Border>
           </Grid>
           <TextBlock x:Name="PText" Foreground="White" FontSize="18" FontWeight="Bold" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,20,0,0" Effect="{StaticResource Txt3DSmall}"/>
-          <TextBlock x:Name="PMsg" Foreground="#FFE600" FontSize="17" FontWeight="Bold" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="0,6,0,0" Effect="{StaticResource Txt3DSmall}"/>
+          <TextBlock x:Name="PMsg" Foreground="#FFD970" FontSize="17" FontWeight="Bold" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="0,6,0,0" Effect="{StaticResource Txt3DSmall}"/>
           <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,12,0,0"><Button x:Name="Stop" Content="Stop" Style="{StaticResource Steel3D}"/><Button x:Name="CheckNow" Visibility="Collapsed" Style="{StaticResource Big3D}" Content="&#x2714;  Check this backup now"/></StackPanel>
         </StackPanel>
       </Grid>
@@ -15552,6 +15552,14 @@ function Show-DRDriveCopy {
         } catch { }
     }
     $w = [Windows.Markup.XamlReader]::Load((New-Object Xml.XmlNodeReader $xaml))
+    try {
+        $gold = [DRDirect.Gold]::Styles(); $w.Resources.MergedDictionaries.Add($gold)
+        foreach ($t in [Windows.Controls.ComboBox], [Windows.Controls.TextBox]) {   # keep this window's sizes, on the gold boxes
+            $st = New-Object Windows.Style $t, $gold.Item($t)
+            foreach ($x in $w.Resources.Item($t).Setters) { $st.Setters.Add((New-Object Windows.Setter $x.Property, $x.Value)) }
+            $w.Resources.Item($t) = $st
+        }
+    } catch { }
     try { $w.Owner = $window } catch { }
     try { if ($window.Icon) { $w.Icon = $window.Icon } } catch { }
     # A comfortable size: about 60% of the screen (the picture inside scales to fit), or the size it was left at last time.
