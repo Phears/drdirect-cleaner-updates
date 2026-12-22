@@ -1,7 +1,7 @@
 {
-  "version": "1.4.629",
-  "notes": "The Update my apps button has a new animation: green arrows that spin while your apps are being updated.",
-  "published": "2026-12-22T15:26:53.4632899-05:00",
+  "version": "1.4.630",
+  "notes": "The Fun Extras button has a little robot that dances when you point at it. The Dashboard is simpler: the extra tools box is gone, and all the tools are still in the left menu under Show all tools.",
+  "published": "2026-12-22T15:37:33.5700042-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "A40BB0C0B4DEB763B9FBA364517F553380795DB14746BDD600227BA45CEB4795",
-      "size": 2507081
+      "sha256": "5844C1C59B332AE160A01F1F56561F3A6F4D39EB8C196922299206D98030EE72",
+      "size": 2524804
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
