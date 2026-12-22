@@ -1,7 +1,7 @@
 {
-  "version": "1.4.631",
-  "notes": "A new look: your Cleaner is now black and gold, with shiny gold frames and words that are easy to read. The reminders on the Safe, Medium and Advanced cards are now colorful bars with an on and off switch.",
-  "published": "2026-12-22T16:38:44.6019000-05:00",
+  "version": "1.4.632",
+  "notes": "The Uninstaller and the small windows are now black and gold too, with words that are easy to read. The window that shows what a cleaning will do is taller, so you can see more of the list before you say yes.",
+  "published": "2026-12-22T16:47:50.8377357-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "9147E167FE48903C02477C431666DA907B78A02F875ED707DBC1B347DA4D795F",
-      "size": 2536441
+      "sha256": "D086D7E766A02B078E0D1FA82594CC25B5626B1330FAA3F7847D2D43003D9D0E",
+      "size": 2566193
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
