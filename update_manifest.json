@@ -1,7 +1,7 @@
 {
-  "version": "1.4.626",
-  "notes": "The first page is easier to understand. Pick Safe, Medium or Advanced: each one says what it does and how often to do it, with its own Start button and reminder. The menu is in a clearer order.",
-  "published": "2026-12-22T14:42:33.5828444-05:00",
+  "version": "1.4.627",
+  "notes": "The words on the menu buttons are sharper and easier to read. The DRDirect Uninstaller button has a new animation: a press that crushes the program while it is being uninstalled.",
+  "published": "2026-12-22T15:16:00.2395193-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "9134AD2AA0D764EC92104A1F12821E6D18C1068713935211261B0DEEBD6E4249",
-      "size": 2461662
+      "sha256": "E89C48416E818267BAB4B1AA28439054815905D689831CABFA95B249ED87F1CB",
+      "size": 2488814
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
