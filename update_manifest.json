@@ -1,7 +1,7 @@
 {
-  "version": "1.4.627",
-  "notes": "The words on the menu buttons are sharper and easier to read. The DRDirect Uninstaller button has a new animation: a press that crushes the program while it is being uninstalled.",
-  "published": "2026-12-22T15:16:00.2395193-05:00",
+  "version": "1.4.628",
+  "notes": "The green button now shows a thumbs up when your Cleaner is up to date.",
+  "published": "2026-12-22T15:18:39.8268792-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "E89C48416E818267BAB4B1AA28439054815905D689831CABFA95B249ED87F1CB",
-      "size": 2488814
+      "sha256": "7E6028CBDE1794B4CA1247C7572B7E308537554FC52919CC2BC6BCB1400240BA",
+      "size": 2490800
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
