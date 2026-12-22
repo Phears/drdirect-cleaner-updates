@@ -1,7 +1,7 @@
 {
-  "version": "1.4.630",
-  "notes": "The Fun Extras button has a little robot that dances when you point at it. The Dashboard is simpler: the extra tools box is gone, and all the tools are still in the left menu under Show all tools.",
-  "published": "2026-12-22T15:37:33.5700042-05:00",
+  "version": "1.4.631",
+  "notes": "A new look: your Cleaner is now black and gold, with shiny gold frames and words that are easy to read. The reminders on the Safe, Medium and Advanced cards are now colorful bars with an on and off switch.",
+  "published": "2026-12-22T16:38:44.6019000-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "5844C1C59B332AE160A01F1F56561F3A6F4D39EB8C196922299206D98030EE72",
-      "size": 2524804
+      "sha256": "9147E167FE48903C02477C431666DA907B78A02F875ED707DBC1B347DA4D795F",
+      "size": 2536441
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
