@@ -1,7 +1,7 @@
 {
-  "version": "1.4.624",
-  "notes": "The update button is now under the version number. It turns bright red and says New Update Available when a new version is ready, and green when you are up to date.",
-  "published": "2026-12-22T13:41:58.8992529-05:00",
+  "version": "1.4.625",
+  "notes": "The update button under the version number is a little bigger and easier to read.",
+  "published": "2026-12-22T14:00:57.9362283-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,7 +10,7 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "816B2242347E6BE223A60C9D7C9A4D841A43F1ADBDCC62106BFE757EF59270D0",
+      "sha256": "C145F465E4C38115152265B7B3E0662BD4ACF422FA3A1BF57D34C5D33124C6C5",
       "size": 2467518
     },
     {
