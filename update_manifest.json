@@ -1,7 +1,7 @@
 {
-  "version": "1.4.625",
-  "notes": "The update button under the version number is a little bigger and easier to read.",
-  "published": "2026-12-22T14:00:57.9362283-05:00",
+  "version": "1.4.626",
+  "notes": "The first page is easier to understand. Pick Safe, Medium or Advanced: each one says what it does and how often to do it, with its own Start button and reminder. The menu is in a clearer order.",
+  "published": "2026-12-22T14:42:33.5828444-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "C145F465E4C38115152265B7B3E0662BD4ACF422FA3A1BF57D34C5D33124C6C5",
-      "size": 2467518
+      "sha256": "9134AD2AA0D764EC92104A1F12821E6D18C1068713935211261B0DEEBD6E4249",
+      "size": 2461662
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
