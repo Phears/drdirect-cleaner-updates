@@ -1,7 +1,7 @@
 {
-  "version": "1.4.628",
-  "notes": "The green button now shows a thumbs up when your Cleaner is up to date.",
-  "published": "2026-12-22T15:18:39.8268792-05:00",
+  "version": "1.4.629",
+  "notes": "The Update my apps button has a new animation: green arrows that spin while your apps are being updated.",
+  "published": "2026-12-22T15:26:53.4632899-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "7E6028CBDE1794B4CA1247C7572B7E308537554FC52919CC2BC6BCB1400240BA",
-      "size": 2490800
+      "sha256": "A40BB0C0B4DEB763B9FBA364517F553380795DB14746BDD600227BA45CEB4795",
+      "size": 2507081
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
