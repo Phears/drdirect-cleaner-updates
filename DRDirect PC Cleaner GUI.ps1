@@ -10409,6 +10409,19 @@ function Set-DRLevelDates {
         $ui["Preset${level}Date"].TextAlignment = 'Center'
     }    # Kept for the scan reminders on the Dashboard.
     $script:DRLevelLastDone = $found
+    # And for the reminder by the clock, which works when the Cleaner is closed. Only ever moved forward, so deleting
+    # old reports does not make a finished cleaning look overdue.
+    if (-not $TestMode) {
+        foreach ($level in @($found.Keys)) {
+            try {
+                $old = $null
+                try { $old = [datetime]::Parse([string](Get-ItemProperty -LiteralPath $script:DR3DKey -Name "LastDone$level" -ErrorAction Stop)."LastDone$level", [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::RoundtripKind) } catch { }
+                if ($old -and $old -ge $found[$level]) { continue }
+                if (-not (Test-Path -LiteralPath $script:DR3DKey)) { $null = New-Item -Path $script:DR3DKey -Force }
+                Set-ItemProperty -LiteralPath $script:DR3DKey -Name "LastDone$level" -Value ($found[$level].ToString('o')) -Type String
+            } catch { }
+        }
+    }
 }
 
 function Test-DRRestartReminderDue {
@@ -18379,6 +18392,36 @@ function Add-DRServiceRecordCutOff {
         [IO.File]::AppendAllLines($file, [string[]]@($line), [Text.UTF8Encoding]::new($false))
     } catch { }
 }
+function Add-DRServiceRecordRefusals {
+    # "No thanks" on the cleaning reminder by the clock. The icon by the clock has no administrator rights, so it writes
+    # them in the person's own folder; here they are added to the owner's record, each one once.
+    try {
+        if ([string]::IsNullOrWhiteSpace($env:LOCALAPPDATA) -or [string]::IsNullOrWhiteSpace($env:ProgramData)) { return }
+        $from = Join-Path $env:LOCALAPPDATA 'DRDirect PC Cleaner\reminder_refused.txt'
+        if (-not (Test-Path -LiteralPath $from -PathType Leaf)) { return }
+        $file = Get-DRServiceRecordPath
+        $dir = Split-Path -Parent $file
+        if (-not (Test-Path -LiteralPath $dir -PathType Container)) {
+            $null = New-Item -ItemType Directory -Path $dir -Force
+            try { (Get-Item -LiteralPath $dir -Force).Attributes = 'Directory, Hidden' } catch { }
+        }
+        $known = @()
+        foreach ($p in $file, (Join-Path $dir 'deleted_by_owner.txt')) {
+            if (Test-Path -LiteralPath $p -PathType Leaf) { $known += @([IO.File]::ReadAllLines($p) | ForEach-Object { ($_ -split "`t")[0].Trim() }) }
+        }
+        foreach ($line in [IO.File]::ReadAllLines($from)) {
+            $f = $line -split "`t"
+            if ($f.Count -ne 2 -or $f[1] -notin @('Safe','Medium','Advanced')) { continue }
+            try { $when = [datetime]::Parse($f[0], [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::RoundtripKind) } catch { continue }
+            $name = 'Refused_' + $f[1] + '_' + $when.ToString('yyyyMMdd_HHmmss')
+            if ($known -contains $name) { continue }
+            $known += $name
+            $often = switch ($f[1]) { 'Safe' { 'weekly' } 'Medium' { 'monthly' } default { '3-month' } }
+            $entry = ($name, $when.ToString('o'), ($f[1] + ' scan'), '', "They clicked No thanks on the $often $($f[1]) cleaning reminder. That reminder is now off.") -join "`t"
+            [IO.File]::AppendAllLines($file, [string[]]@($entry), [Text.UTF8Encoding]::new($false))
+        }
+    } catch { }
+}
 function Remove-DRServiceRecordEntry {
     # Owner only (behind the owner password): takes cleanings off the record. Pass nothing to empty the whole record.
     param([string[]]$Names)
@@ -18392,6 +18435,7 @@ function Remove-DRServiceRecordEntry {
 }
 function Show-DRCleaningRecord {
     Update-DRServiceRecord
+    Add-DRServiceRecordRefusals
     $file = Get-DRServiceRecordPath
     $reportRoot = Join-Path $env:LOCALAPPDATA 'DRDirect PC Cleaner\Reports'
     $rows = @()
@@ -18419,7 +18463,8 @@ function Show-DRCleaningRecord {
     [void]$outer.Children.Add($back)
     $head = New-Object Windows.Controls.TextBlock
     $removed = @($rows | Where-Object { -not $_.Note -and -not (Test-Path -LiteralPath (Join-Path $reportRoot $_.Name) -PathType Leaf) }).Count
-    $head.Text = "Every cleaning done on this PC: $($rows.Count)." + $(if ($removed) { "`n$removed of them were removed from their Cleaning history." } else { '' })
+    $refused = @($rows | Where-Object { $_.Name -like 'Refused_*' }).Count
+    $head.Text = "Every cleaning done on this PC: $($rows.Count - $refused)." + $(if ($refused) { "`nCleanings they refused: $refused." } else { '' }) + $(if ($removed) { "`n$removed of them were removed from their Cleaning history." } else { '' })
     $head.FontWeight = 'Bold'; $head.FontSize = 15; $head.TextWrapping = 'Wrap'; $head.Margin = '0,0,0,12'
     if ($removed) { $head.Foreground = $window.FindResource('OnBlackBad') }
     [Windows.Controls.DockPanel]::SetDock($head, 'Top')
@@ -18455,6 +18500,10 @@ function Show-DRCleaningRecord {
         $color = switch -Wildcard ($r.Level) { '*Safe*' { '#5DF29A' } '*Medium*' { '#7FB6FF' } '*Advanced*' { '#FF9A9A' } default { '#FFE9A8' } }
         [void]$t.Inlines.Add((New-Object Windows.Documents.Run -Property @{ Text = $(if ($r.Level) { $r.Level.ToUpperInvariant() } else { 'CLEANING' }); FontWeight = 'Bold'; Foreground = (New-Object Windows.Media.BrushConverter).ConvertFromString($color) }))
         if ($r.Took) { [void]$t.Inlines.Add((New-Object Windows.Documents.Run -Property @{ Text = '      ' + $r.Took; FontWeight = 'SemiBold' })) }
+        if ($r.Name -like 'Refused_*') {
+            [void]$t.Inlines.Add((New-Object Windows.Documents.LineBreak))
+            [void]$t.Inlines.Add((New-Object Windows.Documents.Run -Property @{ Text = 'Refused to do the cleaning'; FontWeight = 'Bold'; Foreground = (New-Object Windows.Media.BrushConverter).ConvertFromString('#FFFF00') }))
+        }
         if ($r.Note) {
             [void]$t.Inlines.Add((New-Object Windows.Documents.LineBreak))
             [void]$t.Inlines.Add((New-Object Windows.Documents.Run -Property @{ Text = $r.Note; FontWeight = 'Bold'; Foreground = (New-Object Windows.Media.BrushConverter).ConvertFromString('#FFB37A') }))
@@ -18467,6 +18516,16 @@ function Show-DRCleaningRecord {
         [void]$rowGrid.ColumnDefinitions.Add((New-Object Windows.Controls.ColumnDefinition -Property @{ Width = [Windows.GridLength]::new(1, 'Star') }))
         [void]$rowGrid.ColumnDefinitions.Add((New-Object Windows.Controls.ColumnDefinition -Property @{ Width = [Windows.GridLength]::Auto }))
         [void]$rowGrid.Children.Add($t)
+        if ($r.Name -like 'Refused_*') {
+            # The owner's yellow star, in the middle of every cleaning they refused.
+            $star = New-Object Windows.Shapes.Path
+            $star.Data = [Windows.Media.Geometry]::Parse('M31,28 L0,11 M31,28 L24,0 M31,28 L47,0 M31,28 L57,25 M31,28 L65,47 M31,28 L33,51 M31,28 L13,55 M31,28 L1,34')
+            $star.Stroke = (New-Object Windows.Media.BrushConverter).ConvertFromString('#FFE600')
+            $star.StrokeThickness = 2.2; $star.Stretch = 'Uniform'; $star.Height = 17; $star.Margin = '0,15,0,0'
+            $star.HorizontalAlignment = 'Center'; $star.VerticalAlignment = 'Top'; $star.IsHitTestVisible = $false
+            [Windows.Controls.Grid]::SetColumnSpan($star, 2)
+            [void]$rowGrid.Children.Add($star)
+        }
         $del = New-Object Windows.Controls.Button
         $del.Content = 'Delete'
         $del.Padding = '12,4'; $del.VerticalAlignment = 'Center'
@@ -20201,6 +20260,17 @@ if ($NoShow) {
     $window.Add_ContentRendered({
         if ($script:DRRemindShown) { return }
         $script:DRRemindShown = $true
+        # Opened from the reminder by the clock: go straight to that cleaning, without asking again. Kept for 10 minutes,
+        # so it still works when the Cleaner first installs an update and opens again.
+        try {
+            $asked = ([string](Get-ItemProperty -LiteralPath $script:DR3DKey -Name 'RemindOpen' -ErrorAction Stop).RemindOpen) -split '\|'
+            $since = ((Get-Date) - [datetime]::Parse($asked[0], [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::RoundtripKind)).TotalMinutes
+            if (-not $TestMode -and $asked[1] -in @('Safe','Medium','Advanced') -and $since -ge 0 -and $since -le 10) {
+                Set-Page 'Cleanup'
+                Apply-CleanupPreset -Preset $asked[1]
+                return
+            }
+        } catch { }
         try { Invoke-DRScanReminder } catch { }
     })
     # The Cleaner can stay open for days (it starts with Windows), so it looks again every hour.
@@ -20546,6 +20616,161 @@ function Invoke-AvWatch {
     }
 }
 
+# Cleaning reminder: a small window by the clock when a Safe (every week), Medium (every month) or Advanced (every
+# 3 months) cleaning is due, for people who never open the Cleaner. It uses the same switches as the reminders on the
+# Dashboard. It never cleans anything by itself. Open = opens the Cleaner on that cleaning. Later = asks again tomorrow.
+# No thanks = that reminder is switched off, and the refusal is written down for the owner's Cleaning record.
+$remindKey = 'HKCU:\Software\DRDirect\PC Cleaner'
+$refusedFile = Join-Path $root 'reminder_refused.txt'
+$script:RemindWindow = $null
+function Get-RemindValue {
+    param([string]$Name)
+    try { return [string](Get-ItemProperty -LiteralPath $remindKey -Name $Name -ErrorAction Stop).$Name } catch { return '' }
+}
+function Set-RemindValue {
+    param([string]$Name, $Value, [string]$Type = 'String')
+    if (-not (Test-Path -LiteralPath $remindKey)) { $null = New-Item -Path $remindKey -Force }
+    Set-ItemProperty -LiteralPath $remindKey -Name $Name -Value $Value -Type $Type
+}
+function Get-RemindDate {
+    param([string]$Name)
+    try { return [datetime]::Parse((Get-RemindValue $Name), [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::RoundtripKind) } catch { return $null }
+}
+function Get-DueReminder {
+    # Which cleaning is due: 'Safe', 'Medium', 'Advanced' or ''. A bigger cleaning also counts as the smaller ones.
+    # The dates are written by the Cleaner. No date yet: counted from the first day this reminder ran.
+    $days = @{ Safe = 7; Medium = 30; Advanced = 90 }
+    $start = Get-RemindDate 'RemindStart'
+    if (-not $start) { $start = Get-Date; Set-RemindValue 'RemindStart' ($start.ToString('o')) }
+    $left = @{}
+    foreach ($level in 'Advanced','Medium','Safe') {
+        if ((Get-RemindValue "Remind$level") -eq '0') { continue }
+        $last = $start
+        $counts = switch ($level) { 'Safe' { 'Safe','Medium','Advanced' } 'Medium' { 'Medium','Advanced' } default { 'Advanced' } }
+        $known = @(foreach ($c in $counts) { Get-RemindDate "LastDone$c" }) | Where-Object { $_ } | Sort-Object -Descending | Select-Object -First 1
+        if ($known) { $last = $known }
+        $left[$level] = $days[$level] - ((Get-Date) - $last).TotalDays
+    }
+    foreach ($level in 'Advanced','Medium','Safe') {
+        if (-not $left.ContainsKey($level)) { continue }
+        $due = $left[$level] -le 0
+        # The same rule as in the Cleaner: a bigger cleaning due within a week takes the place of a smaller one due now.
+        if (-not $due -and $level -ne 'Safe' -and $left[$level] -le 7) {
+            foreach ($small in 'Medium','Safe') { if ($small -ne $level -and $left.ContainsKey($small) -and $left[$small] -le 0) { $due = $true } }
+        }
+        if (-not $due) { continue }
+        $until = Get-RemindDate "RemindSnooze$level"
+        if ($until -and (Get-Date) -lt $until) { return '' }
+        return $level
+    }
+    return ''
+}
+function Get-RemindWords {
+    param([string]$Level)
+    $lang = Get-RemindValue 'Language'
+    if ($lang -eq 'fr') {
+        $name = switch ($Level) { 'Safe' { 'Sûr' } 'Medium' { 'Moyen' } default { 'Avancé' } }
+        return @{ Title = "C’est le temps de nettoyer votre PC"; Text = "Votre nettoyage $name est dû. Voulez-vous l’ouvrir maintenant ? Rien ne démarre tout seul."; Open = 'Ouvrir'; Later = 'Plus tard'; No = 'Non merci'
+                  Done = "D’accord. Ce rappel est désactivé.`nVous pouvez le réactiver sur le Tableau de bord du Cleaner." }
+    }
+    if ($lang -eq 'es') {
+        $name = switch ($Level) { 'Safe' { 'Seguro' } 'Medium' { 'Medio' } default { 'Avanzado' } }
+        return @{ Title = 'Es hora de limpiar su PC'; Text = "Toca su limpieza $name. ¿Quiere abrirla ahora? Nada empieza solo."; Open = 'Abrir'; Later = 'Más tarde'; No = 'No, gracias'
+                  Done = "De acuerdo. Este recordatorio está desactivado.`nPuede volver a activarlo en el Panel principal del Cleaner." }
+    }
+    return @{ Title = 'Time to clean your PC'; Text = "Your $Level cleaning is due. Would you like to open it now? Nothing starts by itself."; Open = 'Open'; Later = 'Later'; No = 'No thanks'
+              Done = "OK. This reminder is now off.`nYou can turn it back on in the Cleaner, on the Dashboard." }
+}
+function Complete-Reminder {
+    param([string]$Answer)
+    $level = $script:RemindLevel
+    if (-not $level) { return }
+    $script:RemindLevel = ''
+    Write-TrayLog ("reminder $level answer: $Answer")
+    if ($Answer -eq 'No') {
+        # Written down first, so a refusal is never lost.
+        try { Add-Content -LiteralPath $refusedFile -Value ((Get-Date).ToString('o') + "`t" + $level) -Encoding ASCII } catch { }
+        Set-RemindValue "Remind$level" 0 'DWord'
+        return
+    }
+    Set-RemindValue "RemindSnooze$level" ((Get-Date).AddDays(1).ToString('o'))
+    if ($Answer -eq 'Open') {
+        Set-RemindValue 'RemindOpen' ((Get-Date).ToString('o') + '|' + $level)
+        $script:LastOpened = [datetime]::MinValue
+        Open-Cleaner
+    }
+}
+function Show-Reminder {
+    param([string]$Level)
+    if ($script:RemindWindow) { return }
+    Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
+    $words = Get-RemindWords $Level
+    $layout = '<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="DRDirect PC Cleaner" WindowStyle="None" AllowsTransparency="True" Background="Transparent" ShowInTaskbar="False" Topmost="True" ShowActivated="False"
+        ResizeMode="NoResize" Width="452" SizeToContent="Height" FontFamily="Segoe UI" UseLayoutRounding="True">
+      <Window.Resources>
+        <LinearGradientBrush x:Key="Gold" StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FFF3B8" Offset="0"/><GradientStop Color="#FFD452" Offset="0.5"/><GradientStop Color="#D9A02A" Offset="1"/></LinearGradientBrush>
+        <LinearGradientBrush x:Key="Black" StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#4A4E5C" Offset="0"/><GradientStop Color="#1E2028" Offset="0.5"/><GradientStop Color="#0B0C10" Offset="1"/></LinearGradientBrush>
+        <Style TargetType="Button"><Setter Property="Cursor" Value="Hand"/><Setter Property="FontSize" Value="16"/><Setter Property="FontWeight" Value="Bold"/>
+          <Setter Property="Foreground" Value="#FFE9A8"/><Setter Property="Background" Value="{StaticResource Black}"/>
+          <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+            <Grid Margin="5,3,5,8"><Border CornerRadius="12" Background="#8A6212" Margin="0,5,0,-5"/>
+              <Border x:Name="Face" CornerRadius="12" Background="{TemplateBinding Background}" BorderBrush="{StaticResource Gold}" BorderThickness="2" Padding="8,9">
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border></Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="BorderBrush" Value="#FFF6C9"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="Face" Property="Margin" Value="0,4,0,-4"/></Trigger>
+            </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
+      </Window.Resources>
+      <Border Margin="14" CornerRadius="18" BorderThickness="3" BorderBrush="{StaticResource Gold}" Padding="18,14,18,14">
+        <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0.3,1"><GradientStop Color="#3A3D49" Offset="0"/><GradientStop Color="#1A1C23" Offset="0.5"/><GradientStop Color="#08090C" Offset="1"/></LinearGradientBrush></Border.Background>
+        <Border.Effect><DropShadowEffect Color="#000000" Direction="270" ShadowDepth="5" BlurRadius="14" Opacity="0.6"/></Border.Effect>
+        <StackPanel>
+          <TextBlock Text="DRDirect PC Cleaner" Foreground="#D9A93A" FontSize="13" FontWeight="SemiBold"/>
+          <TextBlock x:Name="Head" Foreground="{StaticResource Gold}" FontSize="22" FontWeight="Bold" TextWrapping="Wrap" Margin="0,2,0,6"/>
+          <TextBlock x:Name="Body" Foreground="#FFE9A8" FontSize="15" TextWrapping="Wrap" Margin="0,0,0,12"/>
+          <Grid x:Name="Buttons"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <Button x:Name="OpenButton" Background="{StaticResource Gold}" Foreground="#1A1300"/>
+            <Button x:Name="LaterButton" Grid.Column="1"/>
+            <Button x:Name="NoButton" Grid.Column="2"/></Grid>
+        </StackPanel>
+      </Border></Window>'
+    $w = [Windows.Markup.XamlReader]::Parse($layout)
+    $w.FindName('Head').Text = $words.Title
+    $w.FindName('Body').Text = $words.Text
+    $w.FindName('OpenButton').Content = $words.Open
+    $w.FindName('LaterButton').Content = $words.Later
+    $w.FindName('NoButton').Content = $words.No
+    $script:RemindWindow = $w
+    $script:RemindLevel = $Level
+    $script:RemindDone = $words.Done
+    $w.FindName('OpenButton').Add_Click({ try { Complete-Reminder 'Open' } finally { $script:RemindWindow.Close() } })
+    $w.FindName('LaterButton').Add_Click({ try { Complete-Reminder 'Later' } finally { $script:RemindWindow.Close() } })
+    $w.FindName('NoButton').Add_Click({
+        try { Complete-Reminder 'No' } catch { }
+        # A short friendly answer that goes away by itself.
+        $script:RemindWindow.FindName('Buttons').Visibility = 'Collapsed'
+        $script:RemindWindow.FindName('Body').Text = $script:RemindDone
+        $script:RemindBye = New-Object Windows.Forms.Timer
+        $script:RemindBye.Interval = 7000
+        $script:RemindBye.Add_Tick({ $script:RemindBye.Stop(); if ($script:RemindWindow) { $script:RemindWindow.Close() } })
+        $script:RemindBye.Start()
+    })
+    # Closed any other way (Alt+F4) counts as Later.
+    $w.Add_Closed({ try { Complete-Reminder 'Later' } catch { }; $script:RemindWindow = $null })
+    # In the corner by the clock, without taking the keyboard away from what the person is doing.
+    $w.Add_SizeChanged({ $area = [Windows.SystemParameters]::WorkArea; $script:RemindWindow.Left = $area.Right - $script:RemindWindow.ActualWidth; $script:RemindWindow.Top = $area.Bottom - $script:RemindWindow.ActualHeight })
+    $w.Show()
+    Write-TrayLog ("reminder shown: $Level")
+}
+function Invoke-ReminderWatch {
+    # Never while the Cleaner is open: it has its own reminder. Never when the Cleaner is not installed.
+    if ($script:RemindWindow -or -not (Test-Path -LiteralPath $exe -PathType Leaf)) { return }
+    if (@(Get-Process -Name 'DRDirect PC Cleaner' -ErrorAction SilentlyContinue).Count) { return }
+    $level = Get-DueReminder
+    if ($level) { Show-Reminder $level }
+}
+
 $timer = New-Object Windows.Forms.Timer
 $timer.Interval = 5000
 $timer.Add_Tick({
@@ -20560,6 +20785,8 @@ $timer.Add_Tick({
         }
         # The antivirus watch: a minute after start, then every 5 minutes. Never while a question is already open.
         if ($script:Ticks % 5 -eq 1 -and -not $script:AvBusy) { $script:AvBusy = $true; try { Invoke-AvWatch } finally { $script:AvBusy = $false } }
+        # The cleaning reminder: about 2 minutes after Windows starts, then every 10 minutes.
+        if ($script:Ticks % 10 -eq 2 -and -not $script:AvBusy) { try { Invoke-ReminderWatch } catch { Write-TrayLog ('reminder: ' + $_.Exception.Message) } }
         $script:Ticks++
         Update-Tray
     } catch { }

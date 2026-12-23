@@ -1,7 +1,7 @@
 {
-  "version": "1.4.649",
-  "notes": "The AI switches now work right where they are: one click turns an AI on or off, without opening the scan page.",
-  "published": "2026-12-23T14:01:23.6437072-05:00",
+  "version": "1.4.650",
+  "notes": "A small friendly reminder by the clock tells you when your Safe, Medium or Advanced cleaning is due, even when the Cleaner is closed. Choose Open, Later or No thanks. Nothing starts by itself.",
+  "published": "2026-12-23T14:44:14.1630519-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "EA905A9717A0435473107BB351EF5110F713A7D21B01175035AFA6BD8275D940",
-      "size": 2886378
+      "sha256": "6F6D0A7DB6E30A9886D8489F5FFFB795D29947BB3F69C16694E252C01DEB8E40",
+      "size": 2902751
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
