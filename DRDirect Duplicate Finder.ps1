@@ -6599,14 +6599,16 @@ $xaml = @'
                     HorizontalAlignment="Left" Margin="0,6,0,0" Visibility="Collapsed">
               <TextBlock x:Name="TrialBadgeText" Text="FREE TRY" Foreground="#7A4A00" FontSize="13" FontWeight="Bold"/>
             </Border>
-            <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
-            <TextBlock Foreground="#FFF1CC" FontSize="16" VerticalAlignment="Center"><Run Text="Only files that are 100% identical."/><Run Text="  One copy is always kept." Foreground="#FFD970" FontSize="20" FontWeight="Bold"/></TextBlock>
-            <StackPanel Orientation="Horizontal" Margin="18,0,0,0" VerticalAlignment="Center">
-              <Image x:Name="DRLogo" Width="30" Height="30" RenderOptions.BitmapScalingMode="HighQuality"/>
-              <TextBlock x:Name="VersionText" Foreground="#FFE14D" FontSize="14" FontWeight="SemiBold"
-                         VerticalAlignment="Center" Margin="8,0,0,0"/>
-            </StackPanel>
-            </StackPanel>
+            <!-- Wraps onto a second line when the window is narrow, so no word is ever cut off. -->
+            <WrapPanel x:Name="HeaderLine" Orientation="Horizontal" Margin="0,2,0,0">
+              <TextBlock Text="Only files that are 100% identical." Foreground="#FFF1CC" FontSize="16" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0"/>
+              <TextBlock x:Name="HeaderKept" Text="One copy is always kept." Foreground="#FFD970" FontSize="20" FontWeight="Bold" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,18,0"/>
+              <StackPanel x:Name="HeaderVersion" Orientation="Horizontal" VerticalAlignment="Center">
+                <Image x:Name="DRLogo" Width="30" Height="30" RenderOptions.BitmapScalingMode="HighQuality"/>
+                <TextBlock x:Name="VersionText" Foreground="#FFE14D" FontSize="14" FontWeight="SemiBold"
+                           VerticalAlignment="Center" Margin="8,0,0,0"/>
+              </StackPanel>
+            </WrapPanel>
           </StackPanel>
 
           <!-- the three checks that earn the word 'identical' -->
@@ -6791,8 +6793,8 @@ $xaml = @'
           </UniformGrid>
 
           <Border x:Name="EmptyState" Background="#15171D" CornerRadius="16" BorderBrush="#F2C24A"
-                  BorderThickness="2" Padding="48" Margin="0,40,0,0">
-            <StackPanel HorizontalAlignment="Center">
+                  BorderThickness="2" Padding="48" Margin="0,8,0,0">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
               <Border x:Name="EmptyIcon" Width="82" Height="82" CornerRadius="41" HorizontalAlignment="Center" Margin="0,0,0,22">
                 <Border.Background>
                   <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
@@ -6809,7 +6811,7 @@ $xaml = @'
                          MaxWidth="460" TextWrapping="Wrap"
                          Text="Pick a folder and press Scan. Every match is proved byte-for-byte before it is shown."/>
               <Border Background="#12301F" BorderBrush="#2F9E6B" BorderThickness="1" CornerRadius="20"
-                      Padding="16,8" Margin="0,22,0,0" HorizontalAlignment="Center">
+                      Padding="16,8" Margin="0,22,0,0" HorizontalAlignment="Center" x:Name="EmptyPromise">
                 <TextBlock Text="Nothing is ever deleted without your say-so" Foreground="#5DF29A"
                            FontSize="14" FontWeight="SemiBold"/>
               </Border>
@@ -8754,16 +8756,27 @@ try { Initialize-DRDriveBoxes } catch { }
 Update-DRActivateLook
 
 # The window opens tall enough to show the whole "No scan yet" card, down to its green line. A screen too short
-# for that gets a tighter card, and as the last step the card without its round picture. Bigger text (Ctrl +) counts.
+# for that gets a tighter card, then no version line of its own, then no round picture. Bigger text (Ctrl +) counts.
 function Show-DRWholeCard {
     try {
         if ($win.WindowState -ne 'Normal') { return }
         $area = [System.Windows.SystemParameters]::WorkArea
         $scroller = $win.FindName('Scroller')
-        foreach ($step in 'grow', 'tighten', 'no picture') {
+        # Opens wide, so every drive, cloud service and long file name has room. Bigger text needs more width still.
+        $wide = [Math]::Min($area.Width * 0.92, 1400 * [Math]::Max(1.0, $script:DRZoom))
+        $win.Width = [Math]::Min($area.Width, [Math]::Max($win.ActualWidth, [Math]::Floor($wide)))
+        $win.Left = $area.Left + [Math]::Max(0, ($area.Width - $win.Width) / 2)
+        foreach ($step in 'grow', 'tighten', 'no version line', 'no picture', 'tightest') {
             if ($step -eq 'tighten') {
                 $ui.EmptyState.Padding = New-Object Windows.Thickness 48, 18, 48, 18
                 $ui.EmptyState.Margin = New-Object Windows.Thickness 0, 8, 0, 0
+            } elseif ($step -eq 'no version line') {
+                # Only when the version sits on a line by itself; beside the words it takes no room.
+                $kept = $win.FindName('HeaderKept'); $versionBox = $win.FindName('HeaderVersion')
+                if ($versionBox.TranslatePoint((New-Object Windows.Point 0, 0), $kept).Y -gt 10) { $versionBox.Visibility = 'Collapsed' }
+            } elseif ($step -eq 'tightest') {
+                $ui.EmptyState.Padding = New-Object Windows.Thickness 48, 10, 48, 10
+                $win.FindName('EmptyPromise').Margin = New-Object Windows.Thickness 0, 8, 0, 0
             } elseif ($step -eq 'no picture') {
                 $win.FindName('EmptyIcon').Visibility = 'Collapsed'
             }
@@ -8774,9 +8787,26 @@ function Show-DRWholeCard {
             $win.UpdateLayout()
             if ($scroller.ScrollableHeight -lt 1) { break }
         }
+        # And tall, so more results show at once.
+        $win.Height = [Math]::Max($win.Height, [Math]::Floor([Math]::Min($area.Height * 0.92, 1000 * [Math]::Max(1.0, $script:DRZoom))))
         $win.Top = $area.Top + [Math]::Max(0, ($area.Height - $win.Height) / 2)
+        $win.UpdateLayout()
+        Set-DRCardFill
     } catch { }
 }
+# Until the first scan, the card fills the whole results area at any window size.
+$script:DRCardFills = $true
+function Set-DRCardFill {
+    if (-not $script:DRCardFills) { return }
+    try {
+        $box = $win.FindName('Scroller')
+        $ui.EmptyState.MinHeight = [Math]::Max(0, $box.ActualHeight - $box.Padding.Top - $box.Padding.Bottom - $ui.EmptyState.Margin.Top - 2)
+    } catch { }
+}
+$win.FindName('Scroller').Add_SizeChanged({ Set-DRCardFill })
+$ui.EmptyState.Add_IsVisibleChanged({
+    if (-not $ui.EmptyState.IsVisible -and $win.IsVisible) { $script:DRCardFills = $false; $ui.EmptyState.MinHeight = 0 }
+})
 $win.Add_Loaded({ Show-DRWholeCard })
 
 $null = $win.ShowDialog()
