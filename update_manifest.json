@@ -1,17 +1,17 @@
 {
-  "version": "1.4.645",
-  "notes": "The Duplicate Finder now has its black and gold icon in the Start menu too. It changes by itself the next time you open the Cleaner.",
-  "published": "2026-12-23T12:52:32.8390867-05:00",
+  "version": "1.4.646",
+  "notes": "The gold in the Cleaner and the Duplicate Finder is now bright and shiny instead of brownish, and the language button is easier to read.",
+  "published": "2026-12-23T12:57:21.2686644-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
-      "sha256": "0D48513C54FF0160F9D2367449EE762587EA847031906025B28528E0CD8108ED",
-      "size": 803227
+      "sha256": "A7819687577062B40A3F98E1AC85CD7A220CFB792BAF9AA80F32096C171EF926",
+      "size": 804041
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "2547A24DE0E4702B615C2BE318FFE7BB1B6D041062855B099BA336846EF04984",
-      "size": 2854592
+      "sha256": "BAD1DFC535266BA0EDE3C249EAB25CF2FF537DCE6DBA4C3C4653E4743EA4C32E",
+      "size": 2855102
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
