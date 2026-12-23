@@ -10393,9 +10393,14 @@ function Set-DRLevelDates {
             if ($found.Count -ge 3) { break }
             $ran = @()
             try { $ran = @(Select-String -LiteralPath $file.FullName -Pattern '^\s+-\s+([a-z]+\.[a-z0-9.-]+)\s*$' -ErrorAction Stop | ForEach-Object { $_.Matches[0].Groups[1].Value }) } catch { continue }
+            $rank = @{ Safe = 1; Medium = 2; Advanced = 3 }; $label = 0
+            try { $says = [string](Get-DRReportLevel $file).Text; foreach ($level in 'Safe','Medium','Advanced') { if ($says -like "$level*") { $label = $rank[$level] } } } catch { }
             foreach ($level in 'Safe','Medium','Advanced') {
                 if ($found.ContainsKey($level) -or -not $need[$level].Count) { continue }
-                if (@($need[$level] | Where-Object { $ran -notcontains $_ }).Count -eq 0) { $found[$level] = $file.LastWriteTime }
+                $missing = @($need[$level] | Where-Object { $ran -notcontains $_ }).Count
+                # An update can add a new item to a level. A cleaning done before that still counts when the report says it
+                # was this level (or a bigger one) and nearly everything ran; otherwise every update would forget it.
+                if ($missing -eq 0 -or ($rank[$level] -le $label -and $missing -le [Math]::Floor($need[$level].Count * 0.2))) { $found[$level] = $file.LastWriteTime }
             }
         }
     }

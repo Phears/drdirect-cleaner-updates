@@ -1,7 +1,7 @@
 {
-  "version": "1.4.650",
-  "notes": "A small friendly reminder by the clock tells you when your Safe, Medium or Advanced cleaning is due, even when the Cleaner is closed. Choose Open, Later or No thanks. Nothing starts by itself.",
-  "published": "2026-12-23T14:44:14.1630519-05:00",
+  "version": "1.4.651",
+  "notes": "The Cleaner now remembers the date of your last cleaning after an update, so it no longer asks you to clean again too soon.",
+  "published": "2026-12-23T14:48:45.7874020-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "6F6D0A7DB6E30A9886D8489F5FFFB795D29947BB3F69C16694E252C01DEB8E40",
-      "size": 2902751
+      "sha256": "54FF834F1282BCA0A1B9755218751C8FAF1F135EC6CF91C2BD1B11BF96E650A6",
+      "size": 2903379
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
