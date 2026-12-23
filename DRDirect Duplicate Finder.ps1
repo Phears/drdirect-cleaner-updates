@@ -8346,6 +8346,7 @@ function Update-DRActivateLook {
         if ($needs) {
             $ui.BtnActivate.IsEnabled = $true
             $ui.BtnActivate.Opacity = 1
+            $ui.BtnActivate.Content = 'Activate'
             $ui.BtnActivate.ToolTip = 'Enter the code DRDirect sent you.'
             $brush = New-Object Windows.Media.SolidColorBrush ([Windows.Media.Color]::FromRgb(0x1D,0x4E,0xD8))
             $ui.BtnActivate.Background = $brush
@@ -8364,6 +8365,7 @@ function Update-DRActivateLook {
             # "nothing to do" when pressed, which is an answer, not a dead end.
             $ui.BtnActivate.IsEnabled = $true
             $ui.BtnActivate.Opacity = 1
+            if ($script:DRUpdaterLoaded) { $ui.BtnActivate.Content = 'Activated' }
             $ui.BtnActivate.ToolTip = 'This copy is activated. Enter a new code here to extend it.'
             try {
                 $ui.BtnActivate.ClearValue([Windows.Controls.Control]::BackgroundProperty)
@@ -8749,5 +8751,6 @@ if (-not $TestMode -and (Get-Command Register-DRInstalledProduct -ErrorAction Si
 
 try { Initialize-DRCloudBoxes } catch { }
 try { Initialize-DRDriveBoxes } catch { }
+Update-DRActivateLook
 
 $null = $win.ShowDialog()

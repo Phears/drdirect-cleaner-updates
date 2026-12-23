@@ -1,12 +1,12 @@
 {
-  "version": "1.4.638",
-  "notes": "The Advanced cleaning now also checks power and heat: signs of overheating, sudden shut-offs or a tired power supply. It takes a few seconds, only looks and changes nothing. Your drives and memory (RAM) were already checked.",
-  "published": "2026-12-22T21:43:33.7012757-05:00",
+  "version": "1.4.639",
+  "notes": "The button in the Duplicate Finder now says Activated when your copy is activated. If your copy needs a code, the button says Activate and blinks blue as soon as the window opens.",
+  "published": "2026-12-23T11:09:09.8454282-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
-      "sha256": "26B16F910E2B642E04A170D04B9913D6C72F5502A458DA158E6B64F0B4EC6689",
-      "size": 795806
+      "sha256": "4A6C8A718E8400778A43E0251C5B55AB556B1797875743AB1CC814C871CB59B5",
+      "size": 795963
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
