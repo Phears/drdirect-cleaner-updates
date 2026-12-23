@@ -1,7 +1,7 @@
 {
-  "version": "1.4.642",
-  "notes": "The DRDirect logo inside the Cleaner is now black and gold too, so it matches the new icon.",
-  "published": "2026-12-23T12:16:36.3447995-05:00",
+  "version": "1.4.643",
+  "notes": "A new black and gold look for the menu, the title bar and the icon by the clock. Your PC no longer goes to sleep while a Safe, Medium or Advanced cleaning is running; it can sleep again when the cleaning is done. Advanced is now suggested every 3 months, or whenever you want. It takes a long time, so please be patient.",
+  "published": "2026-12-23T12:36:40.0316323-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "3900EBD3170D5564D280F24C1DAEA870CF5F856D373A70F16DAB7DCD86EC83F9",
-      "size": 2787248
+      "sha256": "2B165049DA18762441866326D573EA2AE6F31D1105E682E7D54032139A3A23B8",
+      "size": 2789410
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
