@@ -3633,6 +3633,43 @@ Windows would not let the programs of bad browsers be blocked. Nothing else was 
 DISM was done in the last 2 weeks. Doing a fast check…	DISM a été fait dans les 2 dernières semaines. Vérification rapide…
 Already done in the last 2 weeks. The fast check found no damage, so the long repair was not needed.	Déjà fait dans les 2 dernières semaines. La vérification rapide n’a trouvé aucun dommage, donc la longue réparation n’était pas nécessaire.
 The fast check was not clean, so the full repair runs now.	La vérification rapide n’a pas confirmé que tout est bon, donc la réparation complète se lance maintenant.
+Opera: turn off Opera AI	Opera : désactiver Opera AI
+Opens Opera so you can switch its AI off: press Alt+P, search for "Opera AI" and switch it off. It is the same in Opera GX and Opera Air. Opera keeps this switch inside the browser, so the last click is yours.	Ouvre Opera pour que vous désactiviez son IA : appuyez sur Alt+P, cherchez « Opera AI » et désactivez-le. C’est pareil dans Opera GX et Opera Air. Opera garde ce réglage dans le navigateur : le dernier clic est donc à vous.
+DuckDuckGo: turn off Duck.ai	DuckDuckGo : désactiver Duck.ai
+Opens the DuckDuckGo browser so you can switch its AI off: Settings > AI Features, then turn off Duck.ai. DuckDuckGo keeps this switch inside the browser, so the last click is yours.	Ouvre le navigateur DuckDuckGo pour que vous désactiviez son IA : Paramètres > Fonctionnalités d’IA (AI Features), puis désactivez Duck.ai. DuckDuckGo garde ce réglage dans le navigateur : le dernier clic est donc à vous.
+Comet: remove this AI browser	Comet : supprimer ce navigateur IA
+Comet is a web browser built around AI, so there is no single switch the Cleaner can turn off. This opens Installed apps in Windows, where you can uninstall it. Nothing is removed until you say so there.	Comet est un navigateur conçu autour de l’IA : il n’y a donc pas d’interrupteur unique que le Cleaner puisse désactiver. Ceci ouvre Applications installées dans Windows, où vous pouvez le désinstaller. Rien n’est supprimé tant que vous ne le confirmez pas là.
+Opera Neon: remove this AI browser	Opera Neon : supprimer ce navigateur IA
+Opera Neon is a web browser built around AI, so there is no single switch the Cleaner can turn off. This opens Installed apps in Windows, where you can uninstall it. Nothing is removed until you say so there.	Opera Neon est un navigateur conçu autour de l’IA : il n’y a donc pas d’interrupteur unique que le Cleaner puisse désactiver. Ceci ouvre Applications installées dans Windows, où vous pouvez le désinstaller. Rien n’est supprimé tant que vous ne le confirmez pas là.
+Dia: remove this AI browser	Dia : supprimer ce navigateur IA
+Dia is a web browser built around AI, so there is no single switch the Cleaner can turn off. This opens Installed apps in Windows, where you can uninstall it. Nothing is removed until you say so there.	Dia est un navigateur conçu autour de l’IA : il n’y a donc pas d’interrupteur unique que le Cleaner puisse désactiver. Ceci ouvre Applications installées dans Windows, où vous pouvez le désinstaller. Rien n’est supprimé tant que vous ne le confirmez pas là.
+Opera: turn Opera AI back on	Opera : réactiver Opera AI
+Opens Opera so you can switch Opera AI back on.	Ouvre Opera pour que vous réactiviez Opera AI.
+DuckDuckGo: turn Duck.ai back on	DuckDuckGo : réactiver Duck.ai
+Opens the DuckDuckGo browser so you can switch Duck.ai back on.	Ouvre le navigateur DuckDuckGo pour que vous réactiviez Duck.ai.
+Opera is opening. Press Alt+P to open its settings, search for "Opera AI" and switch it on.	Opera s’ouvre. Appuyez sur Alt+P pour ouvrir ses paramètres, cherchez « Opera AI » et activez-le.
+Opera is opening. Press Alt+P to open its settings, search for "Opera AI" and switch it off.	Opera s’ouvre. Appuyez sur Alt+P pour ouvrir ses paramètres, cherchez « Opera AI » et désactivez-le.
+Open Opera, press Alt+P to open its settings and search for "Opera AI". The switch is there.	Ouvrez Opera, appuyez sur Alt+P pour ouvrir ses paramètres et cherchez « Opera AI ». L’interrupteur est là.
+DuckDuckGo is opening. Open its Settings, click AI Features and turn Duck.ai on.	DuckDuckGo s’ouvre. Ouvrez ses paramètres, cliquez sur Fonctionnalités d’IA (AI Features) et activez Duck.ai.
+DuckDuckGo is opening. Open its Settings, click AI Features and turn Duck.ai off.	DuckDuckGo s’ouvre. Ouvrez ses paramètres, cliquez sur Fonctionnalités d’IA (AI Features) et désactivez Duck.ai.
+Open the DuckDuckGo browser, open its Settings and click AI Features. The Duck.ai switch is there.	Ouvrez le navigateur DuckDuckGo, ouvrez ses paramètres et cliquez sur Fonctionnalités d’IA (AI Features). L’interrupteur de Duck.ai est là.
+AI browser is installed	Le navigateur IA est installé
+↗  Show me how	↗  Montrez-moi comment
+↗  Open Windows to remove	↗  Ouvrir Windows pour supprimer
+↗  Open Opera to turn off	↗  Ouvrir Opera pour désactiver
+↗  Open Opera to turn on	↗  Ouvrir Opera pour activer
+↗  Open DuckDuckGo to turn off	↗  Ouvrir DuckDuckGo pour désactiver
+↗  Open DuckDuckGo to turn on	↗  Ouvrir DuckDuckGo pour activer
+Claude website: open in {0}	Site de Claude : ouvert dans {0}
+Claude website: switched off	Site de Claude : désactivé
+Opera AI: the Cleaner cannot see if it is on	Opera AI : le Cleaner ne peut pas voir si c’est activé
+DuckDuckGo Duck.ai: the Cleaner cannot see if it is on	DuckDuckGo Duck.ai : le Cleaner ne peut pas voir si c’est activé
+Comet AI browser: installed	Navigateur IA Comet : installé
+Installed apps is open. Find Comet, click the three dots beside it and choose Uninstall. Bookmarks and passwords saved only in Comet may be lost, so copy them to another browser first.	Applications installées est ouvert. Trouvez Comet, cliquez sur les trois points à côté et choisissez Désinstaller. Les favoris et mots de passe enregistrés seulement dans Comet peuvent être perdus : copiez-les d’abord dans un autre navigateur.
+Opera Neon AI browser: installed	Navigateur IA Opera Neon : installé
+Installed apps is open. Find Opera Neon, click the three dots beside it and choose Uninstall. Bookmarks and passwords saved only in Opera Neon may be lost, so copy them to another browser first.	Applications installées est ouvert. Trouvez Opera Neon, cliquez sur les trois points à côté et choisissez Désinstaller. Les favoris et mots de passe enregistrés seulement dans Opera Neon peuvent être perdus : copiez-les d’abord dans un autre navigateur.
+Dia AI browser: installed	Navigateur IA Dia : installé
+Installed apps is open. Find Dia, click the three dots beside it and choose Uninstall. Bookmarks and passwords saved only in Dia may be lost, so copy them to another browser first.	Applications installées est ouvert. Trouvez Dia, cliquez sur les trois points à côté et choisissez Désinstaller. Les favoris et mots de passe enregistrés seulement dans Dia peuvent être perdus : copiez-les d’abord dans un autre navigateur.
 '@
 # Spanish (Latin American, Dec 2026): one "English<TAB>Spanish" pair per line, same rules as the French table.
 $script:DRLangDataEs = @'
@@ -6458,6 +6495,43 @@ Windows would not let the programs of bad browsers be blocked. Nothing else was 
 DISM was done in the last 2 weeks. Doing a fast check…	DISM se hizo en las últimas 2 semanas. Haciendo una revisión rápida…
 Already done in the last 2 weeks. The fast check found no damage, so the long repair was not needed.	Ya se hizo en las últimas 2 semanas. La revisión rápida no encontró daños, así que la reparación larga no fue necesaria.
 The fast check was not clean, so the full repair runs now.	La revisión rápida no confirmó que todo está bien, así que la reparación completa se ejecuta ahora.
+Opera: turn off Opera AI	Opera: desactivar Opera AI
+Opens Opera so you can switch its AI off: press Alt+P, search for "Opera AI" and switch it off. It is the same in Opera GX and Opera Air. Opera keeps this switch inside the browser, so the last click is yours.	Abre Opera para que desactive su IA: presione Alt+P, busque "Opera AI" y desactívelo. Es igual en Opera GX y Opera Air. Opera guarda este interruptor dentro del navegador, así que el último clic es suyo.
+DuckDuckGo: turn off Duck.ai	DuckDuckGo: desactivar Duck.ai
+Opens the DuckDuckGo browser so you can switch its AI off: Settings > AI Features, then turn off Duck.ai. DuckDuckGo keeps this switch inside the browser, so the last click is yours.	Abre el navegador DuckDuckGo para que desactive su IA: Configuración > Funciones de IA (AI Features) y desactive Duck.ai. DuckDuckGo guarda este interruptor dentro del navegador, así que el último clic es suyo.
+Comet: remove this AI browser	Comet: quitar este navegador de IA
+Comet is a web browser built around AI, so there is no single switch the Cleaner can turn off. This opens Installed apps in Windows, where you can uninstall it. Nothing is removed until you say so there.	Comet es un navegador web creado en torno a la IA, así que no hay un único interruptor que el Cleaner pueda desactivar. Esto abre Aplicaciones instaladas en Windows, donde puede desinstalarlo. No se quita nada hasta que usted lo confirme allí.
+Opera Neon: remove this AI browser	Opera Neon: quitar este navegador de IA
+Opera Neon is a web browser built around AI, so there is no single switch the Cleaner can turn off. This opens Installed apps in Windows, where you can uninstall it. Nothing is removed until you say so there.	Opera Neon es un navegador web creado en torno a la IA, así que no hay un único interruptor que el Cleaner pueda desactivar. Esto abre Aplicaciones instaladas en Windows, donde puede desinstalarlo. No se quita nada hasta que usted lo confirme allí.
+Dia: remove this AI browser	Dia: quitar este navegador de IA
+Dia is a web browser built around AI, so there is no single switch the Cleaner can turn off. This opens Installed apps in Windows, where you can uninstall it. Nothing is removed until you say so there.	Dia es un navegador web creado en torno a la IA, así que no hay un único interruptor que el Cleaner pueda desactivar. Esto abre Aplicaciones instaladas en Windows, donde puede desinstalarlo. No se quita nada hasta que usted lo confirme allí.
+Opera: turn Opera AI back on	Opera: volver a activar Opera AI
+Opens Opera so you can switch Opera AI back on.	Abre Opera para que vuelva a activar Opera AI.
+DuckDuckGo: turn Duck.ai back on	DuckDuckGo: volver a activar Duck.ai
+Opens the DuckDuckGo browser so you can switch Duck.ai back on.	Abre el navegador DuckDuckGo para que vuelva a activar Duck.ai.
+Opera is opening. Press Alt+P to open its settings, search for "Opera AI" and switch it on.	Opera se está abriendo. Presione Alt+P para abrir su configuración, busque "Opera AI" y actívelo.
+Opera is opening. Press Alt+P to open its settings, search for "Opera AI" and switch it off.	Opera se está abriendo. Presione Alt+P para abrir su configuración, busque "Opera AI" y desactívelo.
+Open Opera, press Alt+P to open its settings and search for "Opera AI". The switch is there.	Abra Opera, presione Alt+P para abrir su configuración y busque "Opera AI". El interruptor está ahí.
+DuckDuckGo is opening. Open its Settings, click AI Features and turn Duck.ai on.	DuckDuckGo se está abriendo. Abra su configuración, haga clic en Funciones de IA (AI Features) y active Duck.ai.
+DuckDuckGo is opening. Open its Settings, click AI Features and turn Duck.ai off.	DuckDuckGo se está abriendo. Abra su configuración, haga clic en Funciones de IA (AI Features) y desactive Duck.ai.
+Open the DuckDuckGo browser, open its Settings and click AI Features. The Duck.ai switch is there.	Abra el navegador DuckDuckGo, abra su configuración y haga clic en Funciones de IA (AI Features). El interruptor de Duck.ai está ahí.
+AI browser is installed	El navegador de IA está instalado
+↗  Show me how	↗  Muéstreme cómo
+↗  Open Windows to remove	↗  Abrir Windows para quitar
+↗  Open Opera to turn off	↗  Abrir Opera para desactivar
+↗  Open Opera to turn on	↗  Abrir Opera para activar
+↗  Open DuckDuckGo to turn off	↗  Abrir DuckDuckGo para desactivar
+↗  Open DuckDuckGo to turn on	↗  Abrir DuckDuckGo para activar
+Claude website: open in {0}	Sitio web de Claude: abierto en {0}
+Claude website: switched off	Sitio web de Claude: desactivado
+Opera AI: the Cleaner cannot see if it is on	Opera AI: el Cleaner no puede ver si está activado
+DuckDuckGo Duck.ai: the Cleaner cannot see if it is on	DuckDuckGo Duck.ai: el Cleaner no puede ver si está activado
+Comet AI browser: installed	Navegador de IA Comet: instalado
+Installed apps is open. Find Comet, click the three dots beside it and choose Uninstall. Bookmarks and passwords saved only in Comet may be lost, so copy them to another browser first.	Aplicaciones instaladas está abierto. Busque Comet, haga clic en los tres puntos de al lado y elija Desinstalar. Los marcadores y contraseñas guardados solo en Comet se pueden perder, así que cópielos primero a otro navegador.
+Opera Neon AI browser: installed	Navegador de IA Opera Neon: instalado
+Installed apps is open. Find Opera Neon, click the three dots beside it and choose Uninstall. Bookmarks and passwords saved only in Opera Neon may be lost, so copy them to another browser first.	Aplicaciones instaladas está abierto. Busque Opera Neon, haga clic en los tres puntos de al lado y elija Desinstalar. Los marcadores y contraseñas guardados solo en Opera Neon se pueden perder, así que cópielos primero a otro navegador.
+Dia AI browser: installed	Navegador de IA Dia: instalado
+Installed apps is open. Find Dia, click the three dots beside it and choose Uninstall. Bookmarks and passwords saved only in Dia may be lost, so copy them to another browser first.	Aplicaciones instaladas está abierto. Busque Dia, haga clic en los tres puntos de al lado y elija Desinstalar. Los marcadores y contraseñas guardados solo en Dia se pueden perder, así que cópielos primero a otro navegador.
 '@
 try { if (-not ('DRDirect.MsgBox' -as [type])) { Add-DRFastType -References 'PresentationFramework', 'PresentationCore', 'WindowsBase', 'System.Xaml' -Code $script:DRMsgBoxCode } } catch { }
 function Get-DRLanguageSaved {
@@ -7971,7 +8045,7 @@ $script:driverPanel = $null
 $script:DRAIStatus = @()
 # These only look, or only open a page for the customer to finish, so a run of
 # nothing but these never needs Windows to restart.
-$script:DRNoRestartTaskIds = @('repair.adobe-reader','security.anydesk-update','security.rdp-off','security.scam-popups','security.bing-block','security.office-macros-block','security.scam-shield','security.bad-extensions','security.stealer-shield','security.remote-check','health.chkdsk','health.drive-check','health.pc-checkup','health.ram-check','health.power-heat-check','health.ram-test','health.boost-memory','health.startup-apps','health.large-files','health.php-check','security.checkup','cleanup.hibernate-off','cleanup.hibernate-on','ai.check','ai.gmail','ai.office-copilot','ai.edge-button','ai.edge-bing','ai.copilot-key','ai.remove-models','ai.adobe','ai.adobe.on','ai.zoom','ai.zoom.on',
+$script:DRNoRestartTaskIds = @('repair.adobe-reader','security.anydesk-update','security.rdp-off','security.scam-popups','security.bing-block','security.office-macros-block','security.scam-shield','security.bad-extensions','security.stealer-shield','security.remote-check','health.chkdsk','health.drive-check','health.pc-checkup','health.ram-check','health.power-heat-check','health.ram-test','health.boost-memory','health.startup-apps','health.large-files','health.php-check','security.checkup','cleanup.hibernate-off','cleanup.hibernate-on','ai.check','ai.gmail','ai.office-copilot','ai.edge-button','ai.edge-bing','ai.copilot-key','ai.remove-models','ai.adobe','ai.adobe.on','ai.zoom','ai.zoom.on','ai.opera','ai.opera.on','ai.duckduckgo','ai.duckduckgo.on','ai.comet','ai.neon','ai.dia','ai.claude-block','ai.claude-block.on',
     'ai.gmail.on','ai.office-copilot.on','ai.edge-button.on','ai.edge-bing.on','ai.copilot-key.on',
     'ai.copilot-app.on','ai.m365-app.on','ai.chatgpt-app.on','ai.claude-app.on',
     'ai.edge.uninstall','ai.chrome.uninstall','ai.brave.uninstall','ai.firefox.uninstall',
@@ -8563,7 +8637,8 @@ function Set-DRAIRowTint {
 function New-DRAICheckControl {
     # The switch at the end of a line in "What AI is on this PC?": green is on, grey is off. A click runs the same
     # item as the row below. Apps and downloaded AI models are removed, not switched, so they get a button.
-    # Nothing when there is no choice to give (Claude is kept).
+    # The Claude app itself is kept, so its line has nothing; the Claude website has its own line with a switch.
+    # Opera, DuckDuckGo and the AI browsers have no switch the Cleaner can turn, so they get a button that shows how.
     param($Item)
     $id = [string](Get-DRPropertyValue -InputObject $Item -Name 'TaskId')
     if (-not $id -or $id -eq 'ai.claude-app') { return $null }
@@ -8572,6 +8647,9 @@ function New-DRAICheckControl {
     $signIn = [bool]($status -and $status.NeedsSignIn -and -not $status.SignedIn)
     if ($id -like 'ai.*-app' -or $id -eq 'ai.remove-models') {
         return (New-DRAIChoiceButton -Label $(if ($id -eq 'ai.remove-models') { '✕  Delete' } else { '✕  Remove' }) -Kind 'Off' -TaskId $id -Enabled $true -Active $false)
+    }
+    if ($id -in @('ai.opera','ai.duckduckgo','ai.comet','ai.neon','ai.dia')) {
+        return (New-DRAIChoiceButton -Label $(if ($id -in @('ai.opera','ai.duckduckgo')) { '↗  Show me how' } else { '↗  Open Windows to remove' }) -Kind 'Look' -TaskId $id -Enabled $true)
     }
     $isOn = [bool]$Item.On
     $can = if ($isOn) { -not $signIn } else { [bool]($status -and $status.CanOn) }
@@ -8613,7 +8691,7 @@ function Show-DRAICheckResults {
         $line = New-Object Windows.Controls.TextBlock -Property @{ TextWrapping = 'Wrap'; FontSize = 15; Margin = '0,5,0,0' }
         $dot = New-Object Windows.Documents.Run -ArgumentList '●  '
         # Same colours as the row banners below: green when the AI is on, red when it is off.
-        $dot.Foreground = if ($item.On -or ([string]$item.Text -like '*(kept)*')) { '#16A34A' } else { '#E11D48' }
+        $dot.Foreground = if ($item.Unknown) { '#98A2B3' } elseif ($item.On -or ([string]$item.Text -like '*(kept)*')) { '#16A34A' } else { '#E11D48' }
         $text = New-Object Windows.Documents.Run -ArgumentList ([string]$item.Text)
         $text.Foreground = '#0B1730'
         [void]$line.Inlines.Add($dot); [void]$line.Inlines.Add($text)
@@ -8629,7 +8707,7 @@ function Show-DRAICheckResults {
         } else { [void]$panel.Children.Add($line) }
     }
     if (-not $failed) {
-        $on = @($rows | Where-Object { $_.On }).Count
+        $on = @($rows | Where-Object { $_.On -and -not $_.Kept }).Count
         $summary = if ($on) { '{0} AI item(s) still on - pick "Turn off" for them on this page.' -f $on } else { 'No AI that the Cleaner can switch off is still on.' }
         [void]$panel.Children.Add((New-Object Windows.Controls.TextBlock -Property @{
             Text = $summary; FontWeight = 'Bold'; FontSize = 13; Margin = '0,8,0,0'; TextWrapping = 'Wrap'
@@ -8734,6 +8812,9 @@ function New-DRAIChoicePanel {
         'ai.edge-button'   { '↗  Open Edge to hide it' }
         'ai.edge-bing'     { '↗  Open Edge to change it' }
         'ai.office-copilot' { '↗  Open Word to turn off' }
+        'ai.opera'         { '↗  Open Opera to turn off' }
+        'ai.duckduckgo'    { '↗  Open DuckDuckGo to turn off' }
+        { $_ -in @('ai.comet','ai.neon','ai.dia') } { '↗  Open Windows to remove' }
         default            { '✕  Turn off' }
     }
     $offKind = switch ($id) { 'ai.restore' { 'On' } 'ai.check' { 'Look' } default { 'Off' } }
@@ -8769,6 +8850,8 @@ function New-DRAIChoicePanel {
             'ai.edge-button'    { '↗  Open Edge to show it' }
             'ai.edge-bing'      { '↗  Open Edge to change it back' }
             'ai.office-copilot' { '↗  Open Word to turn on' }
+            'ai.opera'          { '↗  Open Opera to turn on' }
+            'ai.duckduckgo'     { '↗  Open DuckDuckGo to turn on' }
             default             { if ($id -like 'ai.*-app') { '↻  Reinstall' } else { '✓  Turn back on' } }
         }
         $canOn = [bool]($Status -and $Status.CanOn)

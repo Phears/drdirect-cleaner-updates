@@ -250,6 +250,11 @@ function Get-DRTaskCatalog {
         [pscustomobject]@{ Id='ai.chrome'; Category='AI'; Name='Chrome: turn off Gemini and AI Mode'; Description='Turns off Gemini in Chrome, the AI Mode button, "Help me write", and the AI tab and history features. Passwords, bookmarks and sign-ins are not touched. Chrome will show "Managed by your organization" while this is on.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='ai.brave'; Category='AI'; Name='Brave: turn off Leo AI'; Description='Turns off Leo, the AI assistant built into Brave. Passwords, bookmarks and sign-ins are not touched. Brave will show "Managed by your organization" while this is on.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='ai.firefox'; Category='AI'; Name='Firefox: turn off AI'; Description='Turns off the AI chatbot sidebar, AI link previews and AI tab groups. Passwords, bookmarks and sign-ins are not touched. Firefox settings will say the browser is managed by your organization while this is on.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
+        [pscustomobject]@{ Id='ai.opera'; Category='AI'; Name='Opera: turn off Opera AI'; Description='Opens Opera so you can switch its AI off: press Alt+P, search for "Opera AI" and switch it off. It is the same in Opera GX and Opera Air. Opera keeps this switch inside the browser, so the last click is yours.'; Risk='Guided'; Duration='< 1 min'; RequiresAdmin=$false; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
+        [pscustomobject]@{ Id='ai.duckduckgo'; Category='AI'; Name='DuckDuckGo: turn off Duck.ai'; Description='Opens the DuckDuckGo browser so you can switch its AI off: Settings > AI Features, then turn off Duck.ai. DuckDuckGo keeps this switch inside the browser, so the last click is yours.'; Risk='Guided'; Duration='< 1 min'; RequiresAdmin=$false; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
+        [pscustomobject]@{ Id='ai.comet'; Category='AI'; Name='Comet: remove this AI browser'; Description='Comet is a web browser built around AI, so there is no single switch the Cleaner can turn off. This opens Installed apps in Windows, where you can uninstall it. Nothing is removed until you say so there.'; Risk='Guided'; Duration='< 1 min'; RequiresAdmin=$false; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
+        [pscustomobject]@{ Id='ai.neon'; Category='AI'; Name='Opera Neon: remove this AI browser'; Description='Opera Neon is a web browser built around AI, so there is no single switch the Cleaner can turn off. This opens Installed apps in Windows, where you can uninstall it. Nothing is removed until you say so there.'; Risk='Guided'; Duration='< 1 min'; RequiresAdmin=$false; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
+        [pscustomobject]@{ Id='ai.dia'; Category='AI'; Name='Dia: remove this AI browser'; Description='Dia is a web browser built around AI, so there is no single switch the Cleaner can turn off. This opens Installed apps in Windows, where you can uninstall it. Nothing is removed until you say so there.'; Risk='Guided'; Duration='< 1 min'; RequiresAdmin=$false; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='ai.remove-models'; Category='AI'; Name='Delete downloaded AI models'; Description='Deletes the AI model Chrome and Edge download in the background - often 2 to 4 GB. Close the browser first, and also pick "Turn off" on the Chrome or Edge row, or the browser downloads it again. Only browsers that are signed in are changed.'; Risk='Cleanup'; Duration='< 2 min'; RequiresAdmin=$false; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$true ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='ai.block-sites'; Category='AI'; Name='Block AI websites'; Description='Blocks the ChatGPT, Gemini, Copilot, Perplexity, DeepSeek, Grok and Meta AI websites in Edge, Chrome, Brave and Firefox. Claude is left open. Only browsers that are signed in are changed (Brave has no sign-in). The browsers will show "Managed by your organization" while this is on.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='ai.claude-block'; Category='AI'; Name='Claude website: turn off'; Description='Blocks the Claude website (claude.ai) in Edge, Chrome, Brave and Firefox. The Claude app stays installed and is never touched. Only browsers that are signed in are changed (Brave has no sign-in). Turn it back on any time.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
@@ -270,6 +275,8 @@ function Get-DRTaskCatalog {
         [pscustomobject]@{ Id='ai.chrome.on'; Category='AI'; Name='Chrome: turn Gemini and AI Mode back on'; Description='Puts the Chrome AI settings back exactly as they were.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='ai.brave.on'; Category='AI'; Name='Brave: turn Leo AI back on'; Description='Puts the Brave AI settings back exactly as they were.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='ai.firefox.on'; Category='AI'; Name='Firefox: turn AI back on'; Description='Puts the Firefox AI settings back exactly as they were.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
+        [pscustomobject]@{ Id='ai.opera.on'; Category='AI'; Name='Opera: turn Opera AI back on'; Description='Opens Opera so you can switch Opera AI back on.'; Risk='Guided'; Duration='< 1 min'; RequiresAdmin=$false; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
+        [pscustomobject]@{ Id='ai.duckduckgo.on'; Category='AI'; Name='DuckDuckGo: turn Duck.ai back on'; Description='Opens the DuckDuckGo browser so you can switch Duck.ai back on.'; Risk='Guided'; Duration='< 1 min'; RequiresAdmin=$false; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='ai.block-sites.on'; Category='AI'; Name='Unblock AI websites'; Description='Takes out only the AI websites the Cleaner blocked.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='ai.claude-block.on'; Category='AI'; Name='Claude website: turn back on'; Description='Opens the Claude website again in the browsers where the Cleaner blocked it.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='ai.adobe.on'; Category='AI'; Name='Adobe Acrobat: turn AI Assistant back on'; Description='Puts the Adobe Acrobat AI settings back exactly as they were.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
@@ -6871,6 +6878,24 @@ function Invoke-DRAIGuidedTask {
                        else { 'Zoom is opening. Click Settings (the gear, bottom left) > General, scroll to AI and click Manage. Untick Auto-start questions and Auto-generate transcripts, click Update, then untick Auto-start notes and Use transcript to enrich notes and click Update again. Some switches are also in your Zoom account at zoom.us > Settings > AI Companion.' }
             if (-not $target) { $message = 'Zoom is not installed on this PC. Nothing was opened.' }
         }
+        'ai.opera' {
+            $target = Get-DROperaExe
+            $message = if ($TurnOn) { 'Opera is opening. Press Alt+P to open its settings, search for "Opera AI" and switch it on.' }
+                       else { 'Opera is opening. Press Alt+P to open its settings, search for "Opera AI" and switch it off.' }
+            if (-not $target) { $message = 'Open Opera, press Alt+P to open its settings and search for "Opera AI". The switch is there.' }
+        }
+        'ai.duckduckgo' {
+            $target = Get-DRDuckDuckGoTarget
+            $message = if ($TurnOn) { 'DuckDuckGo is opening. Open its Settings, click AI Features and turn Duck.ai on.' }
+                       else { 'DuckDuckGo is opening. Open its Settings, click AI Features and turn Duck.ai off.' }
+            if (-not $target) { $message = 'Open the DuckDuckGo browser, open its Settings and click AI Features. The Duck.ai switch is there.' }
+        }
+        { $_ -in @('ai.comet','ai.neon','ai.dia') } {
+            # Removing a browser can take bookmarks and passwords with it, so Windows asks and the person decides.
+            $target = 'ms-settings:appsfeatures'
+            $aiBrowser = switch ($TaskId) { 'ai.comet' { 'Comet' } 'ai.neon' { 'Opera Neon' } 'ai.dia' { 'Dia' } }
+            $message = 'Installed apps is open. Find {0}, click the three dots beside it and choose Uninstall. Bookmarks and passwords saved only in {0} may be lost, so copy them to another browser first.' -f $aiBrowser
+        }
         'ai.copilot-key' {
             $target = 'ms-settings:personalization-textinput'
             $message = if ($TurnOn) { 'Settings is open at Text input. Under "Customize Copilot key on keyboard", choose Copilot.' }
@@ -6984,7 +7009,9 @@ function Get-DRAIReport {
     param([object[]]$Status = @(Get-DRAIStatus))
     $isPresent = { param([string]$Id) [bool]@($Status | Where-Object { $_.TaskId -eq $Id -and $_.Present }).Count }
     # TaskId is the item on the page that switches this line off, so the list can carry a switch.
-    $row = { param([bool]$On, [string]$Text, [string]$TaskId = '') [pscustomobject]@{ On = $On; Text = $Text; TaskId = $TaskId } }
+    # Kept = Claude, which DRDirect keeps: it has a switch but is never counted as AI still on.
+    # Unknown = the Cleaner cannot read whether it is on.
+    $row = { param([bool]$On, [string]$Text, [string]$TaskId = '', [bool]$Kept = $false, [bool]$Unknown = $false) [pscustomobject]@{ On = $On; Text = $Text; TaskId = $TaskId; Kept = $Kept; Unknown = $Unknown } }
 
     if (& $isPresent 'ai.windows') {
         $off = Test-DRAIPolicyApplied -Target Windows
@@ -7011,7 +7038,16 @@ function Get-DRAIReport {
         $off = Test-DRAIPolicyApplied -Target $browser
         & $row (-not $off) ('{0} built-in AI: {1}' -f $browser, $(if ($off) { 'switched off' } else { 'ON' })) ('ai.' + $browser.ToLowerInvariant())
     }
+    foreach ($other in @(@{ Id = 'ai.opera'; Label = 'Opera AI' }, @{ Id = 'ai.duckduckgo'; Label = 'DuckDuckGo Duck.ai' })) {
+        if (& $isPresent $other.Id) { & $row $false ('{0}: the Cleaner cannot see if it is on' -f $other.Label) $other.Id $false $true }
+    }
+    foreach ($other in @(@{ Id = 'ai.comet'; Label = 'Comet' }, @{ Id = 'ai.neon'; Label = 'Opera Neon' }, @{ Id = 'ai.dia'; Label = 'Dia' })) {
+        if (& $isPresent $other.Id) { & $row $true ('{0} AI browser: installed' -f $other.Label) $other.Id }
+    }
     if ($browsers.Count) {
+        # Named browser by browser: it can be blocked in some and open in others.
+        $claudeOpen = @($browsers | Where-Object { -not (Test-DRClaudeSiteBlocked -Browser $_) })
+        & $row ([bool]$claudeOpen.Count) $(if ($claudeOpen.Count) { 'Claude website: open in {0}' -f ($claudeOpen -join ', ') } else { 'Claude website: switched off' }) 'ai.claude-block' $true
         $open = @($browsers | Where-Object { -not (Test-DRAISitesBlocked -Browser $_) })
         if ($open.Count) { & $row $true ('AI websites: open in {0}' -f ($open -join ', ')) 'ai.block-sites' }
         else { & $row $false 'AI websites: blocked in every browser' 'ai.block-sites' }
@@ -7025,10 +7061,10 @@ function Invoke-DRAICheck {
     param([string]$TaskId)
     $rows = @(Get-DRAIReport)
     foreach ($item in $rows) {
-        New-DREvent -TaskId $TaskId -State $(if ($item.On) { 'Warning' } else { 'Information' }) -Message $item.Text
+        New-DREvent -TaskId $TaskId -State $(if ($item.On -and -not $item.Kept) { 'Warning' } else { 'Information' }) -Message $item.Text
     }
     New-DREvent -TaskId $TaskId -State Information -Message 'Gemini in Gmail, AI in Zoom, Copilot in Word and Excel, and the Edge Copilot button are settings the Cleaner cannot read, so they are not listed.'
-    $on = @($rows | Where-Object { $_.On }).Count
+    $on = @($rows | Where-Object { $_.On -and -not $_.Kept }).Count
     if ($on) {
         New-DREvent -TaskId $TaskId -State Warning -Message ('{0} AI item(s) are on or installed. Pick "Turn off" for them on the AI Remover page. Nothing was changed.' -f $on)
     } else {
@@ -7170,6 +7206,32 @@ function Get-DRZoomExe {
     return $null
 }
 
+function Get-DROperaExe {
+    # Opera, Opera GX or Opera Air: the first one found. Opera Neon is a different browser.
+    foreach ($folder in @('Opera', 'Opera GX', 'Opera Air')) {
+        foreach ($root in @($(if ($env:LOCALAPPDATA) { Join-Path $env:LOCALAPPDATA 'Programs' }), $env:ProgramFiles, ${env:ProgramFiles(x86)})) {
+            if (-not $root) { continue }
+            foreach ($exe in @('opera.exe', 'launcher.exe')) {
+                $candidate = Join-Path (Join-Path $root $folder) $exe
+                if (Test-Path -LiteralPath $candidate -PathType Leaf) { return $candidate }
+            }
+        }
+    }
+    return $null
+}
+
+function Get-DRDuckDuckGoTarget {
+    # The DuckDuckGo browser is a Store-style package, so Windows opens it by its package and app name.
+    try {
+        $package = @(Get-DRAIAppxPackages -App 'DuckDuckGo') | Select-Object -First 1
+        if (-not $package) { return $null }
+        [xml]$manifest = Get-Content -LiteralPath (Join-Path $package.InstallLocation 'AppxManifest.xml') -Raw -ErrorAction Stop
+        $appId = [string]@($manifest.GetElementsByTagName('Application'))[0].GetAttribute('Id')
+        if ($appId) { return ('shell:AppsFolder\{0}!{1}' -f $package.PackageFamilyName, $appId) }
+    } catch { }
+    return $null
+}
+
 function Get-DRWordExe {
     $word = Get-DRAppPath -Exe 'WINWORD.EXE'
     if ($word) { return $word }
@@ -7191,6 +7253,12 @@ function Test-DRAIAppMatch {
         'ChatGPT'     { return ($Name -match 'ChatGPT' -and ($Publisher -match 'OpenAI' -or $Name -match '^OpenAI\.')) }
         'Adobe'       { return ($Name -match '^Adobe (Acrobat|Reader)' -and $Publisher -match 'Adobe') }
         'Claude'      { return ($Name -match 'Claude' -and $Name -notmatch 'Code' -and $Publisher -match 'Anthropic') }
+        # Web browsers with AI. The whole name must fit, so BitComet, Dia Diagram Editor and the like are never taken for one.
+        'Opera'       { return ($Name -match '^Opera( GX| Air)?( Stable)?( \d[\d.]*)?$' -and $Publisher -match '^Opera') }
+        'OperaNeon'   { return ($Name -match '^Opera Neon( Stable)?( \d[\d.]*)?$' -and $Publisher -match '^Opera') }
+        'DuckDuckGo'  { return ($Name -match '^DuckDuckGo\.DesktopBrowser(\.Preview)?$') }
+        'Comet'       { return ($Name -match '^(Perplexity )?Comet$' -and $Publisher -match 'Perplexity|Comet Authors') }
+        'Dia'         { return ($Name -match '^(TheBrowserCompany\.)?Dia$' -and $Publisher -match 'Browser ?Company|Atlassian') }
     }
     return $false
 }
@@ -7446,6 +7514,11 @@ function Get-DRAIStatus {
             'ai.remove-models' { $modelBytes -gt 0 }
             'ai.office-copilot' { [bool](Get-DRWordExe) }
             'ai.zoom'        { [bool](Get-DRZoomExe) }
+            'ai.opera'       { & $hasApp 'Opera' }
+            'ai.duckduckgo'  { & $hasApp 'DuckDuckGo' }
+            'ai.comet'       { & $hasApp 'Comet' }
+            'ai.neon'        { & $hasApp 'OperaNeon' }
+            'ai.dia'         { & $hasApp 'Dia' }
             'ai.block-sites' { [bool]@(@('Edge','Chrome','Brave','Firefox') | Where-Object { Test-DRAIBrowserPresent -Browser $_ }).Count }
             'ai.claude-block' { [bool]@(@('Edge','Chrome','Brave','Firefox') | Where-Object { Test-DRAIBrowserPresent -Browser $_ }).Count }
             'ai.gmail'       { $true }
@@ -7487,7 +7560,7 @@ function Get-DRAIStatus {
             $canOn = [bool]@(Get-ChildItem -LiteralPath $backupFolder -Filter 'AI_Sites_*.json' -File -ErrorAction SilentlyContinue).Count
         } elseif ($task.Id -eq 'ai.claude-block') {
             $canOn = [bool]@(Get-ChildItem -LiteralPath $backupFolder -Filter 'AI_ClaudeSite_*.json' -File -ErrorAction SilentlyContinue).Count
-        } elseif ($task.Id -in @('ai.gmail','ai.office-copilot','ai.zoom','ai.edge-button','ai.edge-bing','ai.copilot-key')) {
+        } elseif ($task.Id -in @('ai.gmail','ai.office-copilot','ai.zoom','ai.edge-button','ai.edge-bing','ai.copilot-key','ai.opera','ai.duckduckgo')) {
             $canOn = $true
         }
         # What is really true for this row, so the screen never claims more than the Cleaner knows.
@@ -7515,6 +7588,8 @@ function Get-DRAIStatus {
             } elseif ($task.Id -eq 'ai.claude-block') {
                 $openIn = @(@('Edge','Chrome','Brave','Firefox') | Where-Object { (Test-DRAIBrowserPresent -Browser $_) -and -not (Test-DRClaudeSiteBlocked -Browser $_) })
                 if ($openIn.Count) { $state = 'On'; $stateText = 'Claude is ON - website open' } else { $state = 'Off'; $stateText = 'Claude is OFF - website blocked' }
+            } elseif ($task.Id -in @('ai.comet','ai.neon','ai.dia')) {
+                if ($present) { $state = 'On'; $stateText = 'AI browser is installed' }
             } elseif ($task.Id -eq 'ai.remove-models') {
                 if ($modelBytes -gt 0) { $state = 'On'; $stateText = 'AI models are still on this PC' } else { $state = 'Off'; $stateText = 'No AI models on this PC' }
             }
@@ -8760,7 +8835,7 @@ function Invoke-DRTask {
             { $_ -like 'ai.*.on' } { Invoke-DRAITurnBackOn -TaskId $TaskId -TestRoot $TestRoot }
             # Read-only, so it looks at the real PC even in test mode.
             'ai.check' { Invoke-DRAICheck -TaskId $TaskId }
-            { $_ -in @('ai.gmail','ai.office-copilot','ai.zoom','ai.edge-button','ai.edge-bing','ai.copilot-key') } { Invoke-DRAIGuidedTask -TaskId $TaskId -TestRoot $TestRoot }
+            { $_ -in @('ai.gmail','ai.office-copilot','ai.zoom','ai.edge-button','ai.edge-bing','ai.copilot-key','ai.opera','ai.duckduckgo','ai.comet','ai.neon','ai.dia') } { Invoke-DRAIGuidedTask -TaskId $TaskId -TestRoot $TestRoot }
             { $_ -like 'ai.*.uninstall' } { Uninstall-DRAICompletely -TaskId $TaskId -TestRoot $TestRoot }
             { $_ -like 'ai.*.reinstall' } { Invoke-DRAIReinstall -TaskId $TaskId -TestRoot $TestRoot }
             { $_ -in @('ai.copilot-app','ai.m365-app','ai.chatgpt-app','ai.claude-app') } {
