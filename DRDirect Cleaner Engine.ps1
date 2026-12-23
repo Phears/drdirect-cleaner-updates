@@ -228,6 +228,7 @@ function Get-DRTaskCatalog {
         [pscustomobject]@{ Id='health.nvidia-ssd-writes-on'; Category='Repair'; Name='Turn the Nvidia plug-in back on'; Description='Puts the Nvidia plug-in (_nvtopps) back the way Nvidia installs it. Use it once Nvidia releases a driver that fixes the bug. Does nothing if it is already on.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='health.intel-ssd-writes-off'; Category='Repair'; Name='Stop the Intel bug that wears out SSD and NVMe drives'; Description='Some Intel graphics drivers have a bug: the "Intel Graphics Shader Distribution Service" (IGSDS) keeps writing a log file on the SSD or NVMe drive, up to about 16 GB an hour. This switches that one Intel service off, stops it, and deletes only its runaway log file to give the space back. It shows how big the log really was on this PC. Games still run; they may take a little longer to load the first time. Only PCs with this Intel service have it; on other PCs nothing is changed. "Turn the Intel shader service back on" undoes it.'; Risk='Confirm'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='health.intel-ssd-writes-on'; Category='Repair'; Name='Turn the Intel shader service back on'; Description='Puts the Intel Graphics Shader Distribution Service back to Automatic and starts it. Use it once Intel releases a driver that fixes the bug. Does nothing if it is already on.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
+        [pscustomobject]@{ Id='health.intel-drivers'; Category='Repair'; Name='Intel drivers: install what is missing or old'; Description='Looks for Intel parts in this PC (graphics, Wi-Fi, Bluetooth, network, chipset, sound) and asks Windows Update if one of them needs a driver. If so, it is downloaded from Microsoft and installed, and its licence terms are accepted the same way Windows Update does. The screen can go black or the internet can drop for a moment while it installs. The BIOS is never touched. If this PC has no Intel parts, or its drivers are fine, nothing is changed.'; Risk='Safe'; Duration='1-10 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='health.pc-checkup'; Category='Speed'; Name='PC checkup'; Description='One quick summary of memory use, free disk space, how long Windows has been running, startup programs and any restart waiting. Nothing is changed.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$false; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='health.ram-check'; Category='Memory'; Name='Memory (RAM) check'; Description='Shows the memory installed in this PC (size, type, speed), how much is in use, and whether Windows has recorded memory errors in the last 30 days. Only looks - nothing is changed.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$false; DefaultSelected=$true; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='health.power-heat-check'; Category='Health'; Name='Power and heat check'; Description='Looks for signs of a failing power supply or a PC that runs too hot: unexpected shutdowns, hardware errors, temperature and heat slowdowns in the last 30 days. Heat is also a common cause of lag in games. It can only point to a likely cause, such as dust or a tired power supply. Nothing is changed.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$false; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
@@ -256,7 +257,7 @@ function Get-DRTaskCatalog {
         [pscustomobject]@{ Id='ai.neon'; Category='AI'; Name='Opera Neon: remove this AI browser'; Description='Opera Neon is a web browser built around AI, so there is no single switch the Cleaner can turn off. This opens Installed apps in Windows, where you can uninstall it. Nothing is removed until you say so there.'; Risk='Guided'; Duration='< 1 min'; RequiresAdmin=$false; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='ai.dia'; Category='AI'; Name='Dia: remove this AI browser'; Description='Dia is a web browser built around AI, so there is no single switch the Cleaner can turn off. This opens Installed apps in Windows, where you can uninstall it. Nothing is removed until you say so there.'; Risk='Guided'; Duration='< 1 min'; RequiresAdmin=$false; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='ai.remove-models'; Category='AI'; Name='Delete downloaded AI models'; Description='Deletes the AI model Chrome and Edge download in the background - often 2 to 4 GB. Close the browser first, and also pick "Turn off" on the Chrome or Edge row, or the browser downloads it again. Only browsers that are signed in are changed.'; Risk='Cleanup'; Duration='< 2 min'; RequiresAdmin=$false; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$true ; Interruptible=$false ; CloudService=$null }
-        [pscustomobject]@{ Id='ai.block-sites'; Category='AI'; Name='Block AI websites'; Description='Blocks the ChatGPT, Gemini, Copilot, Perplexity, DeepSeek, Grok and Meta AI websites in Edge, Chrome, Brave and Firefox. Claude is left open. Only browsers that are signed in are changed (Brave has no sign-in). The browsers will show "Managed by your organization" while this is on.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
+        [pscustomobject]@{ Id='ai.block-sites'; Category='AI'; Name='Block AI websites'; Description='Blocks ChatGPT, Gemini, Copilot, Perplexity, DeepSeek, Grok, Meta AI and 15 more AI websites in Edge, Chrome, Brave and Firefox. Claude is left open. Only browsers that are signed in are changed (Brave has no sign-in). The browsers will show "Managed by your organization" while this is on.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='ai.claude-block'; Category='AI'; Name='Claude website: turn off'; Description='Blocks the Claude website (claude.ai) in Edge, Chrome, Brave and Firefox. The Claude app stays installed and is never touched. Only browsers that are signed in are changed (Brave has no sign-in). Turn it back on any time.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='ai.adobe'; Category='AI'; Name='Adobe Acrobat: turn off AI Assistant'; Description='Turns off the AI Assistant and generative AI features in Adobe Acrobat and Acrobat Reader. Only shown when Adobe Acrobat or Reader is installed. Your PDFs and Adobe sign-in are not touched. Close and reopen Acrobat afterwards. Acrobat may show that some settings are managed by your organization while this is on.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='ai.search'; Category='AI'; Name='Windows Search: turn off web and Bing results'; Description='Stops the Start menu search box from sending what you type to Bing and showing web and AI results. Searching your own files and apps still works. Takes effect after you sign out and back in.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
@@ -298,6 +299,11 @@ function Get-DRTaskCatalog {
         [pscustomobject]@{ Id='ai.firefox.reinstall'; Category='AI'; Name='Reinstall Firefox'; Description='Opens the official Firefox download page.'; Risk='Guided'; Duration='< 1 min'; RequiresAdmin=$false; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='ai.claude-app.on'; Category='AI'; Name='Reinstall the Claude app'; Description='Opens the official Claude download page.'; Risk='Guided'; Duration='< 1 min'; RequiresAdmin=$false; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='ai.restore'; Category='AI'; Name='Turn everything back on'; Description='Turns every Windows and browser AI setting and website block on this page back on, exactly as it was before, and the "Managed by your organization" message goes away. Apps, and the switches in Gmail, Word and Edge, come back with their own "Reinstall" or "Turn back on" button.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
+        # One switch for each AI website, in the "What AI is on this PC?" list. Never rows of their own on the page.
+        foreach ($site in @(Get-DRAISiteList)) {
+            [pscustomobject]@{ Id=$site.TaskId; Category='AI'; Name=('{0} website: turn off' -f $site.Name); Description='Blocks this AI website in Edge, Chrome, Brave and Firefox. Only browsers that are signed in are changed (Brave has no sign-in). Turn it back on any time.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
+            [pscustomobject]@{ Id=($site.TaskId + '.on'); Category='AI'; Name=('{0} website: turn back on' -f $site.Name); Description='Opens this AI website again in the browsers where the Cleaner blocked it.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
+        }
     )
 }
 
@@ -379,6 +385,7 @@ function Get-DRSafeModeSkipReason {
     if ($TestRoot -or (Get-DRSafeMode) -eq 'None') { return $null }
     switch -Regex ($TaskId) {
         '^(safety|repair)\.restore-point$' { return 'Skipped: Windows cannot make a restore point in Safe Mode. Restart Windows normally to make one.' }
+        '^health\.intel-drivers$' { return 'Skipped: Windows Update does not run in Safe Mode. Restart Windows normally to check the Intel drivers.' }
         '^security\.(quick-scan|full-scan|defender-update)$' { return 'Skipped: Microsoft Defender does not run in Safe Mode. Restart Windows normally to scan.' }
     }
     return $null
@@ -3777,6 +3784,169 @@ function Get-DRDriverUpdateStatus {
     }
 }
 
+# ---------- Intel drivers (Dec 2026) ----------
+# Drivers only ever come from Windows Update, never from another website, and only for Intel parts that are in this PC.
+
+function Test-DRIntelHardwareId {
+    # Whether a hardware ID belongs to an Intel part. Intel is 8086 on PCI and 8087 on USB (Bluetooth).
+    param([string]$Id)
+    return ($Id -match '^(PCI\\VEN_8086|USB\\VID_8087|HDAUDIO\\FUNC_\d+&VEN_8086|INTELAUDIO\\|ACPI\\(VEN_)?INTC)')
+}
+
+function Get-DRIntelDevices {
+    # The Intel parts Windows sees right now, with the date of the driver each one uses. Only reads.
+    $dates = @{}
+    foreach ($driver in @(Get-CimInstance -ClassName Win32_PnPSignedDriver -ErrorAction SilentlyContinue)) {
+        if ($driver.DeviceID -and $driver.DriverDate) { $dates[[string]$driver.DeviceID] = [datetime]$driver.DriverDate }
+    }
+    foreach ($device in @(Get-CimInstance -ClassName Win32_PnPEntity -ErrorAction Stop | Where-Object { Test-DRIntelHardwareId ([string]$_.DeviceID) })) {
+        $id = [string]$device.DeviceID
+        [pscustomobject]@{
+            Name        = $(if ($device.Name) { [string]$device.Name } else { $id })
+            Ids         = @(@($id) + @($device.HardwareID | Where-Object { $_ }))
+            # Windows' own codes for "no driver" and "the driver does not work". 22 (switched off by the person) is not one.
+            NoDriver    = ([int]$device.ConfigManagerErrorCode -in @(1, 18, 28, 31, 37, 39, 52))
+            DriverDate  = $(if ($dates.ContainsKey($id)) { $dates[$id] } else { $null })
+        }
+    }
+}
+
+function Select-DRIntelDriverUpdates {
+    # From what Windows Update offers, only what an Intel part in this PC really needs: its driver is missing, does not
+    # work, or is older than the one offered. BIOS and firmware are never taken. Returns the rows to install.
+    param([object[]]$Offered, [object[]]$Devices)
+    foreach ($row in @($Offered | Where-Object { $_ })) {
+        $hardware = [string]$row.HardwareId
+        if (-not (Test-DRIntelHardwareId $hardware)) { continue }
+        if ([string]$row.Class -match 'firmware' -or [string]$row.Title -match '\b(firmware|bios)\b') { continue }
+        $mine = @($Devices | Where-Object { @($_.Ids | Where-Object { ([string]$_).StartsWith($hardware, [StringComparison]::OrdinalIgnoreCase) }).Count })
+        if (-not $mine.Count) { continue }
+        # Extensions and helper parts are not the device's main driver, so their date says nothing about it.
+        $isExtra = [string]$row.Class -match 'extension|softwarecomponent|software component'
+        $needs = @($mine | Where-Object { $isExtra -or $_.NoDriver -or -not $_.DriverDate -or -not $row.Date -or ([datetime]$row.Date).Date -gt ([datetime]$_.DriverDate).Date })
+        if ($needs.Count) { $row }
+    }
+}
+
+function Invoke-DRTimedStep {
+    # Runs one step on the given PowerShell and waits for it with a time limit, so a Windows Update that never answers
+    # can not hold up the whole cleaning. Says every half minute that it is still busy.
+    param($Shell, [string]$Script, [object[]]$Arguments, [int]$LimitSeconds, [string]$TaskId, [string]$Busy)
+    $Shell.Commands.Clear()
+    [void]$Shell.AddScript($Script)
+    foreach ($argument in @($Arguments)) { if ($null -ne $argument) { [void]$Shell.AddArgument($argument) } }
+    $handle = $Shell.BeginInvoke()
+    $clock = [Diagnostics.Stopwatch]::StartNew(); $next = 30
+    while (-not $handle.AsyncWaitHandle.WaitOne(500)) {
+        if ($clock.Elapsed.TotalSeconds -ge $LimitSeconds) { return [pscustomobject]@{ TimedOut = $true; Output = @() } }
+        if ($clock.Elapsed.TotalSeconds -ge $next) { New-DREvent -TaskId $TaskId -State Progress -Message $Busy; $next += 30 }
+    }
+    return [pscustomobject]@{ TimedOut = $false; Output = @($Shell.EndInvoke($handle)) }
+}
+
+function Update-DRIntelDrivers {
+    param(
+        [string]$TaskId,
+        # The tests hand in pretend parts and a pretend Windows Update, so nothing real is ever installed by a test.
+        [object[]]$Devices,
+        [string]$Prelude = '',
+        [int]$SearchSeconds = 300,
+        [int]$InstallSeconds = 1800
+    )
+    if (-not $PSBoundParameters.ContainsKey('Devices')) { $Devices = @(Get-DRIntelDevices) }
+    $Devices = @($Devices | Where-Object { $_ })
+    if (-not $Devices.Count) {
+        New-DREvent -TaskId $TaskId -State Information -Message 'This PC has no Intel parts, so it does not need an Intel driver. Nothing was changed.'
+        return
+    }
+    $broken = @($Devices | Where-Object { $_.NoDriver })
+    foreach ($device in $broken) { New-DREvent -TaskId $TaskId -State Information -Message ('No working driver: {0}' -f $device.Name) }
+
+    $busy = $false
+    $runspace = [runspacefactory]::CreateRunspace()
+    $runspace.ThreadOptions = 'ReuseThread'
+    $runspace.Open()
+    $shell = [powershell]::Create()
+    $shell.Runspace = $runspace
+    try {
+        New-DREvent -TaskId $TaskId -State Progress -Message 'Asking Windows Update if an Intel driver is needed...'
+        $search = $Prelude + @'
+
+$ErrorActionPreference = 'Stop'
+$session = New-Object -ComObject Microsoft.Update.Session
+$session.ClientApplicationID = 'DRDirect PC Cleaner'
+$searcher = $session.CreateUpdateSearcher()
+# Drivers come from Microsoft Update; a PC without it still has them in its own Windows Update.
+try { $searcher.ServerSelection = 3; $searcher.ServiceID = '7971f918-a847-4430-9279-4a52d1efe18d'; $found = $searcher.Search("IsInstalled=0 and IsHidden=0 and Type='Driver'") }
+catch { $found = $session.CreateUpdateSearcher().Search("IsInstalled=0 and IsHidden=0 and Type='Driver'") }
+$updates = @($found.Updates | ForEach-Object { $_ })
+for ($i = 0; $i -lt $updates.Count; $i++) {
+    $u = $updates[$i]
+    [pscustomobject]@{ Index = $i; Title = [string]$u.Title; HardwareId = [string]$u.DriverHardwareID; Class = [string]$u.DriverClass; Date = $u.DriverVerDate }
+}
+'@
+        $answer = $null
+        try { $answer = Invoke-DRTimedStep -Shell $shell -Script $search -LimitSeconds $SearchSeconds -TaskId $TaskId -Busy 'Still waiting for Windows Update...' }
+        catch {
+            New-DREvent -TaskId $TaskId -State Warning -Message 'Windows Update could not be reached, so the Intel drivers were not checked. Check the internet and try again. Nothing was changed.'
+            return
+        }
+        if ($answer.TimedOut) {
+            $busy = $true; $script:DRTaskUnfinished = $true
+            New-DREvent -TaskId $TaskId -State Warning -Message 'Windows Update took too long to answer, so the Intel drivers were not checked. Nothing was changed.'
+            return
+        }
+        $wanted = @(Select-DRIntelDriverUpdates -Offered $answer.Output -Devices $Devices)
+        if (-not $wanted.Count) {
+            if ($broken.Count) { New-DREvent -TaskId $TaskId -State Warning -Message 'Windows Update has no driver for the Intel part(s) above. The PC maker has it: open "What is inside this PC" and use the motherboard drivers button. Nothing was changed.' }
+            else { New-DREvent -TaskId $TaskId -State Information -Message 'The Intel drivers are fine. Windows Update has nothing newer for this PC. Nothing was changed.' }
+            return
+        }
+        foreach ($row in $wanted) { New-DREvent -TaskId $TaskId -State Information -Message ('Intel driver needed: {0}' -f $row.Title) }
+        New-DREvent -TaskId $TaskId -State Progress -Message 'Downloading and installing the Intel driver(s). The screen can go black for a moment.'
+
+        $install = @'
+param([int[]]$Picked)
+$ErrorActionPreference = 'Stop'
+$restart = $false
+# One at a time, so one driver that fails does not stop the others.
+foreach ($i in $Picked) {
+    $u = $updates[$i]; $ok = $false
+    try {
+        if (-not $u.EulaAccepted) { $u.AcceptEula() }
+        $list = New-Object -ComObject Microsoft.Update.UpdateColl
+        [void]$list.Add($u)
+        $download = $session.CreateUpdateDownloader(); $download.Updates = $list; [void]$download.Download()
+        if ($u.IsDownloaded) {
+            $installer = $session.CreateUpdateInstaller(); $installer.Updates = $list
+            $result = $installer.Install()
+            $ok = [int]$result.GetUpdateResult(0).ResultCode -in 2, 3
+            if ($result.RebootRequired) { $restart = $true }
+        }
+    } catch { }
+    [pscustomobject]@{ Index = $i; Installed = $ok; Restart = $restart }
+}
+'@
+        $done = $null
+        try { $done = Invoke-DRTimedStep -Shell $shell -Script $install -Arguments @(,[int[]]@($wanted | ForEach-Object { [int]$_.Index })) -LimitSeconds $InstallSeconds -TaskId $TaskId -Busy 'Still installing the Intel driver(s)...' }
+        catch { $done = [pscustomobject]@{ TimedOut = $false; Output = @() } }
+        if ($done.TimedOut) {
+            $busy = $true; $script:DRTaskUnfinished = $true
+            New-DREvent -TaskId $TaskId -State Warning -Message 'Windows is still installing the Intel driver(s), so the Cleaner stopped waiting. Windows finishes them by itself.'
+            return
+        }
+        foreach ($row in $wanted) {
+            $good = @($done.Output | Where-Object { $_.Index -eq $row.Index -and $_.Installed }).Count
+            if ($good) { New-DREvent -TaskId $TaskId -State Information -Message ('Intel driver installed: {0}' -f $row.Title) }
+            else { New-DREvent -TaskId $TaskId -State Warning -Message ('Windows could not install this Intel driver: {0}. The old driver stays in place. It will be tried again at the next cleaning.' -f $row.Title) }
+        }
+        if (@($done.Output | Where-Object { $_.Restart }).Count) { New-DREvent -TaskId $TaskId -State Information -Message 'Restart the PC to finish the Intel driver.' }
+    } finally {
+        # A step that is still running is left to finish; closing it here would make the Cleaner wait for it after all.
+        if (-not $busy) { $shell.Dispose(); $runspace.Dispose() }
+    }
+}
+
 function Get-DRSecurityCenterProducts {
     # Other security products that told Windows Security Center they are switched
     # on. Microsoft Defender registers there too, so it is left out by name.
@@ -6478,14 +6648,55 @@ function Test-DRAIAllowedEntry {
     return [bool]@(Get-DRAIPolicyValues -Target $Target -Root $Root | Where-Object { $_.Key -eq $Entry.Key -and $_.Name -eq $Entry.Name }).Count
 }
 
+function Get-DRAISiteList {
+    # Every AI website the Cleaner can block, one switch each. Hosts are all the addresses that open it (checked Dec 2026:
+    # Copilot now opens at copilot.com and NotebookLM at notebook.google.com, so the old address alone is not enough).
+    # Claude is deliberately not on this list: DRDirect keeps Claude open, and it has a switch of its own.
+    $list = [ordered]@{
+        'chatgpt'    = @('ChatGPT', 'chatgpt.com', 'chat.openai.com')
+        'gemini'     = @('Gemini', 'gemini.google.com')
+        'copilot'    = @('Copilot', 'copilot.microsoft.com', 'copilot.com')
+        'perplexity' = @('Perplexity', 'perplexity.ai')
+        'deepseek'   = @('DeepSeek', 'chat.deepseek.com')
+        'grok'       = @('Grok', 'grok.com')
+        'meta'       = @('Meta AI', 'meta.ai')
+        'mistral'    = @('Mistral', 'chat.mistral.ai')
+        'notebooklm' = @('NotebookLM', 'notebooklm.google.com', 'notebook.google.com')
+        'aistudio'   = @('Google AI Studio', 'aistudio.google.com')
+        'poe'        = @('Poe', 'poe.com')
+        'character'  = @('Character.AI', 'character.ai')
+        'pi'         = @('Pi', 'pi.ai')
+        'you'        = @('You.com', 'you.com')
+        'qwen'       = @('Qwen', 'chat.qwen.ai')
+        'kimi'       = @('Kimi', 'kimi.com')
+        'duckai'     = @('Duck.ai', 'duck.ai')
+        'manus'      = @('Manus', 'manus.im')
+        'genspark'   = @('Genspark', 'genspark.ai')
+        'replika'    = @('Replika', 'replika.com')
+        'midjourney' = @('Midjourney', 'midjourney.com')
+        'suno'       = @('Suno', 'suno.com')
+    }
+    foreach ($id in $list.Keys) {
+        $row = @($list[$id])
+        [pscustomobject]@{ TaskId = "ai.site-$id"; Name = $row[0]; Hosts = @($row[1..($row.Count - 1)]) }
+    }
+}
+
 function Get-DRAIBlockedSites {
-    param([ValidateSet('Chrome','Edge','Brave','Firefox')][string]$Browser)
-    # Claude is deliberately not on this list: DRDirect keeps Claude open.
-    $sites = @('chatgpt.com', 'chat.openai.com', 'gemini.google.com', 'copilot.microsoft.com',
-               'perplexity.ai', 'chat.deepseek.com', 'grok.com', 'meta.ai')
+    # The block-list entries for every AI website, or for one of them.
+    param([ValidateSet('Chrome','Edge','Brave','Firefox')][string]$Browser, [string]$SiteTaskId)
+    $sites = @(Get-DRAISiteList | Where-Object { -not $SiteTaskId -or $_.TaskId -eq $SiteTaskId } | ForEach-Object { $_.Hosts })
     # Firefox takes match patterns; *.site also covers the site itself.
     if ($Browser -eq 'Firefox') { return @($sites | ForEach-Object { '*://*.{0}/*' -f $_ }) }
     return $sites
+}
+
+function Get-DRAIBlockListValues {
+    # What is on a browser's block list right now. Only reads.
+    param([ValidateSet('Chrome','Edge','Brave','Firefox')][string]$Browser, [string]$Root = 'HKLM:\SOFTWARE')
+    $opened = Open-DRRegistryKey -Key (Get-DRAISiteBlockKey -Browser $Browser -Root $Root)
+    if (-not $opened) { return @() }
+    try { return @($opened.GetValueNames() | ForEach-Object { [string]$opened.GetValue($_) }) } finally { $opened.Close() }
 }
 
 function Get-DRAISiteBlockKey {
@@ -6508,15 +6719,18 @@ function Add-DRAISiteBlock {
     param(
         [ValidateSet('Chrome','Edge','Brave','Firefox')][string]$Browser,
         [string]$Root = 'HKLM:\SOFTWARE',
-        [string]$BackupFolder = (Get-DRAIBackupFolder)
+        [string]$BackupFolder = (Get-DRAIBackupFolder),
+        # Only this website; without it, all of them.
+        [string]$SiteTaskId
     )
     $key = Get-DRAISiteBlockKey -Browser $Browser -Root $Root
     $backupPath = Join-Path $BackupFolder ('AI_Sites_{0}.json' -f $Browser)
     $saved = $null
     if (Test-Path -LiteralPath $backupPath -PathType Leaf) { $saved = Get-Content -LiteralPath $backupPath -Raw | ConvertFrom-Json }
     # Earlier runs are added to, never replaced, so every entry ever added stays on record.
-    $settings = if ($saved) { @(Get-DRDiskProperty $saved 'Settings' | Where-Object { $_ }) } else { @() }
-    $newKeys  = if ($saved) { @(Get-DRDiskProperty $saved 'NewKeys' | Where-Object { $_ }) } else { @(Get-DRMissingRegistryKeys -Key $key -Root $Root) }
+    # The outer @() keeps a single entry a list, so another website can be added to it.
+    $settings = @(if ($saved) { Get-DRDiskProperty $saved 'Settings' | Where-Object { $_ } })
+    $newKeys  = @(if ($saved) { Get-DRDiskProperty $saved 'NewKeys' | Where-Object { $_ } } else { Get-DRMissingRegistryKeys -Key $key -Root $Root })
 
     # Anything an earlier version added that is no longer blocked (claude.ai) comes
     # out again, but only while it still holds exactly what the Cleaner put there.
@@ -6544,7 +6758,7 @@ function Add-DRAISiteBlock {
     }
     $plan = @()
     $next = 1
-    foreach ($site in (Get-DRAIBlockedSites -Browser $Browser)) {
+    foreach ($site in (Get-DRAIBlockedSites -Browser $Browser -SiteTaskId $SiteTaskId)) {
         if ($present -contains $site) { continue }
         while ($names -contains [string]$next) { $next++ }
         $names += [string]$next
@@ -6566,6 +6780,80 @@ function Add-DRAISiteBlock {
     $opened = Open-DRRegistryKey -Key $key -Create
     try { foreach ($entry in $plan) { $opened.SetValue($entry.Name, $entry.Value, [Microsoft.Win32.RegistryValueKind]::String) } } finally { $opened.Close() }
     return $plan.Count
+}
+
+function Remove-DRAISiteBlock {
+    # Opens one AI website again: takes out only the entries Add-DRAISiteBlock recorded for it, and only while they still
+    # hold that website. The other websites stay blocked. Returns true when the Cleaner had blocked it here.
+    param(
+        [ValidateSet('Chrome','Edge','Brave','Firefox')][string]$Browser,
+        [Parameter(Mandatory)][string]$SiteTaskId,
+        [string]$Root = 'HKLM:\SOFTWARE',
+        [string]$BackupFolder = (Get-DRAIBackupFolder)
+    )
+    $target = 'Sites_{0}' -f $Browser
+    $backupPath = Join-Path $BackupFolder ('AI_{0}.json' -f $target)
+    if (-not (Test-Path -LiteralPath $backupPath -PathType Leaf)) { return $false }
+    $values = @(Get-DRAIBlockedSites -Browser $Browser -SiteTaskId $SiteTaskId)
+    if (-not $values.Count) { return $false }
+    $saved = Get-Content -LiteralPath $backupPath -Raw | ConvertFrom-Json
+    $settings = @(Get-DRDiskProperty $saved 'Settings' | Where-Object { $_ })
+    $newKeys = @(Get-DRDiskProperty $saved 'NewKeys' | Where-Object { $_ })
+    $mine = @($settings | Where-Object { $values -contains [string]$_.Value -and (Test-DRAIAllowedEntry -Target $target -Entry $_ -Root $Root) })
+    if (-not $mine.Count) { return $false }
+    $key = Get-DRAISiteBlockKey -Browser $Browser -Root $Root
+    $opened = Open-DRRegistryKey -Key $key -Writable
+    if ($opened) {
+        try {
+            foreach ($entry in $mine) {
+                if ([string]$opened.GetValue($entry.Name) -eq [string]$entry.Value) { $opened.DeleteValue($entry.Name, $false) }
+            }
+        } finally { $opened.Close() }
+    }
+    $left = @($settings | Where-Object { $values -notcontains [string]$_.Value })
+    if ($left.Count) {
+        $record = [pscustomobject]@{ Target = $target; Settings = @($left); NewKeys = @($newKeys) }
+        [System.IO.File]::WriteAllText($backupPath, (ConvertTo-Json -InputObject $record -Depth 4), (New-Object System.Text.UTF8Encoding($false)))
+        return $true
+    }
+    # The last one: the keys the Cleaner made go too while they are empty, and with them "Managed by your organization".
+    $allowed = @([pscustomobject]@{ Key = $key })
+    foreach ($newKey in @($newKeys | Select-Object -Unique | Sort-Object Length -Descending)) {
+        if (Test-DRAIRemovableKey -Key $newKey -Allowed $allowed -Root $Root) { Remove-DREmptyRegistryKey -Key $newKey | Out-Null }
+    }
+    Remove-DRSafeItem -LiteralPath $backupPath -AllowedRoot $BackupFolder | Out-Null
+    return $true
+}
+
+function Invoke-DRAIOneSite {
+    # The switch of one AI website: blocks it, or with -TurnOn opens it again.
+    param([string]$TaskId, [string]$TestRoot, [switch]$TurnOn)
+    $siteId = $TaskId -replace '\.on$', ''
+    $site = @(Get-DRAISiteList | Where-Object { $_.TaskId -eq $siteId }) | Select-Object -First 1
+    if (-not $site) { New-DREvent -TaskId $TaskId -State Warning -Message 'This website is not on the list. Nothing was changed.'; return }
+    $done = @(); $skipped = @()
+    foreach ($browser in @('Edge','Chrome','Brave','Firefox')) {
+        if (-not (Test-DRAIBrowserPresent -Browser $browser)) { continue }
+        if ($TurnOn) {
+            if ($TestRoot -or (Remove-DRAISiteBlock -Browser $browser -SiteTaskId $siteId)) { $done += $browser }
+            continue
+        }
+        # Same rule as the other AI rows: a browser with accounts must be signed in first.
+        if ($browser -ne 'Brave' -and -not (Test-DRBrowserSignedIn -Browser $browser)) { $skipped += $browser; continue }
+        if (-not $TestRoot) { Add-DRAISiteBlock -Browser $browser -SiteTaskId $siteId | Out-Null }
+        $done += $browser
+    }
+    foreach ($browser in $skipped) {
+        New-DREvent -TaskId $TaskId -State Warning -Message ('{0} is not signed in, so the {1} website was not blocked there. Sign in to {0} first, then run this again.' -f $browser, $site.Name)
+    }
+    if (-not $done.Count) {
+        if ($TurnOn) { New-DREvent -TaskId $TaskId -State Information -Message ('The {0} website was not blocked by the Cleaner, so there was nothing to put back.' -f $site.Name) }
+        elseif (-not $skipped.Count) { New-DREvent -TaskId $TaskId -State Information -Message 'No supported web browser was found. Nothing was changed.' }
+        return
+    }
+    $prefix = if ($TestRoot) { 'TEST MODE: nothing was changed. ' } else { '' }
+    if ($TurnOn) { New-DREvent -TaskId $TaskId -State Information -Message ($prefix + ('The {0} website is open again in {1}. Close and reopen the browser.' -f $site.Name, ($done -join ', '))) }
+    else { New-DREvent -TaskId $TaskId -State Information -Message ($prefix + ('The {0} website is now blocked in {1}. Close and reopen the browser. It will show "Managed by your organization" - that is what keeps it blocked.' -f $site.Name, ($done -join ', '))) }
 }
 
 function Invoke-DRAISiteBlock {
@@ -7009,7 +7297,7 @@ function Get-DRAIReport {
     param([object[]]$Status = @(Get-DRAIStatus))
     $isPresent = { param([string]$Id) [bool]@($Status | Where-Object { $_.TaskId -eq $Id -and $_.Present }).Count }
     # TaskId is the item on the page that switches this line off, so the list can carry a switch.
-    # Kept = Claude, which DRDirect keeps: it has a switch but is never counted as AI still on.
+    # Kept = has a switch but is never counted as AI still on: Claude, which DRDirect keeps, and each single AI website.
     # Unknown = the Cleaner cannot read whether it is on.
     $row = { param([bool]$On, [string]$Text, [string]$TaskId = '', [bool]$Kept = $false, [bool]$Unknown = $false) [pscustomobject]@{ On = $On; Text = $Text; TaskId = $TaskId; Kept = $Kept; Unknown = $Unknown } }
 
@@ -7031,7 +7319,11 @@ function Get-DRAIReport {
             @{ Id = 'ai.chatgpt-app'; Label = 'ChatGPT app' },
             @{ Id = 'ai.claude-app';  Label = 'Claude app' })) {
         # Claude is kept on purpose, so it is listed but not counted as AI still on.
-        if (& $isPresent $app.Id) { & $row ($app.Id -ne 'ai.claude-app') ('{0}: installed{1}' -f $app.Label, $(if ($app.Id -eq 'ai.claude-app') { ' (kept)' } else { '' })) $app.Id }
+        if (-not (& $isPresent $app.Id)) { continue }
+        # An app this Cleaner removed is still "present" in the status, so that it can be put back: CanOff is only true while it is installed.
+        if (@($Status | Where-Object { $_.TaskId -eq $app.Id -and $_.CanOff }).Count) {
+            & $row ($app.Id -ne 'ai.claude-app') ('{0}: installed{1}' -f $app.Label, $(if ($app.Id -eq 'ai.claude-app') { ' (kept)' } else { '' })) $app.Id
+        } else { & $row $false ('{0}: removed' -f $app.Label) $app.Id }
     }
     $browsers = @(@('Edge','Chrome','Brave','Firefox') | Where-Object { Test-DRAIBrowserPresent -Browser $_ })
     foreach ($browser in $browsers) {
@@ -7049,11 +7341,33 @@ function Get-DRAIReport {
         $claudeOpen = @($browsers | Where-Object { -not (Test-DRClaudeSiteBlocked -Browser $_) })
         & $row ([bool]$claudeOpen.Count) $(if ($claudeOpen.Count) { 'Claude website: open in {0}' -f ($claudeOpen -join ', ') } else { 'Claude website: switched off' }) 'ai.claude-block' $true
         $open = @($browsers | Where-Object { -not (Test-DRAISitesBlocked -Browser $_) })
-        if ($open.Count) { & $row $true ('AI websites: open in {0}' -f ($open -join ', ')) 'ai.block-sites' }
-        else { & $row $false 'AI websites: blocked in every browser' 'ai.block-sites' }
+        if ($open.Count) { & $row $true ('All AI websites: open in {0}' -f ($open -join ', ')) 'ai.block-sites' }
+        else { & $row $false 'All AI websites: blocked in every browser' 'ai.block-sites' }
+        # Then every website with its own switch. The line above already counts them, so they are not counted again (Kept).
+        $lists = @{}
+        foreach ($browser in $browsers) { $lists[$browser] = @(Get-DRAIBlockListValues -Browser $browser) }
+        foreach ($site in @(Get-DRAISiteList)) {
+            $openIn = @(foreach ($browser in $browsers) {
+                if (@(Get-DRAIBlockedSites -Browser $browser -SiteTaskId $site.TaskId | Where-Object { $lists[$browser] -notcontains $_ }).Count) { $browser }
+            })
+            & $row ([bool]$openIn.Count) $(if ($openIn.Count) { '{0} website: open in {1}' -f $site.Name, ($openIn -join ', ') } else { '{0} website: switched off' -f $site.Name }) $site.TaskId $true
+        }
     }
     foreach ($model in @(Get-DRAIModelFolders | Where-Object { $_.Bytes -gt 0 })) {
         & $row $true ('AI model downloaded by {0}: {1}' -f $model.Browser, (Format-DRAIBytes $model.Bytes)) 'ai.remove-models'
+    }
+}
+
+function Get-DRAIPickedTasks {
+    # From the switches of the AI list - Id, Was (when it was read) and Now (what the person wants) - the items to run.
+    # When the switch for all AI websites moved, it does the work and only the websites that must differ get their own item.
+    param([object[]]$Lines)
+    $all = @($Lines | Where-Object { $_.Id -eq 'ai.block-sites' }) | Select-Object -First 1
+    $allMoved = [bool]($all -and [bool]$all.Was -ne [bool]$all.Now)
+    foreach ($line in @($Lines | Where-Object { $_ })) {
+        $now = [bool]$line.Now
+        $needed = if ($allMoved -and $line.Id -like 'ai.site-*') { $now -ne [bool]$all.Now } else { $now -ne [bool]$line.Was }
+        if ($needed) { if ($now) { "$($line.Id).on" } else { [string]$line.Id } }
     }
 }
 
@@ -7127,6 +7441,7 @@ function Invoke-DRAITurnBackOn {
         else { Restore-DRAIPolicy -TaskId $TaskId -Targets $policyTargets }
         return
     }
+    if ($base -like 'ai.site-*') { Invoke-DRAIOneSite -TaskId $TaskId -TestRoot $TestRoot -TurnOn; return }
     if ($base -eq 'ai.claude-block') { Invoke-DRClaudeSiteBlock -TaskId $TaskId -TestRoot $TestRoot -TurnOn; return }
     $app = switch ($base) { 'ai.copilot-app' {'Copilot'} 'ai.m365-app' {'M365Copilot'} 'ai.chatgpt-app' {'ChatGPT'} 'ai.claude-app' {'Claude'} default { $null } }
     if ($app) { Open-DRAIAppReinstall -TaskId $TaskId -App $app -TestRoot $TestRoot; return }
@@ -7505,6 +7820,12 @@ function Get-DRAIStatus {
                @($programs | Where-Object { Test-DRAIAppMatch -App $App -Name $_.Name -Publisher $_.Publisher }).Count)
     }
 
+    # The websites this Cleaner blocked itself: only those can be opened again from here.
+    $blockedHere = @(Get-ChildItem -LiteralPath $backupFolder -Filter 'AI_Sites_*.json' -File -ErrorAction SilentlyContinue | ForEach-Object {
+        try { Get-DRDiskProperty (Get-Content -LiteralPath $_.FullName -Raw | ConvertFrom-Json) 'Settings' | Where-Object { $_ } | ForEach-Object { [string]$_.Value } } catch { }
+    })
+    $anyBrowser = [bool]@(@('Edge','Chrome','Brave','Firefox') | Where-Object { Test-DRAIBrowserPresent -Browser $_ }).Count
+
     foreach ($task in @(Get-DRTaskCatalog | Where-Object { $_.Category -eq 'AI' -and $_.Id -notlike '*.on' -and $_.Id -notlike '*.uninstall' -and $_.Id -notlike '*.reinstall' })) {
         $browser = Get-DRAIBrowserForTask -TaskId $task.Id
         $present = switch ($task.Id) {
@@ -7529,6 +7850,7 @@ function Get-DRAIStatus {
             'ai.adobe'       { & $hasApp 'Adobe' }
             'ai.search'      { $build -ge 22000 }
             'ai.restore'     { $true }
+            { $_ -like 'ai.site-*' } { $anyBrowser }
             default          { [bool]($browser -and (Test-DRAIBrowserPresent -Browser $browser)) }
         }
         # Which of the row's two choices can do anything right now.
@@ -7558,6 +7880,8 @@ function Get-DRAIStatus {
             $canOn = & $hasBackup $(if ($task.Id -eq 'ai.adobe') { 'Adobe' } else { 'Search' })
         } elseif ($task.Id -eq 'ai.block-sites') {
             $canOn = [bool]@(Get-ChildItem -LiteralPath $backupFolder -Filter 'AI_Sites_*.json' -File -ErrorAction SilentlyContinue).Count
+        } elseif ($task.Id -like 'ai.site-*') {
+            $canOn = [bool]@(@('Chrome','Firefox') | ForEach-Object { Get-DRAIBlockedSites -Browser $_ -SiteTaskId $task.Id } | Where-Object { $blockedHere -contains $_ }).Count
         } elseif ($task.Id -eq 'ai.claude-block') {
             $canOn = [bool]@(Get-ChildItem -LiteralPath $backupFolder -Filter 'AI_ClaudeSite_*.json' -File -ErrorAction SilentlyContinue).Count
         } elseif ($task.Id -in @('ai.gmail','ai.office-copilot','ai.zoom','ai.edge-button','ai.edge-bing','ai.copilot-key','ai.opera','ai.duckduckgo')) {
@@ -8703,6 +9027,10 @@ function Invoke-DRTask {
                 if ($TestRoot) { New-DREvent -TaskId $TaskId -State Information -Message 'TEST MODE: AMD External Events Utility was not changed.' }
                 else { Set-DRAmdEventsService -TaskId $TaskId -Enable $false }
             }
+            'health.intel-drivers' {
+                if ($TestRoot) { New-DREvent -TaskId $TaskId -State Information -Message 'TEST MODE: Intel drivers were not checked and nothing was installed.' }
+                else { Update-DRIntelDrivers -TaskId $TaskId }
+            }
             'health.nvidia-ssd-writes-off' {
                 if ($TestRoot) { New-DREvent -TaskId $TaskId -State Information -Message 'TEST MODE: the Nvidia plug-in was not changed.' }
                 else { Set-DRNvidiaLogPlugin -TaskId $TaskId -Enable $false }
@@ -8832,6 +9160,7 @@ function Invoke-DRTask {
             'ai.block-sites' { Invoke-DRAISiteBlock -TaskId $TaskId -TestRoot $TestRoot }
             'ai.claude-block' { Invoke-DRClaudeSiteBlock -TaskId $TaskId -TestRoot $TestRoot }
             'ai.remove-models' { Remove-DRAIModels -TaskId $TaskId -TestRoot $TestRoot }
+            { $_ -like 'ai.site-*' -and $_ -notlike '*.on' } { Invoke-DRAIOneSite -TaskId $TaskId -TestRoot $TestRoot }
             { $_ -like 'ai.*.on' } { Invoke-DRAITurnBackOn -TaskId $TaskId -TestRoot $TestRoot }
             # Read-only, so it looks at the real PC even in test mode.
             'ai.check' { Invoke-DRAICheck -TaskId $TaskId }

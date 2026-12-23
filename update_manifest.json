@@ -1,22 +1,22 @@
 {
-  "version": "1.4.646",
-  "notes": "The gold in the Cleaner and the Duplicate Finder is now bright and shiny instead of brownish, and the language button is easier to read.",
-  "published": "2026-12-23T12:57:21.2686644-05:00",
+  "version": "1.4.647",
+  "notes": "Switch On or Off AI: every AI app now has its own switch, and so do 22 AI websites (ChatGPT, Gemini, Copilot, Mistral, Poe and more). One switch turns all AI off or back on, or pick several and apply them together. Every cleaning now also checks if your PC needs an Intel driver and installs it from Windows Update.",
+  "published": "2026-12-23T13:21:01.3154245-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
-      "sha256": "A7819687577062B40A3F98E1AC85CD7A220CFB792BAF9AA80F32096C171EF926",
-      "size": 804041
+      "sha256": "2B3C8D08E76D509B6A03155415961C39B66FCD7AF026027F0BD94EE7D31D9799",
+      "size": 804079
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "BAD1DFC535266BA0EDE3C249EAB25CF2FF537DCE6DBA4C3C4653E4743EA4C32E",
-      "size": 2855102
+      "sha256": "E69FCAADE82C1CDB1A105A73C3B6367848AFB6D9C75E6F6963D95BC8524C0C5B",
+      "size": 2877573
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
-      "sha256": "D149211F846D1C185536F3968986085F491F3CEF379F1DFB100785E49C1814E7",
-      "size": 614845
+      "sha256": "5EC0D73294A5A28544ABC2A0F3019F4DD92CF48D906B295803E1B542DE753CEF",
+      "size": 637370
     },
     {
       "name": "DRDirect Updater.ps1",

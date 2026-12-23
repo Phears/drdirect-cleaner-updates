@@ -1127,7 +1127,7 @@ Battery	Pile
 Battery health	Santé de la pile
 Bitmap image	Image bitmap
 Block AI websites	Bloquer les sites d’IA
-Blocks the ChatGPT, Gemini, Copilot, Perplexity, DeepSeek, Grok and Meta AI websites in Edge, Chrome, Brave and Firefox. Claude is left open. Only browsers that are signed in are changed (Brave has no sign-in). The browsers will show "Managed by your organization" while this is on.	Bloque les sites ChatGPT, Gemini, Copilot, Perplexity, DeepSeek, Grok et Meta AI dans Edge, Chrome, Brave et Firefox. Claude reste ouvert. Seuls les navigateurs connectés sont changés (Brave n’a pas de connexion). Les navigateurs afficheront « Géré par votre organisation » tant que c’est actif.
+Blocks ChatGPT, Gemini, Copilot, Perplexity, DeepSeek, Grok, Meta AI and 15 more AI websites in Edge, Chrome, Brave and Firefox. Claude is left open. Only browsers that are signed in are changed (Brave has no sign-in). The browsers will show "Managed by your organization" while this is on.	Bloque ChatGPT, Gemini, Copilot, Perplexity, DeepSeek, Grok, Meta AI et 15 autres sites d’IA dans Edge, Chrome, Brave et Firefox. Claude reste ouvert. Seuls les navigateurs connectés sont changés (Brave n’a pas de connexion). Les navigateurs afficheront « Géré par votre organisation » tant que c’est actif.
 Blocks the Claude website (claude.ai) in Edge, Chrome, Brave and Firefox. The Claude app stays installed and is never touched. Only browsers that are signed in are changed (Brave has no sign-in). Turn it back on any time.	Bloque le site de Claude (claude.ai) dans Edge, Chrome, Brave et Firefox. L’appli Claude reste installée et n’est jamais touchée. Seuls les navigateurs connectés sont changés (Brave n’a pas de connexion). Réactivez-le quand vous voulez.
 Brave: turn Leo AI back on	Brave : réactiver Leo AI
 Brave: turn off Leo AI	Brave : désactiver Leo AI
@@ -3662,6 +3662,53 @@ AI browser is installed	Le navigateur IA est installé
 ↗  Open DuckDuckGo to turn on	↗  Ouvrir DuckDuckGo pour activer
 Claude website: open in {0}	Site de Claude : ouvert dans {0}
 Claude website: switched off	Site de Claude : désactivé
+Copilot app: installed	Appli Copilot : installée
+Copilot app: removed	Appli Copilot : retirée
+Microsoft 365 Copilot app: installed	Appli Microsoft 365 Copilot : installée
+Microsoft 365 Copilot app: removed	Appli Microsoft 365 Copilot : retirée
+ChatGPT app: installed	Appli ChatGPT : installée
+ChatGPT app: removed	Appli ChatGPT : retirée
+Claude app: installed (kept)	Appli Claude : installée (gardée)
+Claude app: removed	Appli Claude : retirée
+All AI websites: blocked in every browser	Tous les sites d’IA : bloqués dans tous les navigateurs
+All AI websites: open in {0}	Tous les sites d’IA : ouverts dans {0}
+All AI: on or off	Toute l’IA : activée ou désactivée
+One switch for everything in this list. Claude is left alone.	Un seul interrupteur pour toute cette liste. Claude n’est pas touché.
+Pick several, then apply	En choisir plusieurs, puis appliquer
+Turn this on, move the switches you want below, then click Apply. Nothing changes before that.	Activez ceci, déplacez les interrupteurs voulus ci-dessous, puis cliquez sur Appliquer. Rien ne change avant.
+✓  Apply my choices ({0})	✓  Appliquer mes choix ({0})
+Turn all AI back on, exactly as it was before? An app that was removed comes back with its own switch.	Réactiver toute l’IA, exactement comme avant ? Une application retirée revient avec son propre interrupteur.
+What is still on here cannot be switched off by the Cleaner itself. Use the button on its own line.	Ce qui est encore activé ici ne peut pas être désactivé par le Cleaner lui-même. Utilisez le bouton sur sa ligne.
+Intel drivers: install what is missing or old	Pilotes Intel : installer ce qui manque ou est ancien
+Looks for Intel parts in this PC (graphics, Wi-Fi, Bluetooth, network, chipset, sound) and asks Windows Update if one of them needs a driver. If so, it is downloaded from Microsoft and installed, and its licence terms are accepted the same way Windows Update does. The screen can go black or the internet can drop for a moment while it installs. The BIOS is never touched. If this PC has no Intel parts, or its drivers are fine, nothing is changed.	Cherche les pièces Intel de ce PC (graphiques, Wi-Fi, Bluetooth, réseau, chipset, son) et demande à Windows Update si l’une d’elles a besoin d’un pilote. Si oui, il est téléchargé chez Microsoft et installé, et ses conditions de licence sont acceptées comme le fait Windows Update. L’écran peut devenir noir ou Internet peut couper un instant pendant l’installation. Le BIOS n’est jamais touché. Si ce PC n’a pas de pièces Intel, ou si ses pilotes sont bons, rien n’est changé.
+Skipped: Windows Update does not run in Safe Mode. Restart Windows normally to check the Intel drivers.	Ignoré : Windows Update ne fonctionne pas en mode sans échec. Redémarrez Windows normalement pour vérifier les pilotes Intel.
+This PC has no Intel parts, so it does not need an Intel driver. Nothing was changed.	Ce PC n’a pas de pièces Intel, donc il n’a pas besoin d’un pilote Intel. Rien n’a été changé.
+No working driver: {0}	Aucun pilote qui fonctionne : {0}
+Asking Windows Update if an Intel driver is needed...	Demande à Windows Update si un pilote Intel est nécessaire...
+Still waiting for Windows Update...	Toujours en attente de Windows Update...
+Windows Update could not be reached, so the Intel drivers were not checked. Check the internet and try again. Nothing was changed.	Windows Update est injoignable, donc les pilotes Intel n’ont pas été vérifiés. Vérifiez Internet et réessayez. Rien n’a été changé.
+Windows Update took too long to answer, so the Intel drivers were not checked. Nothing was changed.	Windows Update a mis trop de temps à répondre, donc les pilotes Intel n’ont pas été vérifiés. Rien n’a été changé.
+Windows Update has no driver for the Intel part(s) above. The PC maker has it: open "What is inside this PC" and use the motherboard drivers button. Nothing was changed.	Windows Update n’a pas de pilote pour les pièces Intel ci-dessus. Le fabricant du PC l’a : ouvrez « Ce qu’il y a dans ce PC » et utilisez le bouton des pilotes de la carte mère. Rien n’a été changé.
+The Intel drivers are fine. Windows Update has nothing newer for this PC. Nothing was changed.	Les pilotes Intel sont bons. Windows Update n’a rien de plus récent pour ce PC. Rien n’a été changé.
+Intel driver needed: {0}	Pilote Intel nécessaire : {0}
+Downloading and installing the Intel driver(s). The screen can go black for a moment.	Téléchargement et installation des pilotes Intel. L’écran peut devenir noir un instant.
+Still installing the Intel driver(s)...	Installation des pilotes Intel toujours en cours...
+Windows is still installing the Intel driver(s), so the Cleaner stopped waiting. Windows finishes them by itself.	Windows installe encore les pilotes Intel, donc le Cleaner a cessé d’attendre. Windows les termine tout seul.
+Intel driver installed: {0}	Pilote Intel installé : {0}
+Windows could not install this Intel driver: {0}. The old driver stays in place. It will be tried again at the next cleaning.	Windows n’a pas pu installer ce pilote Intel : {0}. L’ancien pilote reste en place. Un nouvel essai aura lieu au prochain nettoyage.
+Restart the PC to finish the Intel driver.	Redémarrez le PC pour terminer le pilote Intel.
+TEST MODE: Intel drivers were not checked and nothing was installed.	MODE TEST : les pilotes Intel n’ont pas été vérifiés et rien n’a été installé.
+{0} website: open in {1}	Site de {0} : ouvert dans {1}
+{0} website: switched off	Site de {0} : désactivé
+{0} website: turn off	Site de {0} : désactiver
+{0} website: turn back on	Site de {0} : réactiver
+Blocks this AI website in Edge, Chrome, Brave and Firefox. Only browsers that are signed in are changed (Brave has no sign-in). Turn it back on any time.	Bloque ce site d’IA dans Edge, Chrome, Brave et Firefox. Seuls les navigateurs connectés à un compte sont modifiés (Brave n’a pas de connexion). Réactivez-le quand vous voulez.
+Opens this AI website again in the browsers where the Cleaner blocked it.	Rouvre ce site d’IA dans les navigateurs où le Cleaner l’a bloqué.
+This website is not on the list. Nothing was changed.	Ce site n’est pas dans la liste. Rien n’a été changé.
+{0} is not signed in, so the {1} website was not blocked there. Sign in to {0} first, then run this again.	{0} n’est pas connecté à un compte, donc le site de {1} n’y a pas été bloqué. Connectez-vous d’abord à {0}, puis relancez.
+The {0} website was not blocked by the Cleaner, so there was nothing to put back.	Le site de {0} n’a pas été bloqué par le Cleaner, donc il n’y avait rien à remettre.
+The {0} website is open again in {1}. Close and reopen the browser.	Le site de {0} est de nouveau ouvert dans {1}. Fermez et rouvrez le navigateur.
+The {0} website is now blocked in {1}. Close and reopen the browser. It will show "Managed by your organization" - that is what keeps it blocked.	Le site de {0} est maintenant bloqué dans {1}. Fermez et rouvrez le navigateur. Il affichera « Géré par votre organisation » : c’est ce qui le garde bloqué.
 Opera AI: the Cleaner cannot see if it is on	Opera AI : le Cleaner ne peut pas voir si c’est activé
 DuckDuckGo Duck.ai: the Cleaner cannot see if it is on	DuckDuckGo Duck.ai : le Cleaner ne peut pas voir si c’est activé
 Comet AI browser: installed	Navigateur IA Comet : installé
@@ -3999,7 +4046,7 @@ Battery	Batería
 Battery health	Salud de la batería
 Bitmap image	Imagen de mapa de bits
 Block AI websites	Bloquear sitios web de IA
-Blocks the ChatGPT, Gemini, Copilot, Perplexity, DeepSeek, Grok and Meta AI websites in Edge, Chrome, Brave and Firefox. Claude is left open. Only browsers that are signed in are changed (Brave has no sign-in). The browsers will show "Managed by your organization" while this is on.	Bloquea los sitios web de ChatGPT, Gemini, Copilot, Perplexity, DeepSeek, Grok y Meta AI en Edge, Chrome, Brave y Firefox. Claude se deja abierto. Solo se cambian los navegadores con la sesión iniciada (Brave no tiene inicio de sesión). Los navegadores mostrarán "Administrado por su organización" mientras esto esté activado.
+Blocks ChatGPT, Gemini, Copilot, Perplexity, DeepSeek, Grok, Meta AI and 15 more AI websites in Edge, Chrome, Brave and Firefox. Claude is left open. Only browsers that are signed in are changed (Brave has no sign-in). The browsers will show "Managed by your organization" while this is on.	Bloquea ChatGPT, Gemini, Copilot, Perplexity, DeepSeek, Grok, Meta AI y 15 sitios web de IA más en Edge, Chrome, Brave y Firefox. Claude se deja abierto. Solo se cambian los navegadores con la sesión iniciada (Brave no tiene inicio de sesión). Los navegadores mostrarán "Administrado por su organización" mientras esto esté activado.
 Blocks the Claude website (claude.ai) in Edge, Chrome, Brave and Firefox. The Claude app stays installed and is never touched. Only browsers that are signed in are changed (Brave has no sign-in). Turn it back on any time.	Bloquea el sitio web de Claude (claude.ai) en Edge, Chrome, Brave y Firefox. La aplicación de Claude se queda instalada y nunca se toca. Solo se cambian los navegadores con la sesión iniciada (Brave no tiene inicio de sesión). Vuelva a activarlo cuando quiera.
 Brave: turn Leo AI back on	Brave: volver a activar Leo AI
 Brave: turn off Leo AI	Brave: desactivar Leo AI
@@ -6529,6 +6576,53 @@ AI browser is installed	El navegador de IA está instalado
 ↗  Open DuckDuckGo to turn on	↗  Abrir DuckDuckGo para activar
 Claude website: open in {0}	Sitio web de Claude: abierto en {0}
 Claude website: switched off	Sitio web de Claude: desactivado
+Copilot app: installed	Aplicación de Copilot: instalada
+Copilot app: removed	Aplicación de Copilot: quitada
+Microsoft 365 Copilot app: installed	Aplicación Microsoft 365 Copilot: instalada
+Microsoft 365 Copilot app: removed	Aplicación Microsoft 365 Copilot: quitada
+ChatGPT app: installed	Aplicación de ChatGPT: instalada
+ChatGPT app: removed	Aplicación de ChatGPT: quitada
+Claude app: installed (kept)	Aplicación de Claude: instalada (se conserva)
+Claude app: removed	Aplicación de Claude: quitada
+All AI websites: blocked in every browser	Todos los sitios web de IA: bloqueados en todos los navegadores
+All AI websites: open in {0}	Todos los sitios web de IA: abiertos en {0}
+All AI: on or off	Toda la IA: activada o desactivada
+One switch for everything in this list. Claude is left alone.	Un solo interruptor para toda esta lista. Claude se deja como está.
+Pick several, then apply	Elegir varios y después aplicar
+Turn this on, move the switches you want below, then click Apply. Nothing changes before that.	Active esto, mueva abajo los interruptores que quiera y haga clic en Aplicar. Nada cambia antes de eso.
+✓  Apply my choices ({0})	✓  Aplicar mis elecciones ({0})
+Turn all AI back on, exactly as it was before? An app that was removed comes back with its own switch.	¿Volver a activar toda la IA, exactamente como estaba antes? Una aplicación quitada vuelve con su propio interruptor.
+What is still on here cannot be switched off by the Cleaner itself. Use the button on its own line.	Lo que sigue activado aquí no lo puede desactivar el Cleaner por sí mismo. Use el botón en su propia línea.
+Intel drivers: install what is missing or old	Controladores Intel: instalar lo que falta o es antiguo
+Looks for Intel parts in this PC (graphics, Wi-Fi, Bluetooth, network, chipset, sound) and asks Windows Update if one of them needs a driver. If so, it is downloaded from Microsoft and installed, and its licence terms are accepted the same way Windows Update does. The screen can go black or the internet can drop for a moment while it installs. The BIOS is never touched. If this PC has no Intel parts, or its drivers are fine, nothing is changed.	Busca las piezas Intel de esta PC (gráficos, Wi-Fi, Bluetooth, red, chipset, sonido) y pregunta a Windows Update si alguna necesita un controlador. Si es así, se descarga de Microsoft y se instala, y sus términos de licencia se aceptan igual que lo hace Windows Update. La pantalla puede ponerse negra o Internet puede cortarse un momento durante la instalación. El BIOS nunca se toca. Si esta PC no tiene piezas Intel, o sus controladores están bien, no se cambia nada.
+Skipped: Windows Update does not run in Safe Mode. Restart Windows normally to check the Intel drivers.	Omitido: Windows Update no funciona en modo seguro. Reinicie Windows normalmente para revisar los controladores Intel.
+This PC has no Intel parts, so it does not need an Intel driver. Nothing was changed.	Esta PC no tiene piezas Intel, así que no necesita un controlador Intel. No se cambió nada.
+No working driver: {0}	Sin controlador que funcione: {0}
+Asking Windows Update if an Intel driver is needed...	Preguntando a Windows Update si hace falta un controlador Intel...
+Still waiting for Windows Update...	Todavía esperando a Windows Update...
+Windows Update could not be reached, so the Intel drivers were not checked. Check the internet and try again. Nothing was changed.	No se pudo contactar con Windows Update, así que no se revisaron los controladores Intel. Revise Internet e inténtelo de nuevo. No se cambió nada.
+Windows Update took too long to answer, so the Intel drivers were not checked. Nothing was changed.	Windows Update tardó demasiado en responder, así que no se revisaron los controladores Intel. No se cambió nada.
+Windows Update has no driver for the Intel part(s) above. The PC maker has it: open "What is inside this PC" and use the motherboard drivers button. Nothing was changed.	Windows Update no tiene controlador para las piezas Intel de arriba. El fabricante de la PC lo tiene: abra "Qué hay dentro de esta PC" y use el botón de controladores de la placa base. No se cambió nada.
+The Intel drivers are fine. Windows Update has nothing newer for this PC. Nothing was changed.	Los controladores Intel están bien. Windows Update no tiene nada más nuevo para esta PC. No se cambió nada.
+Intel driver needed: {0}	Controlador Intel necesario: {0}
+Downloading and installing the Intel driver(s). The screen can go black for a moment.	Descargando e instalando los controladores Intel. La pantalla puede ponerse negra un momento.
+Still installing the Intel driver(s)...	Todavía instalando los controladores Intel...
+Windows is still installing the Intel driver(s), so the Cleaner stopped waiting. Windows finishes them by itself.	Windows todavía está instalando los controladores Intel, así que el Cleaner dejó de esperar. Windows los termina solo.
+Intel driver installed: {0}	Controlador Intel instalado: {0}
+Windows could not install this Intel driver: {0}. The old driver stays in place. It will be tried again at the next cleaning.	Windows no pudo instalar este controlador Intel: {0}. El controlador anterior se queda. Se intentará otra vez en la próxima limpieza.
+Restart the PC to finish the Intel driver.	Reinicie la PC para terminar el controlador Intel.
+TEST MODE: Intel drivers were not checked and nothing was installed.	MODO DE PRUEBA: no se revisaron los controladores Intel y no se instaló nada.
+{0} website: open in {1}	Sitio web de {0}: abierto en {1}
+{0} website: switched off	Sitio web de {0}: desactivado
+{0} website: turn off	Sitio web de {0}: desactivar
+{0} website: turn back on	Sitio web de {0}: volver a activar
+Blocks this AI website in Edge, Chrome, Brave and Firefox. Only browsers that are signed in are changed (Brave has no sign-in). Turn it back on any time.	Bloquea este sitio web de IA en Edge, Chrome, Brave y Firefox. Solo se cambian los navegadores con sesión iniciada (Brave no tiene inicio de sesión). Vuelva a activarlo cuando quiera.
+Opens this AI website again in the browsers where the Cleaner blocked it.	Vuelve a abrir este sitio web de IA en los navegadores donde el Cleaner lo bloqueó.
+This website is not on the list. Nothing was changed.	Este sitio web no está en la lista. No se cambió nada.
+{0} is not signed in, so the {1} website was not blocked there. Sign in to {0} first, then run this again.	{0} no tiene la sesión iniciada, así que el sitio web de {1} no se bloqueó allí. Inicie sesión primero en {0} y vuelva a ejecutarlo.
+The {0} website was not blocked by the Cleaner, so there was nothing to put back.	El sitio web de {0} no fue bloqueado por el Cleaner, así que no había nada que restaurar.
+The {0} website is open again in {1}. Close and reopen the browser.	El sitio web de {0} está abierto otra vez en {1}. Cierre y vuelva a abrir el navegador.
+The {0} website is now blocked in {1}. Close and reopen the browser. It will show "Managed by your organization" - that is what keeps it blocked.	El sitio web de {0} ahora está bloqueado en {1}. Cierre y vuelva a abrir el navegador. Mostrará "Administrado por su organización": eso es lo que lo mantiene bloqueado.
 Opera AI: the Cleaner cannot see if it is on	Opera AI: el Cleaner no puede ver si está activado
 DuckDuckGo Duck.ai: the Cleaner cannot see if it is on	DuckDuckGo Duck.ai: el Cleaner no puede ver si está activado
 Comet AI browser: installed	Navegador de IA Comet: instalado
@@ -8196,12 +8290,13 @@ $script:driverPanel = $null
 $script:DRAIStatus = @()
 # These only look, or only open a page for the customer to finish, so a run of
 # nothing but these never needs Windows to restart.
-$script:DRNoRestartTaskIds = @('repair.adobe-reader','security.anydesk-update','security.rdp-off','security.scam-popups','security.bing-block','security.office-macros-block','security.scam-shield','security.bad-extensions','security.stealer-shield','security.remote-check','health.chkdsk','health.drive-check','health.pc-checkup','health.ram-check','health.power-heat-check','health.ram-test','health.boost-memory','health.startup-apps','health.large-files','health.php-check','security.checkup','cleanup.hibernate-off','cleanup.hibernate-on','ai.check','ai.gmail','ai.office-copilot','ai.edge-button','ai.edge-bing','ai.copilot-key','ai.remove-models','ai.adobe','ai.adobe.on','ai.zoom','ai.zoom.on','ai.opera','ai.opera.on','ai.duckduckgo','ai.duckduckgo.on','ai.comet','ai.neon','ai.dia','ai.claude-block','ai.claude-block.on',
+$script:DRNoRestartTaskIds = @('health.intel-drivers','repair.adobe-reader','security.anydesk-update','security.rdp-off','security.scam-popups','security.bing-block','security.office-macros-block','security.scam-shield','security.bad-extensions','security.stealer-shield','security.remote-check','health.chkdsk','health.drive-check','health.pc-checkup','health.ram-check','health.power-heat-check','health.ram-test','health.boost-memory','health.startup-apps','health.large-files','health.php-check','security.checkup','cleanup.hibernate-off','cleanup.hibernate-on','ai.check','ai.gmail','ai.office-copilot','ai.edge-button','ai.edge-bing','ai.copilot-key','ai.remove-models','ai.adobe','ai.adobe.on','ai.zoom','ai.zoom.on','ai.opera','ai.opera.on','ai.duckduckgo','ai.duckduckgo.on','ai.comet','ai.neon','ai.dia','ai.claude-block','ai.claude-block.on',
     'ai.gmail.on','ai.office-copilot.on','ai.edge-button.on','ai.edge-bing.on','ai.copilot-key.on',
     'ai.copilot-app.on','ai.m365-app.on','ai.chatgpt-app.on','ai.claude-app.on',
     'ai.edge.uninstall','ai.chrome.uninstall','ai.brave.uninstall','ai.firefox.uninstall',
     'ai.copilot-app.uninstall','ai.m365-app.uninstall','ai.chatgpt-app.uninstall','ai.claude-app.uninstall',
     'ai.chrome.reinstall','ai.brave.reinstall','ai.firefox.reinstall')
+$script:DRNoRestartTaskIds += @($catalog | Where-Object { $_.Id -like 'ai.site-*' } | ForEach-Object { $_.Id })
 # The "Turn off" choices "Turn off all AI" picks, filled as the AI rows are drawn.
 $script:DRCheckWarned = @{}
 $script:DRCheckSevere = @{}
@@ -8573,7 +8668,9 @@ function Test-TaskInOrderedPreset {
         # Bing hijack block (Dec 2026): Bing extensions blocked in Chrome and Brave; Edge is not changed.
         'security.bing-block',
         # AnyDesk kept current (Dec 2026): waits for the next cleaning while AnyDesk is open or connected.
-        'security.anydesk-update'
+        'security.anydesk-update',
+        # Intel drivers (Dec 2026): only on a PC with Intel parts, only from Windows Update, only what is missing or old.
+        'health.intel-drivers'
     )
     # The cloud caches are safe and only ever appear for a service that is
     # installed, so a full cleanup should take them too.
@@ -8786,9 +8883,106 @@ function Set-DRAIRowTint {
     } catch { }
 }
 
+# The switches of the AI list that can be moved, and whether the person is picking several before applying.
+$script:DRAILines = New-Object System.Collections.ArrayList
+$script:DRAIPicking = $false
+$script:DRAIPickApply = $null
+$script:DRAIAllSwitch = $null
+
+function Get-DRAIPickedNow {
+    return @(Get-DRAIPickedTasks -Lines @($script:DRAILines | ForEach-Object { [pscustomobject]@{ Id = $_.Id; Was = $_.Was; Now = [bool]$_.Switch.IsChecked } }))
+}
+
+function Update-DRAIPickBar {
+    # The Apply button and the "All AI" switch follow what the switches below say. Claude is never part of "all".
+    $script:DRAIAllSwitch.IsChecked = [bool]@($script:DRAILines | Where-Object { $_.Id -ne 'ai.claude-block' -and $_.Switch.IsChecked }).Count
+    if (-not $script:DRAIPickApply) { return }
+    $count = @(Get-DRAIPickedNow).Count
+    $script:DRAIPickApply.Visibility = if ($script:DRAIPicking) { 'Visible' } else { 'Collapsed' }
+    $script:DRAIPickApply.IsEnabled = ($count -gt 0)
+    $script:DRAIPickApply.Opacity = if ($count) { 1 } else { 0.5 }
+    $script:DRAIPickApply.Content = ('✓  Apply my choices ({0})' -f $count)
+}
+
+function New-DRAIAllBar {
+    # Above the list: one switch for all AI, and "Pick several", where the switches only move until Apply is clicked.
+    param([object[]]$Rows)
+    $box = New-Object Windows.Controls.Border -Property @{ Background = '#FFF6DC'; BorderBrush = '#E0AA32'; BorderThickness = '2'; CornerRadius = 12; Padding = '14,10'; Margin = '0,0,0,8' }
+    $stack = New-Object Windows.Controls.StackPanel
+    $box.Child = $stack
+    $make = {
+        param([string]$Title, [string]$Note, [bool]$On)
+        $grid = New-Object Windows.Controls.Grid -Property @{ Margin = '0,4,0,4' }
+        $grid.ColumnDefinitions.Add((New-Object Windows.Controls.ColumnDefinition -Property @{ Width = '*' }))
+        $grid.ColumnDefinitions.Add((New-Object Windows.Controls.ColumnDefinition -Property @{ Width = 'Auto' }))
+        $words = New-Object Windows.Controls.StackPanel -Property @{ VerticalAlignment = 'Center'; Margin = '0,0,14,0' }
+        [void]$words.Children.Add((New-Object Windows.Controls.TextBlock -Property @{ Text = $Title; FontSize = 16; FontWeight = 'Bold'; Foreground = '#0B1730'; TextWrapping = 'Wrap' }))
+        [void]$words.Children.Add((New-Object Windows.Controls.TextBlock -Property @{ Text = $Note; FontSize = 12.5; Foreground = '#0B1730'; TextWrapping = 'Wrap' }))
+        $switch = New-Object Windows.Controls.CheckBox -Property @{ IsChecked = $On; VerticalAlignment = 'Center' }
+        $switch.Style = $window.Resources['AILineSwitch']
+        [Windows.Automation.AutomationProperties]::SetName($switch, $Title)
+        [Windows.Controls.Grid]::SetColumn($switch, 1)
+        [void]$grid.Children.Add($words); [void]$grid.Children.Add($switch)
+        [void]$stack.Children.Add($grid)
+        $switch
+    }
+    $anyOn = [bool]@($Rows | Where-Object { $_.On -and $_.TaskId -ne 'ai.claude-block' -and $_.TaskId -ne 'ai.claude-app' }).Count
+    $script:DRAIAllSwitch = & $make 'All AI: on or off' 'One switch for everything in this list. Claude is left alone.' $anyOn
+    $script:DRAIAllSwitch.Add_Click({
+        $wantOn = [bool]$this.IsChecked
+        if ($script:DRAIPicking) {
+            foreach ($line in $script:DRAILines) { if ($line.Id -ne 'ai.claude-block') { $line.Switch.IsChecked = $wantOn } }
+            Update-DRAIPickBar
+            return
+        }
+        # It stays where it was until the work is really done and the list is read again.
+        $this.IsChecked = -not $wantOn
+        if ($wantOn) {
+            $answer = [DRDirect.MsgBox]::Show('Turn all AI back on, exactly as it was before? An app that was removed comes back with its own switch.', 'DRDirect PC Cleaner',
+                [Windows.MessageBoxButton]::YesNo, [Windows.MessageBoxImage]::Question)
+            if ($answer -eq [Windows.MessageBoxResult]::Yes) { Invoke-DRAIRunNow -TaskIds @('ai.restore') }
+            return
+        }
+        # The switch for all AI websites covers each single website. A browser that is not signed in is left out.
+        $ids = @($script:DRAILines | Where-Object { $_.Was -and $_.Id -ne 'ai.claude-block' -and $_.Id -notlike 'ai.site-*' } | ForEach-Object { $_.Id })
+        if (-not $ids.Count) {
+            [void][DRDirect.MsgBox]::Show('What is still on here cannot be switched off by the Cleaner itself. Use the button on its own line.', 'DRDirect PC Cleaner', [Windows.MessageBoxButton]::OK, [Windows.MessageBoxImage]::Information)
+            return
+        }
+        # Removing an app is asked by the run itself, with the list of names, so it is not asked twice.
+        if (-not @($catalog | Where-Object { $ids -contains $_.Id -and $_.Risk -in @('Confirm','Cleanup') }).Count) {
+            $answer = [DRDirect.MsgBox]::Show("Turn off all AI the Cleaner can switch off ($($ids.Count) items)? Claude is left alone.", 'DRDirect PC Cleaner',
+                [Windows.MessageBoxButton]::YesNo, [Windows.MessageBoxImage]::Question)
+            if ($answer -ne [Windows.MessageBoxResult]::Yes) { return }
+        }
+        Invoke-DRAIRunNow -TaskIds $ids
+    })
+    $pick = & $make 'Pick several, then apply' 'Turn this on, move the switches you want below, then click Apply. Nothing changes before that.' $false
+    $pick.Add_Click({
+        $script:DRAIPicking = [bool]$this.IsChecked
+        # Switched off again without Apply: every switch goes back to what is really true.
+        if (-not $script:DRAIPicking) { foreach ($line in $script:DRAILines) { $line.Switch.IsChecked = $line.Was } }
+        Update-DRAIPickBar
+    })
+    $apply = New-Object Windows.Controls.Primitives.ToggleButton
+    $apply.Style = $window.Resources['AIChoice']
+    $apply.Tag = 'On'; $apply.FontSize = 14; $apply.Padding = '16,10'; $apply.HorizontalAlignment = 'Left'; $apply.Margin = '0,6,0,4'
+    $apply.Visibility = 'Collapsed'
+    $apply.Add_Checked({
+        param($sender, $e)
+        $sender.IsChecked = $false
+        $ids = @(Get-DRAIPickedNow)
+        if ($ids.Count) { Invoke-DRAIRunNow -TaskIds $ids }
+    })
+    $script:DRAIPickApply = $apply
+    [void]$stack.Children.Add($apply)
+    return $box
+}
+
 function New-DRAICheckControl {
     # The switch at the end of a line in "What AI is on this PC?": green is on, grey is off. A click runs the same
-    # item as the row below. Apps and downloaded AI models are removed, not switched, so they get a button.
+    # item as the row below. An app's switch removes it (it asks first) or, when it was removed, opens the page to put it back.
+    # Downloaded AI models are deleted and cannot be switched back on, so they get a button.
     # The Claude app itself is kept, so its line has nothing; the Claude website has its own line with a switch.
     # Opera, DuckDuckGo and the AI browsers have no switch the Cleaner can turn, so they get a button that shows how.
     param($Item)
@@ -8797,9 +8991,8 @@ function New-DRAICheckControl {
     if (-not @($catalog | Where-Object { $_.Id -eq $id }).Count) { return $null }
     $status = @($script:DRAIStatus | Where-Object { $_.TaskId -eq $id }) | Select-Object -First 1
     $signIn = [bool]($status -and $status.NeedsSignIn -and -not $status.SignedIn)
-    if ($id -like 'ai.*-app' -or $id -eq 'ai.remove-models') {
-        return (New-DRAIChoiceButton -Label $(if ($id -eq 'ai.remove-models') { '✕  Delete' } else { '✕  Remove' }) -Kind 'Off' -TaskId $id -Enabled $true -Active $false)
-    }
+    if ($id -eq 'ai.remove-models') { return (New-DRAIChoiceButton -Label '✕  Delete' -Kind 'Off' -TaskId $id -Enabled $true -Active $false) }
+    $isApp = $id -like 'ai.*-app'
     if ($id -in @('ai.opera','ai.duckduckgo','ai.comet','ai.neon','ai.dia')) {
         return (New-DRAIChoiceButton -Label $(if ($id -in @('ai.opera','ai.duckduckgo')) { '↗  Show me how' } else { '↗  Open Windows to remove' }) -Kind 'Look' -TaskId $id -Enabled $true)
     }
@@ -8808,10 +9001,19 @@ function New-DRAICheckControl {
     $switch = New-Object Windows.Controls.CheckBox -Property @{ IsChecked = $isOn; VerticalAlignment = 'Center'; IsEnabled = $can }
     $switch.Style = $window.Resources['AILineSwitch']
     $switch.Tag = if ($isOn) { $id } else { "$id.on" }
-    $tip = if ($can) { if ($isOn) { 'Turn off' } else { 'Turn back on' } } elseif ($isOn) { 'Sign in to the browser first.' } else { $null }
+    $tip = if ($can) { if ($isApp) { if ($isOn) { 'Remove' } else { 'Reinstall' } } elseif ($isOn) { 'Turn off' } else { 'Turn back on' } } elseif ($isOn) { 'Sign in to the browser first.' } else { $null }
     if ($tip) { $switch.ToolTip = $tip; [Windows.Controls.ToolTipService]::SetShowOnDisabled($switch, $true) }
     [Windows.Automation.AutomationProperties]::SetName($switch, [string]$Item.Text)
+    if ($can) { [void]$script:DRAILines.Add([pscustomobject]@{ Id = $id; Was = $isOn; Switch = $switch }) }
     $switch.Add_Click({
+        # While picking several, a switch only moves. Nothing runs until "Apply my choices".
+        if ($script:DRAIPicking) {
+            if ([string]$this.Tag -like 'ai.block-sites*') {
+                foreach ($line in $script:DRAILines) { if ($line.Id -like 'ai.site-*') { $line.Switch.IsChecked = $this.IsChecked } }
+            }
+            Update-DRAIPickBar
+            return
+        }
         # The switch stays where it was until the work is really done and the list is read again.
         $this.IsChecked = -not [bool]$this.IsChecked
         Invoke-DRAIRunNow -TaskIds @([string]$this.Tag)
@@ -8839,6 +9041,9 @@ function Show-DRAICheckResults {
     if ($failed) {
         [void]$panel.Children.Add((New-Object Windows.Controls.TextBlock -Property @{ Text = "The check could not finish: $failed"; Foreground = '#C63C3C'; TextWrapping = 'Wrap' }))
     }
+    $script:DRAILines.Clear()
+    $script:DRAIPicking = $false
+    if ($rows.Count) { [void]$panel.Children.Add((New-DRAIAllBar -Rows $rows)) }
     foreach ($item in $rows) {
         $line = New-Object Windows.Controls.TextBlock -Property @{ TextWrapping = 'Wrap'; FontSize = 15; Margin = '0,5,0,0' }
         $dot = New-Object Windows.Documents.Run -ArgumentList '●  '
@@ -8954,6 +9159,8 @@ function New-DRAIChoicePanel {
     param($Task, $Status, [bool]$NeedsSignIn)
     $panel = New-Object Windows.Controls.StackPanel -Property @{ VerticalAlignment = 'Center'; Margin = '0,0,16,0' }
     $id = [string]$Task.Id
+    # Its list of answers is long, so this button stays at the top instead of the middle.
+    if ($id -eq 'ai.check') { $panel.VerticalAlignment = 'Top'; $panel.Margin = '0,14,16,0' }
     $onId = "$id.on"
     $offLabel = switch -Wildcard ($id) {
         'ai.check'         { '⌕  Check now' }
@@ -9630,6 +9837,8 @@ function Get-VisibleTasksForCategory {
         # A "turn back on" task is a choice inside its row, not a row of its own.
         $hidden += @($tasks | Where-Object { $_.Id -like '*.on' -or $_.Id -like '*.uninstall' -or $_.Id -like '*.reinstall' } | ForEach-Object { $_.Id })
         $hidden += 'ai.claude-block'
+        # Each AI website has its switch in the "What AI is on this PC?" list, not a row here.
+        $hidden += @($tasks | Where-Object { $_.Id -like 'ai.site-*' } | ForEach-Object { $_.Id })
     }
 
     # The Defender scans also show at the bottom of the Clean my PC page, so the person sees them in the level
@@ -9651,7 +9860,7 @@ function Get-VisibleTasksForCategory {
         $scanIds += @('health.amd-ssd-writes-off', 'health.acrobat-chrome-off', 'health.browser-background-off',
             'health.delivery-sharing-off', 'health.firefox-tab-saves', 'health.fast-startup-off-desktop',
             'security.scam-shield', 'security.remote-check', 'security.bad-extensions', 'security.stealer-shield',
-            'security.rdp-off', 'security.office-macros-block', 'security.scam-popups', 'security.bing-block', 'security.anydesk-update')
+            'security.rdp-off', 'security.office-macros-block', 'security.scam-popups', 'security.bing-block', 'security.anydesk-update', 'health.intel-drivers')
         $tasks = @($tasks) + @($catalog | Where-Object { $scanIds -contains $_.Id })
     }
 
@@ -19615,6 +19824,7 @@ if ($NoShow) {
     $checkCard.Child.Children[0].Children[0].IsChecked = $true
     if (-not @($checkCard.Child.Children[1].Children | Where-Object { $_.Tag -eq 'AICheckResults' }).Count) { throw 'GUI smoke test: "Check now" showed no results.' }
     if ($selection['ai.check']) { throw 'GUI smoke test: "Check now" was added to the plan.' }
+    if (-not $script:DRAIAllSwitch -or -not $script:DRAIPickApply) { throw 'GUI smoke test: the switch for all AI is missing above the list.' }
     # The search box narrows the list to the Copilot rows and brings everything back when cleared.
     $allRows = @($ui.TaskList.Children).Count
     $ui.AISearchText.Text = 'copilot'
