@@ -1,7 +1,7 @@
 {
-  "version": "1.4.641",
-  "notes": "The Cleaner has a new black and gold icon that matches its look. Your desktop, Start menu and taskbar shortcuts change by themselves the next time you open it. The Duplicate Finder also opens much bigger, so you see more of your files at once and nothing is cut off.",
-  "published": "2026-12-23T11:42:45.7939640-05:00",
+  "version": "1.4.642",
+  "notes": "The DRDirect logo inside the Cleaner is now black and gold too, so it matches the new icon.",
+  "published": "2026-12-23T12:16:36.3447995-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "DB4F852EB044795817DED5B6428D6BD981C4E94E77C51D874C4A0C519726C791",
-      "size": 2790064
+      "sha256": "3900EBD3170D5564D280F24C1DAEA870CF5F856D373A70F16DAB7DCD86EC83F9",
+      "size": 2787248
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
