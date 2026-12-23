@@ -1,17 +1,17 @@
 {
-  "version": "1.4.643",
-  "notes": "A new black and gold look for the menu, the title bar and the icon by the clock. Your PC no longer goes to sleep while a Safe, Medium or Advanced cleaning is running; it can sleep again when the cleaning is done. Advanced is now suggested every 3 months, or whenever you want. It takes a long time, so please be patient.",
-  "published": "2026-12-23T12:36:40.0316323-05:00",
+  "version": "1.4.644",
+  "notes": "The Dashboard background and the Duplicate Finder are now black and gold to match the rest of the Cleaner, with deeper 3D when Max 3D is on. In the Duplicate Finder, the Back to the Cleaner button is no longer covered after a scan.",
+  "published": "2026-12-23T12:48:06.5369996-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
-      "sha256": "A9C7B00355EA99F74ECAADA38878F0506B204574684B2BF9ED84F9D54E365789",
-      "size": 799574
+      "sha256": "0D48513C54FF0160F9D2367449EE762587EA847031906025B28528E0CD8108ED",
+      "size": 803227
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "2B165049DA18762441866326D573EA2AE6F31D1105E682E7D54032139A3A23B8",
-      "size": 2789410
+      "sha256": "B5DC03ED5B82BBDAF68534C59A519C7B6772A16977DEEA01C67F0289485B458E",
+      "size": 2789713
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
@@ -65,8 +65,8 @@
     },
     {
       "name": "DRDirectDuplicate.ico",
-      "sha256": "CA51F88E59EF573031DBE1753E65EC9E1B0EBA80CB066FBF65750532183A67BE",
-      "size": 21875
+      "sha256": "520894686EA26945051DDE7CFD7C2E6E67912120AD0B464247CF4A5FA8D23599",
+      "size": 48362
     },
     {
       "name": "DRDirect Uninstaller.zip",
