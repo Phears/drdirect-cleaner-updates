@@ -1,17 +1,17 @@
 {
-  "version": "1.4.635",
-  "notes": "The \"Switch On or Off AI\" page now has an On/Off switch for the Claude website. If you have the Opera, DuckDuckGo, Comet, Opera Neon or Dia web browser, it is now listed there too, and the Cleaner shows you how to turn its AI off or remove it. Your passwords, bookmarks and sign-ins are not touched.",
-  "published": "2026-12-22T19:46:30.8254385-05:00",
+  "version": "1.4.636",
+  "notes": "Fixed: on some PCs the Cleaner was open on the taskbar but its window could not be seen. The Cleaner now notices this and repairs it by itself. If it cannot, it tells you to restart the PC.",
+  "published": "2026-12-22T20:27:18.1566676-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
-      "sha256": "81A071634CD0D735C3D0326CE3E069A0D3ADA7D22127C33C30E565DCAD789D30",
-      "size": 795072
+      "sha256": "26B16F910E2B642E04A170D04B9913D6C72F5502A458DA158E6B64F0B4EC6689",
+      "size": 795806
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "1C0F415EFFDA5D6DBF80779D500CFE02D6B3D2893D1D1AC69ADD24A41448374F",
-      "size": 2586103
+      "sha256": "B387B4C966C32B629C8E4A81016241698968A90369E0E0C0D58F42BC1C023F7F",
+      "size": 2593641
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",

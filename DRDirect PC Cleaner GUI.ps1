@@ -3670,6 +3670,7 @@ Opera Neon AI browser: installed	Navigateur IA Opera Neon : installé
 Installed apps is open. Find Opera Neon, click the three dots beside it and choose Uninstall. Bookmarks and passwords saved only in Opera Neon may be lost, so copy them to another browser first.	Applications installées est ouvert. Trouvez Opera Neon, cliquez sur les trois points à côté et choisissez Désinstaller. Les favoris et mots de passe enregistrés seulement dans Opera Neon peuvent être perdus : copiez-les d’abord dans un autre navigateur.
 Dia AI browser: installed	Navigateur IA Dia : installé
 Installed apps is open. Find Dia, click the three dots beside it and choose Uninstall. Bookmarks and passwords saved only in Dia may be lost, so copy them to another browser first.	Applications installées est ouvert. Trouvez Dia, cliquez sur les trois points à côté et choisissez Désinstaller. Les favoris et mots de passe enregistrés seulement dans Dia peuvent être perdus : copiez-les d’abord dans un autre navigateur.
+The Cleaner is open, but Windows cannot show it right now. Please restart this PC, then open the Cleaner again. Your files are safe.	Le Cleaner est ouvert, mais Windows ne peut pas l’afficher pour le moment. Redémarrez ce PC, puis ouvrez le Cleaner de nouveau. Vos fichiers sont en sécurité.
 '@
 # Spanish (Latin American, Dec 2026): one "English<TAB>Spanish" pair per line, same rules as the French table.
 $script:DRLangDataEs = @'
@@ -6532,6 +6533,7 @@ Opera Neon AI browser: installed	Navegador de IA Opera Neon: instalado
 Installed apps is open. Find Opera Neon, click the three dots beside it and choose Uninstall. Bookmarks and passwords saved only in Opera Neon may be lost, so copy them to another browser first.	Aplicaciones instaladas está abierto. Busque Opera Neon, haga clic en los tres puntos de al lado y elija Desinstalar. Los marcadores y contraseñas guardados solo en Opera Neon se pueden perder, así que cópielos primero a otro navegador.
 Dia AI browser: installed	Navegador de IA Dia: instalado
 Installed apps is open. Find Dia, click the three dots beside it and choose Uninstall. Bookmarks and passwords saved only in Dia may be lost, so copy them to another browser first.	Aplicaciones instaladas está abierto. Busque Dia, haga clic en los tres puntos de al lado y elija Desinstalar. Los marcadores y contraseñas guardados solo en Dia se pueden perder, así que cópielos primero a otro navegador.
+The Cleaner is open, but Windows cannot show it right now. Please restart this PC, then open the Cleaner again. Your files are safe.	El Cleaner está abierto, pero Windows no puede mostrarlo en este momento. Reinicie esta PC y luego abra el Cleaner de nuevo. Sus archivos están a salvo.
 '@
 try { if (-not ('DRDirect.MsgBox' -as [type])) { Add-DRFastType -References 'PresentationFramework', 'PresentationCore', 'WindowsBase', 'System.Xaml' -Code $script:DRMsgBoxCode } } catch { }
 function Get-DRLanguageSaved {
@@ -7984,6 +7986,113 @@ $drPlaceChanged = { if ($window.IsLoaded -and $window.WindowState -ne [Windows.W
 $window.Add_SizeChanged($drPlaceChanged)
 $window.Add_LocationChanged($drPlaceChanged)
 $window.Add_StateChanged($drPlaceChanged)
+
+# ---------- A window that is open but not drawn ("ghost") ----------
+# On some PCs the graphics driver stops drawing the Cleaner: its icon is on the taskbar, but nothing is on screen
+# (Dec 2026). The Cleaner looks at its own window shortly after it opens and when the person comes back to it. If nothing is
+# drawn, it draws without the graphics chip, and does so until the PC restarts. If even that does not
+# help, a plain Windows message (which does not need the graphics chip) asks for a restart.
+$script:DRGhostCode = @'
+using System; using System.Collections.Generic; using System.Drawing; using System.Runtime.InteropServices;
+public static class DRGhost {
+    struct R { public int L, T, Rt, B; }
+    [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out R r);
+    [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+    [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
+    [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] static extern bool PrintWindow(IntPtr h, IntPtr dc, uint flags);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int MessageBoxW(IntPtr h, string text, string title, uint kind);
+    // How many different colours Windows is showing for this window, up to 50. -1 = cannot tell (minimized, locked PC).
+    // The picture stays in memory only and is thrown away at once.
+    public static int Colours(IntPtr h) {
+        if (h == IntPtr.Zero || !IsWindowVisible(h) || IsIconic(h) || GetForegroundWindow() == IntPtr.Zero) return -1;
+        R r; if (!GetWindowRect(h, out r)) return -1;
+        int w = r.Rt - r.L, t = r.B - r.T; if (w < 100 || t < 100) return -1;
+        using (Bitmap b = new Bitmap(w, t)) {
+            using (Graphics g = Graphics.FromImage(b)) {
+                IntPtr dc = g.GetHdc(); bool ok;
+                try { ok = PrintWindow(h, dc, 2); } finally { g.ReleaseHdc(dc); }
+                if (!ok) return -1;
+            }
+            HashSet<int> seen = new HashSet<int>();
+            for (int y = 5; y < t - 5; y += 7) for (int x = 5; x < w - 5; x += 7) { seen.Add(b.GetPixel(x, y).ToArgb() & 0xFFFFFF); if (seen.Count >= 50) return 50; }
+            return seen.Count;
+        }
+    }
+    public static void Tell(string text, string title) { MessageBoxW(IntPtr.Zero, text, title, 0x00050040); }
+}
+'@
+$script:DRGhostKey = 'HKCU:\Software\DRDirect\PC Cleaner'
+function Get-DRBootMoment { [datetime]::UtcNow.AddSeconds(-([Diagnostics.Stopwatch]::GetTimestamp() / [double][Diagnostics.Stopwatch]::Frequency)) }
+function Set-DRSafeDrawing {
+    [Windows.Media.RenderOptions]::ProcessRenderMode = [Windows.Interop.RenderMode]::SoftwareOnly
+}
+# Already needed since this PC started? Then open that way at once.
+try {
+    if (-not $NoShow) {
+        $drSafeBoot = [string](Get-ItemProperty -LiteralPath $script:DRGhostKey -Name 'SafeDrawingBoot' -ErrorAction Stop).SafeDrawingBoot
+        $drSafeWhen = [datetime]::Parse($drSafeBoot, [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::RoundtripKind)
+        if ([Math]::Abs(((Get-DRBootMoment) - $drSafeWhen).TotalMinutes) -lt 10) { Set-DRSafeDrawing }
+        else { Remove-ItemProperty -LiteralPath $script:DRGhostKey -Name 'SafeDrawingBoot' -ErrorAction SilentlyContinue }
+    }
+} catch { }
+function Write-DRGhostLog {
+    param([string]$Text)
+    try {
+        $dir = Join-Path $env:LOCALAPPDATA 'DRDirect PC Cleaner\Logs'
+        if (-not (Test-Path -LiteralPath $dir)) { $null = New-Item -ItemType Directory -Force -Path $dir }
+        Add-Content -LiteralPath (Join-Path $dir 'GUI_Errors.log') -Value ('{0}  {1}' -f (Get-Date).ToString('yyyy-MM-dd HH:mm:ss'), $Text)
+    } catch { }
+}
+$script:DRGhostEmpty = 0; $script:DRGhostRepaired = $false; $script:DRGhostTold = $false; $script:DRGhostLooked = [datetime]::MinValue
+function Invoke-DRGhostCheck {
+    $h = (New-Object Windows.Interop.WindowInteropHelper($window)).Handle
+    $colours = [DRGhost]::Colours($h)
+    if ($colours -lt 0) { $script:DRGhostTimer.Stop(); return }   # looked at again when the person comes back to it
+    if ($colours -gt 4) {
+        if ($script:DRGhostEmpty -and $script:DRGhostRepaired) { Write-DRGhostLog 'The window is drawn again.' }
+        $script:DRGhostEmpty = 0; $script:DRGhostTimer.Stop(); return
+    }
+    $script:DRGhostEmpty++
+    if ($script:DRGhostEmpty -lt 2) { return }   # look twice before doing anything
+    if (-not $script:DRGhostRepaired) {
+        $script:DRGhostRepaired = $true; $script:DRGhostEmpty = 1
+        Write-DRGhostLog 'The window was open but not drawn. Drawing without the graphics chip until the PC restarts.'
+        Set-DRSafeDrawing
+        try {
+            if (-not (Test-Path -LiteralPath $script:DRGhostKey)) { $null = New-Item -Path $script:DRGhostKey -Force }
+            Set-ItemProperty -LiteralPath $script:DRGhostKey -Name 'SafeDrawingBoot' -Value ((Get-DRBootMoment).ToString('o')) -Type String
+        } catch { }
+        # A small change of size and back makes Windows ask for a fresh picture.
+        try {
+            [Windows.Interop.HwndSource]::FromHwnd($h).CompositionTarget.RenderMode = [Windows.Interop.RenderMode]::SoftwareOnly
+            if ($window.WindowState -eq [Windows.WindowState]::Normal) { $wide = $window.ActualWidth; $window.Width = $wide - 2; $window.UpdateLayout(); $window.Width = $wide }
+            $window.InvalidateVisual()
+        } catch { }
+        return
+    }
+    if ($script:DRGhostEmpty -lt 5) { return }
+    $script:DRGhostTimer.Stop()
+    if ($script:DRGhostTold) { return }
+    $script:DRGhostTold = $true
+    Write-DRGhostLog 'The window is still not drawn. Asked for a restart of the PC.'
+    $say = 'The Cleaner is open, but Windows cannot show it right now. Please restart this PC, then open the Cleaner again. Your files are safe.'
+    try { if ([DRDirect.MsgBox]::Tr) { $say = [DRDirect.MsgBox]::Tr.Invoke($say) } } catch { }
+    [DRGhost]::Tell($say, 'DRDirect PC Cleaner')
+}
+if (-not $NoShow) {
+    try {
+        if (-not ('DRGhost' -as [type])) { Add-DRFastType -References 'System.Drawing', 'System.Core' -Code $script:DRGhostCode }
+        $script:DRGhostTimer = New-Object Windows.Threading.DispatcherTimer([Windows.Threading.DispatcherPriority]::Normal)
+        $script:DRGhostTimer.Interval = [TimeSpan]::FromSeconds(2)
+        $script:DRGhostTimer.Add_Tick({ try { Invoke-DRGhostCheck } catch { $script:DRGhostTimer.Stop() } })
+        $window.Add_ContentRendered({ $script:DRGhostLooked = Get-Date; $script:DRGhostTimer.Start() })
+        $window.Add_Activated({
+            if ($script:DRGhostTimer.IsEnabled -or ((Get-Date) - $script:DRGhostLooked).TotalSeconds -lt 30) { return }
+            $script:DRGhostLooked = Get-Date; $script:DRGhostTimer.Start()
+        })
+    } catch { }
+}
 
 function Get-Control { param([string]$Name) $window.FindName($Name) }
 

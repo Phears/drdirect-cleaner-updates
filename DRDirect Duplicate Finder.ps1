@@ -191,6 +191,13 @@ Add-Type -AssemblyName WindowsBase
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName Microsoft.VisualBasic
 
+# When the Cleaner found that this PC's graphics chip does not draw its windows, this window is drawn without it too, until the PC restarts.
+try {
+    $drSafeWhen = [datetime]::Parse([string](Get-ItemProperty -LiteralPath 'HKCU:\Software\DRDirect\PC Cleaner' -Name 'SafeDrawingBoot' -ErrorAction Stop).SafeDrawingBoot, [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::RoundtripKind)
+    $drBooted = [datetime]::UtcNow.AddSeconds(-([Diagnostics.Stopwatch]::GetTimestamp() / [double][Diagnostics.Stopwatch]::Frequency))
+    if ([Math]::Abs(($drBooted - $drSafeWhen).TotalMinutes) -lt 10) { [Windows.Media.RenderOptions]::ProcessRenderMode = [Windows.Interop.RenderMode]::SoftwareOnly }
+} catch { }
+
 $script:DRLangOff = [bool]($NoShow -or $ScanOnly); $script:DRLangShowErr = [bool]$TestMode
 
 # ---------- French / English ----------
