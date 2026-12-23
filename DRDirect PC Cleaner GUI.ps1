@@ -18398,7 +18398,7 @@ function Add-DRServiceRecordCutOff {
     } catch { }
 }
 function Add-DRServiceRecordRefusals {
-    # "No thanks" on the cleaning reminder by the clock. The icon by the clock has no administrator rights, so it writes
+    # "No" on the cleaning reminder by the clock. The icon by the clock has no administrator rights, so it writes
     # them in the person's own folder; here they are added to the owner's record, each one once.
     try {
         if ([string]::IsNullOrWhiteSpace($env:LOCALAPPDATA) -or [string]::IsNullOrWhiteSpace($env:ProgramData)) { return }
@@ -18416,13 +18416,15 @@ function Add-DRServiceRecordRefusals {
         }
         foreach ($line in [IO.File]::ReadAllLines($from)) {
             $f = $line -split "`t"
-            if ($f.Count -ne 2 -or $f[1] -notin @('Safe','Medium','Advanced')) { continue }
+            if ($f.Count -notin 2, 3 -or $f[1] -notin @('Safe','Medium','Advanced')) { continue }
             try { $when = [datetime]::Parse($f[0], [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::RoundtripKind) } catch { continue }
             $name = 'Refused_' + $f[1] + '_' + $when.ToString('yyyyMMdd_HHmmss')
             if ($known -contains $name) { continue }
             $known += $name
             $often = switch ($f[1]) { 'Safe' { 'weekly' } 'Medium' { 'monthly' } default { '3-month' } }
-            $entry = ($name, $when.ToString('o'), ($f[1] + ' scan'), '', "They clicked No thanks on the $often $($f[1]) cleaning reminder. That reminder is now off.") -join "`t"
+            # Two parts = the first version of the reminder (1.4.650), where No thanks switched it off.
+            $note = if ($f.Count -eq 2) { "They clicked No thanks on the $often $($f[1]) cleaning reminder. That reminder is now off." } else { "They clicked No on the $often $($f[1]) cleaning reminder. It asks again after 5 starts of the PC." }
+            $entry = ($name, $when.ToString('o'), ($f[1] + ' scan'), '', $note) -join "`t"
             [IO.File]::AppendAllLines($file, [string[]]@($entry), [Text.UTF8Encoding]::new($false))
         }
     } catch { }
@@ -20623,8 +20625,8 @@ function Invoke-AvWatch {
 
 # Cleaning reminder: a small window by the clock when a Safe (every week), Medium (every month) or Advanced (every
 # 3 months) cleaning is due, for people who never open the Cleaner. It uses the same switches as the reminders on the
-# Dashboard. It never cleans anything by itself. Open = opens the Cleaner on that cleaning. Later = asks again tomorrow.
-# No thanks = that reminder is switched off, and the refusal is written down for the owner's Cleaning record.
+# Dashboard. It never cleans anything by itself. Yes = opens the Cleaner on that cleaning. No = the refusal is written
+# down for the owner's Cleaning record. Whatever the answer, it stays quiet until the PC was started 5 more times.
 $remindKey = 'HKCU:\Software\DRDirect\PC Cleaner'
 $refusedFile = Join-Path $root 'reminder_refused.txt'
 $script:RemindWindow = $null
@@ -20640,6 +20642,24 @@ function Set-RemindValue {
 function Get-RemindDate {
     param([string]$Name)
     try { return [datetime]::Parse((Get-RemindValue $Name), [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::RoundtripKind) } catch { return $null }
+}
+function Update-RemindStarts {
+    # Counts how many times the PC was started (or signed in) since the reminder was last shown. The sign-in screen's
+    # own program is new after every restart, shutdown and sign-out, also with Windows' fast startup, but not after sleep.
+    $mine = [Diagnostics.Process]::GetCurrentProcess().SessionId
+    $logon = Get-CimInstance Win32_Process -Filter "Name='winlogon.exe'" -ErrorAction Stop | Where-Object { $_.SessionId -eq $mine } | Select-Object -First 1
+    if (-not $logon -or -not $logon.CreationDate) { return }
+    $now = $logon.CreationDate.ToString('o')
+    if ((Get-RemindValue 'RemindSession') -eq $now) { return }
+    Set-RemindValue 'RemindSession' $now
+    $count = 0; [void][int]::TryParse((Get-RemindValue 'RemindStarts'), [ref]$count)
+    Set-RemindValue 'RemindStarts' ($count + 1) 'DWord'
+}
+function Test-RemindQuiet {
+    # Shown before, and the PC was not started 5 times since.
+    if (-not (Get-RemindValue 'RemindShown')) { return $false }
+    $count = 0; [void][int]::TryParse((Get-RemindValue 'RemindStarts'), [ref]$count)
+    return ($count -lt 5)
 }
 function Get-DueReminder {
     # Which cleaning is due: 'Safe', 'Medium', 'Advanced' or ''. A bigger cleaning also counts as the smaller ones.
@@ -20675,16 +20695,16 @@ function Get-RemindWords {
     $lang = Get-RemindValue 'Language'
     if ($lang -eq 'fr') {
         $name = switch ($Level) { 'Safe' { 'Sûr' } 'Medium' { 'Moyen' } default { 'Avancé' } }
-        return @{ Title = "C’est le temps de nettoyer votre PC"; Text = "Votre nettoyage $name est dû. Voulez-vous l’ouvrir maintenant ? Rien ne démarre tout seul."; Open = 'Ouvrir'; Later = 'Plus tard'; No = 'Non merci'
-                  Done = "D’accord. Ce rappel est désactivé.`nVous pouvez le réactiver sur le Tableau de bord du Cleaner." }
+        return @{ Title = "C’est le temps de nettoyer votre PC"; Text = "Votre nettoyage $name est dû. Voulez-vous le faire maintenant ?"; Open = 'Oui'; No = 'Non'
+                  Done = "D’accord. N’oubliez pas : votre PC a besoin d’un nettoyage.`nNous vous le rappellerons un autre jour." }
     }
     if ($lang -eq 'es') {
         $name = switch ($Level) { 'Safe' { 'Seguro' } 'Medium' { 'Medio' } default { 'Avanzado' } }
-        return @{ Title = 'Es hora de limpiar su PC'; Text = "Toca su limpieza $name. ¿Quiere abrirla ahora? Nada empieza solo."; Open = 'Abrir'; Later = 'Más tarde'; No = 'No, gracias'
-                  Done = "De acuerdo. Este recordatorio está desactivado.`nPuede volver a activarlo en el Panel principal del Cleaner." }
+        return @{ Title = 'Es hora de limpiar su PC'; Text = "Toca su limpieza $name. ¿Quiere hacerla ahora?"; Open = 'Sí'; No = 'No'
+                  Done = "De acuerdo. Recuerde: su PC necesita una limpieza.`nSe lo recordaremos otro día." }
     }
-    return @{ Title = 'Time to clean your PC'; Text = "Your $Level cleaning is due. Would you like to open it now? Nothing starts by itself."; Open = 'Open'; Later = 'Later'; No = 'No thanks'
-              Done = "OK. This reminder is now off.`nYou can turn it back on in the Cleaner, on the Dashboard." }
+    return @{ Title = 'Time to clean your PC'; Text = "Your $Level cleaning is due. Would you like to do it now?"; Open = 'Yes'; No = 'No'
+              Done = "OK. Remember, your PC needs a cleaning.`nWe will remind you another day." }
 }
 function Complete-Reminder {
     param([string]$Answer)
@@ -20694,10 +20714,9 @@ function Complete-Reminder {
     Write-TrayLog ("reminder $level answer: $Answer")
     if ($Answer -eq 'No') {
         # Written down first, so a refusal is never lost.
-        try { Add-Content -LiteralPath $refusedFile -Value ((Get-Date).ToString('o') + "`t" + $level) -Encoding ASCII } catch { }
-        Set-RemindValue "Remind$level" 0 'DWord'
-        return
+        try { Add-Content -LiteralPath $refusedFile -Value ((Get-Date).ToString('o') + "`t" + $level + "`tNo") -Encoding ASCII } catch { }
     }
+    # The Cleaner's own reminder, if they open it themselves, also waits a day.
     Set-RemindValue "RemindSnooze$level" ((Get-Date).AddDays(1).ToString('o'))
     if ($Answer -eq 'Open') {
         Set-RemindValue 'RemindOpen' ((Get-Date).ToString('o') + '|' + $level)
@@ -20734,23 +20753,20 @@ function Show-Reminder {
           <TextBlock Text="DRDirect PC Cleaner" Foreground="#D9A93A" FontSize="13" FontWeight="SemiBold"/>
           <TextBlock x:Name="Head" Foreground="{StaticResource Gold}" FontSize="22" FontWeight="Bold" TextWrapping="Wrap" Margin="0,2,0,6"/>
           <TextBlock x:Name="Body" Foreground="#FFE9A8" FontSize="15" TextWrapping="Wrap" Margin="0,0,0,12"/>
-          <Grid x:Name="Buttons"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+          <Grid x:Name="Buttons"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
             <Button x:Name="OpenButton" Background="{StaticResource Gold}" Foreground="#1A1300"/>
-            <Button x:Name="LaterButton" Grid.Column="1"/>
-            <Button x:Name="NoButton" Grid.Column="2"/></Grid>
+            <Button x:Name="NoButton" Grid.Column="1"/></Grid>
         </StackPanel>
       </Border></Window>'
     $w = [Windows.Markup.XamlReader]::Parse($layout)
     $w.FindName('Head').Text = $words.Title
     $w.FindName('Body').Text = $words.Text
     $w.FindName('OpenButton').Content = $words.Open
-    $w.FindName('LaterButton').Content = $words.Later
     $w.FindName('NoButton').Content = $words.No
     $script:RemindWindow = $w
     $script:RemindLevel = $Level
     $script:RemindDone = $words.Done
     $w.FindName('OpenButton').Add_Click({ try { Complete-Reminder 'Open' } finally { $script:RemindWindow.Close() } })
-    $w.FindName('LaterButton').Add_Click({ try { Complete-Reminder 'Later' } finally { $script:RemindWindow.Close() } })
     $w.FindName('NoButton').Add_Click({
         try { Complete-Reminder 'No' } catch { }
         # A short friendly answer that goes away by itself.
@@ -20761,17 +20777,22 @@ function Show-Reminder {
         $script:RemindBye.Add_Tick({ $script:RemindBye.Stop(); if ($script:RemindWindow) { $script:RemindWindow.Close() } })
         $script:RemindBye.Start()
     })
-    # Closed any other way (Alt+F4) counts as Later.
-    $w.Add_Closed({ try { Complete-Reminder 'Later' } catch { }; $script:RemindWindow = $null })
+    # Closed any other way (Alt+F4, shutdown) is not a refusal.
+    $w.Add_Closed({ try { Complete-Reminder 'Closed' } catch { }; $script:RemindWindow = $null })
     # In the corner by the clock, without taking the keyboard away from what the person is doing.
     $w.Add_SizeChanged({ $area = [Windows.SystemParameters]::WorkArea; $script:RemindWindow.Left = $area.Right - $script:RemindWindow.ActualWidth; $script:RemindWindow.Top = $area.Bottom - $script:RemindWindow.ActualHeight })
+    # Counted from now, also when nobody answers, so it never comes back at every start.
+    Set-RemindValue 'RemindShown' ((Get-Date).ToString('o'))
+    Set-RemindValue 'RemindStarts' 0 'DWord'
     $w.Show()
     Write-TrayLog ("reminder shown: $Level")
 }
 function Invoke-ReminderWatch {
     # Never while the Cleaner is open: it has its own reminder. Never when the Cleaner is not installed.
     if ($script:RemindWindow -or -not (Test-Path -LiteralPath $exe -PathType Leaf)) { return }
+    Update-RemindStarts
     if (@(Get-Process -Name 'DRDirect PC Cleaner' -ErrorAction SilentlyContinue).Count) { return }
+    if (Test-RemindQuiet) { return }
     $level = Get-DueReminder
     if ($level) { Show-Reminder $level }
 }

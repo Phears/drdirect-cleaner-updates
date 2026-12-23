@@ -1,7 +1,7 @@
 {
-  "version": "1.4.651",
-  "notes": "The Cleaner now remembers the date of your last cleaning after an update, so it no longer asks you to clean again too soon.",
-  "published": "2026-12-23T14:48:45.7874020-05:00",
+  "version": "1.4.652",
+  "notes": "The cleaning reminder is simpler: just Yes or No. After a No it waits until your PC was started 5 more times before it asks again.",
+  "published": "2026-12-23T15:11:41.1789284-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "54FF834F1282BCA0A1B9755218751C8FAF1F135EC6CF91C2BD1B11BF96E650A6",
-      "size": 2903379
+      "sha256": "E06BE8A97294C473AA90256F1BB23B1DFC63FA98B7DC6C5FE24E7629F85D4A6C",
+      "size": 2904618
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
