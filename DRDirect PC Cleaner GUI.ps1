@@ -3671,6 +3671,10 @@ Installed apps is open. Find Opera Neon, click the three dots beside it and choo
 Dia AI browser: installed	Navigateur IA Dia : installé
 Installed apps is open. Find Dia, click the three dots beside it and choose Uninstall. Bookmarks and passwords saved only in Dia may be lost, so copy them to another browser first.	Applications installées est ouvert. Trouvez Dia, cliquez sur les trois points à côté et choisissez Désinstaller. Les favoris et mots de passe enregistrés seulement dans Dia peuvent être perdus : copiez-les d’abord dans un autre navigateur.
 The Cleaner is open, but Windows cannot show it right now. Please restart this PC, then open the Cleaner again. Your files are safe.	Le Cleaner est ouvert, mais Windows ne peut pas l’afficher pour le moment. Redémarrez ce PC, puis ouvrez le Cleaner de nouveau. Vos fichiers sont en sécurité.
+driver {0} from {1}	pilote {0} de {1}
+in {0} of {1} slots	dans {0} emplacement(s) sur {1}
+in {0} of {1} slots - room to add more	dans {0} emplacement(s) sur {1} - il reste de la place pour en ajouter
+{0} cores, {1} threads	{0} cœurs, {1} fils
 '@
 # Spanish (Latin American, Dec 2026): one "English<TAB>Spanish" pair per line, same rules as the French table.
 $script:DRLangDataEs = @'
@@ -6534,6 +6538,10 @@ Installed apps is open. Find Opera Neon, click the three dots beside it and choo
 Dia AI browser: installed	Navegador de IA Dia: instalado
 Installed apps is open. Find Dia, click the three dots beside it and choose Uninstall. Bookmarks and passwords saved only in Dia may be lost, so copy them to another browser first.	Aplicaciones instaladas está abierto. Busque Dia, haga clic en los tres puntos de al lado y elija Desinstalar. Los marcadores y contraseñas guardados solo en Dia se pueden perder, así que cópielos primero a otro navegador.
 The Cleaner is open, but Windows cannot show it right now. Please restart this PC, then open the Cleaner again. Your files are safe.	El Cleaner está abierto, pero Windows no puede mostrarlo en este momento. Reinicie esta PC y luego abra el Cleaner de nuevo. Sus archivos están a salvo.
+driver {0} from {1}	controlador {0} de {1}
+in {0} of {1} slots	en {0} de {1} ranuras
+in {0} of {1} slots - room to add more	en {0} de {1} ranuras - queda espacio para agregar más
+{0} cores, {1} threads	{0} núcleos, {1} hilos
 '@
 try { if (-not ('DRDirect.MsgBox' -as [type])) { Add-DRFastType -References 'PresentationFramework', 'PresentationCore', 'WindowsBase', 'System.Xaml' -Code $script:DRMsgBoxCode } } catch { }
 function Get-DRLanguageSaved {
@@ -7790,6 +7798,7 @@ $ErrorActionPreference = 'Stop'
 
 $reader = New-Object System.Xml.XmlNodeReader $xaml
 $window = [Windows.Markup.XamlReader]::Load($reader)
+$script:DRFullSizePage = $false
 # Small screens (a 15 inch laptop): shrink everything to fit instead of opening
 # a window bigger than the screen. Big screens are left exactly as they were.
 try {
@@ -7872,9 +7881,35 @@ try {
     if ($window.MinWidth  -gt $wa.Width)  { $window.MinWidth  = $wa.Width }
     if ($window.Height -gt $wa.Height) { $window.Height = $wa.Height }
     if ($window.Width  -gt $wa.Width)  { $window.Width  = $wa.Width }
+    # A screen that is only a little small (a 1366 x 768 laptop, or 1080p at 125%) used to get everything drawn at about
+    # 92%, which puts the letters between the dots of the screen and makes every word blurry (Dec 2026). There
+    # the page keeps its full size, and the window opens as tall as the screen so nothing loses its room.
+    $drShrink = $window.Content.LayoutTransform
+    if ($drShrink -is [Windows.Media.ScaleTransform] -and $drShrink.ScaleX -ge 0.9 -and $drShrink.ScaleX -lt 1.0) {
+        $window.Content.LayoutTransform = [Windows.Media.Transform]::Identity
+        $window.Width  = [Math]::Floor([Math]::Min(1200, $wa.Width * 0.95))
+        $window.Height = [Math]::Floor([Math]::Min(840, $wa.Height))
+        $script:DRFullSizePage = $true
+        # Less empty space around the clock, so the menu above it shows more.
+        $drClock = $window.FindName('ClockBox')
+        if ($drClock) { $drClock.Margin = New-Object Windows.Thickness(0, 0, 0, 8); $drClock.Parent.Margin = New-Object Windows.Thickness(16, 6, 16, 8) }
+    }
     $window.MaxHeight = $wa.Height
     $window.MaxWidth  = $wa.Width
 } catch { }
+# On a screen with normal-size dots, letters are lined up with the dots so they are sharp. That only works
+# while the page is at its full size; made bigger or smaller, the smooth way looks better.
+function Set-DRSharpText {
+    try {
+        $t = $window.Content.LayoutTransform
+        $full = -not ($t -is [Windows.Media.ScaleTransform]) -or [Math]::Abs($t.ScaleX - 1.0) -lt 0.001
+        $dpi = 96.0
+        try { $dpi = [double][Windows.SystemParameters].GetProperty('DpiX', [Reflection.BindingFlags]'NonPublic,Static').GetValue($null, $null) } catch { }
+        $mode = if ($full -and $dpi -le 120) { 'Display' } else { 'Ideal' }
+        [Windows.Media.TextOptions]::SetTextFormattingMode($window, $mode)
+    } catch { }
+}
+Set-DRSharpText
 
 # Ctrl + and Ctrl - make the whole page bigger or smaller at any time; Ctrl 0 puts it back.
 # It multiplies the fit-to-screen scale above, so small screens still start sensibly.
@@ -7889,6 +7924,7 @@ function Set-DRPageZoom {
     $script:DRZoom = [Math]::Round([Math]::Max(0.5, [Math]::Min(2.0, $Zoom)), 2)
     $s = $script:DRZoomBase * $script:DRZoom
     $window.Content.LayoutTransform = New-Object Windows.Media.ScaleTransform($s, $s)
+    Set-DRSharpText
     # Kept the moment it changes (not only when the window closes), so a restart or a
     # shutdown of the PC never loses it. Only the person changes it: Ctrl + / - / 0 or Ctrl + wheel.
     if (-not $NoSave -and -not $TestMode -and -not $NoShow) {
@@ -7931,7 +7967,13 @@ try {
     $drWinKey = 'HKCU:\Software\DRDirect\PC Cleaner'
     $drSaved = Get-ItemProperty -LiteralPath $drWinKey -ErrorAction Stop
     $drW = [double]$drSaved.WinWidth; $drH = [double]$drSaved.WinHeight; $drL = [double]$drSaved.WinLeft; $drT = [double]$drSaved.WinTop
-    if ($drW -ge 300 -and $drH -ge 300) {
+    # The size remembered from when the page was still shrunk is too small for the full-size page: left out once.
+    $drOldSize = $script:DRFullSizePage -and -not $drSaved.PSObject.Properties['WinFullSize']
+    if ($drOldSize) {
+        foreach ($n in 'WinLeft', 'WinTop', 'WinWidth', 'WinHeight', 'WinMax') { Remove-ItemProperty -LiteralPath $drWinKey -Name $n -ErrorAction SilentlyContinue }
+        Set-ItemProperty -LiteralPath $drWinKey -Name 'WinFullSize' -Value 1 -Type DWord
+    }
+    if (-not $drOldSize -and $drW -ge 300 -and $drH -ge 300) {
         $drW = [Math]::Max($window.MinWidth,  [Math]::Min($drW, $wa.Width))
         $drH = [Math]::Max($window.MinHeight, [Math]::Min($drH, $wa.Height))
         $drVL = [Windows.SystemParameters]::VirtualScreenLeft;  $drVT = [Windows.SystemParameters]::VirtualScreenTop

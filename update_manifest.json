@@ -1,7 +1,7 @@
 {
-  "version": "1.4.636",
-  "notes": "Fixed: on some PCs the Cleaner was open on the taskbar but its window could not be seen. The Cleaner now notices this and repairs it by itself. If it cannot, it tells you to restart the PC.",
-  "published": "2026-12-22T20:27:18.1566676-05:00",
+  "version": "1.4.637",
+  "notes": "The writing in the Cleaner is now sharp and easier to read on small laptop screens. The window opens a little bigger there, and the scan buttons are no longer cut off. The About my PC page is now fully in French or Spanish when you choose that language.",
+  "published": "2026-12-22T21:29:02.9201327-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "B387B4C966C32B629C8E4A81016241698968A90369E0E0C0D58F42BC1C023F7F",
-      "size": 2593641
+      "sha256": "557790C1176387BEF694A0E3CC6BA32F6B47D83D9666CDB123A2B89E5887DCB5",
+      "size": 2596512
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
