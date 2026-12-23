@@ -1,7 +1,7 @@
 {
-  "version": "1.4.644",
-  "notes": "The Dashboard background and the Duplicate Finder are now black and gold to match the rest of the Cleaner, with deeper 3D when Max 3D is on. In the Duplicate Finder, the Back to the Cleaner button is no longer covered after a scan.",
-  "published": "2026-12-23T12:48:06.5369996-05:00",
+  "version": "1.4.645",
+  "notes": "The Duplicate Finder now has its black and gold icon in the Start menu too. It changes by itself the next time you open the Cleaner.",
+  "published": "2026-12-23T12:52:32.8390867-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "B5DC03ED5B82BBDAF68534C59A519C7B6772A16977DEEA01C67F0289485B458E",
-      "size": 2789713
+      "sha256": "2547A24DE0E4702B615C2BE318FFE7BB1B6D041062855B099BA336846EF04984",
+      "size": 2854592
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
