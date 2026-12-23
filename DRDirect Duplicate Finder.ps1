@@ -6793,7 +6793,7 @@ $xaml = @'
           <Border x:Name="EmptyState" Background="#15171D" CornerRadius="16" BorderBrush="#F2C24A"
                   BorderThickness="2" Padding="48" Margin="0,40,0,0">
             <StackPanel HorizontalAlignment="Center">
-              <Border Width="82" Height="82" CornerRadius="41" HorizontalAlignment="Center" Margin="0,0,0,22">
+              <Border x:Name="EmptyIcon" Width="82" Height="82" CornerRadius="41" HorizontalAlignment="Center" Margin="0,0,0,22">
                 <Border.Background>
                   <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
                     <GradientStop Color="#FFE9A0" Offset="0"/>
@@ -8752,5 +8752,31 @@ if (-not $TestMode -and (Get-Command Register-DRInstalledProduct -ErrorAction Si
 try { Initialize-DRCloudBoxes } catch { }
 try { Initialize-DRDriveBoxes } catch { }
 Update-DRActivateLook
+
+# The window opens tall enough to show the whole "No scan yet" card, down to its green line. A screen too short
+# for that gets a tighter card, and as the last step the card without its round picture. Bigger text (Ctrl +) counts.
+function Show-DRWholeCard {
+    try {
+        if ($win.WindowState -ne 'Normal') { return }
+        $area = [System.Windows.SystemParameters]::WorkArea
+        $scroller = $win.FindName('Scroller')
+        foreach ($step in 'grow', 'tighten', 'no picture') {
+            if ($step -eq 'tighten') {
+                $ui.EmptyState.Padding = New-Object Windows.Thickness 48, 18, 48, 18
+                $ui.EmptyState.Margin = New-Object Windows.Thickness 0, 8, 0, 0
+            } elseif ($step -eq 'no picture') {
+                $win.FindName('EmptyIcon').Visibility = 'Collapsed'
+            }
+            $win.UpdateLayout()
+            if ($scroller.ScrollableHeight -lt 1) { break }
+            $extra = $scroller.ScrollableHeight * $script:DRZoomBase * $script:DRZoom
+            $win.Height = [Math]::Min($area.Height, [Math]::Ceiling($win.ActualHeight + $extra + 2))
+            $win.UpdateLayout()
+            if ($scroller.ScrollableHeight -lt 1) { break }
+        }
+        $win.Top = $area.Top + [Math]::Max(0, ($area.Height - $win.Height) / 2)
+    } catch { }
+}
+$win.Add_Loaded({ Show-DRWholeCard })
 
 $null = $win.ShowDialog()

@@ -1,12 +1,12 @@
 {
-  "version": "1.4.639",
-  "notes": "The button in the Duplicate Finder now says Activated when your copy is activated. If your copy needs a code, the button says Activate and blinks blue as soon as the window opens.",
-  "published": "2026-12-23T11:09:09.8454282-05:00",
+  "version": "1.4.640",
+  "notes": "The Duplicate Finder now opens tall enough to show its whole first page, including the promise that nothing is ever deleted without your say-so. No more scrolling to see it.",
+  "published": "2026-12-23T11:13:07.6168243-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
-      "sha256": "4A6C8A718E8400778A43E0251C5B55AB556B1797875743AB1CC814C871CB59B5",
-      "size": 795963
+      "sha256": "ED1CB6145FBF6FA08C6355513F64BF6EEEC56F3C5499E977B52B8A5AB5AB5C2E",
+      "size": 797349
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
