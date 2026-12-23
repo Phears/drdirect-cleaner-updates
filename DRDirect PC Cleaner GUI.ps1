@@ -21018,12 +21018,49 @@ function Set-DRGoldShortcuts {
     }
     return $changed
 }
+function Update-DRTaskbarPins {
+    # Windows keeps its own saved picture of a program pinned to the taskbar, so the pin stayed blue after its shortcut
+    # was already gold. The saved pictures are refreshed, our own pins are saved again unchanged, and the taskbar is told.
+    # Once per PC: the marker says which icon was done.
+    param([string]$Folder = (Join-Path $env:APPDATA 'Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar'),
+        [string]$Key = 'HKCU:\Software\DRDirect\PC Cleaner')
+    $done = ''
+    try { $done = [string](Get-ItemProperty -LiteralPath $Key -Name 'TaskbarIcon' -ErrorAction Stop).TaskbarIcon } catch { }
+    if ($done -eq 'gold1' -or -not (Test-Path -LiteralPath $Folder -PathType Container)) { return 0 }
+    $shell = New-Object -ComObject WScript.Shell
+    $pins = @()
+    foreach ($file in @(Get-ChildItem -LiteralPath $Folder -Filter '*.lnk' -File -ErrorAction SilentlyContinue)) {
+        try {
+            $link = $shell.CreateShortcut($file.FullName)
+            if ([string]$link.IconLocation -like '*\DRDirect PC Cleaner\DRDirect*Gold.ico*') { $pins += [pscustomobject]@{ Path = $file.FullName; Link = $link } }
+        } catch { }
+    }
+    if ($pins.Count) {
+        if (-not ('DRDirect.PinRefresh' -as [type])) {
+            Add-Type -Namespace DRDirect -Name PinRefresh -MemberDefinition '[System.Runtime.InteropServices.DllImport("shell32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)] public static extern void SHChangeNotify(int e, uint f, string a, string b);'
+        }
+        $refresh = Join-Path $env:SystemRoot 'System32\ie4uinit.exe'
+        if (Test-Path -LiteralPath $refresh -PathType Leaf) {
+            $p = Start-Process -FilePath $refresh -ArgumentList '-show' -WindowStyle Hidden -PassThru
+            [void]$p.WaitForExit(5000)
+        }
+        foreach ($pin in $pins) {
+            $pin.Link.Save()
+            [DRDirect.PinRefresh]::SHChangeNotify(0x2000, 0x1005, $pin.Path, $null)
+        }
+        [DRDirect.PinRefresh]::SHChangeNotify(0x1000, 0x1005, $Folder, $null)
+    }
+    if (-not (Test-Path -LiteralPath $Key)) { $null = New-Item -Path $Key -Force }
+    Set-ItemProperty -LiteralPath $Key -Name 'TaskbarIcon' -Value 'gold1' -Type String
+    return $pins.Count
+}
 if (-not $TestMode) { $window.Add_ContentRendered({
     try { $null = Set-DRGoldShortcuts } catch { }
     try {
         $null = Set-DRGoldShortcuts -Exe (Join-Path $env:ProgramFiles 'DRDirect PC Cleaner\DRDirect Duplicate Finder.exe') `
             -IconName 'DRDirect Duplicate Finder Gold.ico' -IconData $script:DRGoldFinderIcon
     } catch { }
+    try { $null = Update-DRTaskbarPins } catch { }
 }) }
 
 $script:DRTrayOffered = $false

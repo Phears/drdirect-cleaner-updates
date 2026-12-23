@@ -1,7 +1,7 @@
 {
-  "version": "1.4.652",
-  "notes": "The cleaning reminder is simpler: just Yes or No. After a No it waits until your PC was started 5 more times before it asks again.",
-  "published": "2026-12-23T15:11:41.1789284-05:00",
+  "version": "1.4.653",
+  "notes": "The Cleaner icon on your taskbar is refreshed so it can show the new black and gold picture, like the one by the clock.",
+  "published": "2026-12-23T16:35:21.2134699-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "E06BE8A97294C473AA90256F1BB23B1DFC63FA98B7DC6C5FE24E7629F85D4A6C",
-      "size": 2904618
+      "sha256": "3F5F41F90F5F37FA80A7D3866D860D32B417909907E1DF08D5A81ABBC5829A3D",
+      "size": 2906975
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
