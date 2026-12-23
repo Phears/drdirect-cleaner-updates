@@ -8613,6 +8613,7 @@ function Test-TaskInOrderedPreset {
         'cleanup.event-logs',
         'health.drive-check',
         'health.ram-check',
+        'health.power-heat-check',
         # Ticked on Advanced since Dec 2026: it now keeps the email and account sign-ins (Google, Microsoft, Apple,
         # Yahoo), so passwords saved in the browser stay visible. Every other cookie is still erased.
         'cleanup.cookies'
@@ -9638,12 +9639,12 @@ function Get-VisibleTasksForCategory {
         $scanIds = @('security.quick-scan')
         # On Advanced (and Custom) every Security and privacy item that Advanced runs shows here too, in page order.
         if ($script:cleanupLevel -notin @('Safe', 'Medium')) {
-            # Everything else Advanced runs shows here too: the repairs, the security items and the two checks.
+            # Everything else Advanced runs shows here too: the repairs, the security items and the three checks.
             $scanIds = @('repair.restore-point', 'repair.dism-health', 'repair.sfc', 'repair.component-cleanup', 'repair.windows-update',
                 'security.checkup', 'security.checkup-fix', 'security.defender-update', 'security.quick-scan',
                 'security.full-scan', 'security.remove-exclusions', 'security.network-files', 'security.typing-privacy',
                 'security.win11-extras', 'security.telemetry-off', 'security.compat-task-off', 'security.sweep',
-                'health.drive-check', 'health.ram-check')
+                'health.drive-check', 'health.ram-check', 'health.power-heat-check')
         }
         # The SSD protection shows at the end of the list on every level (Safe, Medium, Advanced), so the person
         # sees each item, ticked, and can read what it does. SSDs are expensive.

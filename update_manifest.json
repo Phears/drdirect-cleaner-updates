@@ -1,7 +1,7 @@
 {
-  "version": "1.4.637",
-  "notes": "The writing in the Cleaner is now sharp and easier to read on small laptop screens. The window opens a little bigger there, and the scan buttons are no longer cut off. The About my PC page is now fully in French or Spanish when you choose that language.",
-  "published": "2026-12-22T21:29:02.9201327-05:00",
+  "version": "1.4.638",
+  "notes": "The Advanced cleaning now also checks power and heat: signs of overheating, sudden shut-offs or a tired power supply. It takes a few seconds, only looks and changes nothing. Your drives and memory (RAM) were already checked.",
+  "published": "2026-12-22T21:43:33.7012757-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "557790C1176387BEF694A0E3CC6BA32F6B47D83D9666CDB123A2B89E5887DCB5",
-      "size": 2596512
+      "sha256": "5255760467496E2C93540E92BFE08EFBE99FAF41011E107A3B701820AC008343",
+      "size": 2596577
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
