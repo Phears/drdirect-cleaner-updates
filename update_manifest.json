@@ -1,7 +1,7 @@
 {
-  "version": "1.4.648",
-  "notes": "The list of AI on your PC is easier to read: it now says what green and grey mean and what each switch does.",
-  "published": "2026-12-23T13:51:41.7157348-05:00",
+  "version": "1.4.649",
+  "notes": "The AI switches now work right where they are: one click turns an AI on or off, without opening the scan page.",
+  "published": "2026-12-23T14:01:23.6437072-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "74ADA204EA0AB1936CFCB67BAC3C1871EA273FC0EF55356A2CB65AB793BF93F6",
-      "size": 2878779
+      "sha256": "EA905A9717A0435473107BB351EF5110F713A7D21B01175035AFA6BD8275D940",
+      "size": 2886378
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",

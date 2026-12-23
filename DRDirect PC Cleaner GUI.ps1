@@ -3674,6 +3674,7 @@ All AI websites: blocked in every browser	Tous les sites d’IA : bloqués dans 
 All AI websites: open in {0}	Tous les sites d’IA : ouverts dans {0}
 Green = on: it can be used on this PC. Grey = off.	Vert = activé : utilisable sur ce PC. Gris = désactivé.
 Some AI is still on	Une partie de l’IA est encore activée
+Changing it now...	Modification en cours...
 Click this switch once to turn it all off. Claude stays on.	Cliquez une fois sur cet interrupteur pour tout désactiver. Claude reste activé.
 All AI is off	Toute l’IA est désactivée
 Click this switch to turn it all back on.	Cliquez sur cet interrupteur pour tout réactiver.
@@ -6591,6 +6592,7 @@ All AI websites: blocked in every browser	Todos los sitios web de IA: bloqueados
 All AI websites: open in {0}	Todos los sitios web de IA: abiertos en {0}
 Green = on: it can be used on this PC. Grey = off.	Verde = activado: se puede usar en esta PC. Gris = desactivado.
 Some AI is still on	Todavía hay IA activada
+Changing it now...	Cambiando ahora...
 Click this switch once to turn it all off. Claude stays on.	Haga clic una vez en este interruptor para desactivarla toda. Claude sigue activado.
 All AI is off	Toda la IA está desactivada
 Click this switch to turn it all back on.	Haga clic en este interruptor para volver a activarla toda.
@@ -8894,6 +8896,7 @@ $script:DRAILines = New-Object System.Collections.ArrayList
 $script:DRAIPicking = $false
 $script:DRAIPickApply = $null
 $script:DRAIAllSwitch = $null
+$script:DRAIQuickText = $null
 
 function Get-DRAIPickedNow {
     return @(Get-DRAIPickedTasks -Lines @($script:DRAILines | ForEach-Object { [pscustomobject]@{ Id = $_.Id; Was = $_.Was; Now = [bool]$_.Switch.IsChecked } }))
@@ -9032,9 +9035,21 @@ function New-DRAICheckControl {
             Update-DRAIPickBar
             return
         }
+        $id = [string]$this.Tag
+        if (Test-DRAIQuick @($id)) {
+            # It moves at once. A second click before the list is read again does the opposite.
+            $this.Tag = if ($id -like '*.on') { $id -replace '\.on$', '' } else { "$id.on" }
+            if ($id -like 'ai.block-sites*') {
+                foreach ($line in $script:DRAILines) {
+                    if ($line.Id -like 'ai.site-*') { $line.Switch.IsChecked = $this.IsChecked; $line.Switch.Tag = if ($this.IsChecked) { $line.Id } else { "$($line.Id).on" } }
+                }
+            }
+            Start-DRAIQuick @($id)
+            return
+        }
         # The switch stays where it was until the work is really done and the list is read again.
         $this.IsChecked = -not [bool]$this.IsChecked
-        Invoke-DRAIRunNow -TaskIds @([string]$this.Tag)
+        Invoke-DRAIRunNow -TaskIds @($id)
     })
     return $switch
 }
@@ -9042,16 +9057,18 @@ function New-DRAICheckControl {
 function Show-DRAICheckResults {
     # The answer to "What AI is on this PC?", shown straight away inside its own row.
     # It only reads, so it never joins the plan or asks for a restart.
-    param($Card)
+    # -Rows: already read by a switch that just worked. -Notes: what that switch did, shown above the list.
+    param($Card, [object[]]$Rows, [string[]]$Notes = @())
     if (-not ($Card -is [Windows.Controls.Border])) { return }
     $copy = @($Card.Child.Children | Where-Object { [Windows.Controls.Grid]::GetColumn($_) -eq 1 }) | Select-Object -First 1
     if (-not $copy) { return }
     foreach ($old in @($copy.Children | Where-Object { $_.Tag -eq 'AICheckResults' })) { [void]$copy.Children.Remove($old) }
 
-    $rows = @(); $failed = $null
+    $failed = $null
+    $given = [bool]@($Rows | Where-Object { $_ }).Count
     try {
         $window.Cursor = [System.Windows.Input.Cursors]::Wait
-        $rows = @(Get-DRAIReport)
+        if (-not $given) { $rows = @(); $rows = @(Get-DRAIReport) }
     } catch { $failed = $_.Exception.Message } finally { $window.Cursor = $null }
 
     $panel = New-Object Windows.Controls.StackPanel -Property @{ Margin = '0,12,12,0'; MaxWidth = 650; HorizontalAlignment = 'Left' }
@@ -9061,7 +9078,10 @@ function Show-DRAICheckResults {
     }
     $script:DRAILines.Clear()
     $script:DRAIPicking = $false
-    if ($rows.Count) { [void]$panel.Children.Add((New-DRAIAllBar -Rows $rows)) }
+    if (@($rows).Count) { [void]$panel.Children.Add((New-DRAIAllBar -Rows $rows)) }
+    $script:DRAIQuickText = New-Object Windows.Controls.TextBlock -Property @{ Text = ($Notes -join "`n"); FontSize = 13.5; FontWeight = 'SemiBold'; Foreground = '#0B1730'; TextWrapping = 'Wrap'; Margin = '2,2,0,6' }
+    if (-not $Notes.Count) { $script:DRAIQuickText.Visibility = 'Collapsed' }
+    [void]$panel.Children.Add($script:DRAIQuickText)
     foreach ($item in $rows) {
         $line = New-Object Windows.Controls.TextBlock -Property @{ TextWrapping = 'Wrap'; FontSize = 15; Margin = '0,5,0,0' }
         $dot = New-Object Windows.Documents.Run -ArgumentList '●  '
@@ -9092,19 +9112,119 @@ function Show-DRAICheckResults {
             Foreground = '#0B1730'; FontSize = 11.5; Margin = '0,4,0,0'; TextWrapping = 'Wrap' }))
     }
     [void]$copy.Children.Add($panel)
-    Start-DRFadeIn -Element $panel -Shift 8 -Seconds 0.3
+    if (-not $given) { Start-DRFadeIn -Element $panel -Shift 8 -Seconds 0.3 }
 }
 
 function Test-DRRunBusy {
     # True while a clean-up or check is still running. Starting another run now would
     # throw away the progress on screen and the tasks still waiting, so it must wait.
-    return (($runQueue.Count -gt 0) -or ($script:activeAsync -and -not $script:activeAsync.IsCompleted))
+    return (($runQueue.Count -gt 0) -or ($script:activeAsync -and -not $script:activeAsync.IsCompleted) -or [bool]$script:DRAIQuickPs)
+}
+
+# The AI switches work right where they are: no scan page, no restore point and no report, because each one only
+# writes a few settings that the same switch puts back. Removing an app still runs as a full plan with its safety net.
+$script:DRAIQuickPs = $null
+$script:DRAIQuickAsync = $null
+$script:DRAIQuickRunspace = $null
+$script:DRAIQuickTimer = $null
+$script:DRAIQuickQueue = New-Object System.Collections.ArrayList
+$script:DRAIQuickNotes = New-Object System.Collections.ArrayList
+
+function Test-DRAIQuick {
+    # Whether these items can be switched right now, in place.
+    param([string[]]$TaskIds)
+    if (-not @($TaskIds).Count) { return $false }
+    foreach ($id in @($TaskIds)) {
+        $base = $id -replace '\.on$', ''
+        if ($base -notlike 'ai.site-*' -and $base -notin @('ai.windows','ai.search','ai.adobe','ai.edge','ai.chrome','ai.brave','ai.firefox','ai.block-sites','ai.claude-block','ai.restore')) { return $false }
+    }
+    if (Test-DRTrialMode) { return $false }
+    return (-not (Test-DRRunBusy) -or [bool]$script:DRAIQuickPs)
+}
+
+function Start-DRAIQuick {
+    # Switches clicked while another one is still working simply wait their turn.
+    param([string[]]$TaskIds)
+    foreach ($id in @($TaskIds)) { [void]$script:DRAIQuickQueue.Add($id) }
+    if ($script:DRAIQuickPs -or -not $script:DRAIQuickQueue.Count) { return }
+    try { if ($script:DRAIQuickText) { $script:DRAIQuickText.Text = 'Changing it now...'; $script:DRAIQuickText.Visibility = 'Visible' } } catch { }
+    $ids = @($script:DRAIQuickQueue); $script:DRAIQuickQueue.Clear()
+    $root = if ($TestRoot) { $TestRoot.Replace("'", "''") } else { '' }
+    $code = New-Object System.Text.StringBuilder
+    [void]$code.AppendLine([IO.File]::ReadAllText($script:DREnginePath))
+    foreach ($id in $ids) { [void]$code.AppendLine(("Invoke-DRTask -TaskId '{0}' -TestRoot '{1}'" -f $id.Replace("'", "''"), $root)) }
+    # Read again what is really true, so the list never shows a wish.
+    [void]$code.AppendLine('$drQuickStatus = @(Get-DRAIStatus); [pscustomobject]@{ QuickStatus = $drQuickStatus; QuickRows = @(Get-DRAIReport -Status $drQuickStatus) }')
+    $script:DRAIQuickRunspace = [RunspaceFactory]::CreateRunspace()
+    $script:DRAIQuickRunspace.ApartmentState = 'MTA'
+    $script:DRAIQuickRunspace.Open()
+    $script:DRAIQuickPs = [PowerShell]::Create()
+    $script:DRAIQuickPs.Runspace = $script:DRAIQuickRunspace
+    [void]$script:DRAIQuickPs.AddScript($code.ToString())
+    $script:DRAIQuickAsync = $script:DRAIQuickPs.BeginInvoke()
+    if (-not $script:DRAIQuickTimer) {
+        $script:DRAIQuickTimer = New-Object Windows.Threading.DispatcherTimer
+        $script:DRAIQuickTimer.Interval = [TimeSpan]::FromMilliseconds(120)
+        $script:DRAIQuickTimer.Add_Tick({ Complete-DRAIQuick })
+    }
+    $script:DRAIQuickTimer.Start()
+}
+
+function Complete-DRAIQuick {
+    if (-not $script:DRAIQuickAsync -or -not $script:DRAIQuickAsync.IsCompleted) { return }
+    $script:DRAIQuickTimer.Stop()
+    $result = $null
+    try {
+        foreach ($item in @($script:DRAIQuickPs.EndInvoke($script:DRAIQuickAsync))) {
+            if ($null -eq $item) { continue }
+            if ($item.PSObject.Properties['QuickRows']) { $result = $item; continue }
+            if ([string](Get-DRPropertyValue -InputObject $item -Name 'State') -in @('Information','Warning','Failed')) {
+                $note = [string](Get-DRPropertyValue -InputObject $item -Name 'Message')
+                if ($note -and $script:DRAIQuickNotes -notcontains $note) { [void]$script:DRAIQuickNotes.Add($note) }
+            }
+        }
+    } catch { [void]$script:DRAIQuickNotes.Add([string]$_.Exception.Message) }
+    try { $script:DRAIQuickPs.Dispose(); $script:DRAIQuickRunspace.Close(); $script:DRAIQuickRunspace.Dispose() } catch { }
+    $script:DRAIQuickPs = $null; $script:DRAIQuickAsync = $null; $script:DRAIQuickRunspace = $null
+    if ($script:DRAIQuickQueue.Count) { Start-DRAIQuick; return }
+    $notes = @($script:DRAIQuickNotes | Select-Object -Last 6); $script:DRAIQuickNotes.Clear()
+    if ($result) { $script:DRAIStatus = @($result.QuickStatus) }
+    if ($script:currentCategory -ne 'AI') { return }
+    # Draw the page again with the new state, at the same place and with the same parts open.
+    $scroll = $ui.TaskList.Parent
+    while ($scroll -and -not ($scroll -is [Windows.Controls.ScrollViewer])) { $scroll = [Windows.Media.VisualTreeHelper]::GetParent($scroll) }
+    $at = if ($scroll) { $scroll.VerticalOffset } else { 0 }
+    $wasOpen = [bool]@($ui.TaskList.Children | Where-Object { $_ -is [Windows.Controls.Expander] -and $_.IsExpanded }).Count
+    $hadList = [bool](Get-DRAICheckPanel)
+    $script:DRAISearchRefresh = $true
+    try { Show-TaskCategory 'AI' } finally { $script:DRAISearchRefresh = $false }
+    if ($wasOpen) { foreach ($part in @($ui.TaskList.Children)) { if ($part -is [Windows.Controls.Expander]) { $part.IsExpanded = $true } } }
+    $card = Get-DRAICheckCard
+    if ($card -and ($hadList -or $notes.Count)) {
+        if ($result) { Show-DRAICheckResults -Card $card -Rows @($result.QuickRows) -Notes $notes } else { Show-DRAICheckResults -Card $card -Notes $notes }
+    }
+    if ($scroll) { $ui.TaskList.UpdateLayout(); $scroll.UpdateLayout(); $scroll.ScrollToVerticalOffset($at) }
+}
+
+function Get-DRAICheckCard {
+    # The "What AI is on this PC?" row.
+    foreach ($row in @($ui.TaskList.Children)) {
+        try { if ($row -is [Windows.Controls.Border] -and $row.Child.Children[0] -is [Windows.Controls.StackPanel] -and [string]$row.Child.Children[0].Children[0].CommandParameter -eq 'ai.check') { return $row } } catch { }
+    }
+    return $null
+}
+
+function Get-DRAICheckPanel {
+    $card = Get-DRAICheckCard
+    if (-not $card) { return $null }
+    return @($card.Child.Children[1].Children | Where-Object { $_.Tag -eq 'AICheckResults' }) | Select-Object -First 1
 }
 
 function Invoke-DRAIRunNow {
     # AI Remover buttons act as soon as they are clicked: only these tasks run,
     # with no plan to review. Anything that uninstalls or deletes asks first.
     param([string[]]$TaskIds)
+    if (Test-DRAIQuick $TaskIds) { Start-DRAIQuick $TaskIds; return }
     if (Test-DRRunBusy) {
         [void][DRDirect.MsgBox]::Show("Something is already running.`n`nWait for it to finish, then try again. Starting another now would cancel the progress you can see.", 'DRDirect PC Cleaner',
             [Windows.MessageBoxButton]::OK, [Windows.MessageBoxImage]::Information)
@@ -19842,6 +19962,7 @@ if ($NoShow) {
     $checkCard.Child.Children[0].Children[0].IsChecked = $true
     if (-not @($checkCard.Child.Children[1].Children | Where-Object { $_.Tag -eq 'AICheckResults' }).Count) { throw 'GUI smoke test: "Check now" showed no results.' }
     if ($selection['ai.check']) { throw 'GUI smoke test: "Check now" was added to the plan.' }
+    if ((Test-DRAIQuick @('ai.copilot-app')) -or (Test-DRAIQuick @('ai.site-poe', 'ai.edge.uninstall'))) { throw 'GUI smoke test: removing an app must not skip its safety net.' }
     if (-not $script:DRAIAllSwitch -or -not $script:DRAIPickApply) { throw 'GUI smoke test: the switch for all AI is missing above the list.' }
     # The search box narrows the list to the Copilot rows and brings everything back when cleared.
     $allRows = @($ui.TaskList.Children).Count
