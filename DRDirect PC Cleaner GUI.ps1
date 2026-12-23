@@ -3672,10 +3672,13 @@ Claude app: installed (kept)	Appli Claude : installée (gardée)
 Claude app: removed	Appli Claude : retirée
 All AI websites: blocked in every browser	Tous les sites d’IA : bloqués dans tous les navigateurs
 All AI websites: open in {0}	Tous les sites d’IA : ouverts dans {0}
-All AI: on or off	Toute l’IA : activée ou désactivée
-One switch for everything in this list. Claude is left alone.	Un seul interrupteur pour toute cette liste. Claude n’est pas touché.
-Pick several, then apply	En choisir plusieurs, puis appliquer
-Turn this on, move the switches you want below, then click Apply. Nothing changes before that.	Activez ceci, déplacez les interrupteurs voulus ci-dessous, puis cliquez sur Appliquer. Rien ne change avant.
+Green = on: it can be used on this PC. Grey = off.	Vert = activé : utilisable sur ce PC. Gris = désactivé.
+Some AI is still on	Une partie de l’IA est encore activée
+Click this switch once to turn it all off. Claude stays on.	Cliquez une fois sur cet interrupteur pour tout désactiver. Claude reste activé.
+All AI is off	Toute l’IA est désactivée
+Click this switch to turn it all back on.	Cliquez sur cet interrupteur pour tout réactiver.
+Change several at once	En changer plusieurs à la fois
+Click this switch first. Then move the switches below and click Apply.	Cliquez d’abord sur cet interrupteur. Déplacez ensuite ceux du dessous et cliquez sur Appliquer.
 ✓  Apply my choices ({0})	✓  Appliquer mes choix ({0})
 Turn all AI back on, exactly as it was before? An app that was removed comes back with its own switch.	Réactiver toute l’IA, exactement comme avant ? Une application retirée revient avec son propre interrupteur.
 What is still on here cannot be switched off by the Cleaner itself. Use the button on its own line.	Ce qui est encore activé ici ne peut pas être désactivé par le Cleaner lui-même. Utilisez le bouton sur sa ligne.
@@ -6586,10 +6589,13 @@ Claude app: installed (kept)	Aplicación de Claude: instalada (se conserva)
 Claude app: removed	Aplicación de Claude: quitada
 All AI websites: blocked in every browser	Todos los sitios web de IA: bloqueados en todos los navegadores
 All AI websites: open in {0}	Todos los sitios web de IA: abiertos en {0}
-All AI: on or off	Toda la IA: activada o desactivada
-One switch for everything in this list. Claude is left alone.	Un solo interruptor para toda esta lista. Claude se deja como está.
-Pick several, then apply	Elegir varios y después aplicar
-Turn this on, move the switches you want below, then click Apply. Nothing changes before that.	Active esto, mueva abajo los interruptores que quiera y haga clic en Aplicar. Nada cambia antes de eso.
+Green = on: it can be used on this PC. Grey = off.	Verde = activado: se puede usar en esta PC. Gris = desactivado.
+Some AI is still on	Todavía hay IA activada
+Click this switch once to turn it all off. Claude stays on.	Haga clic una vez en este interruptor para desactivarla toda. Claude sigue activado.
+All AI is off	Toda la IA está desactivada
+Click this switch to turn it all back on.	Haga clic en este interruptor para volver a activarla toda.
+Change several at once	Cambiar varios a la vez
+Click this switch first. Then move the switches below and click Apply.	Primero haga clic en este interruptor. Después mueva los de abajo y haga clic en Aplicar.
 ✓  Apply my choices ({0})	✓  Aplicar mis elecciones ({0})
 Turn all AI back on, exactly as it was before? An app that was removed comes back with its own switch.	¿Volver a activar toda la IA, exactamente como estaba antes? Una aplicación quitada vuelve con su propio interruptor.
 What is still on here cannot be switched off by the Cleaner itself. Use the button on its own line.	Lo que sigue activado aquí no lo puede desactivar el Cleaner por sí mismo. Use el botón en su propia línea.
@@ -8893,9 +8899,18 @@ function Get-DRAIPickedNow {
     return @(Get-DRAIPickedTasks -Lines @($script:DRAILines | ForEach-Object { [pscustomobject]@{ Id = $_.Id; Was = $_.Was; Now = [bool]$_.Switch.IsChecked } }))
 }
 
+function Set-DRAIAllWords {
+    # The words beside the top switch say what is true now and what one click does.
+    $on = [bool]$script:DRAIAllSwitch.IsChecked
+    $words = $script:DRAIAllSwitch.Tag
+    $words.Children[0].Text = if ($on) { 'Some AI is still on' } else { 'All AI is off' }
+    $words.Children[1].Text = if ($on) { 'Click this switch once to turn it all off. Claude stays on.' } else { 'Click this switch to turn it all back on.' }
+}
+
 function Update-DRAIPickBar {
     # The Apply button and the "All AI" switch follow what the switches below say. Claude is never part of "all".
     $script:DRAIAllSwitch.IsChecked = [bool]@($script:DRAILines | Where-Object { $_.Id -ne 'ai.claude-block' -and $_.Switch.IsChecked }).Count
+    Set-DRAIAllWords
     if (-not $script:DRAIPickApply) { return }
     $count = @(Get-DRAIPickedNow).Count
     $script:DRAIPickApply.Visibility = if ($script:DRAIPicking) { 'Visible' } else { 'Collapsed' }
@@ -8905,7 +8920,7 @@ function Update-DRAIPickBar {
 }
 
 function New-DRAIAllBar {
-    # Above the list: one switch for all AI, and "Pick several", where the switches only move until Apply is clicked.
+    # Above the list: one switch for all AI, and "Change several at once", where the switches only move until Apply is clicked.
     param([object[]]$Rows)
     $box = New-Object Windows.Controls.Border -Property @{ Background = '#FFF6DC'; BorderBrush = '#E0AA32'; BorderThickness = '2'; CornerRadius = 12; Padding = '14,10'; Margin = '0,0,0,8' }
     $stack = New-Object Windows.Controls.StackPanel
@@ -8924,10 +8939,13 @@ function New-DRAIAllBar {
         [Windows.Controls.Grid]::SetColumn($switch, 1)
         [void]$grid.Children.Add($words); [void]$grid.Children.Add($switch)
         [void]$stack.Children.Add($grid)
+        $switch.Tag = $words
         $switch
     }
+    [void]$stack.Children.Add((New-Object Windows.Controls.TextBlock -Property @{ Text = 'Green = on: it can be used on this PC. Grey = off.'; FontSize = 14; FontWeight = 'Bold'; Foreground = '#0B1730'; TextWrapping = 'Wrap'; Margin = '0,0,0,4' }))
     $anyOn = [bool]@($Rows | Where-Object { $_.On -and $_.TaskId -ne 'ai.claude-block' -and $_.TaskId -ne 'ai.claude-app' }).Count
-    $script:DRAIAllSwitch = & $make 'All AI: on or off' 'One switch for everything in this list. Claude is left alone.' $anyOn
+    $script:DRAIAllSwitch = & $make 'Some AI is still on' 'Click this switch once to turn it all off. Claude stays on.' $anyOn
+    Set-DRAIAllWords
     $script:DRAIAllSwitch.Add_Click({
         $wantOn = [bool]$this.IsChecked
         if ($script:DRAIPicking) {
@@ -8957,7 +8975,7 @@ function New-DRAIAllBar {
         }
         Invoke-DRAIRunNow -TaskIds $ids
     })
-    $pick = & $make 'Pick several, then apply' 'Turn this on, move the switches you want below, then click Apply. Nothing changes before that.' $false
+    $pick = & $make 'Change several at once' 'Click this switch first. Then move the switches below and click Apply.' $false
     $pick.Add_Click({
         $script:DRAIPicking = [bool]$this.IsChecked
         # Switched off again without Apply: every switch goes back to what is really true.

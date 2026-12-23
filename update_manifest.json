@@ -1,7 +1,7 @@
 {
-  "version": "1.4.647",
-  "notes": "Switch On or Off AI: every AI app now has its own switch, and so do 22 AI websites (ChatGPT, Gemini, Copilot, Mistral, Poe and more). One switch turns all AI off or back on, or pick several and apply them together. Every cleaning now also checks if your PC needs an Intel driver and installs it from Windows Update.",
-  "published": "2026-12-23T13:21:01.3154245-05:00",
+  "version": "1.4.648",
+  "notes": "The list of AI on your PC is easier to read: it now says what green and grey mean and what each switch does.",
+  "published": "2026-12-23T13:51:41.7157348-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "E69FCAADE82C1CDB1A105A73C3B6367848AFB6D9C75E6F6963D95BC8524C0C5B",
-      "size": 2877573
+      "sha256": "74ADA204EA0AB1936CFCB67BAC3C1871EA273FC0EF55356A2CB65AB793BF93F6",
+      "size": 2878779
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
