@@ -1,7 +1,7 @@
 {
-  "version": "1.4.661",
-  "notes": "The words on the DRDirect Uninstaller button are sharp and clear again, in the same bright yellow.",
-  "published": "2026-12-24T12:52:14.2871262-05:00",
+  "version": "1.4.662",
+  "notes": "The menu title above the repair and virus scan buttons is now clear and easy to spot: Fix Windows & scan for viruses.",
+  "published": "2026-12-24T12:57:15.9536974-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "8B28FE78C626BDC81871A58041CA6FA1C062E6D47922346332DF76CF4E6B17DB",
-      "size": 3238212
+      "sha256": "ECE86544891DC9623B69B092BDA7662ADF3666BAC1280EAA8F634D4D0D489C83",
+      "size": 3239243
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
