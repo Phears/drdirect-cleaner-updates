@@ -1,7 +1,7 @@
 {
-  "version": "1.4.660",
-  "notes": "The DRDirect Uninstaller button in the menu is much brighter and easier to read.",
-  "published": "2026-12-24T12:48:13.1540291-05:00",
+  "version": "1.4.661",
+  "notes": "The words on the DRDirect Uninstaller button are sharp and clear again, in the same bright yellow.",
+  "published": "2026-12-24T12:52:14.2871262-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "830C63E28529D8E386B4CC1FEFD63C81495944EE8AD084ACB69E30BC37E045B4",
-      "size": 3238476
+      "sha256": "8B28FE78C626BDC81871A58041CA6FA1C062E6D47922346332DF76CF4E6B17DB",
+      "size": 3238212
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
