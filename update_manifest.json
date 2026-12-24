@@ -1,7 +1,7 @@
 {
-  "version": "1.4.658",
-  "notes": "New Quick virus scan button in the menu, just above Full virus scan. One click checks the places where viruses usually hide, and a moving picture shows while it works.",
-  "published": "2026-12-24T11:13:03.4697188-05:00",
+  "version": "1.4.659",
+  "notes": "The Safe, Medium and Advanced cards now have moving pictures: a broom, a power washer and a turbo cleaning machine. Advanced also tells you it can take 1 to 3 hours, depending on how fast and how old your PC is. Fixed: running only a virus scan or a single check is no longer counted as an Advanced cleaning.",
+  "published": "2026-12-24T11:30:43.8436626-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "CF9880FF64E3AFAF259B5E576EF72A7B4DE5B96D507FD106C86672BFF2CA60BB",
-      "size": 3001803
+      "sha256": "76252037898C4134A957F43CC0ACD026C246BDD0C3C559E5B0B3BFCC6B5410AC",
+      "size": 3238212
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
