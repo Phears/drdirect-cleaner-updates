@@ -1,7 +1,7 @@
 {
-  "version": "1.4.657",
-  "notes": "The Switch off AI page now has a \"Back to the Dashboard\" button at the top, so you can go back with one click.",
-  "published": "2026-12-24T11:07:16.0558924-05:00",
+  "version": "1.4.658",
+  "notes": "New Quick virus scan button in the menu, just above Full virus scan. One click checks the places where viruses usually hide, and a moving picture shows while it works.",
+  "published": "2026-12-24T11:13:03.4697188-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "484097DF9E6B7B6CB234F9B8E3632904B0021A8E1C5D2D709C5D573CBB1ABDAB",
-      "size": 2986724
+      "sha256": "CF9880FF64E3AFAF259B5E576EF72A7B4DE5B96D507FD106C86672BFF2CA60BB",
+      "size": 3001803
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
