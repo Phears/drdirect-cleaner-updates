@@ -1,7 +1,7 @@
 {
-  "version": "1.4.656",
-  "notes": "The Full virus scan button has a new moving picture: a heavy-duty bug remover that sprays the bugs while your PC is being scanned.",
-  "published": "2026-12-24T10:55:51.7538850-05:00",
+  "version": "1.4.657",
+  "notes": "The Switch off AI page now has a \"Back to the Dashboard\" button at the top, so you can go back with one click.",
+  "published": "2026-12-24T11:07:16.0558924-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "7876CA18B7DEE3D47D91E72B05379C7D6B3FDEB684FFF41C671DED5D31C9D23E",
-      "size": 2984936
+      "sha256": "484097DF9E6B7B6CB234F9B8E3632904B0021A8E1C5D2D709C5D573CBB1ABDAB",
+      "size": 2986724
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
