@@ -1,17 +1,17 @@
 {
-  "version": "1.4.653",
-  "notes": "The Cleaner icon on your taskbar is refreshed so it can show the new black and gold picture, like the one by the clock.",
-  "published": "2026-12-23T16:35:21.2134699-05:00",
+  "version": "1.4.654",
+  "notes": "The Uninstaller and all the message boxes are now fully black and gold, to match the rest of the Cleaner. The Cleaner icon on your taskbar also stays black and gold after a restart.",
+  "published": "2026-12-24T10:44:41.9822543-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
-      "sha256": "2B3C8D08E76D509B6A03155415961C39B66FCD7AF026027F0BD94EE7D31D9799",
-      "size": 804079
+      "sha256": "FF5F4F12727BB31903D86D8575BD4501EB6B85533CB45D9019D55FCA59CA055E",
+      "size": 804113
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "3F5F41F90F5F37FA80A7D3866D860D32B417909907E1DF08D5A81ABBC5829A3D",
-      "size": 2906975
+      "sha256": "FE283033644BF0AB9B13E2E74A9323850B8509CDED67840F6840098DA1C71D19",
+      "size": 2958766
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",

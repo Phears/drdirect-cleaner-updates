@@ -332,10 +332,10 @@ namespace DRDirect
 
                 System.Windows.Controls.TextBlock sign = (System.Windows.Controls.TextBlock)w.FindName("Sign");
                 string mark = null, back = null, ink = "#FFFFFF";
-                if (i == MessageBoxImage.Question) { mark = "?"; back = "#1E5FE0"; }
+                if (i == MessageBoxImage.Question) { mark = "?"; back = "#1C1F27"; ink = "#FFD970"; }
                 else if (i == MessageBoxImage.Warning) { mark = "!"; back = "#FFC23A"; ink = "#2A1B00"; }
                 else if (i == MessageBoxImage.Error) { mark = "\u00D7"; back = "#D32020"; }
-                else if (i == MessageBoxImage.Information) { mark = "i"; back = "#1E5FE0"; }
+                else if (i == MessageBoxImage.Information) { mark = "i"; back = "#1C1F27"; ink = "#FFD970"; }
                 if (mark == null) ((FrameworkElement)w.FindName("Mark")).Visibility = Visibility.Collapsed;
                 else
                 {
