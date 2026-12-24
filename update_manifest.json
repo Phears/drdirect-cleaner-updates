@@ -1,17 +1,17 @@
 {
-  "version": "1.4.663",
-  "notes": "Five more menu buttons now have their own moving picture: Speed and space, Hibernate, Find duplicate files, Windows repair USB and Smart App Control. In French and Spanish, the words on the menu buttons are no longer covered by the pictures.",
-  "published": "2026-12-24T13:17:53.9213966-05:00",
+  "version": "1.4.664",
+  "notes": "Easier to read: the words in the Cleaner, Clone & Backup and the Duplicate Finder are sharper, and the menu words are bolder and brighter. The small menu words in French and Spanish are bigger.",
+  "published": "2026-12-24T13:29:18.4117839-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
-      "sha256": "2387401B8DA6CBE2CECFE6CAE918F1EFEEFD9BEF14D20CBC69B082FB73BEAA1C",
-      "size": 804525
+      "sha256": "BA8042E09920B1FA137D8B6CF4495573A7388A9CC9516ED2AC1B6A50F6BDBED2",
+      "size": 804492
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "709DD67DEC63ABCBD370196775978392DA76234805AB2D5787EDAAFB77370099",
-      "size": 3312552
+      "sha256": "6F5BE0477B6F619AF18BD05FC541A03F4CDA5791056C50668F087BB2A683A093",
+      "size": 3313905
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",

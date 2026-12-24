@@ -6339,7 +6339,7 @@ $xaml = @'
   <Window.Resources>
     <DropShadowEffect x:Key="DR3DButton" Color="#000000" Direction="270" ShadowDepth="8" BlurRadius="16" Opacity="0.7"/><Visibility x:Key="DR3DParts">Visible</Visibility>
     <!-- Every button lifts on hover and presses in on click. -->
-    <Style x:Key="Btn" TargetType="Button"><Setter Property="Effect" Value="{DynamicResource DR3DButton}"/>
+    <Style x:Key="Btn" TargetType="Button">
       <Setter Property="Background"><Setter.Value><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FFE58A" Offset="0"/><GradientStop Color="#F2C24A" Offset="0.45"/><GradientStop Color="#C98A1B" Offset="1"/></LinearGradientBrush></Setter.Value></Setter>
       <Setter Property="Foreground" Value="#1A1204"/>
       <Setter Property="BorderThickness" Value="0"/>
@@ -6354,7 +6354,7 @@ $xaml = @'
                 <ScaleTransform x:Name="sc" ScaleX="1" ScaleY="1"/>
               </Grid.RenderTransform>
 
-              <Border CornerRadius="6" Margin="0,8,0,-8" IsHitTestVisible="False" Visibility="{DynamicResource DR3DParts}"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#E0AA32" Offset="0"/><GradientStop Color="#FFE07A" Offset="0.16"/><GradientStop Color="#E3A836" Offset="0.34"/><GradientStop Color="#FFF0B0" Offset="0.5"/><GradientStop Color="#E3A836" Offset="0.66"/><GradientStop Color="#FFE07A" Offset="0.84"/><GradientStop Color="#E0AA32" Offset="1"/></LinearGradientBrush></Border.Background></Border>
+              <Border CornerRadius="6" Margin="0,8,0,-8" IsHitTestVisible="False" Effect="{DynamicResource DR3DButton}" Visibility="{DynamicResource DR3DParts}"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#E0AA32" Offset="0"/><GradientStop Color="#FFE07A" Offset="0.16"/><GradientStop Color="#E3A836" Offset="0.34"/><GradientStop Color="#FFF0B0" Offset="0.5"/><GradientStop Color="#E3A836" Offset="0.66"/><GradientStop Color="#FFE07A" Offset="0.84"/><GradientStop Color="#E0AA32" Offset="1"/></LinearGradientBrush></Border.Background></Border>
               <Border x:Name="shade" CornerRadius="6" Background="Black" Opacity="0"
                       Margin="0,2,0,-2" IsHitTestVisible="False"/>
               <Border x:Name="b" CornerRadius="6" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
@@ -6446,7 +6446,7 @@ $xaml = @'
       <Setter Property="Foreground" Value="#FFE9A8"/>
     </Style>
     <!-- file-type chips: pick what you are hunting for -->
-    <Style x:Key="Chip" TargetType="ToggleButton"><Setter Property="Effect" Value="{DynamicResource DR3DButton}"/><Setter Property="Foreground" Value="#FFE9A8"/>
+    <Style x:Key="Chip" TargetType="ToggleButton"><Setter Property="Foreground" Value="#FFE9A8"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Margin" Value="0,0,8,0"/>
       <Setter Property="Template">
@@ -6454,7 +6454,7 @@ $xaml = @'
           <ControlTemplate TargetType="ToggleButton">
             <Grid RenderTransformOrigin="0.5,0.5">
               <Grid.RenderTransform><ScaleTransform x:Name="csc" ScaleX="1" ScaleY="1"/></Grid.RenderTransform>
-              <Border CornerRadius="16" Margin="0,8,0,-8" IsHitTestVisible="False" Visibility="{DynamicResource DR3DParts}"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#E0AA32" Offset="0"/><GradientStop Color="#FFE07A" Offset="0.16"/><GradientStop Color="#E3A836" Offset="0.34"/><GradientStop Color="#FFF0B0" Offset="0.5"/><GradientStop Color="#E3A836" Offset="0.66"/><GradientStop Color="#FFE07A" Offset="0.84"/><GradientStop Color="#E0AA32" Offset="1"/></LinearGradientBrush></Border.Background></Border>
+              <Border CornerRadius="16" Margin="0,8,0,-8" IsHitTestVisible="False" Effect="{DynamicResource DR3DButton}" Visibility="{DynamicResource DR3DParts}"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#E0AA32" Offset="0"/><GradientStop Color="#FFE07A" Offset="0.16"/><GradientStop Color="#E3A836" Offset="0.34"/><GradientStop Color="#FFF0B0" Offset="0.5"/><GradientStop Color="#E3A836" Offset="0.66"/><GradientStop Color="#FFE07A" Offset="0.84"/><GradientStop Color="#E0AA32" Offset="1"/></LinearGradientBrush></Border.Background></Border>
               <Border x:Name="cb" CornerRadius="16" Background="#1C1F27" BorderBrush="#D9A93A"
                       BorderThickness="1.5" Padding="14,7">
                 <ContentPresenter VerticalAlignment="Center"/>
@@ -7451,7 +7451,7 @@ function Show-FolderPicker {
 
   <Window.Resources>
     <DropShadowEffect x:Key="DR3DButton" Color="#000000" Direction="270" ShadowDepth="8" BlurRadius="16" Opacity="0.7"/><Visibility x:Key="DR3DParts">Visible</Visibility>
-    <Style x:Key="PBtn" TargetType="Button"><Setter Property="Effect" Value="{DynamicResource DR3DButton}"/>
+    <Style x:Key="PBtn" TargetType="Button">
       <Setter Property="Background"><Setter.Value><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FFE58A" Offset="0"/><GradientStop Color="#F2C24A" Offset="0.45"/><GradientStop Color="#C98A1B" Offset="1"/></LinearGradientBrush></Setter.Value></Setter>
       <Setter Property="Foreground" Value="#1A1204"/>
       <Setter Property="Padding" Value="18,9"/>
@@ -7462,6 +7462,7 @@ function Show-FolderPicker {
           <ControlTemplate TargetType="Button">
             <Grid RenderTransformOrigin="0.5,0.5">
               <Grid.RenderTransform><ScaleTransform x:Name="sc" ScaleX="1" ScaleY="1"/></Grid.RenderTransform>
+              <Border CornerRadius="6" Background="{TemplateBinding Background}" IsHitTestVisible="False" Effect="{DynamicResource DR3DButton}"/>
               <Border x:Name="b" CornerRadius="6" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
                       Padding="{TemplateBinding Padding}">
                 <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -7518,7 +7519,7 @@ function Show-FolderPicker {
     </Style>
 
     <!-- shortcuts down the left -->
-    <Style x:Key="PlaceBtn" TargetType="Button"><Setter Property="Effect" Value="{DynamicResource DR3DButton}"/>
+    <Style x:Key="PlaceBtn" TargetType="Button">
       <Setter Property="Background" Value="Transparent"/>
       <Setter Property="Foreground" Value="#FFF6DC"/>
       <Setter Property="HorizontalContentAlignment" Value="Left"/>
