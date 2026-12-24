@@ -7214,6 +7214,7 @@ if ($StartFolder) {
 $state = [hashtable]::Synchronized(@{})
 $script:runspace = $null
 $script:handle = $null
+$script:DRSearchingSign = $null
 $script:ps = $null
 
 $timer = New-Object System.Windows.Threading.DispatcherTimer
@@ -8173,6 +8174,7 @@ $timer.Add_Tick({
 
         $timer.Stop()
         try { $script:ps.EndInvoke($script:handle) } catch { }
+        if ($script:DRSearchingSign) { $script:DRSearchingSign.Dispose(); $script:DRSearchingSign = $null }
         try { $script:ps.Dispose(); $script:runspace.Close() } catch { }
 
         Set-Busy $false
@@ -8605,6 +8607,8 @@ $ui.BtnScan.Add_Click({
             AddArgument((Get-TickedCloudRoots)).
             AddArgument((Get-ChosenExts)).
             AddArgument($state)
+        # Held only while a search runs, so the picture on the Cleaner's button moves for exactly that long.
+        try { if (-not $script:DRSearchingSign) { $script:DRSearchingSign = New-Object Threading.Mutex($false, 'Local\DRDirectFindingCopiesNow') } } catch { }
         $script:handle = $script:ps.BeginInvoke()
         $timer.Start()
     })

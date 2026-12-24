@@ -1,17 +1,17 @@
 {
-  "version": "1.4.662",
-  "notes": "The menu title above the repair and virus scan buttons is now clear and easy to spot: Fix Windows & scan for viruses.",
-  "published": "2026-12-24T12:57:15.9536974-05:00",
+  "version": "1.4.663",
+  "notes": "Five more menu buttons now have their own moving picture: Speed and space, Hibernate, Find duplicate files, Windows repair USB and Smart App Control. In French and Spanish, the words on the menu buttons are no longer covered by the pictures.",
+  "published": "2026-12-24T13:17:53.9213966-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
-      "sha256": "FF5F4F12727BB31903D86D8575BD4501EB6B85533CB45D9019D55FCA59CA055E",
-      "size": 804113
+      "sha256": "2387401B8DA6CBE2CECFE6CAE918F1EFEEFD9BEF14D20CBC69B082FB73BEAA1C",
+      "size": 804525
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "ECE86544891DC9623B69B092BDA7662ADF3666BAC1280EAA8F634D4D0D489C83",
-      "size": 3239243
+      "sha256": "709DD67DEC63ABCBD370196775978392DA76234805AB2D5787EDAAFB77370099",
+      "size": 3312552
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
