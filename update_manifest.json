@@ -1,7 +1,7 @@
 {
-  "version": "1.4.664",
-  "notes": "Easier to read: the words in the Cleaner, Clone & Backup and the Duplicate Finder are sharper, and the menu words are bolder and brighter. The small menu words in French and Spanish are bigger.",
-  "published": "2026-12-24T13:29:18.4117839-05:00",
+  "version": "1.4.665",
+  "notes": "While a cleaning runs, you now see the same moving picture as on its card: the broom and bin for Safe, the pressure washer for Medium, and the turbo machine for Advanced.",
+  "published": "2026-12-25T12:44:46.7464015-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "6F5BE0477B6F619AF18BD05FC541A03F4CDA5791056C50668F087BB2A683A093",
-      "size": 3313905
+      "sha256": "9F932C8B67F08DC8352DBCDAB766B8496929CC5DDDA1DCA680105C48FF15B148",
+      "size": 3318234
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
