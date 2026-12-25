@@ -8984,7 +8984,7 @@ function Set-DRAIAllWords {
 
 function Update-DRAIPickBar {
     # The Apply button and the "All AI" switch follow what the switches below say. Claude is never part of "all".
-    $script:DRAIAllSwitch.IsChecked = [bool]@($script:DRAILines | Where-Object { $_.Id -ne 'ai.claude-block' -and $_.Switch.IsChecked }).Count
+    $script:DRAIAllSwitch.IsChecked = [bool]@($script:DRAILines | Where-Object { $_.Id -notin @('ai.claude-block','ai.claude-app') -and $_.Switch.IsChecked }).Count
     Set-DRAIAllWords
     if (-not $script:DRAIPickApply) { return }
     $count = @(Get-DRAIPickedNow).Count
@@ -9024,7 +9024,7 @@ function New-DRAIAllBar {
     $script:DRAIAllSwitch.Add_Click({
         $wantOn = [bool]$this.IsChecked
         if ($script:DRAIPicking) {
-            foreach ($line in $script:DRAILines) { if ($line.Id -ne 'ai.claude-block') { $line.Switch.IsChecked = $wantOn } }
+            foreach ($line in $script:DRAILines) { if ($line.Id -notin @('ai.claude-block','ai.claude-app')) { $line.Switch.IsChecked = $wantOn } }
             Update-DRAIPickBar
             return
         }
@@ -9037,7 +9037,7 @@ function New-DRAIAllBar {
             return
         }
         # The switch for all AI websites covers each single website. A browser that is not signed in is left out.
-        $ids = @($script:DRAILines | Where-Object { $_.Was -and $_.Id -ne 'ai.claude-block' -and $_.Id -notlike 'ai.site-*' } | ForEach-Object { $_.Id })
+        $ids = @($script:DRAILines | Where-Object { $_.Was -and $_.Id -notin @('ai.claude-block','ai.claude-app') -and $_.Id -notlike 'ai.site-*' } | ForEach-Object { $_.Id })
         if (-not $ids.Count) {
             [void][DRDirect.MsgBox]::Show('What is still on here cannot be switched off by the Cleaner itself. Use the button on its own line.', 'DRDirect PC Cleaner', [Windows.MessageBoxButton]::OK, [Windows.MessageBoxImage]::Information)
             return
@@ -9076,11 +9076,11 @@ function New-DRAICheckControl {
     # The switch at the end of a line in "What AI is on this PC?": green is on, grey is off. A click runs the same
     # item as the row below. An app's switch removes it (it asks first) or, when it was removed, opens the page to put it back.
     # Downloaded AI models are deleted and cannot be switched back on, so they get a button.
-    # The Claude app itself is kept, so its line has nothing; the Claude website has its own line with a switch.
+    # The Claude app has a switch too (Dec 2026). It asks before removing, and "all AI" never includes Claude.
     # Opera, DuckDuckGo and the AI browsers have no switch the Cleaner can turn, so they get a button that shows how.
     param($Item)
     $id = [string](Get-DRPropertyValue -InputObject $Item -Name 'TaskId')
-    if (-not $id -or $id -eq 'ai.claude-app') { return $null }
+    if (-not $id) { return $null }
     if (-not @($catalog | Where-Object { $_.Id -eq $id }).Count) { return $null }
     $status = @($script:DRAIStatus | Where-Object { $_.TaskId -eq $id }) | Select-Object -First 1
     $signIn = [bool]($status -and $status.NeedsSignIn -and -not $status.SignedIn)
@@ -9089,7 +9089,8 @@ function New-DRAICheckControl {
     if ($id -in @('ai.opera','ai.duckduckgo','ai.comet','ai.neon','ai.dia')) {
         return (New-DRAIChoiceButton -Label $(if ($id -in @('ai.opera','ai.duckduckgo')) { '↗  Show me how' } else { '↗  Open Windows to remove' }) -Kind 'Look' -TaskId $id -Enabled $true)
     }
-    $isOn = [bool]$Item.On
+    # The report says Claude is not counted as AI still on, but while it is installed its switch is green.
+    $isOn = [bool]$Item.On -or ($id -eq 'ai.claude-app' -and [bool]($status -and $status.CanOff))
     $can = if ($isOn) { -not $signIn } else { [bool]($status -and $status.CanOn) }
     $switch = New-Object Windows.Controls.CheckBox -Property @{ IsChecked = $isOn; VerticalAlignment = 'Center'; IsEnabled = $can }
     $switch.Style = $window.Resources['AILineSwitch']

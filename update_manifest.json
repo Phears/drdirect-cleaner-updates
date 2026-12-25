@@ -1,7 +1,7 @@
 {
-  "version": "1.4.674",
-  "notes": "If you have two monitors: the Cleaner now always opens on your main one, with the whole window showing. Before, it could open half hidden.",
-  "published": "2026-12-25T18:09:14.4523912-05:00",
+  "version": "1.4.675",
+  "notes": "On the AI page, the Claude app now has its own switch, like the other apps. It always asks before removing anything.",
+  "published": "2026-12-25T18:14:18.8176186-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "EB0DDCE50FD104A728CB4385ED1AB8B5E40B0C46E91CDE9F2A1F6A4D840B9866",
-      "size": 3354763
+      "sha256": "BCA3E5926D2DF34B8C0EDD2AD157B7D951535D02B1A0233A2176EF9DA16326F3",
+      "size": 3354978
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
