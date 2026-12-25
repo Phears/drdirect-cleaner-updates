@@ -1,7 +1,7 @@
 {
-  "version": "1.4.671",
-  "notes": "The Clone & Backup picture now moves: you can see the data going from one drive to the other.",
-  "published": "2026-12-25T17:47:46.9141898-05:00",
+  "version": "1.4.672",
+  "notes": "Your Cleaner has a new name: DRDirect PC Pro. It is the same program, with all your settings kept. Open it with the same desktop icon as before.",
+  "published": "2026-12-25T18:03:11.6760170-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "CABCB0EC0F6BDC30D4215DAF8CFF00F15DEE6C849B21FD5181E37113A33224D2",
-      "size": 3351817
+      "sha256": "0CB0393FF4D7AEAD0A271C07862538078768523043B97F3278CB290E55C47982",
+      "size": 3354108
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
