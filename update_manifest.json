@@ -1,7 +1,7 @@
 {
-  "version": "1.4.668",
-  "notes": "The icon of DRDirect Internet Monitor is on the Dashboard, on PCs that have it. New in the last update: choose the color of your Cleaner with the five balls at the top right.",
-  "published": "2026-12-25T17:16:26.4278141-05:00",
+  "version": "1.4.669",
+  "notes": "You can choose the color of your Cleaner: \"Choose your color\" is now written beside the five balls at the top.",
+  "published": "2026-12-25T17:27:06.5593033-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "779EB0A9ED66CC502D8CFE6684FF4B31B28D56D9898A49AF68EC07456E67C145",
-      "size": 3334041
+      "sha256": "CFC4AF6AE59AC87F474A0D121F86F0E6ABD86711EF25A08C58A4CF78F5E28D1F",
+      "size": 3335190
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
