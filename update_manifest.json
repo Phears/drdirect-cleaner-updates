@@ -1,7 +1,7 @@
 {
-  "version": "1.4.666",
-  "notes": "The moving picture of your cleaning now stays on screen for the whole Safe, Medium or Advanced scan, even while Windows is being repaired.",
-  "published": "2026-12-25T12:56:03.8062726-05:00",
+  "version": "1.4.667",
+  "notes": "New: choose the color of your Cleaner! Press one of the five balls at the top right: gold, silver, green, red or blue. The Cleaner closes and opens again by itself in your color.",
+  "published": "2026-12-25T17:10:14.2962047-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "F0DE4623EF93F3431C05B2DC714E9F1750E68E8E933381162F7B75C94BEFC0AA",
-      "size": 3318696
+      "sha256": "C1932900218B07E36E5D5AA99D97314437C2B614CDADD6D4165EE5C7C64931C3",
+      "size": 3332106
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
