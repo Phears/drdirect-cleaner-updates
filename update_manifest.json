@@ -1,7 +1,7 @@
 {
-  "version": "1.4.675",
-  "notes": "On the AI page, the Claude app now has its own switch, like the other apps. It always asks before removing anything.",
-  "published": "2026-12-25T18:14:18.8176186-05:00",
+  "version": "1.4.676",
+  "notes": "You can now install DRDirect Internet Monitor from the Cleaner. Press Install under its icon on the Dashboard. It shows which programs use your internet, and you can block the ones you do not want, cloud services too.",
+  "published": "2026-12-25T18:58:09.4099032-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "BCA3E5926D2DF34B8C0EDD2AD157B7D951535D02B1A0233A2176EF9DA16326F3",
-      "size": 3354978
+      "sha256": "9160537884FF8FF6C5856B64C6ECA9F2292DE671C6F650F20A98EE14A57DE2FE",
+      "size": 3362210
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
