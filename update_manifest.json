@@ -1,7 +1,7 @@
 {
-  "version": "1.4.670",
-  "notes": "A tidier Dashboard. On PCs that have DRDirect Internet Monitor, its icon is now 3D and moves, next to Clone & Backup.",
-  "published": "2026-12-25T17:34:11.8097427-05:00",
+  "version": "1.4.671",
+  "notes": "The Clone & Backup picture now moves: you can see the data going from one drive to the other.",
+  "published": "2026-12-25T17:47:46.9141898-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "15A8CA1B70A38307398DD59A340B149A81C6072F12BEE990685805BAFF18255E",
-      "size": 3341765
+      "sha256": "CABCB0EC0F6BDC30D4215DAF8CFF00F15DEE6C849B21FD5181E37113A33224D2",
+      "size": 3351817
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
