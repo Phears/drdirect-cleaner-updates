@@ -1,7 +1,7 @@
 {
-  "version": "1.4.665",
-  "notes": "While a cleaning runs, you now see the same moving picture as on its card: the broom and bin for Safe, the pressure washer for Medium, and the turbo machine for Advanced.",
-  "published": "2026-12-25T12:44:46.7464015-05:00",
+  "version": "1.4.666",
+  "notes": "The moving picture of your cleaning now stays on screen for the whole Safe, Medium or Advanced scan, even while Windows is being repaired.",
+  "published": "2026-12-25T12:56:03.8062726-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "9F932C8B67F08DC8352DBCDAB766B8496929CC5DDDA1DCA680105C48FF15B148",
-      "size": 3318234
+      "sha256": "F0DE4623EF93F3431C05B2DC714E9F1750E68E8E933381162F7B75C94BEFC0AA",
+      "size": 3318696
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",

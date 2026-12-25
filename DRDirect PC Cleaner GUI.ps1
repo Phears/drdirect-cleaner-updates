@@ -11061,8 +11061,8 @@ function Set-DRFixMode {
             if ($script:DRFixModeOn) { return }
             $script:DRFixModeOn = $true
             foreach ($name in 'BannerBroomSafe','BannerBroomMedium','BannerBroomAdvanced','BannerBroomAdvanced2') { if ($ui[$name]) { $ui[$name].Visibility = 'Collapsed' } }
-            [void](Set-DRBannerArt -Level '')
-            $ui.BannerWrench.Visibility = 'Visible'
+            # During a Safe, Medium or Advanced cleaning its own moving picture stays; the wrench is for a repair run alone.
+            if (-not $script:DRBannerArtNow) { $ui.BannerWrench.Visibility = 'Visible' }
             if ($ui.CleaningHeader) { $ui.CleaningHeader.Text = 'FIXING WINDOWS' }
             $swing = New-Object Windows.Media.Animation.DoubleAnimationUsingKeyFrames
             $swing.RepeatBehavior = [Windows.Media.Animation.RepeatBehavior]::Forever
@@ -20124,16 +20124,20 @@ if ($NoShow) {
     if ($script:DRArtMoving.WashArt) { throw 'GUI smoke test: the picture on the Medium card did not stop.' }
     # The banner of the cleaning page shows the same picture as the card.
     $bannerWas = $ui.CleaningAnimation.Visibility; $presetWas = $script:DRBannerPreset; $fixWas = $script:DRFixModeOn
-    $script:DRFixModeOn = $false; $ui.CleaningAnimation.Visibility = 'Visible'
+    Set-DRFixMode -On $false; $ui.CleaningAnimation.Visibility = 'Visible'
     foreach ($pair in @(@('Safe','SwMove'), @('Medium','WaGun'), @('Advanced','TbSpin'))) {
         Set-DRBannerBrooms -Preset $pair[0]
         if ($ui.BannerArt.Visibility -ne 'Visible' -or -not $ui.BannerArt.Child -or -not $ui.BannerArt.Child.FindName($pair[1]).HasAnimatedProperties) { throw "GUI smoke test: the $($pair[0]) picture on the cleaning page did not start." }
         if (@('BannerBroomSafe','BannerBroomMedium','BannerBroomAdvanced','BannerBroomAdvanced2' | Where-Object { $ui[$_].Visibility -eq 'Visible' }).Count) { throw "GUI smoke test: a broom is still shown with the $($pair[0]) picture." }
+        Set-DRFixMode -On $true
+        if ($ui.BannerArt.Visibility -ne 'Visible' -or $ui.BannerWrench.Visibility -ne 'Collapsed') { throw "GUI smoke test: the $($pair[0]) picture went away during a Windows repair step." }
+        Set-DRFixMode -On $false
+        if ($ui.BannerArt.Visibility -ne 'Visible') { throw "GUI smoke test: the $($pair[0]) picture went away after a Windows repair step." }
     }
     Set-DRBannerBrooms -Preset 'Custom'
     if ($ui.BannerArt.Visibility -ne 'Collapsed' -or $ui.BannerBroomMedium.Visibility -ne 'Visible') { throw 'GUI smoke test: a custom cleaning did not show the broom.' }
-    $ui.CleaningAnimation.Visibility = $bannerWas; $script:DRFixModeOn = $fixWas; $script:DRBannerPreset = $presetWas
-    if ($fixWas) { $ui.BannerBroomMedium.Visibility = 'Collapsed' }
+    $ui.CleaningAnimation.Visibility = $bannerWas; $script:DRBannerPreset = $presetWas
+    if ($fixWas) { Set-DRFixMode -On $true }
     Set-DRGearsSpin -On $false
     if ($ui.GearBlue.HasAnimatedProperties) { throw 'GUI smoke test: the gears did not stop.' }
     $ui.BusyOverlay.Visibility = 'Visible'; Update-DRGearsBusy
