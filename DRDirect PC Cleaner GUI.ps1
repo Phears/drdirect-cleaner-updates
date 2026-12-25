@@ -133,7 +133,7 @@ public static class DRSingleWindow {
     } catch { }
     exit 0
 }
-if (-not $NoShow) { Enter-DRSingleWindow -MutexName 'Global\DRDirectPCCleanerWindow' -Title 'DRDirect PC Pro' -CheckOnly }
+if (-not $NoShow) { Enter-DRSingleWindow -MutexName 'Global\DRDirectPCCleanerWindow' -Title 'DRDirect PC Cleaner PRO' -CheckOnly }
 
 # Opened without administrator rights (for example from a script launcher)? Ask
 # Windows for them once, so every check and clean-up can do its job - without
@@ -154,7 +154,7 @@ if (-not $NoShow -and $PSCommandPath) {
     }
 }
 
-if (-not $NoShow) { Enter-DRSingleWindow -MutexName 'Global\DRDirectPCCleanerWindow' -Title 'DRDirect PC Pro' }
+if (-not $NoShow) { Enter-DRSingleWindow -MutexName 'Global\DRDirectPCCleanerWindow' -Title 'DRDirect PC Cleaner PRO' }
 
 # The updater is spliced in at build time, exactly like the engine above, so
 # the compiled exe carries it without needing a loose file beside it.
@@ -360,8 +360,8 @@ namespace DRDirect
     {
         public static Func<string, string> Tr;
         static string T(string s) { Func<string, string> f = Tr; if (f == null || s == null) return s; try { return f(s); } catch { return s; } }
-        // Shown as DRDirect PC Pro since Dec 2026. Files, folders, shortcuts and settings keep the old name, so those are left as they are.
-        static string Named(string s) { return System.Text.RegularExpressions.Regex.Replace(s, @"(?<!\\)DRDirect (PC Cleaner|Nettoyeur PC|Limpiador de PC)(?! Setup| GUI| Tray|\.exe|\.lnk|\\)", "DRDirect PC Pro"); }
+        // Shown as DRDirect PC Cleaner PRO since Dec 2026. Files, folders, shortcuts and settings keep the old name, so those are left as they are.
+        static string Named(string s) { return System.Text.RegularExpressions.Regex.Replace(s, @"(?<!\\)DRDirect (PC Cleaner|Nettoyeur PC|Limpiador de PC)(?! PRO| Setup| GUI| Tray|\.exe|\.lnk|\\)", "$0 PRO"); }
         [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr GetActiveWindow();
         [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
         [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
@@ -1041,7 +1041,7 @@ A chosen drive is no longer there.	Un disque choisi n’est plus là.
 A deep drive test is a long test. Windows keeps running, but the PC may feel slower. Only tick it if you are ready to wait.	Un test approfondi du disque est long. Windows continue de fonctionner, mais le PC peut sembler plus lent. Cochez-le seulement si vous êtes prêt à attendre.
 A drive reports a problem	Un disque signale un problème
 A new version of DRDirect PC Cleaner is ready	Une nouvelle version de DRDirect Nettoyeur PC est prête
-A new version of DRDirect PC Pro is ready	Une nouvelle version de DRDirect PC Pro est prête
+A new version of DRDirect PC Cleaner PRO is ready	Une nouvelle version de DRDirect Nettoyeur PC PRO est prête
 A partition does not fit on the target drive, so nothing was copied.	Une partition n’entre pas sur le disque cible, donc rien n’a été copié.
 A partition would land on an uneven place on the target, so nothing was copied.	Une partition tomberait à un endroit mal aligné sur la cible, donc rien n’a été copié.
 A proxy server is switched on: {0}. Normal at some workplaces, but spyware also uses this to watch your traffic.	Un serveur proxy est activé : {0}. C’est normal dans certains milieux de travail, mais les logiciels espions s’en servent aussi pour surveiller votre trafic.
@@ -1483,16 +1483,16 @@ DRDirect Imager - timing of this image	DRDirect Imager - durée de cette sauvega
 DRDirect PC Cleaner	DRDirect Nettoyeur PC
 DRDirect PC Cleaner - Before Maintenance	DRDirect Nettoyeur PC - Avant l’entretien
 DRDirect PC Cleaner - Clone & Backup	DRDirect Nettoyeur PC - Copie et sauvegarde
-DRDirect PC Pro - Clone & Backup	DRDirect PC Pro - Copie et sauvegarde
+DRDirect PC Cleaner PRO - Clone & Backup	DRDirect Nettoyeur PC PRO - Copie et sauvegarde
 DRDirect PC Cleaner - Maintenance Report	DRDirect Nettoyeur PC - Rapport d’entretien
-DRDirect PC Pro - Maintenance Report	DRDirect PC Pro - Rapport d’entretien
+DRDirect PC Cleaner PRO - Maintenance Report	DRDirect Nettoyeur PC PRO - Rapport d’entretien
 DRDirect PC Cleaner - Scan refused	DRDirect Nettoyeur PC - Analyse refusée
 DRDirect PC Cleaner - Windows install USB	DRDirect Nettoyeur PC - Clé USB d’installation de Windows
 DRDirect PC Cleaner - safety point before changes	DRDirect Nettoyeur PC - point de sécurité avant les changements
 DRDirect PC Cleaner maintenance completed. Restarting to finish Windows maintenance.	L’entretien de DRDirect Nettoyeur PC est terminé. Redémarrage pour finir l’entretien de Windows.
-DRDirect PC Pro maintenance completed. Restarting to finish Windows maintenance.	L’entretien de DRDirect PC Pro est terminé. Redémarrage pour finir l’entretien de Windows.
+DRDirect PC Cleaner PRO maintenance completed. Restarting to finish Windows maintenance.	L’entretien de DRDirect Nettoyeur PC PRO est terminé. Redémarrage pour finir l’entretien de Windows.
 DRDirect PC Cleaner maintenance completed. Shutting down as you asked.	L’entretien de DRDirect Nettoyeur PC est terminé. Arrêt du PC comme vous l’avez demandé.
-DRDirect PC Pro maintenance completed. Shutting down as you asked.	L’entretien de DRDirect PC Pro est terminé. Arrêt du PC comme vous l’avez demandé.
+DRDirect PC Cleaner PRO maintenance completed. Shutting down as you asked.	L’entretien de DRDirect Nettoyeur PC PRO est terminé. Arrêt du PC comme vous l’avez demandé.
 DRDirect PC Cleaner update icon	Icône de mise à jour de DRDirect Nettoyeur PC
 DRDirect PC Cleaner will now close and open again by itself.	DRDirect Nettoyeur PC va maintenant se fermer et se rouvrir tout seul.
 DRDirect PC Cleaner: update ready ({0})	DRDirect Nettoyeur PC : mise à jour prête ({0})
@@ -3578,7 +3578,7 @@ running right now	en marche en ce moment
 The cleaning is made to keep your saved passwords and e-mail sign-ins, but there is always a small chance something goes wrong, so keep them written down in a safe place.	Le nettoyage est fait pour garder vos mots de passe enregistrés et vos connexions aux courriels, mais il y a toujours un petit risque que quelque chose tourne mal, alors gardez-les notés dans un endroit sûr.
 Your own files (photos, documents, music) are not touched. Only what you choose to remove is removed, like the Recycle Bin or the duplicates you tick.	Vos propres fichiers (photos, documents, musique) ne sont pas touchés. Seul ce que vous choisissez d’enlever est enlevé, comme la Corbeille ou les doublons que vous cochez.
 - DRDirect PC Cleaner	- DRDirect Nettoyeur PC
-- DRDirect PC Pro	- DRDirect PC Pro
+- DRDirect PC Cleaner PRO	- DRDirect Nettoyeur PC PRO
 If you are not sure about something, ask me first. I will do my best to help you.	Si vous n’êtes pas sûr de quelque chose, demandez-moi d’abord. Je ferai de mon mieux pour vous aider.
 But in the end, you are responsible for your own PC and accounts: be careful what you click, download, install and who you let into your PC.	Mais au bout du compte, vous êtes responsable de votre PC et de vos comptes : faites attention à ce que vous cliquez, téléchargez, installez, et à qui vous laissez entrer dans votre PC.
 I am not perfect, but I am trying my very best to keep everyone safe.	Je ne suis pas parfait, mais je fais vraiment tout mon possible pour garder tout le monde en sécurité.
@@ -3989,7 +3989,7 @@ A chosen drive is no longer there.	Un disco elegido ya no está.
 A deep drive test is a long test. Windows keeps running, but the PC may feel slower. Only tick it if you are ready to wait.	Una prueba a fondo del disco es una prueba larga. Windows sigue funcionando, pero la PC puede sentirse más lenta. Márquela solo si está listo para esperar.
 A drive reports a problem	Un disco informa de un problema
 A new version of DRDirect PC Cleaner is ready	Hay una nueva versión de DRDirect PC Cleaner lista
-A new version of DRDirect PC Pro is ready	Hay una nueva versión de DRDirect PC Pro lista
+A new version of DRDirect PC Cleaner PRO is ready	Hay una nueva versión de DRDirect PC Cleaner PRO lista
 A partition does not fit on the target drive, so nothing was copied.	Una partición no cabe en el disco de destino, así que no se copió nada.
 A partition would land on an uneven place on the target, so nothing was copied.	Una partición quedaría en un lugar desigual del destino, así que no se copió nada.
 A proxy server is switched on: {0}. Normal at some workplaces, but spyware also uses this to watch your traffic.	Hay un servidor proxy activado: {0}. Es normal en algunos trabajos, pero los programas espía también lo usan para vigilar su tráfico.
@@ -4431,16 +4431,16 @@ DRDirect Imager - timing of this image	DRDirect Imager - tiempos de esta imagen
 DRDirect PC Cleaner	DRDirect PC Cleaner
 DRDirect PC Cleaner - Before Maintenance	DRDirect PC Cleaner - Antes del mantenimiento
 DRDirect PC Cleaner - Clone & Backup	DRDirect PC Cleaner - Clonar y respaldar
-DRDirect PC Pro - Clone & Backup	DRDirect PC Pro - Clonar y respaldar
+DRDirect PC Cleaner PRO - Clone & Backup	DRDirect PC Cleaner PRO - Clonar y respaldar
 DRDirect PC Cleaner - Maintenance Report	DRDirect PC Cleaner - Informe de mantenimiento
-DRDirect PC Pro - Maintenance Report	DRDirect PC Pro - Informe de mantenimiento
+DRDirect PC Cleaner PRO - Maintenance Report	DRDirect PC Cleaner PRO - Informe de mantenimiento
 DRDirect PC Cleaner - Scan refused	DRDirect PC Cleaner - Análisis rechazado
 DRDirect PC Cleaner - Windows install USB	DRDirect PC Cleaner - USB de instalación de Windows
 DRDirect PC Cleaner - safety point before changes	DRDirect PC Cleaner - punto de seguridad antes de los cambios
 DRDirect PC Cleaner maintenance completed. Restarting to finish Windows maintenance.	El mantenimiento de DRDirect PC Cleaner terminó. Reiniciando para terminar el mantenimiento de Windows.
-DRDirect PC Pro maintenance completed. Restarting to finish Windows maintenance.	El mantenimiento de DRDirect PC Pro terminó. Reiniciando para terminar el mantenimiento de Windows.
+DRDirect PC Cleaner PRO maintenance completed. Restarting to finish Windows maintenance.	El mantenimiento de DRDirect PC Cleaner PRO terminó. Reiniciando para terminar el mantenimiento de Windows.
 DRDirect PC Cleaner maintenance completed. Shutting down as you asked.	El mantenimiento de DRDirect PC Cleaner terminó. Apagando como usted pidió.
-DRDirect PC Pro maintenance completed. Shutting down as you asked.	El mantenimiento de DRDirect PC Pro terminó. Apagando como usted pidió.
+DRDirect PC Cleaner PRO maintenance completed. Shutting down as you asked.	El mantenimiento de DRDirect PC Cleaner PRO terminó. Apagando como usted pidió.
 DRDirect PC Cleaner update icon	Icono de actualización de DRDirect PC Cleaner
 DRDirect PC Cleaner will now close and open again by itself.	DRDirect PC Cleaner se va a cerrar y abrir otra vez solo.
 DRDirect PC Cleaner: update ready ({0})	DRDirect PC Cleaner: actualización lista ({0})
@@ -6521,7 +6521,7 @@ running right now	funcionando ahora mismo
 The cleaning is made to keep your saved passwords and e-mail sign-ins, but there is always a small chance something goes wrong, so keep them written down in a safe place.	La limpieza está hecha para conservar sus contraseñas guardadas y los inicios de sesión del correo, pero siempre hay una pequeña posibilidad de que algo salga mal, así que téngalos anotados en un lugar seguro.
 Your own files (photos, documents, music) are not touched. Only what you choose to remove is removed, like the Recycle Bin or the duplicates you tick.	Sus propios archivos (fotos, documentos, música) no se tocan. Solo se quita lo que usted elige quitar, como la Papelera de reciclaje o los duplicados que marque.
 - DRDirect PC Cleaner	- DRDirect Limpiador de PC
-- DRDirect PC Pro	- DRDirect PC Pro
+- DRDirect PC Cleaner PRO	- DRDirect Limpiador de PC PRO
 If you are not sure about something, ask me first. I will do my best to help you.	Si no está seguro de algo, pregúnteme primero. Haré lo mejor posible para ayudarle.
 But in the end, you are responsible for your own PC and accounts: be careful what you click, download, install and who you let into your PC.	Pero al final, usted es responsable de su PC y de sus cuentas: tenga cuidado con lo que hace clic, descarga e instala, y con quién deja entrar en su PC.
 I am not perfect, but I am trying my very best to keep everyone safe.	No soy perfecto, pero hago todo lo posible para mantener a todos seguros.
@@ -6808,7 +6808,7 @@ $ErrorActionPreference = 'Stop'
 [xml]$xaml = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="DRDirect PC Pro" Width="1020" Height="840" MinWidth="940" MinHeight="560"
+        Title="DRDirect PC Cleaner PRO" Width="1020" Height="840" MinWidth="940" MinHeight="560"
         UseLayoutRounding="True" WindowStartupLocation="CenterScreen" FontFamily="Segoe UI" FontSize="14" TextOptions.TextFormattingMode="Ideal"
         WindowStyle="None" ResizeMode="CanResize" BorderBrush="#D7DFEA" BorderThickness="1">
     <Window.Background>
@@ -7592,7 +7592,7 @@ $ErrorActionPreference = 'Stop'
                     <Border x:Name="TitleLogo" Grid.Column="0" Width="26" Height="26" CornerRadius="7" Background="White" Margin="12,7,10,7">
                         <TextBlock Text="✓" Foreground="#1E40AF" FontSize="15" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center"><TextBlock Text="DRDirect PC" Foreground="{StaticResource GoldWords}" FontSize="19" FontWeight="Bold" VerticalAlignment="Center"/><TextBlock Text="Pro" Foreground="{StaticResource GoldWords}" FontSize="22" FontWeight="Black" FontStyle="Italic" Margin="8,0,0,0" VerticalAlignment="Center" Effect="{StaticResource GoldGlow}"/></StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center"><TextBlock Text="DRDirect PC Cleaner" Foreground="{StaticResource GoldWords}" FontSize="19" FontWeight="Bold" VerticalAlignment="Center"/><TextBlock Text="PRO" Foreground="{StaticResource GoldWords}" FontSize="21" FontWeight="Black" FontStyle="Italic" Margin="8,0,0,0" VerticalAlignment="Center" Effect="{StaticResource GoldGlow}"/></StackPanel>
                 </Grid>
                 <StackPanel x:Name="ThemeBalls" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,14,0"><TextBlock Text="Choose your color:" Foreground="{StaticResource GoldWords}" FontSize="15" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,8,1"/></StackPanel>
                 <Button x:Name="TitleMinButton" Grid.Column="2" Style="{StaticResource TitleBarButton}" Content="—"/>
@@ -7613,7 +7613,7 @@ $ErrorActionPreference = 'Stop'
                         </Border>
                         <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
                             <TextBlock Text="DRDirect" Foreground="{StaticResource GoldWords}" FontWeight="Bold" FontSize="24"/>
-                            <StackPanel Orientation="Horizontal"><TextBlock Text="PC" Foreground="#D9CDB0" FontSize="20" FontWeight="Bold" VerticalAlignment="Center"/><TextBlock Text="Pro" Foreground="{StaticResource GoldWords}" FontSize="27" FontWeight="Black" FontStyle="Italic" Margin="8,0,0,0" VerticalAlignment="Center" Effect="{StaticResource GoldGlow}"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="PC Cleaner" Foreground="#D9CDB0" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/><TextBlock Text="PRO" Foreground="{StaticResource GoldWords}" FontSize="24" FontWeight="Black" FontStyle="Italic" Margin="8,0,0,0" VerticalAlignment="Center" Effect="{StaticResource GoldGlow}"/></StackPanel>
                             <TextBlock x:Name="VersionText" Foreground="#FFE14D" FontSize="14" FontWeight="SemiBold" Margin="0,4,0,0"/>
                         </StackPanel>
                     </StackPanel>
@@ -8288,7 +8288,7 @@ function Invoke-DRGhostCheck {
     Write-DRGhostLog 'The window is still not drawn. Asked for a restart of the PC.'
     $say = 'The Cleaner is open, but Windows cannot show it right now. Please restart this PC, then open the Cleaner again. Your files are safe.'
     try { if ([DRDirect.MsgBox]::Tr) { $say = [DRDirect.MsgBox]::Tr.Invoke($say) } } catch { }
-    [DRGhost]::Tell($say, 'DRDirect PC Pro')
+    [DRGhost]::Tell($say, 'DRDirect PC Cleaner PRO')
 }
 if (-not $NoShow) {
     try {
@@ -11866,7 +11866,7 @@ function Write-DRSafeRunReport {
     $builder = New-Object System.Text.StringBuilder
     # Which cleaning this was comes first, at the very top of the report, so it is the first thing anyone reads.
     if (-not [string]::IsNullOrWhiteSpace($Level)) { [void]$builder.AppendLine(('Cleaning: {0}' -f $Level)) }
-    [void]$builder.AppendLine('DRDirect PC Pro - Maintenance Report')
+    [void]$builder.AppendLine('DRDirect PC Cleaner PRO - Maintenance Report')
     [void]$builder.AppendLine(('Started:  {0}' -f $StartedAt.ToString('yyyy-MM-dd HH:mm:ss')))
     [void]$builder.AppendLine(('Finished: {0}' -f $finishedAt.ToString('yyyy-MM-dd HH:mm:ss')))
     $elapsed = $finishedAt - $StartedAt
@@ -15827,7 +15827,7 @@ function Show-DRDriveCopy {
 
     [xml]$xaml = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="DRDirect PC Pro - Clone &amp; Backup" Width="1040" Height="764" MinWidth="640" MinHeight="470"
+        Title="DRDirect PC Cleaner PRO - Clone &amp; Backup" Width="1040" Height="764" MinWidth="640" MinHeight="470"
         WindowStartupLocation="CenterOwner" FontFamily="Segoe UI" ResizeMode="CanResize">
   <Window.Resources>
     <DropShadowEffect x:Key="Txt3D" Color="#000514" Direction="300" ShadowDepth="4" BlurRadius="3" Opacity="0.9"/>
@@ -17682,7 +17682,7 @@ function Set-DRTaskbarUpdateBadge {
         $bitmap.Render($visual)
         $bitmap.Freeze()
         $window.TaskbarItemInfo.Overlay = $bitmap
-        $window.TaskbarItemInfo.Description = 'A new version of DRDirect PC Pro is ready'
+        $window.TaskbarItemInfo.Description = 'A new version of DRDirect PC Cleaner PRO is ready'
         $handle = (New-Object Windows.Interop.WindowInteropHelper($window)).Handle
         if ($handle -ne [IntPtr]::Zero) { [DRTaskbarFlash]::Flash($handle) }
     } catch { }
@@ -18150,11 +18150,11 @@ function Start-DRWindowsUpdate {
     $a = [DRDirect.MsgBox]::Show($q, 'DRDirect PC Cleaner - Windows Update', 'YesNo', 'Question')
     if ($a -ne 'Yes') { return }
     $script = @'
-$Host.UI.RawUI.WindowTitle = 'DRDirect PC Pro - Windows Update'
+$Host.UI.RawUI.WindowTitle = 'DRDirect PC Cleaner PRO - Windows Update'
 $clock = [Diagnostics.Stopwatch]::StartNew()
 try {
     Write-Host ''
-    Write-Host '  DRDirect PC Pro - Windows Update' -ForegroundColor Cyan
+    Write-Host '  DRDirect PC Cleaner PRO - Windows Update' -ForegroundColor Cyan
     Write-Host ''
     Write-Host '  Looking for Windows updates...' -ForegroundColor Yellow
     $session = New-Object -ComObject Microsoft.Update.Session
@@ -18402,7 +18402,7 @@ function Show-DRNote {
         'Your own files (photos, documents, music) are not touched. Only what you choose to remove is removed, like the Recycle Bin or the duplicates you tick.',
         'Read each item first. DRDirect is not responsible for what you tick unread.',
         '',
-        '- DRDirect PC Pro'
+        '- DRDirect PC Cleaner PRO'
     ) -join [Environment]::NewLine
     # A plain message box draws emoji in white, so the thumbs up is a coloured Segoe icon glyph in our own small window.
     $win = New-Object Windows.Window; [DRDirect.Gold]::Dress($win)
@@ -19137,7 +19137,7 @@ function Invoke-DRDirectRestartNow {
     }
     catch { }
 
-    $comment = if ($Shutdown) { 'DRDirect PC Pro maintenance completed. Shutting down as you asked.' } else { 'DRDirect PC Pro maintenance completed. Restarting to finish Windows maintenance.' }
+    $comment = if ($Shutdown) { 'DRDirect PC Cleaner PRO maintenance completed. Shutting down as you asked.' } else { 'DRDirect PC Cleaner PRO maintenance completed. Restarting to finish Windows maintenance.' }
     $mode = if ($Shutdown) { '/s' } else { '/r' }
     $argumentLine = '{2} /t {0} /f /c "{1}"' -f $DelaySeconds, $comment.Replace('"', "'"), $mode
     $process = Start-Process -FilePath $shutdownExe -ArgumentList $argumentLine -Wait -PassThru -WindowStyle Hidden -ErrorAction Stop
@@ -20776,7 +20776,7 @@ function Get-InstalledVersion {
 
 $notify = New-Object Windows.Forms.NotifyIcon
 $notify.Icon = $normalIcon
-$notify.Text = 'DRDirect PC Pro'
+$notify.Text = 'DRDirect PC Cleaner PRO'
 $notify.Visible = $true
 
 # The Cleaner's launcher refuses to start when it inherits another PyInstaller program's markers
@@ -20795,7 +20795,7 @@ function Open-Cleaner {
 }
 
 $menu = New-Object Windows.Forms.ContextMenuStrip
-[void]$menu.Items.Add('Open DRDirect PC Pro', $null, { Open-Cleaner })
+[void]$menu.Items.Add('Open DRDirect PC Cleaner PRO', $null, { Open-Cleaner })
 # Check for updates: asks the feed straight away. Up to date: says so here, no Cleaner and no admin box needed.
 # A newer version (or no answer from the feed): the Cleaner is opened and runs its own Check for updates,
 # so the update is still only downloaded and installed by the Cleaner, after the person says Yes.
@@ -20805,7 +20805,7 @@ $menu = New-Object Windows.Forms.ContextMenuStrip
     if ($offered) { $script:OfferedVersion = $offered }
     if ($offered -and $installed -and $offered -le $installed) {
         Update-Tray
-        [void][Windows.Forms.MessageBox]::Show("You have the latest version ($installed).", 'DRDirect PC Pro', 'OK', 'Information')
+        [void][Windows.Forms.MessageBox]::Show("You have the latest version ($installed).", 'DRDirect PC Cleaner PRO', 'OK', 'Information')
         return
     }
     try { Set-Content -LiteralPath (Join-Path $root 'tray_check_updates.txt') -Value ((Get-Date).ToString('o')) -Encoding ASCII } catch { }
@@ -20827,15 +20827,15 @@ function Update-Tray {
     Write-TrayLog ("installed=$installed offered=$offered")
     if ($installed -and $offered -and $offered -gt $installed) {
         $notify.Icon = $markedIcon
-        $notify.Text = "DRDirect PC Pro: update ready ($offered)"
+        $notify.Text = "DRDirect PC Cleaner PRO: update ready ($offered)"
         $last = if (Test-Path -LiteralPath $stateFile) { (Get-Content -LiteralPath $stateFile -Raw).Trim() } else { '' }
         if ($last -ne $offered.ToString()) {
-            $notify.ShowBalloonTip(10000, 'DRDirect PC Pro', "Version $offered is ready. Click here, then press New Update Available.", [Windows.Forms.ToolTipIcon]::Info)
+            $notify.ShowBalloonTip(10000, 'DRDirect PC Cleaner PRO', "Version $offered is ready. Click here, then press New Update Available.", [Windows.Forms.ToolTipIcon]::Info)
             if (-not $SimulateOffered) { Set-Content -LiteralPath $stateFile -Value $offered.ToString() -Encoding ASCII }
         }
     } else {
         $notify.Icon = $normalIcon
-        $notify.Text = 'DRDirect PC Pro'
+        $notify.Text = 'DRDirect PC Cleaner PRO'
     }
 }
 
@@ -20903,11 +20903,11 @@ function Invoke-AvWatch {
         if ($fr) {
             $why = if ($protecting -eq $false) { "Il ne vous protège plus (essai expiré ou désactivé), mais il garde quand même la protection gratuite de Windows éteinte.`n`n" } else { '' }
             $text = "$($av.Name) est sur votre PC. Il s’installe souvent tout seul avec un autre programme, ou vient déjà installé sur les PC neufs.`n`n$why" + "Voulez-vous l’enlever et garder la protection gratuite de Windows (Microsoft Defender) ?`n`nSi vous avez payé pour ce programme et voulez le garder, cliquez sur Non : on ne vous le redemandera plus."
-            $title = 'DRDirect PC Pro - protection'
+            $title = 'DRDirect PC Cleaner PRO - protection'
         } else {
             $why = if ($protecting -eq $false) { "It is no longer protecting you (expired trial or switched off), but it still keeps Windows' own free protection switched off.`n`n" } else { '' }
             $text = "$($av.Name) is on your PC. It often installs itself together with another program, or comes already installed on new PCs.`n`n$why" + "Do you want to remove it and keep Windows' own free protection (Microsoft Defender)?`n`nIf you paid for this program and want to keep it, click No: you will not be asked again."
-            $title = 'DRDirect PC Pro - protection'
+            $title = 'DRDirect PC Cleaner PRO - protection'
         }
         $answer = [Windows.Forms.MessageBox]::Show($text, $title, 'YesNo', 'Question', 'Button2')
         if ($answer -ne 'Yes') {
@@ -21056,7 +21056,7 @@ function Show-Reminder {
     Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
     $words = Get-RemindWords $Level
     $layout = '<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="DRDirect PC Pro" WindowStyle="None" AllowsTransparency="True" Background="Transparent" ShowInTaskbar="False" Topmost="True" ShowActivated="False"
+        Title="DRDirect PC Cleaner PRO" WindowStyle="None" AllowsTransparency="True" Background="Transparent" ShowInTaskbar="False" Topmost="True" ShowActivated="False"
         ResizeMode="NoResize" Width="452" SizeToContent="Height" FontFamily="Segoe UI" UseLayoutRounding="True">
       <Window.Resources>
         <LinearGradientBrush x:Key="Gold" StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FFF3B8" Offset="0"/><GradientStop Color="#FFD452" Offset="0.5"/><GradientStop Color="#D9A02A" Offset="1"/></LinearGradientBrush>
@@ -21076,7 +21076,7 @@ function Show-Reminder {
         <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0.3,1"><GradientStop Color="#3A3D49" Offset="0"/><GradientStop Color="#1A1C23" Offset="0.5"/><GradientStop Color="#08090C" Offset="1"/></LinearGradientBrush></Border.Background>
         <Border.Effect><DropShadowEffect Color="#000000" Direction="270" ShadowDepth="5" BlurRadius="14" Opacity="0.6"/></Border.Effect>
         <StackPanel>
-          <TextBlock Text="DRDirect PC Pro" Foreground="#D9A93A" FontSize="13" FontWeight="SemiBold"/>
+          <TextBlock Text="DRDirect PC Cleaner PRO" Foreground="#D9A93A" FontSize="13" FontWeight="SemiBold"/>
           <TextBlock x:Name="Head" Foreground="{StaticResource Gold}" FontSize="22" FontWeight="Bold" TextWrapping="Wrap" Margin="0,2,0,6"/>
           <TextBlock x:Name="Body" Foreground="#FFE9A8" FontSize="15" TextWrapping="Wrap" Margin="0,0,0,12"/>
           <Grid x:Name="Buttons"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
