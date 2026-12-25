@@ -1,7 +1,7 @@
 {
-  "version": "1.4.673",
-  "notes": "Your Cleaner is now called DRDirect PC Cleaner PRO. It is the same program, with all your settings kept. Open it with the same desktop icon as before.",
-  "published": "2026-12-25T18:05:12.3313508-05:00",
+  "version": "1.4.674",
+  "notes": "If you have two monitors: the Cleaner now always opens on your main one, with the whole window showing. Before, it could open half hidden.",
+  "published": "2026-12-25T18:09:14.4523912-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "0274551E2E98B10F3543A731465CE68CA32B7D0550926B02493E62EB79372C65",
-      "size": 3354517
+      "sha256": "EB0DDCE50FD104A728CB4385ED1AB8B5E40B0C46E91CDE9F2A1F6A4D840B9866",
+      "size": 3354763
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",

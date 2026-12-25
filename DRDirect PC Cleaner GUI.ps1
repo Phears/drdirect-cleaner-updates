@@ -8129,7 +8129,7 @@ $window.Add_PreviewMouseWheel({
 })
 
 # Open where the person left it: the size and place they gave the window last time are remembered,
-# as long as they still fit on a screen that is connected now. A first start keeps the default.
+# always on the main monitor. A first start keeps the default.
 try {
     $drWinKey = 'HKCU:\Software\DRDirect\PC Cleaner'
     $drSaved = Get-ItemProperty -LiteralPath $drWinKey -ErrorAction Stop
@@ -8143,11 +8143,15 @@ try {
     if (-not $drOldSize -and $drW -ge 300 -and $drH -ge 300) {
         $drW = [Math]::Max($window.MinWidth,  [Math]::Min($drW, $wa.Width))
         $drH = [Math]::Max($window.MinHeight, [Math]::Min($drH, $wa.Height))
-        $drVL = [Windows.SystemParameters]::VirtualScreenLeft;  $drVT = [Windows.SystemParameters]::VirtualScreenTop
-        $drVW = [Windows.SystemParameters]::VirtualScreenWidth; $drVH = [Windows.SystemParameters]::VirtualScreenHeight
+        # Always opens on the main monitor, completely visible (Dec 2026). Left on another monitor last time, it used to
+        # open there with its top half off the screen: monitors side by side are often not level with each other.
+        $drMidX = $drL + $drW / 2; $drMidY = $drT + $drH / 2
+        if ($drMidX -lt $wa.Left -or $drMidX -gt $wa.Right -or $drMidY -lt $wa.Top -or $drMidY -gt $wa.Bottom) {
+            $drL = $wa.Left + ($wa.Width - $drW) / 2; $drT = $wa.Top + ($wa.Height - $drH) / 2
+        }
         $window.Width = $drW; $window.Height = $drH
-        $window.Left = [Math]::Max($drVL, [Math]::Min($drL, $drVL + $drVW - $drW))
-        $window.Top  = [Math]::Max($drVT, [Math]::Min($drT, $drVT + $drVH - $drH))
+        $window.Left = [Math]::Max($wa.Left, [Math]::Min($drL, $wa.Right - $drW))
+        $window.Top  = [Math]::Max($wa.Top, [Math]::Min($drT, $wa.Bottom - $drH))
         $window.WindowStartupLocation = [Windows.WindowStartupLocation]::Manual
         if ([int]$drSaved.WinMax -eq 1) { $window.WindowState = [Windows.WindowState]::Maximized }
     }
