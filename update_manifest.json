@@ -1,7 +1,7 @@
 {
-  "version": "1.4.667",
-  "notes": "New: choose the color of your Cleaner! Press one of the five balls at the top right: gold, silver, green, red or blue. The Cleaner closes and opens again by itself in your color.",
-  "published": "2026-12-25T17:10:14.2962047-05:00",
+  "version": "1.4.668",
+  "notes": "The icon of DRDirect Internet Monitor is on the Dashboard, on PCs that have it. New in the last update: choose the color of your Cleaner with the five balls at the top right.",
+  "published": "2026-12-25T17:16:26.4278141-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "C1932900218B07E36E5D5AA99D97314437C2B614CDADD6D4165EE5C7C64931C3",
-      "size": 3332106
+      "sha256": "779EB0A9ED66CC502D8CFE6684FF4B31B28D56D9898A49AF68EC07456E67C145",
+      "size": 3334041
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
