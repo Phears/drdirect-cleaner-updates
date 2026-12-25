@@ -1,7 +1,7 @@
 {
-  "version": "1.4.669",
-  "notes": "You can choose the color of your Cleaner: \"Choose your color\" is now written beside the five balls at the top.",
-  "published": "2026-12-25T17:27:06.5593033-05:00",
+  "version": "1.4.670",
+  "notes": "A tidier Dashboard. On PCs that have DRDirect Internet Monitor, its icon is now 3D and moves, next to Clone & Backup.",
+  "published": "2026-12-25T17:34:11.8097427-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "CFC4AF6AE59AC87F474A0D121F86F0E6ABD86711EF25A08C58A4CF78F5E28D1F",
-      "size": 3335190
+      "sha256": "15A8CA1B70A38307398DD59A340B149A81C6072F12BEE990685805BAFF18255E",
+      "size": 3341765
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
