@@ -1,7 +1,7 @@
 {
-  "version": "1.4.679",
-  "notes": "Clone & Backup is safer: when you copy or back up the drive Windows is running from, Windows now holds the drive still first, so files that change during the copy can no longer damage it. You can keep using the PC. Important: if you made a backup of your Windows drive from inside Windows before this update, please make a new one now and use the new one. Backups made from the Rescue USB are fine.",
-  "published": "2026-12-25T22:39:47.2114127-05:00",
+  "version": "1.4.680",
+  "notes": "Your installed programs and games are now locked: Safe, Medium and Advanced cleanings never remove anything from their folders. Microsoft Flight Simulator and its add-ons (planes, scenery and settings) are locked too. If Flight Simulator is on your PC, its saved graphics files are kept, so it does not have to build them again after a cleaning.",
+  "published": "2026-12-25T23:31:15.4904436-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,13 +10,13 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "560C4C43F45195293E62B018BFF6E29F2811FEFABE28E7C681E0A200E826C073",
-      "size": 3365706
+      "sha256": "B6136B7A25D22961DC1634071C49FB86854AD21BC48197C7308A05328878D180",
+      "size": 3366175
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
-      "sha256": "5EC0D73294A5A28544ABC2A0F3019F4DD92CF48D906B295803E1B542DE753CEF",
-      "size": 637370
+      "sha256": "48F2EA76A5CB41B2417FA0F4870B33137A7E54B3A031132FFDDAA343A3F8EFB9",
+      "size": 642525
     },
     {
       "name": "DRDirect Updater.ps1",

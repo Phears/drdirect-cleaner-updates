@@ -946,11 +946,69 @@ $script:DRKeepSiteHosts = @('jw.org', 'jw-cdn.org')
 # anything in them. (Temporary files in Temp are not part of this.)
 $script:DRClaudeDataPattern = '(?i)(\\AppData\\(Local|Roaming)\\(Packages\\)?(Anthropic)?Claude[^\\]*(\\|$)|\\Users\\[^\\]+\\\.claude[^\\]*(\\|$))'
 
+# Flight Simulator (2020 and 2024) and its add-ons: the game, planes, scenery and their settings. Never cleaned.
+$script:DRFlightSimPattern = '(?i)(Microsoft\.(Limitless|FlightSimulator|FlightDashboard)|Flight ?Simulator|(^|[^a-z0-9])MSFS|FSUIPC|SimConnect|FenixSim|FenixApp|\\Fenix(\\|$)|Navigraph|(^|[^a-z0-9])Virtuali([^a-z0-9]|$)|FSDreamTeam|\\Addon Manager(\\|$)|(^|[^a-z0-9])GSX([^a-z0-9]|$)|couatl|FSFO|Parallel 42|ChasePlane|(^|[^a-z0-9])PMDG|(^|[^a-z0-9])Orbx|Aerosoft|iniBuilds|FlyByWire|FSLTL|FS2Crew|(^|[^a-z0-9])vPilot|SimBrief|ActiveSky|BeyondATC)'
+
+# Installed programs and games are never cleaned: not their folder, nothing in it, and no folder that holds one.
+# The list is every place Windows says a program is installed, plus the usual program and game folders on any drive.
+$script:DRInstalledPattern = '(?i)^[a-z]:\\(Program Files( \(x86\))?|WindowsApps|XboxGames|SteamLibrary|Epic Games|GOG Games)(\\|$)|\\steamapps(\\|$)'
+$script:DRInstalledRoots = $null
+$script:DRInstalledRootsWhen = [datetime]::MinValue
+
+function Get-DRInstalledRoots {
+    if ($null -ne $script:DRInstalledRoots -and ((Get-Date) - $script:DRInstalledRootsWhen).TotalMinutes -lt 10) { return $script:DRInstalledRoots }
+    # Too general to be one program's own folder. A broken entry must not switch the whole cleaning off.
+    $general = @($env:TEMP, $env:LOCALAPPDATA, $env:APPDATA, $env:USERPROFILE, $env:ProgramData, $env:ProgramFiles, ${env:ProgramFiles(x86)}, $env:WINDIR,
+        $(if ($env:LOCALAPPDATA) { Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\INetCache' })) | Where-Object { $_ } | ForEach-Object { Get-DRFullPath -Path $_ } | Where-Object { $_ }
+    $windows = (Get-DRFullPath -Path $env:WINDIR) + '\'
+    $uninstall = @('HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall', 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall')
+    # Every signed-in person's own programs too, also when the Cleaner runs as another administrator.
+    try { $uninstall += @([Microsoft.Win32.Registry]::Users.GetSubKeyNames() | Where-Object { $_ -match '^S-1-(5-21|12-1)-[\d-]+$' } | ForEach-Object { 'Registry::HKEY_USERS\' + $_ + '\Software\Microsoft\Windows\CurrentVersion\Uninstall' }) } catch { }
+    $roots = New-Object System.Collections.Generic.List[string]
+    foreach ($key in $uninstall) {
+        foreach ($item in @(Get-ChildItem -LiteralPath $key -ErrorAction SilentlyContinue)) {
+            try {
+                $place = ([string]$item.GetValue('InstallLocation')).Trim().Trim('"')
+                if ($place -notmatch '^[A-Za-z]:\\[^\\]') { continue }
+                $full = Get-DRFullPath -Path $place
+                if (-not $full -or $full.Length -le 3 -or $full.StartsWith($windows, [StringComparison]::OrdinalIgnoreCase)) { continue }
+                $tooWide = $false
+                foreach ($g in $general) { if ($g.Equals($full, [StringComparison]::OrdinalIgnoreCase) -or $g.StartsWith($full + '\', [StringComparison]::OrdinalIgnoreCase)) { $tooWide = $true; break } }
+                if (-not $tooWide -and -not $roots.Contains($full)) { $roots.Add($full) }
+            } catch { }
+        }
+    }
+    $script:DRInstalledRoots = $roots.ToArray()
+    $script:DRInstalledRootsWhen = Get-Date
+    return $script:DRInstalledRoots
+}
+
+function Test-DRInstalledPath {
+    param([string]$Path)
+    if (-not $Path) { return $false }
+    $full = Get-DRFullPath -Path $Path
+    if (-not $full) { return $false }
+    if ($full -match $script:DRInstalledPattern) { return $true }
+    foreach ($root in @(Get-DRInstalledRoots)) {
+        if ($full.Equals($root, [StringComparison]::OrdinalIgnoreCase) -or $full.StartsWith($root + '\', [StringComparison]::OrdinalIgnoreCase) -or
+            $root.StartsWith($full + '\', [StringComparison]::OrdinalIgnoreCase)) { return $true }
+    }
+    return $false
+}
+
+function Test-DRFlightSimInstalled {
+    foreach ($place in @((Join-Path $env:LOCALAPPDATA 'Packages\Microsoft.Limitless_*'), (Join-Path $env:LOCALAPPDATA 'Packages\Microsoft.FlightSimulator_*'), (Join-Path $env:APPDATA 'Microsoft Flight Simulator*'))) {
+        if (Test-Path -Path $place -PathType Container) { return $true }
+    }
+    return $false
+}
+
 function Test-DRNeverTouch {
     param([string]$Path, [switch]$LookInside)
     if (-not $Path) { return $false }
     if ($Path -match $script:DRNeverTouchPattern) { return $true }
     if ($Path -match $script:DRClaudeDataPattern) { return $true }
+    if ($Path -match $script:DRFlightSimPattern) { return $true }
     # Looking inside folders is done only in Temp, where programs get unpacked,
     # so browser caches and other big folders are not walked twice.
     if (-not $LookInside -or -not [System.IO.Directory]::Exists($Path)) { return $false }
@@ -961,7 +1019,7 @@ function Test-DRNeverTouch {
         try {
             foreach ($entry in [System.IO.Directory]::EnumerateFileSystemEntries($dir)) {
                 $name = [System.IO.Path]::GetFileName($entry)
-                if ($name -match $script:DRNeverTouchPattern) { return $true }
+                if ($name -match $script:DRNeverTouchPattern -or $name -match $script:DRFlightSimPattern) { return $true }
                 try {
                     $attr = [System.IO.File]::GetAttributes($entry)
                     if (($attr -band [System.IO.FileAttributes]::Directory) -and -not ($attr -band [System.IO.FileAttributes]::ReparsePoint)) { $stack.Push($entry) }
@@ -1341,6 +1399,7 @@ function Remove-DRSafeItem {
         if ($t -and $AllowedRoot.TrimEnd('\').Equals($t.TrimEnd('\'), [StringComparison]::OrdinalIgnoreCase)) { $inTemp = $true }
     }
     if (Test-DRNeverTouch -Path $LiteralPath -LookInside:$inTemp) { return $false }
+    if (Test-DRInstalledPath -Path $LiteralPath) { return $false }
     if (-not (Test-DRSafeDeleteTarget -Path $LiteralPath -AllowedRoot $AllowedRoot)) {
         throw "Safety blocked deletion outside the approved root: $LiteralPath"
     }
@@ -1549,7 +1608,7 @@ function Get-DRAnalysis {
                     $detail = 'Rebuilt automatically as you browse files'
                 }
                 'cleanup.shader-cache' {
-                    $paths = @(if ($TestRoot) { @($TestRoot) } else { @(Get-DRShaderCachePaths) })
+                    $paths = @(if ($TestRoot) { @($TestRoot) } elseif (Test-DRFlightSimInstalled) { @() } else { @(Get-DRShaderCachePaths) })
                     foreach ($path in $paths) { $bytes += Get-DRPathSize $path; $items += (Get-DRChildCount $path) }
                     $detail = 'Games rebuild these by themselves'
                 }
@@ -3134,6 +3193,8 @@ function Invoke-DRMemoryBoost {
     foreach ($process in @(Get-Process -ErrorAction SilentlyContinue)) {
         if ($skip -contains $process.ProcessName) { continue }
         try {
+            # A flight in progress must not stutter.
+            if ($process.ProcessName -match $script:DRFlightSimPattern -or [string]$process.Path -match $script:DRFlightSimPattern) { continue }
             if ([DRDirect.MemoryTrim]::EmptyWorkingSet($process.Handle) -ne 0) { $trimmed++ }
         } catch { }
     }
@@ -8675,6 +8736,11 @@ function Invoke-DRTask {
             'cleanup.shader-cache' {
                 # Each cache folder is its own approved root, so only what is inside
                 # it can go. Files a running game holds open are skipped quietly.
+                # Flight Simulator would have to build all its graphics again (long loading, choppy flying), so it is left alone.
+                if (-not $TestRoot -and (Test-DRFlightSimInstalled)) {
+                    New-DREvent -TaskId $TaskId -State Information -Message 'Flight Simulator is on this PC, so its saved graphics files were kept. Nothing was removed.'
+                    break
+                }
                 $folders = @(if ($TestRoot) { @($TestRoot) } else { @(Get-DRShaderCachePaths) })
                 if ($folders.Count -eq 0) {
                     New-DREvent -TaskId $TaskId -State Information -Message 'No graphics shader caches were found on this PC.'
