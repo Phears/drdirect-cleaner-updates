@@ -1,7 +1,7 @@
 {
-  "version": "1.4.680",
-  "notes": "Your installed programs and games are now locked: Safe, Medium and Advanced cleanings never remove anything from their folders. Microsoft Flight Simulator and its add-ons (planes, scenery and settings) are locked too. If Flight Simulator is on your PC, its saved graphics files are kept, so it does not have to build them again after a cleaning.",
-  "published": "2026-12-25T23:31:15.4904436-05:00",
+  "version": "1.4.681",
+  "notes": "Advanced clean now checks drive C for damage and repairs it for you. Most damage is repaired right away. If Windows can only repair it while it starts, the repair runs by itself at the next restart, and the Cleaner checks again afterwards. If more is needed, the Cleaner shows you the steps. Your files stay where they are.",
+  "published": "2026-12-26T09:47:00.0483955-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,13 +10,13 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "B6136B7A25D22961DC1634071C49FB86854AD21BC48197C7308A05328878D180",
-      "size": 3366175
+      "sha256": "BF9CD77308FE3A5659DCEA71D8C5CA8857150F648ACE99C821A28B4C39C04B02",
+      "size": 3376539
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
-      "sha256": "48F2EA76A5CB41B2417FA0F4870B33137A7E54B3A031132FFDDAA343A3F8EFB9",
-      "size": 642525
+      "sha256": "092592CB6B172A3B7143295C42C14651CE2095AE09F0204EDD9EF7D2F67FEBB7",
+      "size": 648519
     },
     {
       "name": "DRDirect Updater.ps1",

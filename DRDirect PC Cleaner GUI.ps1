@@ -1258,7 +1258,21 @@ Checking your RAM is a long test. Windows has to restart to run it, so save your
 Checking…	Vérification…
 Checks for Windows 10/11 updates and installs them, in its own window. A restart may be needed afterwards.	Cherche les mises à jour de Windows 10/11 et les installe, dans sa propre fenêtre. Un redémarrage peut être nécessaire ensuite.
 Checks that the firewall, virus protection and Windows Update are all switched on. It only looks - nothing is changed.	Vérifie que le pare-feu, l’antivirus et Windows Update sont tous activés. Il ne fait que regarder - rien n’est changé.
-Checks the C: file system for corruption while Windows keeps running. Reports what it finds, repairs what is safe to repair, and never schedules a restart.	Vérifie le système de fichiers de C: pendant que Windows tourne. Signale ce qu’il trouve, répare ce qui peut l’être sans risque, et ne programme jamais de redémarrage.
+Looks for damage on drive C and repairs it. Most damage is repaired right away. The rest is repaired by Windows at the next restart. Your files stay where they are.	Cherche les dommages sur le disque C et les répare. La plupart sont réparés tout de suite. Le reste est réparé par Windows au prochain redémarrage. Vos fichiers restent à leur place.
+Drive C had some damage. It is repaired, and a second check found no problems. No restart is needed.	Le disque C avait des dommages. Il est réparé, et une deuxième vérification n’a trouvé aucun problème. Aucun redémarrage n’est nécessaire.
+Drive C is damaged, and the drive itself says it is failing. The repair was not started, because it could make things worse. Copy your important files to another drive now, then have the drive replaced.	Le disque C est endommagé, et le disque lui-même signale qu’il est en train de lâcher. La réparation n’a pas été lancée, car elle pourrait aggraver les choses. Copiez vos fichiers importants sur un autre disque maintenant, puis faites remplacer le disque.
+Drive C has damage that Windows can only repair while it starts. It is all set: the repair runs by itself at the next restart. Do not turn off the PC during the repair. The Cleaner checks drive C again afterwards.	Le disque C a des dommages que Windows ne peut réparer que pendant son démarrage. Tout est prêt : la réparation se fait toute seule au prochain redémarrage. N’éteignez pas le PC pendant la réparation. Le Nettoyeur vérifie ensuite le disque C de nouveau.
+Drive C has damage, and Windows did not accept the repair at the next restart. Restart the PC and open the Cleaner again. It then helps you repair drive C.	Le disque C a des dommages, et Windows n’a pas accepté la réparation au prochain redémarrage. Redémarrez le PC et ouvrez le Nettoyeur de nouveau. Il vous aide alors à réparer le disque C.
+Good news: drive C is repaired. Windows finds no damage on it any more.	Bonne nouvelle : le disque C est réparé. Windows n’y trouve plus aucun dommage.
+Drive C still needs a small repair. The restart did not finish it, but Windows can do it from its blue repair screen.	Le disque C a encore besoin d’une petite réparation. Le redémarrage ne l’a pas terminée, mais Windows peut la faire depuis son écran bleu de réparation.
+Take a photo of these steps with your phone:	Prenez ces étapes en photo avec votre téléphone :
+1. Click Troubleshoot, then Advanced options, then Command Prompt.	1. Cliquez sur Dépannage, puis Options avancées, puis Invite de commandes.
+2. Type  chkdsk C: /f  and press Enter. If it asks to dismount the drive, answer Yes.	2. Tapez  chkdsk C: /f  et appuyez sur Entrée. S’il demande de démonter le disque, répondez Oui.
+3. Wait until it finishes. Then type  exit  and click Continue.	3. Attendez la fin. Tapez ensuite  exit  et cliquez sur Continuer.
+If the screen asks for a BitLocker key, you find it at  aka.ms/myrecoverykey  on your phone.	Si l’écran demande une clé BitLocker, vous la trouvez sur  aka.ms/myrecoverykey  avec votre téléphone.
+Open the blue repair screen now? Save your open work first. The PC restarts in 30 seconds.	Ouvrir l’écran bleu de réparation maintenant ? Enregistrez d’abord votre travail. Le PC redémarre dans 30 secondes.
+Choose No to do it later. The Cleaner reminds you in 2 days.	Choisissez Non pour le faire plus tard. Le Nettoyeur vous le rappelle dans 2 jours.
+The blue repair screen could not be opened from here. Hold the Shift key while you click Restart in the Start menu, and the same screen opens.	L’écran bleu de réparation n’a pas pu être ouvert d’ici. Maintenez la touche Maj enfoncée en cliquant sur Redémarrer dans le menu Démarrer, et le même écran s’ouvre.
 Checks your drives (SSD and NVMe too), memory, processor, heat, security, spyware, startup apps and large files in one go. Nothing is changed.	Vérifie d’un coup vos disques (SSD et NVMe aussi), la mémoire, le processeur, la chaleur, la sécurité, les logiciels espions, les applis au démarrage et les gros fichiers. Rien n’est changé.
 Checksum	Somme de contrôle
 Chipset, LAN, Wi-Fi, audio and BIOS drivers come from the maker, not Windows Update. This opens their page in your browser. Nothing is downloaded or installed.	Les pilotes du chipset, du réseau, du Wi-Fi, du son et du BIOS viennent du fabricant, pas de Windows Update. Ceci ouvre leur page dans votre navigateur. Rien n’est téléchargé ni installé.
@@ -4217,7 +4231,21 @@ Checking your RAM is a long test. Windows has to restart to run it, so save your
 Checking…	Revisando…
 Checks for Windows 10/11 updates and installs them, in its own window. A restart may be needed afterwards.	Busca actualizaciones de Windows 10/11 y las instala, en su propia ventana. Puede hacer falta reiniciar después.
 Checks that the firewall, virus protection and Windows Update are all switched on. It only looks - nothing is changed.	Revisa que el firewall, la protección antivirus y Windows Update estén todos activados. Solo mira - no se cambia nada.
-Checks the C: file system for corruption while Windows keeps running. Reports what it finds, repairs what is safe to repair, and never schedules a restart.	Revisa si el sistema de archivos de C: está dañado mientras Windows sigue funcionando. Informa lo que encuentra, repara lo que es seguro reparar, y nunca programa un reinicio.
+Looks for damage on drive C and repairs it. Most damage is repaired right away. The rest is repaired by Windows at the next restart. Your files stay where they are.	Busca daños en el disco C y los repara. La mayoría se repara enseguida. El resto lo repara Windows en el próximo reinicio. Sus archivos se quedan en su lugar.
+Drive C had some damage. It is repaired, and a second check found no problems. No restart is needed.	El disco C tenía algunos daños. Está reparado, y una segunda revisión no encontró problemas. No hace falta reiniciar.
+Drive C is damaged, and the drive itself says it is failing. The repair was not started, because it could make things worse. Copy your important files to another drive now, then have the drive replaced.	El disco C está dañado, y el propio disco avisa que está fallando. La reparación no se inició, porque podría empeorar las cosas. Copie ahora sus archivos importantes a otro disco y luego haga cambiar el disco.
+Drive C has damage that Windows can only repair while it starts. It is all set: the repair runs by itself at the next restart. Do not turn off the PC during the repair. The Cleaner checks drive C again afterwards.	El disco C tiene daños que Windows solo puede reparar mientras arranca. Todo está listo: la reparación se hace sola en el próximo reinicio. No apague la PC durante la reparación. Después, el Limpiador revisa el disco C otra vez.
+Drive C has damage, and Windows did not accept the repair at the next restart. Restart the PC and open the Cleaner again. It then helps you repair drive C.	El disco C tiene daños, y Windows no aceptó la reparación en el próximo reinicio. Reinicie la PC y abra el Limpiador otra vez. Entonces le ayuda a reparar el disco C.
+Good news: drive C is repaired. Windows finds no damage on it any more.	Buenas noticias: el disco C está reparado. Windows ya no encuentra daños en él.
+Drive C still needs a small repair. The restart did not finish it, but Windows can do it from its blue repair screen.	El disco C todavía necesita una pequeña reparación. El reinicio no la terminó, pero Windows puede hacerla desde su pantalla azul de reparación.
+Take a photo of these steps with your phone:	Tome una foto de estos pasos con su teléfono:
+1. Click Troubleshoot, then Advanced options, then Command Prompt.	1. Haga clic en Solucionar problemas, luego en Opciones avanzadas y luego en Símbolo del sistema.
+2. Type  chkdsk C: /f  and press Enter. If it asks to dismount the drive, answer Yes.	2. Escriba  chkdsk C: /f  y presione Entrar. Si pregunta si quiere desmontar el disco, responda Sí.
+3. Wait until it finishes. Then type  exit  and click Continue.	3. Espere a que termine. Luego escriba  exit  y haga clic en Continuar.
+If the screen asks for a BitLocker key, you find it at  aka.ms/myrecoverykey  on your phone.	Si la pantalla pide una clave de BitLocker, la encuentra en  aka.ms/myrecoverykey  con su teléfono.
+Open the blue repair screen now? Save your open work first. The PC restarts in 30 seconds.	¿Abrir ahora la pantalla azul de reparación? Guarde primero su trabajo. La PC se reinicia en 30 segundos.
+Choose No to do it later. The Cleaner reminds you in 2 days.	Elija No para hacerlo más tarde. El Limpiador se lo recuerda en 2 días.
+The blue repair screen could not be opened from here. Hold the Shift key while you click Restart in the Start menu, and the same screen opens.	La pantalla azul de reparación no se pudo abrir desde aquí. Mantenga presionada la tecla Mayús mientras hace clic en Reiniciar en el menú Inicio, y se abre la misma pantalla.
 Checks your drives (SSD and NVMe too), memory, processor, heat, security, spyware, startup apps and large files in one go. Nothing is changed.	Revisa de una vez sus discos (también SSD y NVMe), la memoria, el procesador, el calor, la seguridad, los programas espía, las aplicaciones de inicio y los archivos grandes. No se cambia nada.
 Checksum	Suma de comprobación
 Chipset, LAN, Wi-Fi, audio and BIOS drivers come from the maker, not Windows Update. This opens their page in your browser. Nothing is downloaded or installed.	Los controladores del chipset, la red LAN, el Wi-Fi, el audio y el BIOS vienen del fabricante, no de Windows Update. Esto abre su página en el navegador. No se descarga ni se instala nada.
@@ -8685,7 +8713,7 @@ function Get-CleanupPresetDescription {
     }
 
     if ($Preset -eq 'Advanced') {
-        return 'Everything in Medium plus developer caches, the previous Windows installation (Windows.old), icon cache, jump lists, memory dumps, old restore points, event logs, everything on the Security and privacy page (security checkup, Defender update, quick and full scan - the full scan can take 1 hour or more - spyware sweep, telemetry, ads and typing data off), and full Windows repair: restore point, DISM, SFC, and Windows Update repair. Cookies and the network reset stay manual.'
+        return 'Everything in Medium plus developer caches, the previous Windows installation (Windows.old), icon cache, jump lists, memory dumps, old restore points, event logs, everything on the Security and privacy page (security checkup, Defender update, quick and full scan - the full scan can take 1 hour or more - spyware sweep, telemetry, ads and typing data off), and full Windows repair: restore point, drive C check and repair, DISM, SFC, and Windows Update repair. Cookies and the network reset stay manual.'
     }
 
     return 'Custom selection. Security and drive-health operations remain manual.'
@@ -8843,7 +8871,7 @@ function Test-TaskInOrderedPreset {
             'security.full-scan', 'security.remove-exclusions', 'security.network-files', 'security.typing-privacy',
             'security.win11-extras', 'security.telemetry-off', 'security.compat-task-off', 'security.sweep')
         return (($advancedIds -contains $Task.Id) -or
-                ($Task.Category -eq 'Repair' -and $Task.Id -notin @('repair.adobe-reader','repair.network-reset','repair.font-cache','health.chkdsk','health.ram-test','cleanup.hibernate-off','cleanup.hibernate-on','health.amd-ssd-writes-on','health.nvidia-ssd-writes-off','health.nvidia-ssd-writes-on','health.intel-ssd-writes-off','health.intel-ssd-writes-on')) -or
+                ($Task.Category -eq 'Repair' -and $Task.Id -notin @('repair.adobe-reader','repair.network-reset','repair.font-cache','health.ram-test','cleanup.hibernate-off','cleanup.hibernate-on','health.amd-ssd-writes-on','health.nvidia-ssd-writes-off','health.nvidia-ssd-writes-on','health.intel-ssd-writes-off','health.intel-ssd-writes-on')) -or
                 ($advancedSecurityIds -contains $Task.Id))
     }
 
@@ -9614,9 +9642,9 @@ function Clear-DRConflictingTask {
 }
 
 # These tasks are always run on their own: the Memory test needs a restart and takes an hour or
-# more, CHKDSK works the drive hard, and Windows Update repair resets services that other repairs
-# depend on. Ticking one clears every other tick, and ticking anything else clears them.
-$script:DRRunsAloneTaskIds = @('health.ram-test','health.chkdsk','repair.windows-update')
+# more, and Windows Update repair resets services that other repairs depend on.
+# CHKDSK left this list in Dec 2026: Advanced now checks and repairs drive C too. Ticking one clears every other tick, and ticking anything else clears them.
+$script:DRRunsAloneTaskIds = @('health.ram-test','repair.windows-update')
 function Set-DRVisibleTick {
     param([string]$TaskId, [bool]$Value)
     foreach ($row in @($ui.TaskList.Children)) {
@@ -9645,11 +9673,11 @@ function Remove-DRConflictingSelections {
         $other = $script:DRConflictingTasks[$undo]
         if ($selection[$undo] -and $selection[$other]) { $selection[$undo] = $false }
     }
-    # The Memory test and CHKDSK are dropped if anything else is selected with them. Windows Update
+    # The Memory test is dropped if anything else is selected with them. Windows Update
     # repair is left out of this check on purpose: the Advanced full sweep still includes it.
     $picked = @($selection.Keys | Where-Object { $selection[$_] -and $_ -ne 'safety.restore-point' })
     if ($picked.Count -gt 1) {
-        foreach ($alone in @('health.ram-test','health.chkdsk')) { if ($selection[$alone]) { $selection[$alone] = $false } }
+        foreach ($alone in @('health.ram-test')) { if ($selection[$alone]) { $selection[$alone] = $false } }
     }
 }
 
@@ -10087,7 +10115,7 @@ function Get-VisibleTasksForCategory {
         # On Advanced (and Custom) every Security and privacy item that Advanced runs shows here too, in page order.
         if ($script:cleanupLevel -notin @('Safe', 'Medium')) {
             # Everything else Advanced runs shows here too: the repairs, the security items and the three checks.
-            $scanIds = @('repair.restore-point', 'repair.dism-health', 'repair.sfc', 'repair.component-cleanup', 'repair.windows-update',
+            $scanIds = @('repair.restore-point', 'health.chkdsk', 'repair.dism-health', 'repair.sfc', 'repair.component-cleanup', 'repair.windows-update',
                 'security.checkup', 'security.checkup-fix', 'security.defender-update', 'security.quick-scan',
                 'security.full-scan', 'security.remove-exclusions', 'security.network-files', 'security.typing-privacy',
                 'security.win11-extras', 'security.telemetry-off', 'security.compat-task-off', 'security.sweep',
@@ -20762,6 +20790,43 @@ if ($NoShow) {
                 catch { [void][DRDirect.MsgBox]::Show("The PC could not be restarted from here: $($_.Exception.Message)`n`nRestart it yourself when you are ready.", 'DRDirect PC Cleaner', [Windows.MessageBoxButton]::OK, [Windows.MessageBoxImage]::Warning) }
             }
         } catch { }
+    })
+    # Drive C repair (Dec 2026): when the last check left a repair for the restart, look at how it went. Repaired: say so
+    # once. Still damaged: offer Windows' own blue repair screen, with the steps. Only a click on Yes restarts the PC.
+    $script:DRDriveRepairShown = $false
+    $window.Add_ContentRendered({
+        if ($script:DRDriveRepairShown -or $TestMode) { return }
+        $script:DRDriveRepairShown = $true
+        try {
+            $note = Get-DRDriveRepairNotePath
+            if (-not (Test-Path -LiteralPath $note)) { return }
+            $booted = (Get-CimInstance Win32_OperatingSystem -ErrorAction Stop).LastBootUpTime
+            $went = Get-DRDriveRepairFollowUp -Path $note -Booted $booted -State (Get-DRDriveDamageState -Drive 'C')
+            if ($went -eq 'Repaired') {
+                [IO.File]::Delete($note)
+                Remove-ItemProperty -LiteralPath $script:DR3DKey -Name 'DriveRepairAsked' -ErrorAction SilentlyContinue
+                [void][DRDirect.MsgBox]::Show('Good news: drive C is repaired. Windows finds no damage on it any more.', 'DRDirect PC Cleaner', [Windows.MessageBoxButton]::OK, [Windows.MessageBoxImage]::Information)
+                return
+            }
+            if ($went -ne 'Failed') { return }
+            try {
+                $last = [string](Get-ItemProperty -LiteralPath $script:DR3DKey -Name 'DriveRepairAsked' -ErrorAction Stop).DriveRepairAsked
+                if (((Get-Date) - [datetime]::Parse($last, [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::RoundtripKind)).TotalDays -lt 2) { return }
+            } catch { }
+            $answer = [DRDirect.MsgBox]::Show("Drive C still needs a small repair. The restart did not finish it, but Windows can do it from its blue repair screen.`n`nTake a photo of these steps with your phone:`n`n1. Click Troubleshoot, then Advanced options, then Command Prompt.`n2. Type  chkdsk C: /f  and press Enter. If it asks to dismount the drive, answer Yes.`n3. Wait until it finishes. Then type  exit  and click Continue.`n`nIf the screen asks for a BitLocker key, you find it at  aka.ms/myrecoverykey  on your phone.`n`nOpen the blue repair screen now? Save your open work first. The PC restarts in 30 seconds.`nChoose No to do it later. The Cleaner reminds you in 2 days.",
+                'DRDirect PC Cleaner', [Windows.MessageBoxButton]::YesNo, [Windows.MessageBoxImage]::Question, [Windows.MessageBoxResult]::No)
+            if ($answer -ne [Windows.MessageBoxResult]::Yes) {
+                if (-not (Test-Path -LiteralPath $script:DR3DKey)) { New-Item -Path $script:DR3DKey -Force | Out-Null }
+                Set-ItemProperty -LiteralPath $script:DR3DKey -Name 'DriveRepairAsked' -Value ((Get-Date).ToString('o')) -Type String
+                return
+            }
+            # Windows opens its repair screen at the next restart, one time only.
+            $set = Start-Process -FilePath (Join-Path $env:SystemRoot 'System32\reagentc.exe') -ArgumentList '/boottore' -Wait -PassThru -WindowStyle Hidden -ErrorAction Stop
+            if ($set.ExitCode -ne 0) { throw 'The repair screen is not available.' }
+            Invoke-DRDirectRestartNow -DelaySeconds 30
+        } catch {
+            try { [void][DRDirect.MsgBox]::Show('The blue repair screen could not be opened from here. Hold the Shift key while you click Restart in the Start menu, and the same screen opens.', 'DRDirect PC Cleaner', [Windows.MessageBoxButton]::OK, [Windows.MessageBoxImage]::Information) } catch { }
+        }
     })
     # Windows 11 that Microsoft has stopped updating (end of service): tell the person once in a while and let
     # them choose. Yes downloads Microsoft's own Windows 11 Setup Wizard (Installation Assistant) and starts it;

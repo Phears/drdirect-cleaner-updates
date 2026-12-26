@@ -182,6 +182,7 @@ function Get-DRTaskCatalog {
         [pscustomobject]@{ Id='cleanup.disk-cleanup'; Category='Cleanup'; Name='Windows Disk Cleanup'; Description='Removes old internet cache, old disk-check files and old Windows setup logs from the C: drive.'; Risk='Safe'; Duration='< 2 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$true ; Interruptible=$true ; CloudService=$null }
 
         [pscustomobject]@{ Id='repair.restore-point'; Category='Repair'; Name='Create restore point'; Description='Creates a Windows restore point before repair operations when System Protection is available.'; Risk='Safe'; Duration='< 2 min'; RequiresAdmin=$true; DefaultSelected=$true; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
+        [pscustomobject]@{ Id='health.chkdsk'; Category='Repair'; Name='CHKDSK disk check (deep drive test)'; Description='Looks for damage on drive C and repairs it. Most damage is repaired right away. The rest is repaired by Windows at the next restart. Your files stay where they are.'; Risk='Safe'; Duration='5-30 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$true ; CloudService=$null }
         [pscustomobject]@{ Id='repair.dism-health'; Category='Repair'; Name='DISM RestoreHealth'; Description='Repairs the Windows component store using DISM RestoreHealth. If it already finished well in the last 2 weeks, only a fast check is done, and the full repair runs if that check finds damage.'; Risk='Repair'; Duration='20-60 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='repair.sfc'; Category='Repair'; Name='System File Checker'; Description='Scans protected Windows files and repairs damaged copies.'; Risk='Repair'; Duration='10-30 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='repair.component-cleanup'; Category='Repair'; Name='DISM component cleanup'; Description='Removes superseded Windows component versions.'; Risk='Repair'; Duration='10-30 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$true ; Interruptible=$false ; CloudService=$null }
@@ -216,7 +217,6 @@ function Get-DRTaskCatalog {
         [pscustomobject]@{ Id='security.anydesk-update'; Category='Security'; Name='Keep AnyDesk up to date'; Description='AnyDesk is the program DRDirect uses to help you. An old version can have security holes, so this looks for a newer one and installs it by itself. Your AnyDesk address and password stay the same. If AnyDesk is open or someone is connected, it waits. The Cleaner also checks every day by itself, even without a cleaning. If AnyDesk is not on this PC, nothing is changed.'; Risk='Safe'; Duration='1-3 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='security.bing-block'; Category='Security'; Name='Stop Bing taking over Chrome'; Description='Some free programs, Bing Wallpaper and some Office installs add a Bing extension to Chrome that changes the search engine, home page and new tab to Bing, and it comes back after being removed. This blocks those Bing extensions in Chrome and Brave so they cannot come back, and removes any lock that keeps Bing as the search engine. Your own search engine comes back. Microsoft Edge is not changed: Bing is its normal search. Nothing is erased: no history, passwords, bookmarks or other extensions.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
 
-        [pscustomobject]@{ Id='health.chkdsk'; Category='Repair'; Name='CHKDSK disk check (deep drive test)'; Description='Checks the C: file system for corruption while Windows keeps running. Reports what it finds, repairs what is safe to repair, and never schedules a restart.'; Risk='Safe'; Duration='5-30 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$true ; CloudService=$null }
         [pscustomobject]@{ Id='health.drive-check'; Category='Health'; Name='Drive health check'; Description='Reads the health information your drives report about themselves, including estimated life left and read errors. Nothing is changed or deleted.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$true; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='health.amd-ssd-writes-off'; Category='Repair'; Name='Stop the AMD bug that wears out SSD and NVMe drives'; Description='Some AMD Radeon graphics drivers have a bug: "AMD External Events Utility" (atieclxx.exe) keeps writing to the SSD or NVMe drive all day, even when the PC is idle, which wears the drive out faster. This switches that one AMD service off and stops it, and shows how much it really wrote on this PC. Only PCs with AMD Radeon graphics have it; on other PCs nothing is changed. While it is off, Radeon hotkeys (Alt+R), FreeSync and screen detection may not work. It stays off: the Cleaner never turns it back on, and every Safe, Medium and Advanced scan switches it off again if an AMD driver update turns it back on. It is also switched off each time the Cleaner opens.'; Risk='Confirm'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='health.acrobat-chrome-off'; Category='Repair'; Name='Stop the Adobe Acrobat extension from wearing out SSD and NVMe drives'; Description='The Adobe Acrobat extension for Google Chrome has been reported to keep writing to the SSD or NVMe drive all day, even when Chrome is closed. This blocks that one extension in Chrome, so it stays off even after Acrobat updates. Chrome, your websites, logins and bookmarks are not affected, PDFs still open in Chrome, and the Adobe Acrobat program keeps working. Chrome will show "Managed by your organization" because of this block. On PCs without the extension or Acrobat, nothing is changed.'; Risk='Safe'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
@@ -2609,6 +2609,90 @@ function Invoke-DRSfc {
     }
 }
 
+# Drive C check and repair (Dec 2026). Windows answers "chkdsk /scan" with a number: 0 = no damage, 1 or 5 = damage
+# found and repaired while Windows runs, 2 or 7 = damage that can only be repaired while Windows is not running.
+# The last kind is repaired by Windows at the next restart. The Cleaner keeps a note and looks again after that
+# restart, so a repair that did not work is never taken for a finished one.
+function Get-DRDriveRepairNotePath { Join-Path (Join-Path $env:ProgramData 'DRDirect') 'drive-c-repair.txt' }
+
+function Get-DRDriveDamageState {
+    # What Windows itself says about the drive, without scanning: Healthy, Damaged or Unknown.
+    param([string]$Drive = 'C')
+    try {
+        $volume = Get-Volume -DriveLetter $Drive -ErrorAction Stop
+        if ([string]$volume.HealthStatus -eq 'Healthy') { return 'Healthy' }
+        if ([string]$volume.HealthStatus -in @('Warning','Unhealthy')) { return 'Damaged' }
+    } catch { }
+    return 'Unknown'
+}
+
+function Test-DRDriveHardwareFailing {
+    # True only when the drive itself reports it is failing. Then a big repair could make things worse.
+    param([string]$Drive = 'C')
+    try {
+        $number = (Get-Partition -DriveLetter $Drive -ErrorAction Stop).DiskNumber
+        return ([string](Get-Disk -Number $number -ErrorAction Stop).HealthStatus -eq 'Unhealthy')
+    } catch { return $false }
+}
+
+function Test-DRBootRepairSet {
+    # True when Windows has the drive on its list of drives to repair at the next restart.
+    param([string]$Drive = 'C')
+    try {
+        $entries = @((Get-ItemProperty -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager' -ErrorAction Stop).BootExecute)
+        return (@($entries | Where-Object { $_ -match ('^autocheck\s+autochk\s.*\\\?\?\\{0}:' -f $Drive) }).Count -gt 0)
+    } catch { return $false }
+}
+
+function Set-DRBootRepair {
+    # Asks Windows to repair the drive at the next restart. Nothing restarts here. True only when Windows really has
+    # it on its list, so the person is never told a repair is coming when it is not.
+    param([string]$Drive = 'C', [int]$TimeoutSeconds = 60)
+    if (Test-DRBootRepairSet -Drive $Drive) { return $true }
+    $process = New-Object System.Diagnostics.Process
+    try {
+        $psi = New-Object System.Diagnostics.ProcessStartInfo
+        $psi.FileName = Join-Path $env:SystemRoot 'System32\chkdsk.exe'
+        $psi.Arguments = ('{0}: /f' -f $Drive)
+        $psi.UseShellExecute = $false; $psi.CreateNoWindow = $true
+        $psi.RedirectStandardInput = $true; $psi.RedirectStandardOutput = $true; $psi.RedirectStandardError = $true
+        $process.StartInfo = $psi
+        [void]$process.Start()
+        $outTask = $process.StandardOutput.ReadToEndAsync(); $errTask = $process.StandardError.ReadToEndAsync()
+        # Windows asks "at the next restart?" in its own language: Yes, Oui, Si, Ja. None of these letters means No,
+        # and Windows asks again when it does not know the letter.
+        foreach ($yes in 'Y','O','S','J') { try { $process.StandardInput.WriteLine($yes) } catch { } }
+        try { $process.StandardInput.Close() } catch { }
+        if (-not $process.WaitForExit($TimeoutSeconds * 1000)) { try { $process.Kill() } catch { } }
+        $null = $outTask, $errTask
+    } catch { } finally { $process.Dispose() }
+    if (Test-DRBootRepairSet -Drive $Drive) { return $true }
+    # The other way to ask, which has no question to answer. It repairs a drive that Windows has marked as damaged.
+    try { $null = Invoke-CimMethod -ClassName Win32_Volume -MethodName ScheduleAutoChk -Arguments @{ Volume = [string[]]@('{0}:' -f $Drive) } -ErrorAction Stop } catch { }
+    return (Test-DRBootRepairSet -Drive $Drive)
+}
+
+function Save-DRDriveRepairNote {
+    param([string]$Path = (Get-DRDriveRepairNotePath))
+    try {
+        [void][IO.Directory]::CreateDirectory((Split-Path -Parent $Path))
+        [IO.File]::WriteAllText($Path, (Get-Date).ToString('o'), (New-Object Text.UTF8Encoding($false)))
+    } catch { }
+}
+
+function Get-DRDriveRepairFollowUp {
+    # After the restart: Repaired, Failed (still damaged), or Wait (no note, not restarted yet, or Windows gave no answer).
+    param([string]$Path = (Get-DRDriveRepairNotePath), [datetime]$Booted, [string]$State)
+    try {
+        if (-not (Test-Path -LiteralPath $Path)) { return 'Wait' }
+        $since = [datetime]::Parse(([IO.File]::ReadAllText($Path)).Trim(), [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::RoundtripKind)
+    } catch { return 'Wait' }
+    if ($Booted -le $since) { return 'Wait' }
+    if ($State -eq 'Healthy') { return 'Repaired' }
+    if ($State -eq 'Damaged') { return 'Failed' }
+    return 'Wait'
+}
+
 function Invoke-DRChkdsk {
     param([string]$TaskId, [string]$TestRoot)
     if ($TestRoot) {
@@ -2616,26 +2700,46 @@ function Invoke-DRChkdsk {
         return
     }
 
-    $result = Start-DRHiddenProcess -FilePath 'chkdsk.exe' -Arguments @('C:','/scan') -Publish
+    $repaired = $false
+    $atRestart = $false
+    # A repair can uncover more damage behind it, so the drive is looked at again until it comes back clean.
+    for ($round = 1; $round -le 3; $round++) {
+        $result = Start-DRHiddenProcess -FilePath 'chkdsk.exe' -Arguments @('C:','/scan') -Publish
+        # chkdsk writes a "percent complete" line for every step; keep only the summary lines.
+        $report = Format-DROutputForLog -Text $result.Output
+        if ($report) { New-DREvent -TaskId $TaskId -State Information -Message ("CHKDSK reported:`r`n{0}" -f $report) }
 
-    # chkdsk writes a "percent complete" line for every step; keep only the summary lines.
-    $report = Format-DROutputForLog -Text $result.Output
-    if ($report) {
-        New-DREvent -TaskId $TaskId -State Information -Message ("CHKDSK reported:`r`n{0}" -f $report)
+        if ($null -eq $result.ExitCode -or $result.ExitCode -lt 0) {
+            $script:DRTaskUnfinished = $true
+            New-DREvent -TaskId $TaskId -State Warning -Message 'CHKDSK finished but did not report a result. This normally means the check was stopped before it ended. The report above, if present, still shows what it found.'
+            return
+        }
+        if ($result.ExitCode -in @(1, 5)) { $repaired = $true; if ($round -eq 3) { $atRestart = $true }; continue }
+        if ($result.ExitCode -in @(2, 7)) { $atRestart = $true; break }
+        $state = Get-DRDriveDamageState -Drive 'C'
+        if ($state -eq 'Damaged') { $atRestart = $true; break }
+        if ($result.ExitCode -eq 0) { break }
+        $script:DRTaskUnfinished = $true
+        New-DREvent -TaskId $TaskId -State Warning -Message 'CHKDSK could not complete the scan of C:. This usually means the volume is unavailable or the disk is failing. Check Event Viewer and the drive health before relying on this result.'
+        return
     }
 
-    switch ($result.ExitCode) {
-        0 { New-DREvent -TaskId $TaskId -State Information -Message 'CHKDSK found no file system problems on C:.' }
-        1 { New-DREvent -TaskId $TaskId -State Information -Message 'CHKDSK found problems on C: and repaired them online. No restart is needed.' }
-        2 { New-DREvent -TaskId $TaskId -State Warning -Message 'CHKDSK found problems on C: that it cannot repair while Windows is running. They have been logged for offline repair. Run "chkdsk C: /spotfix" from an administrator command prompt and restart when prompted.' }
-        3 { New-DREvent -TaskId $TaskId -State Warning -Message 'CHKDSK could not complete the scan of C:. This usually means the volume is unavailable or the disk is failing. Check Event Viewer and the drive health before relying on this result.' }
-        default {
-            if ($null -eq $result.ExitCode) {
-                New-DREvent -TaskId $TaskId -State Warning -Message 'CHKDSK finished but did not report a result. This normally means the check was stopped before it ended. The report above, if present, still shows what it found.'
-            } else {
-                New-DREvent -TaskId $TaskId -State Warning -Message ("CHKDSK finished with an unexpected result code ({0}). The report above, if present, shows what it found." -f $result.ExitCode)
-            }
-        }
+    if (-not $atRestart) {
+        if ($repaired) { New-DREvent -TaskId $TaskId -State Information -Message 'Drive C had some damage. It is repaired, and a second check found no problems. No restart is needed.' }
+        else { New-DREvent -TaskId $TaskId -State Information -Message 'CHKDSK found no file system problems on C:.' }
+        return
+    }
+
+    if (Test-DRDriveHardwareFailing -Drive 'C') {
+        New-DREvent -TaskId $TaskId -State Warning -Message 'Drive C is damaged, and the drive itself says it is failing. The repair was not started, because it could make things worse. Copy your important files to another drive now, then have the drive replaced.'
+        return
+    }
+    if (Set-DRBootRepair -Drive 'C') {
+        Save-DRDriveRepairNote
+        New-DREvent -TaskId $TaskId -State Warning -Message 'Drive C has damage that Windows can only repair while it starts. It is all set: the repair runs by itself at the next restart. Do not turn off the PC during the repair. The Cleaner checks drive C again afterwards.'
+    } else {
+        Save-DRDriveRepairNote
+        New-DREvent -TaskId $TaskId -State Warning -Message 'Drive C has damage, and Windows did not accept the repair at the next restart. Restart the PC and open the Cleaner again. It then helps you repair drive C.'
     }
 }
 
