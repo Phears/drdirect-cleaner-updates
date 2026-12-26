@@ -1460,6 +1460,8 @@ Could not read the programs:	Impossible de lire les programmes :
 Could not read which parts of partition {0} hold data, so nothing was copied. ({1})	Impossible de savoir quelles parties de la partition {0} contiennent des données, donc rien n’a été copié. ({1})
 Could not read which parts of partition {0} hold data, so nothing was copied. Open the Imager as administrator and try again. ({1})	Impossible de savoir quelles parties de la partition {0} contiennent des données, donc rien n’a été copié. Ouvrez l’Imager en administrateur et réessayez. ({1})
 Could not read which parts of the drive hold data, so nothing was copied. ({0})	Impossible de savoir quelles parties du disque contiennent des données, donc rien n’a été copié. ({0})
+Windows could not hold this drive still for the copy, so nothing was copied and nothing was changed. Restart the PC and try again, or make the copy from the Rescue USB. ({0})	Windows n’a pas pu garder ce disque figé pour la copie, donc rien n’a été copié et rien n’a été changé. Redémarrez le PC et réessayez, ou faites la copie depuis la clé USB de secours. ({0})
+This drive is locked with BitLocker. The copy will not be locked: turn BitLocker on again after you use it.	Ce disque est verrouillé avec BitLocker. La copie ne sera pas verrouillée : réactivez BitLocker après l’avoir utilisée.
 Could not read {0}: {1}	Impossible de lire {0} : {1}
 Could not remove	Retrait impossible
 Could not remove restore point '{0}' (code {1}).	Impossible de retirer le point de restauration « {0} » (code {1}).
@@ -2858,8 +2860,8 @@ Time	Heure
 Time taken: {0}	Durée : {0}
 Time taken: {0} min {1} sec	Durée : {0} min {1} s
 Time to clean. Do a Safe clean, or pick your own.	C’est le temps de nettoyer. Faites un nettoyage Sûr, ou choisissez le vôtre.
-Tip: Windows is running from {0}, so it is copied while in use. For a perfect copy, start the PC from the Rescue USB.	Conseil : Windows tourne sur {0}, donc il est copié pendant qu’il sert. Pour une copie parfaite, démarrez le PC avec la clé USB de secours.
-Tip: Windows is running from {0}, so the image is made while it is in use. For a perfect image, make it from the Rescue USB.	Conseil : Windows tourne sur {0}, donc la sauvegarde est faite pendant qu’il sert. Pour une sauvegarde parfaite, faites-la depuis la clé USB de secours.
+Tip: Windows is running from {0}, so Windows holds it still while it is copied. You can keep using the PC.	Conseil : Windows tourne sur {0}, donc Windows le garde figé pendant la copie. Vous pouvez continuer à utiliser le PC.
+Tip: Windows is running from {0}, so Windows holds it still while the backup is made. You can keep using the PC.	Conseil : Windows tourne sur {0}, donc Windows le garde figé pendant la sauvegarde. Vous pouvez continuer à utiliser le PC.
 Tip: remove the program with the normal Remove button first, then use this to clean up what is left.	Conseil : retirez d’abord le programme avec le bouton Retirer normal, puis utilisez ceci pour nettoyer ce qui reste.
 To check those disks, open the RAID controller program (for example Intel Rapid Storage, MegaRAID or the motherboard RAID tool).	Pour vérifier ces disques, ouvrez le programme du contrôleur RAID (par exemple Intel Rapid Storage, MegaRAID ou l’outil RAID de la carte mère).
 To make another Rescue USB, use the Rescue USB button in DRDirect Clone & Backup. Copying these files is not enough.	Pour créer une autre clé USB de secours, utilisez le bouton Clé USB de secours dans DRDirect Copie et sauvegarde. Copier ces fichiers ne suffit pas.
@@ -4416,6 +4418,8 @@ Could not read the programs:	No se pudo leer los programas:
 Could not read which parts of partition {0} hold data, so nothing was copied. ({1})	No se pudo leer qué partes de la partición {0} tienen datos, así que no se copió nada. ({1})
 Could not read which parts of partition {0} hold data, so nothing was copied. Open the Imager as administrator and try again. ({1})	No se pudo leer qué partes de la partición {0} tienen datos, así que no se copió nada. Abra el Imager como administrador e inténtelo otra vez. ({1})
 Could not read which parts of the drive hold data, so nothing was copied. ({0})	No se pudo leer qué partes del disco tienen datos, así que no se copió nada. ({0})
+Windows could not hold this drive still for the copy, so nothing was copied and nothing was changed. Restart the PC and try again, or make the copy from the Rescue USB. ({0})	Windows no pudo mantener fijo este disco para la copia, así que no se copió nada y no se cambió nada. Reinicie la PC e inténtelo de nuevo, o haga la copia desde la USB de rescate. ({0})
+This drive is locked with BitLocker. The copy will not be locked: turn BitLocker on again after you use it.	Este disco está bloqueado con BitLocker. La copia no estará bloqueada: vuelva a activar BitLocker después de usarla.
 Could not read {0}: {1}	No se pudo leer {0}: {1}
 Could not remove	No se pudo quitar
 Could not remove restore point '{0}' (code {1}).	No se pudo quitar el punto de restauración '{0}' (código {1}).
@@ -5814,8 +5818,8 @@ Time	Tiempo
 Time taken: {0}	Tiempo que tardó: {0}
 Time taken: {0} min {1} sec	Tiempo que tardó: {0} min {1} s
 Time to clean. Do a Safe clean, or pick your own.	Hora de limpiar. Haga una limpieza Segura, o elija la suya.
-Tip: Windows is running from {0}, so it is copied while in use. For a perfect copy, start the PC from the Rescue USB.	Consejo: Windows está funcionando desde {0}, así que se copia mientras está en uso. Para una copia perfecta, arranque la PC desde la USB de rescate.
-Tip: Windows is running from {0}, so the image is made while it is in use. For a perfect image, make it from the Rescue USB.	Consejo: Windows está funcionando desde {0}, así que la imagen se hace mientras está en uso. Para una imagen perfecta, hágala desde la USB de rescate.
+Tip: Windows is running from {0}, so Windows holds it still while it is copied. You can keep using the PC.	Consejo: Windows está funcionando desde {0}, así que Windows lo mantiene fijo mientras se copia. Puede seguir usando la PC.
+Tip: Windows is running from {0}, so Windows holds it still while the backup is made. You can keep using the PC.	Consejo: Windows está funcionando desde {0}, así que Windows lo mantiene fijo mientras se hace la copia. Puede seguir usando la PC.
 Tip: remove the program with the normal Remove button first, then use this to clean up what is left.	Consejo: quite primero el programa con el botón Quitar normal, y después use esto para limpiar lo que quede.
 To check those disks, open the RAID controller program (for example Intel Rapid Storage, MegaRAID or the motherboard RAID tool).	Para revisar esos discos, abra el programa del controlador RAID (por ejemplo Intel Rapid Storage, MegaRAID o la herramienta RAID de la placa base).
 To make another Rescue USB, use the Rescue USB button in DRDirect Clone & Backup. Copying these files is not enough.	Para hacer otra USB de rescate, use el botón USB de rescate en DRDirect Clonar y respaldar. Copiar estos archivos no basta.
@@ -16648,7 +16652,7 @@ function Show-DRDriveCopy {
                     $fitTip = "The target is smaller, and the data fits: only the data is copied ($(Format-ImgSize ($fp.Used + $fp.Other)) of $(Format-ImgSize $d.Size)). $($fp.FitName) is made smaller to fit for the copy, then put back to its full size."
                     & $tip $fitTip
                 }
-                if ($d.IsWindows) { & $tip ($(if ($fitTip) { "$fitTip`n" } else { '' }) + "Tip: Windows is running from $(& $letterOf $d), so it is copied while in use. For a perfect copy, start the PC from the Rescue USB.") }
+                if ($d.IsWindows) { & $tip ($(if ($fitTip) { "$fitTip`n" } else { '' }) + "Tip: Windows is running from $(& $letterOf $d), so Windows holds it still while it is copied. You can keep using the PC.") }
                 $t2 = & $letterOf $d2
                 $c.Go.IsEnabled = (& $agree "clone|$($d.Number)|$($d2.Number)" "3.  Yes, put the copy on $t2" "What is on $t2 now will be replaced by the copy.")
             }
@@ -16658,7 +16662,7 @@ function Show-DRDriveCopy {
                 $c.InfoA.Text = if ($d) { "$($d.Name)`n$(Format-ImgSize $d.Size)$(if ($d.IsWindows) { '  -  Windows drive' })" } else { '' }
                 $c.InfoB.Text = if ($bFile) { $bFile } else { 'No other drive to save on.' }
                 if (-not $d) { & $tip 'Choose the drive to secure.'; return }
-                if ($d.IsWindows) { & $tip "Tip: Windows is running from $(& $letterOf $d), so the image is made while it is in use. For a perfect image, make it from the Rescue USB." }
+                if ($d.IsWindows) { & $tip "Tip: Windows is running from $(& $letterOf $d), so Windows holds it still while the backup is made. You can keep using the PC." }
                 if (-not $bFile) { & $block 'There is no other drive to save the backup on. Plug in an external drive (USB), then come back to Secure.'; return }
                 $why = Get-ImageBlockReason $d.Number $bFile
                 if ($why) { & $block $why; return }
@@ -16890,13 +16894,14 @@ function Show-DRDriveCopy {
                             $w.Dispatcher.Invoke([Action]{}, [Windows.Threading.DispatcherPriority]::Render)
                             $state.Fit = $fp
                             try {
-                                $prep = Invoke-CloneFitPrepare $fp
                                 $job = New-Object DRImgJob
+                                $prep = Invoke-CloneFitPrepare $fp $job
                                 $state.Target = $d2.Number
                                 Sync-DiskVolumes $d.Number
                                 Initialize-RestoreTarget $d2.Number
                                 $job.StartMappedClone($d.Path, $d2.Path, $prep.Trip, $prep.Head, $prep.Tail, $prep.TailOff)
                             } catch {
+                                if ($job) { $job.Unfreeze() }
                                 $back = Restore-CloneFitSource $fp; $state.Fit = $null
                                 throw ($_.Exception.Message + $(if ($back) { "`n`n$back" } else { '' }))
                             }
@@ -16907,12 +16912,14 @@ function Show-DRDriveCopy {
                         $ext = Get-SmartExtents $d.Number $d.Size
                         if ($ext) { $bytes = 2MB; for ($i = 1; $i -lt $ext.Data.Count; $i += 2) { $bytes += $ext.Data[$i] } }
                     }
-                    if (-not (& $ask "Ready to copy?`n`nFrom:  $(Get-DriveWords $d)`nOnto:  $(Get-DriveWords $d2)`n`nWhat is on $(& $letterOf $d2) now will be replaced by the copy.`nAbout $(Format-ImgSize $bytes) to copy.$demoNote`n`nStart now?" 'SmartCopy')) { & $backToForm; return }
+                    if (-not (& $ask "Ready to copy?`n`nFrom:  $(Get-DriveWords $d)`nOnto:  $(Get-DriveWords $d2)`n`nWhat is on $(& $letterOf $d2) now will be replaced by the copy.`nAbout $(Format-ImgSize $bytes) to copy.$(if (-not $state.Demo) { Get-BitLockerNote $d.Number })$demoNote`n`nStart now?" 'SmartCopy')) { & $backToForm; return }
                     if ($state.Demo) { $job = [pscustomobject]@{ Done = [long]0; Total = [long][Math]::Max($bytes, 1GB); FileDone = 0; FileTotal = 0; Finished = $false; Ok = $false; Error = $null; Cancel = $false } }
                     else {
                         $job = New-Object DRImgJob
                         $state.Target = $d2.Number
                         Sync-DiskVolumes $d.Number
+                        # Windows holds the drive still first; if it cannot, the drive to copy onto is not touched.
+                        $ext = Get-SmartExtents $d.Number $d.Size $job
                         Initialize-RestoreTarget $d2.Number
                         if ($ext) { $job.StartSmartClone($d.Path, $d2.Path, $d.Size, $ext.Data, $ext.Tail) } else { $job.StartClone($d.Path, $d2.Path, $d.Size) }
                     }
@@ -16939,7 +16946,7 @@ function Show-DRDriveCopy {
                         }
                     }
                     $whole = if ($ext -and $ext.Whole.Count) { "`n`nCopied whole, because they cannot be mapped: " + ($ext.Whole -join ', ') + '.' } else { '' }
-                    if (-not (& $ask "Secure $(Get-DriveWords $d) into:`n$($c.BPath.Text)`n`nOnly the used parts are read (about $(Format-ImgSize $bytes) of $(Format-ImgSize $d.Size)).$whole`n`nThe PC is kept awake until it is done. On a laptop, keep the lid open.$demoNote`n`nStart?" 'Secure')) { & $backToForm; return }
+                    if (-not (& $ask "Secure $(Get-DriveWords $d) into:`n$($c.BPath.Text)`n`nOnly the used parts are read (about $(Format-ImgSize $bytes) of $(Format-ImgSize $d.Size)).$whole$(if (-not $state.Demo) { Get-BitLockerNote $d.Number })`n`nThe PC is kept awake until it is done. On a laptop, keep the lid open.$demoNote`n`nStart?" 'Secure')) { & $backToForm; return }
                     if ($state.Demo) { $job = [pscustomobject]@{ Done = [long]0; Total = [long][Math]::Max($bytes, 1GB); FileDone = 0; FileTotal = 0; Finished = $false; Ok = $false; Error = $null; Cancel = $false } }
                     else {
                         $job = New-ImagerJob
@@ -16949,10 +16956,10 @@ function Show-DRDriveCopy {
                             $c.PText.Text = "Windows is making $($secFit.FitName) smaller for the backup. This can take a few minutes - please wait..."
                             $w.Dispatcher.Invoke([Action]{}, [Windows.Threading.DispatcherPriority]::Render)
                             $state.Fit = $secFit
-                            try { $null = Invoke-SecureFitPrepare $secFit; $ext = Get-SmartExtents $d.Number $d.Size }
+                            try { $null = Invoke-SecureFitPrepare $secFit; Sync-DiskVolumes $d.Number; $ext = Get-SmartExtents $d.Number $d.Size $job }
                             catch { $back = Restore-CloneFitSource $secFit; $state.Fit = $null; throw ($_.Exception.Message + $(if ($back) { "`n`n$back" } else { '' })) }
                         }
-                        Sync-DiskVolumes $d.Number
+                        else { Sync-DiskVolumes $d.Number; $ext = Get-SmartExtents $d.Number $d.Size $job }
                         $job.Quick = (-not $smallest); $job.Fast = $false; $job.Workers = $workers
                         if ($maxMode -and ($job.PSObject.Properties.Name -contains 'Lighter')) { $job.Lighter = $true }
                         if ($ext) { $job.StartSmartImage($d.Path, $c.BPath.Text, $d.Size, "$($d.Name)", $ext.Data, $ext.Tail) } else { $job.StartImage($d.Path, $c.BPath.Text, $d.Size, "$($d.Name)") }
@@ -17053,6 +17060,7 @@ function Show-DRDriveCopy {
             }
         }
         catch {
+            if ($job -is [DRImgJob] -and -not $state.Busy) { $job.Unfreeze() }
             [DRDirect.MsgBox]::Show($w, $_.Exception.Message, $jobs[$m].Title, 'OK', 'Error') | Out-Null
             & $backToForm; return
         }

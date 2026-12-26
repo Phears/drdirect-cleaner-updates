@@ -1,7 +1,7 @@
 {
-  "version": "1.4.678",
-  "notes": "The Speed Test in DRDirect Internet Monitor is more accurate. It takes about a minute, with a timer beside Start so you can see how long is left. It also shows how quickly your internet responds at rest, while downloading and while uploading. On a very fast line one test can use up to 3 GB, so keep that in mind if your internet has a monthly limit. If you already have Internet Monitor, it is updated for you.",
-  "published": "2026-12-25T20:38:11.5134960-05:00",
+  "version": "1.4.679",
+  "notes": "Clone & Backup is safer: when you copy or back up the drive Windows is running from, Windows now holds the drive still first, so files that change during the copy can no longer damage it. You can keep using the PC. Important: if you made a backup of your Windows drive from inside Windows before this update, please make a new one now and use the new one. Backups made from the Rescue USB are fine.",
+  "published": "2026-12-25T22:39:47.2114127-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "3B2A88EAAB3415F052284A5AA2F72558551D3A9D703B7BC86FFC8DA6976185CD",
-      "size": 3364124
+      "sha256": "560C4C43F45195293E62B018BFF6E29F2811FEFABE28E7C681E0A200E826C073",
+      "size": 3365706
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
@@ -35,13 +35,13 @@
     },
     {
       "name": "DRDirect Imager Engine.ps1",
-      "sha256": "C1106A60F70E30D8FB2D78A5C5FB86AD9BC89F1146088AA30CA61589BA53ADFE",
-      "size": 120285
+      "sha256": "4BE56C4DD927E7BC2CACE26264ED6F0B9AE477D8D38E3D9127691E0704DEA539",
+      "size": 136992
     },
     {
       "name": "DRDirect Imager.ps1",
-      "sha256": "6BC32E25D9D455A760188CCA2623E341614683968983EA4FDB061172CB32C266",
-      "size": 97826
+      "sha256": "143DEFC8B72E65B3EF435BB5C541EF8E74A46841D2D2D085C32B12224FB66570",
+      "size": 98067
     },
     {
       "name": "DRDirect Rescue.ps1",

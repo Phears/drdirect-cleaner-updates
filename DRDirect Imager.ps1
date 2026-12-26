@@ -900,14 +900,14 @@ function Show-JobDialog {
                 $why = Get-CloneBlockReason $d.Number $d2.Number
                 if ($why) { $c.Warn.Text = $why }
                 else {
-                    if ($d.IsWindows) { $c.Warn.Text = 'Windows is running from the source drive, so it is copied while in use. For a perfect copy, use the rescue USB.' }
+                    if ($d.IsWindows) { $c.Warn.Text = 'Windows is running from the source drive, so Windows holds it still while it is copied. You can keep using the PC.' }
                     $c.Go.IsEnabled = ($c.Confirm.Text.Trim() -eq [string]$d2.Number)
                 }
             }
             return
         }
         if ($Mode -eq 'create' -and $d -and $d.IsWindows) {
-            $c.Warn.Text = 'Windows is running from this drive, so the copy is made while it is in use. For a perfect copy of the Windows drive, make it from the rescue USB.'
+            $c.Warn.Text = 'Windows is running from this drive, so Windows holds it still while the copy is made. You can keep using the PC.'
         }
         $c.Go.IsEnabled = $true
         if (-not $c.Path.Text) { $c.Go.IsEnabled = $false }
@@ -959,9 +959,10 @@ function Show-JobDialog {
                     & $analyzed
                     $bytes = [double]$d.Size
                     if ($ext) { $bytes = 2MB; for ($i = 1; $i -lt $ext.Data.Count; $i += 2) { $bytes += $ext.Data[$i] } }
-                    $ok = $DRBox::Show("Copy $(Get-DriveWords $d) into:`n$($c.Path.Text)`n`nOnly the used parts of the drive are read (about $(Format-ImgSize $bytes) of $(Format-ImgSize $d.Size)), so the empty space costs no time.$(if ($ext -and $ext.Whole.Count) { '`n`nCopied whole, because they cannot be mapped: ' + ($ext.Whole -join ', ') + '.' })`nThe image is locked to this PC (its PC ID), so it can only be opened and restored on this PC.`nThe drive is only read. Continue?", 'Secure', 'YesNo', 'Question')
+                    $ok = $DRBox::Show("Copy $(Get-DriveWords $d) into:`n$($c.Path.Text)`n`nOnly the used parts of the drive are read (about $(Format-ImgSize $bytes) of $(Format-ImgSize $d.Size)), so the empty space costs no time.$(Get-BitLockerNote $d.Number)$(if ($ext -and $ext.Whole.Count) { '`n`nCopied whole, because they cannot be mapped: ' + ($ext.Whole -join ', ') + '.' })`nThe image is locked to this PC (its PC ID), so it can only be opened and restored on this PC.`nThe drive is only read. Continue?", 'Secure', 'YesNo', 'Question')
                     if ($ok -ne 'Yes') { return }
                     Sync-DiskVolumes $d.Number
+                    $ext = Get-SmartExtents $d.Number $d.Size $job
                     $job.Quick = (-not $smallest); $job.Fast = $false; $job.Workers = $workers
                     if ($maxMode -and ($job.PSObject.Properties.Name -contains 'Lighter')) { $job.Lighter = $true }
                     if ($ext) { $job.StartSmartImage($d.Path, $c.Path.Text, $d.Size, "$($d.Name)", $ext.Data, $ext.Tail) } else { $job.StartImage($d.Path, $c.Path.Text, $d.Size, "$($d.Name)") }
@@ -974,10 +975,11 @@ function Show-JobDialog {
                     $bytes = [double]$d.Size
                     if ($ext) { $bytes = 0; for ($i = 1; $i -lt $ext.Data.Count; $i += 2) { $bytes += $ext.Data[$i] }; $bytes += 2MB }
                     & $analyzed
-                    $ok = $DRBox::Show("LAST CHANCE.`n`n$(Get-DriveWords $d2 -Cap) will be erased and replaced with a copy of $(Get-DriveWords $d).`n`nOnly the used parts are copied: about $(Format-ImgSize $bytes).`n`nThis cannot be undone. Continue?", 'SmartCopy', 'YesNo', 'Warning')
+                    $ok = $DRBox::Show("LAST CHANCE.`n`n$(Get-DriveWords $d2 -Cap) will be erased and replaced with a copy of $(Get-DriveWords $d).`n`nOnly the used parts are copied: about $(Format-ImgSize $bytes).$(Get-BitLockerNote $d.Number)`n`nThis cannot be undone. Continue?", 'SmartCopy', 'YesNo', 'Warning')
                     if ($ok -ne 'Yes') { return }
                     $state.Target = $d2.Number
                     Sync-DiskVolumes $d.Number
+                    $ext = Get-SmartExtents $d.Number $d.Size $job   # frozen first: if that fails the target is not touched
                     Initialize-RestoreTarget $d2.Number
                     if ($ext) { $job.StartSmartClone($d.Path, $d2.Path, $d.Size, $ext.Data, $ext.Tail) } else { $job.StartClone($d.Path, $d2.Path, $d.Size) }
                 }
@@ -990,7 +992,7 @@ function Show-JobDialog {
                 }
             }
         }
-        catch { $DRBox::Show($_.Exception.Message, $title, 'OK', 'Error') | Out-Null; return }
+        catch { $job.Unfreeze(); $DRBox::Show($_.Exception.Message, $title, 'OK', 'Error') | Out-Null; return }
 
         $state.Job = $job
         $state.Clock = [Diagnostics.Stopwatch]::StartNew()

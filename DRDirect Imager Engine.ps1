@@ -12,6 +12,210 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
+// A frozen picture of the partitions of one drive, made by Windows itself (Volume Shadow Copy). It is taken for all
+// of them at the same moment, it changes nothing on the drive, and Windows throws it away by itself when it is let go
+// (or if the program ends), so no old picture is ever left behind and restore points are not touched.
+[System.Runtime.InteropServices.ComImport, System.Runtime.InteropServices.Guid("507C37B4-CF5B-4e95-B0AF-14EB9767467E"), System.Runtime.InteropServices.InterfaceType(System.Runtime.InteropServices.ComInterfaceType.InterfaceIsIUnknown)]
+interface IDRVssAsync
+{
+    [System.Runtime.InteropServices.PreserveSig] int Cancel();
+    [System.Runtime.InteropServices.PreserveSig] int Wait(uint ms);
+    [System.Runtime.InteropServices.PreserveSig] int QueryStatus(out int hr, IntPtr reserved);
+}
+
+[System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+struct DRVssProp
+{
+    public Guid Id; public Guid SetId; public int Count;
+    public IntPtr Device, Original, Machine, Service, ExposedName, ExposedPath;
+    public Guid Provider; public int Attributes; public long Created; public int Status;
+}
+
+// Only the calls that are used have real parameters; the others just keep their place in the list.
+[System.Runtime.InteropServices.ComImport, System.Runtime.InteropServices.Guid("665c1d5f-c218-414d-a05d-7fef5f9d5c86"), System.Runtime.InteropServices.InterfaceType(System.Runtime.InteropServices.ComInterfaceType.InterfaceIsIUnknown)]
+interface IDRVssBackup
+{
+    void N01(); void N02();
+    [System.Runtime.InteropServices.PreserveSig] int InitializeForBackup([System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.BStr)] string xml);
+    void N04(); void N05(); void N06(); void N07(); void N08(); void N09(); void N10(); void N11(); void N12();
+    void N13(); void N14(); void N15(); void N16(); void N17(); void N18(); void N19(); void N20(); void N21(); void N22();
+    void N23(); void N24(); void N25(); void N26(); void N27(); void N28(); void N29(); void N30(); void N31(); void N32();
+    [System.Runtime.InteropServices.PreserveSig] int SetContext(int context);
+    [System.Runtime.InteropServices.PreserveSig] int StartSnapshotSet(out Guid set);
+    [System.Runtime.InteropServices.PreserveSig] int AddToSnapshotSet([System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.LPWStr)] string volume, Guid provider, out Guid id);
+    [System.Runtime.InteropServices.PreserveSig] int DoSnapshotSet(out IDRVssAsync job);
+    void N37(); void N38(); void N39();
+    [System.Runtime.InteropServices.PreserveSig] int GetSnapshotProperties(Guid id, out DRVssProp prop);
+    void N41();
+    [System.Runtime.InteropServices.PreserveSig] int IsVolumeSupported(Guid provider, [System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.LPWStr)] string volume, out int yes);
+}
+
+public class DRFreeze
+{
+    public string[] Device = new string[0];  // where each picture can be read
+    public long[] From = new long[0];        // where that partition starts and ends on the drive, in bytes
+    public long[] To = new long[0];
+    public string[] Volume = new string[0];
+    public string Error;
+
+    [System.Runtime.InteropServices.DllImport("vssapi.dll")]
+    static extern int CreateVssBackupComponentsInternal(out IDRVssBackup b);
+    [System.Runtime.InteropServices.DllImport("vssapi.dll")]
+    static extern void VssFreeSnapshotPropertiesInternal(ref DRVssProp p);
+
+    readonly ManualResetEvent ready = new ManualResetEvent(false);
+    readonly ManualResetEvent letGo = new ManualResetEvent(false);
+    Thread keeper;
+
+    // The partition that holds this place on the drive, or -1. want is cut so that a read never crosses its edge.
+    public int Locate(long pos, ref long want)
+    {
+        for (int i = 0; i < From.Length; i++)
+        {
+            if (pos >= From[i] && pos < To[i]) { want = Math.Min(want, To[i] - pos); return i; }
+            if (pos < From[i]) want = Math.Min(want, From[i] - pos);
+        }
+        return -1;
+    }
+
+    // Freezes the volumes (\\?\Volume{...} names). need says which ones must work; the others are left out when Windows cannot freeze them.
+    public static DRFreeze Take(string[] volumes, long[] from, long[] to, bool[] need)
+    {
+        DRFreeze f = new DRFreeze();
+        f.keeper = new Thread(delegate() { f.Keep(volumes, from, to, need); });
+        f.keeper.IsBackground = true;
+        f.keeper.SetApartmentState(ApartmentState.MTA);
+        f.keeper.Start();
+        f.ready.WaitOne();
+        if (f.Error != null) { f.letGo.Set(); f.keeper.Join(); }
+        return f;
+    }
+
+    public void Release() { letGo.Set(); if (keeper != null) keeper.Join(30000); }
+
+    static string Code(int hr)
+    {
+        uint u = unchecked((uint)hr);
+        if (u == 0x8004231F) return "there is not enough free space on the drive";
+        if (u == 0x80070005) return "it needs to run as administrator";
+        return "code 0x" + u.ToString("X8");
+    }
+
+    void Keep(string[] volumes, long[] from, long[] to, bool[] need)
+    {
+        IDRVssBackup b = null;
+        try
+        {
+            string why = null;
+            // first everything together; if Windows refuses that, only the ones that must work
+            for (int round = 0; round < 2 && Device.Length == 0; round++)
+            {
+                for (int again = 0; again < 20; again++)
+                {
+                    int hr = Try(ref b, volumes, from, to, need, round == 1);
+                    if (hr == 0) { why = null; break; }
+                    why = Code(hr);
+                    if (b != null) { System.Runtime.InteropServices.Marshal.ReleaseComObject(b); b = null; }
+                    // another backup is busy making its own picture, or the drive was too busy just now: wait a little
+                    uint u = unchecked((uint)hr);
+                    if (u == 0x80042316) Thread.Sleep(2000);
+                    else if ((u == 0x80042313 || u == 0x80042314 || u == 0x8004230F) && again < 2) Thread.Sleep(3000);
+                    else break;
+                }
+                if (why == null) break;
+            }
+            if (why != null) Error = why;
+        }
+        catch (Exception ex) { Error = ex.Message; }
+        ready.Set();
+        letGo.WaitOne();
+        if (b != null) { try { System.Runtime.InteropServices.Marshal.ReleaseComObject(b); } catch (Exception) { } }
+    }
+
+    int Try(ref IDRVssBackup b, string[] volumes, long[] from, long[] to, bool[] need, bool onlyNeeded)
+    {
+        int hr = CreateVssBackupComponentsInternal(out b); if (hr != 0) return hr;
+        hr = b.InitializeForBackup(null); if (hr != 0) return hr;
+        hr = b.SetContext(0x10); if (hr != 0) return hr;   // a picture for copying files: gone again when released
+        Guid set; hr = b.StartSnapshotSet(out set); if (hr != 0) return hr;
+        List<Guid> ids = new List<Guid>(); List<int> idx = new List<int>();
+        for (int i = 0; i < volumes.Length; i++)
+        {
+            if (onlyNeeded && !need[i]) continue;
+            string v = volumes[i].TrimEnd('\\') + "\\";
+            int yes = 0; Guid id = Guid.Empty;
+            hr = b.IsVolumeSupported(Guid.Empty, v, out yes);
+            if (hr == 0 && yes != 0) hr = b.AddToSnapshotSet(v, Guid.Empty, out id);
+            else if (hr == 0) hr = unchecked((int)0x8004230C);   // this kind of drive cannot be frozen
+            if (hr != 0) { if (need[i]) return hr; continue; }
+            ids.Add(id); idx.Add(i);
+        }
+        if (ids.Count == 0) return 0;
+        IDRVssAsync a; hr = b.DoSnapshotSet(out a); if (hr != 0) return hr;
+        try
+        {
+            hr = a.Wait(0xFFFFFFFF); if (hr != 0) return hr;
+            int done; hr = a.QueryStatus(out done, IntPtr.Zero); if (hr != 0) return hr;
+            if (done != 0x0004230A) return done;   // VSS_S_ASYNC_FINISHED
+        }
+        finally { System.Runtime.InteropServices.Marshal.ReleaseComObject(a); }
+        string[] dev = new string[ids.Count]; long[] f = new long[ids.Count]; long[] t = new long[ids.Count]; string[] vn = new string[ids.Count];
+        for (int i = 0; i < ids.Count; i++)
+        {
+            DRVssProp p; hr = b.GetSnapshotProperties(ids[i], out p); if (hr != 0) return hr;
+            dev[i] = System.Runtime.InteropServices.Marshal.PtrToStringUni(p.Device);
+            VssFreeSnapshotPropertiesInternal(ref p);
+            f[i] = from[idx[i]]; t[i] = to[idx[i]]; vn[i] = volumes[idx[i]];
+        }
+        From = f; To = t; Volume = vn; Device = dev;
+        return 0;
+    }
+}
+
+// Reads a whole drive in place, taking the frozen partitions from their picture and the rest from the drive.
+public class DRFreezeReader : Stream
+{
+    readonly FileStream disk; readonly FileStream[] pic; readonly DRFreeze z; long pos;
+    public DRFreezeReader(string path, DRFreeze frozen)
+    {
+        z = frozen;
+        disk = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, 4096);
+        pic = new FileStream[z == null ? 0 : z.Device.Length];
+        for (int i = 0; i < pic.Length; i++) pic[i] = Open(z.Device[i]);
+    }
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true, CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    static extern Microsoft.Win32.SafeHandles.SafeFileHandle CreateFileW(string name, uint access, uint share, IntPtr sec, uint disp, uint flags, IntPtr tmpl);
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true)]
+    static extern bool DeviceIoControl(Microsoft.Win32.SafeHandles.SafeFileHandle h, uint code, IntPtr i, int il, IntPtr o, int ol, out int ret, IntPtr ov);
+    // The last piece of a partition (the spare start sector) lies just past the file system; Windows only lets it be read when asked.
+    public static void ToTheEnd(Microsoft.Win32.SafeHandles.SafeFileHandle h) { int r; DeviceIoControl(h, 0x90083, IntPtr.Zero, 0, IntPtr.Zero, 0, out r, IntPtr.Zero); }
+    // .NET refuses names like \\?\GLOBALROOT\..., so the picture is opened by Windows itself.
+    public static FileStream Open(string dev)
+    {
+        Microsoft.Win32.SafeHandles.SafeFileHandle h = CreateFileW(dev, 0x80000000, 3, IntPtr.Zero, 3, 0, IntPtr.Zero);
+        if (h.IsInvalid) throw new IOException("Could not open the frozen picture of the drive (error " + System.Runtime.InteropServices.Marshal.GetLastWin32Error() + ").");
+        ToTheEnd(h);
+        return new FileStream(h, FileAccess.Read, 4096);
+    }
+    public override int Read(byte[] b, int o, int n)
+    {
+        long want = n; FileStream f = disk; long at = pos;
+        if (z != null) { int i = z.Locate(pos, ref want); if (i >= 0) { f = pic[i]; at = pos - z.From[i]; } }
+        if (f.Position != at) f.Seek(at, SeekOrigin.Begin);
+        int r = f.Read(b, o, (int)want); pos += r; return r;
+    }
+    public override long Seek(long o, SeekOrigin w) { if (w == SeekOrigin.Begin) pos = o; else if (w == SeekOrigin.Current) pos += o; else throw new NotSupportedException(); return pos; }
+    protected override void Dispose(bool d) { if (d) { disk.Dispose(); foreach (FileStream f in pic) if (f != null) f.Dispose(); } base.Dispose(d); }
+    public override void Flush() { }
+    public override bool CanRead { get { return true; } }
+    public override bool CanSeek { get { return true; } }
+    public override bool CanWrite { get { return false; } }
+    public override long Length { get { throw new NotSupportedException(); } }
+    public override long Position { get { return pos; } set { pos = value; } }
+    public override void SetLength(long v) { throw new NotSupportedException(); }
+    public override void Write(byte[] b, int o, int c) { throw new NotSupportedException(); }
+}
+
 public class DRImgJob
 {
     public long Done;
@@ -33,12 +237,18 @@ public class DRImgJob
 
     delegate void Work();
 
+    // The frozen picture of the drive (see DRFreeze). While it is set, everything inside a frozen partition is read
+    // from the picture, so files that Windows changes during the copy cannot end up half old, half new in it.
+    public DRFreeze Frozen;
+    public void Unfreeze() { DRFreeze z = Frozen; Frozen = null; if (z != null) z.Release(); }
+
     void Go(Work w, string partialFile)
     {
         Thread t = new Thread(delegate() {
             try { w(); Ok = true; }
             catch (Exception ex) { Error = Cancel ? "Cancelled." : ex.Message; }
             if (!Ok && partialFile != null) { try { File.Delete(partialFile); } catch { } }
+            Unfreeze();
             Finished = true;
         });
         t.IsBackground = true;
@@ -297,12 +507,12 @@ public class DRImgJob
             });
             wt.IsBackground = true; wt.Start();
             Thread rd = new Thread(delegate() {
-                ThreadLocal<FileStream> tls = null;
+                ThreadLocal<Stream> tls = null;
                 try
                 {
                     List<long> idxs = new List<long>();
                     for (long c = 0; c < nChunks; c++) if (sel[c]) idxs.Add(c);
-                    tls = new ThreadLocal<FileStream>(delegate() { return new FileStream(disk, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, 4096); }, true);
+                    tls = new ThreadLocal<Stream>(delegate() { return new DRFreezeReader(disk, Frozen); }, true);
                     ParallelOptions po = new ParallelOptions(); po.MaxDegreeOfParallelism = Math.Max(2, Math.Min(8, work));
                     System.Diagnostics.Stopwatch rs = new System.Diagnostics.Stopwatch();
                     for (int bi = 0; bi < idxs.Count; bi += Batch)
@@ -316,7 +526,7 @@ public class DRImgJob
                             long c = idxs[first + k];
                             long off = c * Chunk;
                             int want = (int)Math.Min((long)Chunk, size - off);
-                            FileStream fs = tls.Value;
+                            Stream fs = tls.Value;
                             fs.Seek(off, SeekOrigin.Begin);
                             SmartItem it = new SmartItem(); it.Idx = c; it.Len = want; it.B = GetBuf();
                             ReadFull(fs, it.B, want);
@@ -329,7 +539,7 @@ public class DRImgJob
                 catch (Exception ex) { readErr = ex; }
                 finally
                 {
-                    if (tls != null) { try { foreach (FileStream f in tls.Values) f.Dispose(); tls.Dispose(); } catch (Exception) { } }
+                    if (tls != null) { try { foreach (Stream f in tls.Values) f.Dispose(); tls.Dispose(); } catch (Exception) { } }
                     q.CompleteAdding();
                 }
             });
@@ -639,7 +849,7 @@ public class DRImgJob
     // Used areas of an NTFS volume as flat [offset, length, offset, length, ...] pairs, in bytes from the start of the disk.
     public static long[] GetUsedExtents(string volPath, long partOffset)
     {
-        using (FileStream f = new FileStream(volPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, 4096))
+        using (FileStream f = DRFreezeReader.Open(volPath))
         {
             byte[] boot = new byte[512];
             ReadFull(f, boot, 512);
@@ -767,12 +977,20 @@ public class DRImgJob
         {
             ts[w] = new Thread(delegate() {
                 Microsoft.Win32.SafeHandles.SafeFileHandle hs = null, hd = null;
+                DRFreeze fz = Frozen;
+                Microsoft.Win32.SafeHandles.SafeFileHandle[] hz = new Microsoft.Win32.SafeHandles.SafeFileHandle[fz == null ? 0 : fz.Device.Length];
                 IntPtr buf = IntPtr.Zero;
                 try
                 {
                     hs = CreateFileW(src, GENERIC_READ, 3, IntPtr.Zero, 3, NO_BUF | SEQ, IntPtr.Zero);
                     hd = CreateFileW(dst, GENERIC_WRITE, 3, IntPtr.Zero, 3, NO_BUF, IntPtr.Zero);
                     if (hs.IsInvalid || hd.IsInvalid) throw new IOException("Could not open the drive for direct copying.");
+                    for (int z = 0; z < hz.Length; z++)
+                    {
+                        hz[z] = CreateFileW(fz.Device[z], GENERIC_READ, 3, IntPtr.Zero, 3, NO_BUF | SEQ, IntPtr.Zero);
+                        if (hz[z].IsInvalid) throw new IOException("Could not open the frozen picture of the drive.");
+                        DRFreezeReader.ToTheEnd(hz[z]);
+                    }
                     buf = VirtualAlloc(IntPtr.Zero, (UIntPtr)(ulong)piece, 0x3000, 4);
                     if (buf == IntPtr.Zero) throw new OutOfMemoryException("No memory for the copy buffer.");
                     while (true)
@@ -783,12 +1001,15 @@ public class DRImgJob
                         long off = tasks[i][0];
                         long len = tasks[i][1];
                         long np;
-                        if (!SetFilePointerEx(hs, off, out np, 0)) throw new IOException("Cannot move on the source drive (error " + System.Runtime.InteropServices.Marshal.GetLastWin32Error() + ").");
                         long got = 0;
                         while (got < len)
                         {
                             uint r;
-                            if (!ReadFile(hs, (IntPtr)(buf.ToInt64() + got), (uint)(len - got), out r, IntPtr.Zero))
+                            long here = off + got, run = len - got, at = here;
+                            Microsoft.Win32.SafeHandles.SafeFileHandle hr = hs;
+                            if (fz != null) { int z = fz.Locate(here, ref run); if (z >= 0) { hr = hz[z]; at = here - fz.From[z]; } }
+                            if (!SetFilePointerEx(hr, at, out np, 0)) throw new IOException("Cannot move on the source drive (error " + System.Runtime.InteropServices.Marshal.GetLastWin32Error() + ").");
+                            if (!ReadFile(hr, (IntPtr)(buf.ToInt64() + got), (uint)run, out r, IntPtr.Zero))
                                 throw new IOException("Cannot read the source drive at " + (off + got) + " (error " + System.Runtime.InteropServices.Marshal.GetLastWin32Error() + ").");
                             if (r == 0) throw new EndOfStreamException("The source drive ended earlier than expected.");
                             got += r;
@@ -814,6 +1035,7 @@ public class DRImgJob
                     if (buf != IntPtr.Zero) VirtualFree(buf, UIntPtr.Zero, 0x8000);
                     if (hs != null) hs.Dispose();
                     if (hd != null) hd.Dispose();
+                    foreach (Microsoft.Win32.SafeHandles.SafeFileHandle z in hz) if (z != null) z.Dispose();
                 }
             });
             ts[w].IsBackground = true;
@@ -998,7 +1220,7 @@ public class DRImgJob
             Thread rd = new Thread(delegate() {
                 try
                 {
-                    using (FileStream src = new FileStream(srcDisk, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, 4096, FileOptions.SequentialScan))
+                    using (Stream src = new DRFreezeReader(srcDisk, Frozen))
                     {
                         long at = -1;
                         foreach (long[] e in ext)
@@ -1277,7 +1499,7 @@ public class DRImgJob
         byte[][] bufs = new byte[Batch][];
         int[] lens = new int[Batch];
         SHA256 sha = SHA256.Create();
-        using (FileStream src = new FileStream(disk, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, 4096))
+        using (Stream src = new DRFreezeReader(disk, Frozen))
         using (FileStream o = new FileStream(outFile, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 20))
         using (BinaryWriter bw = new BinaryWriter(o))
         {
@@ -1736,9 +1958,63 @@ function Get-ImageBlockReason([int]$DiskNumber, [string]$OutFile) {
     $null
 }
 
+# Freezes the drive for a job: Windows makes one picture of all its NTFS partitions at the same moment, and the job
+# reads that picture instead of the drive in use. Without it, a file Windows changes during the copy ends up half old,
+# half new, and drive C needs a repair after it is restored (found on 2026-12-25). Inside the rescue system nothing is
+# running from the drive, so it is not needed (and does not exist) there. For the Windows drive it must work, or the
+# copy stops before anything is written. The picture is let go by itself when the job ends.
+function Set-DiskFreeze([int]$DiskNumber, $Job) {
+    if (-not $Job -or $env:SystemDrive -eq 'X:') { return }
+    $d = Get-Disk -Number $DiskNumber -ErrorAction Stop
+    $win = [bool]($d.IsBoot -or $d.IsSystem)
+    $vols = New-Object 'System.Collections.Generic.List[string]'
+    $from = New-Object 'System.Collections.Generic.List[long]'; $to = New-Object 'System.Collections.Generic.List[long]'
+    $need = New-Object 'System.Collections.Generic.List[bool]'
+    foreach ($p in (Get-Partition -DiskNumber $DiskNumber -ErrorAction Stop | Sort-Object Offset)) {
+        $vol = $p.AccessPaths | Where-Object { $_ -match '^\\\\\?\\Volume\{' } | Select-Object -First 1
+        if (-not $vol) { continue }
+        $fs = $null; try { $fs = (Get-Volume -Path $vol -ErrorAction Stop).FileSystem } catch { }
+        if ($fs -ne 'NTFS') { continue }
+        $vols.Add($vol); $from.Add([int64]$p.Offset); $to.Add([int64]$p.Offset + [int64]$p.Size)
+        $need.Add([bool]($win -and $p.DriveLetter))
+    }
+    if (-not $vols.Count) { return }
+    $z = [DRFreeze]::Take($vols.ToArray(), $from.ToArray(), $to.ToArray(), $need.ToArray())
+    if ($z.Error) {
+        if ($win) { throw ("Windows could not hold this drive still for the copy, so nothing was copied and nothing was changed. Restart the PC and try again, or make the copy from the Rescue USB. ({0})" -f $z.Error) }
+        return
+    }
+    $Job.Frozen = $z
+}
+
+# A note for the question before a copy: the frozen picture of a BitLocker partition holds the readable data, so the
+# copy is not locked any more. Empty when nothing on the drive is locked.
+function Get-BitLockerNote([int]$DiskNumber) {
+    if ($env:SystemDrive -eq 'X:') { return '' }
+    try {
+        $f = New-Object IO.FileStream(('\\.\PhysicalDrive' + $DiskNumber), [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite, 4096)
+        try {
+            $b = New-Object byte[] 4096
+            foreach ($p in (Get-Partition -DiskNumber $DiskNumber -ErrorAction Stop)) {
+                [void]$f.Seek([int64]$p.Offset, [IO.SeekOrigin]::Begin); [void]$f.Read($b, 0, 4096)
+                if ([Text.Encoding]::ASCII.GetString($b, 3, 8) -eq '-FVE-FS-') { return "`n`nThis drive is locked with BitLocker. The copy will not be locked: turn BitLocker on again after you use it." }
+            }
+        } finally { $f.Dispose() }
+    } catch { }
+    ''
+}
+
+# Where to read a partition: its frozen picture when the job has one, else the volume itself.
+function Get-FrozenPath([string]$Volume, $Job) {
+    if ($Job -and $Job.Frozen) { for ($i = 0; $i -lt $Job.Frozen.Volume.Count; $i++) { if ($Job.Frozen.Volume[$i] -eq $Volume) { return $Job.Frozen.Device[$i] } } }
+    $Volume.TrimEnd('\')
+}
+
 # The used areas of a drive, so SmartCopy can skip empty space. When it cannot tell which parts are used it STOPS with a message:
 # it never falls back to copying the empty space. Result.Whole lists any partition that has to be copied whole (not NTFS).
-function Get-SmartExtents([int]$DiskNumber, [int64]$DiskSize) {
+# With a job, the drive is frozen first and the job copies that picture.
+function Get-SmartExtents([int]$DiskNumber, [int64]$DiskSize, $Job = $null) {
+    Set-DiskFreeze $DiskNumber $Job
     try {
         $wholeParts = New-Object 'System.Collections.Generic.List[string]'
         $data = New-Object 'System.Collections.Generic.List[long]'
@@ -1756,7 +2032,7 @@ function Get-SmartExtents([int]$DiskNumber, [int64]$DiskSize) {
                 # cannot be read, the copy stops. It never quietly copies the whole partition.
                 if ($fs -eq 'NTFS' -or -not $fs) {
                     try {
-                        $runs = [DRImgJob]::GetUsedExtents($vol.TrimEnd('\'), [int64]$p.Offset)
+                        $runs = [DRImgJob]::GetUsedExtents((Get-FrozenPath $vol $Job), [int64]$p.Offset)
                         foreach ($r in $runs) { $data.Add($r) }
                         $data.Add([int64]$p.Offset + [int64]$p.Size - $mb); $data.Add($mb)   # backup boot sector
                         $whole = $false
@@ -1771,6 +2047,7 @@ function Get-SmartExtents([int]$DiskNumber, [int64]$DiskSize) {
         [pscustomobject]@{ Data = [long[]]$data.ToArray(); Tail = [long[]]$tail.ToArray(); Whole = [string[]]$wholeParts.ToArray() }
     }
     catch {
+        if ($Job) { $Job.Unfreeze() }
         if ($_.Exception.Message -like 'Could not read*') { throw }
         throw ('Could not read which parts of the drive hold data, so nothing was copied. ({0})' -f $_.Exception.Message)
     }
@@ -1896,7 +2173,7 @@ function Get-CloneFitPlan([int]$SrcNumber, [int]$DstNumber) {
 
 # Makes the source partition smaller (Windows does it, and refuses if it cannot), then works out what to copy where.
 # Returns @{ Trip; Head; Tail; TailOff; Bytes }. Call Restore-CloneFitSource afterwards, whatever happens.
-function Invoke-CloneFitPrepare($Plan) {
+function Invoke-CloneFitPrepare($Plan, $Job = $null) {
     $p = Get-Partition -DiskNumber $Plan.Src -PartitionNumber $Plan.FitNumber -ErrorAction Stop
     if ([int64]$p.Size -gt $Plan.FitNewSize) {
         $sup = Get-PartitionSupportedSize -DiskNumber $Plan.Src -PartitionNumber $Plan.FitNumber -ErrorAction Stop
@@ -1917,6 +2194,7 @@ function Invoke-CloneFitPrepare($Plan) {
         if ($vp -and -not $pp.DriveLetter) { try { Write-VolumeCache -Path $vp -ErrorAction Stop } catch { } }
     }
     Start-Sleep -Seconds 1
+    Set-DiskFreeze $Plan.Src $Job
     $mb = [int64]1MB
     $trip = New-Object System.Collections.Generic.List[long]
     $moves = New-Object System.Collections.Generic.List[long]
@@ -1929,7 +2207,7 @@ function Invoke-CloneFitPrepare($Plan) {
         $vol = $part.AccessPaths | Where-Object { $_ -match '^\\\\\?\\Volume\{' } | Select-Object -First 1
         $fs = $null; if ($vol) { try { $fs = (Get-Volume -Path $vol -ErrorAction Stop).FileSystem } catch { } }
         if ($vol -and ($fs -eq 'NTFS' -or -not $fs)) {
-            try { $runs = @([DRImgJob]::GetUsedExtents($vol.TrimEnd('\'), [int64]$part.Offset)) + @(([int64]$part.Offset + [int64]$part.Size - $mb), $mb) }
+            try { $runs = @([DRImgJob]::GetUsedExtents((Get-FrozenPath $vol $Job), [int64]$part.Offset)) + @(([int64]$part.Offset + [int64]$part.Size - $mb), $mb) }
             catch { if ($fs -eq 'NTFS' -or $l.Number -eq $Plan.FitNumber) { throw ('Could not read which parts of partition {0} hold data, so nothing was copied. ({1})' -f $l.Number, $_.Exception.Message) } }
         }
         if (-not $runs) { $runs = @([int64]$part.Offset, [int64]$part.Size) }
