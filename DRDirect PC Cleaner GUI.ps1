@@ -17906,15 +17906,30 @@ function Update-DRMonitorButtons {
     $ui.MonitorIconButton.ToolTip = $tip
 }
 # The one Setup file this Cleaner accepts. publish_update.ps1 puts exactly this file online, and stops when it does not match.
-$script:DRMonitorSetupUrl = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/monitor/DRDirect-Internet-Monitor-Setup-1.6.0.exe'
-$script:DRMonitorSetupSha = '1B86A9745419818BD93935490261AD06E86EB2A7372168FD2186912CAA89A72D'
+$script:DRMonitorSetupUrl = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/monitor/DRDirect-Internet-Monitor-Setup-1.6.1.exe'
+$script:DRMonitorSetupSha = 'B69E61C213AD0B6C012449590B5DA9071A10831AE1E43043628E30E680E04AB5'
 $script:DRMonitorPs = $null
-function Install-DRInternetMonitor {
+function Test-DRMonitorOld {
+    # True when Internet Monitor is on this PC, but older than the one this Cleaner brings.
+    try {
+        $exe = Get-DRMonitorExe
+        if (-not $exe -or $script:DRMonitorSetupUrl -notmatch 'Setup-(\d+\.\d+\.\d+)\.exe$') { return $false }
+        $want = [version]$Matches[1]
+        $i = [Diagnostics.FileVersionInfo]::GetVersionInfo($exe)
+        return (New-Object Version $i.FileMajorPart, $i.FileMinorPart, $i.FileBuildPart) -lt $want
+    } catch { return $false }
+}
+function Install-DRInternetMonitor([switch]$Quiet) {
+    # -Quiet: brings an installed one up to date. No question, no message; what does not work is tried again the next time.
     if ($script:DRMonitorPs) { return }
+    $script:DRMonitorQuiet = [bool]$Quiet
+    $script:DRMonitorWasOn = [bool](Get-Process -Name 'DRDirect Internet Monitor' -ErrorAction SilentlyContinue)
     $title = 'DRDirect PC Cleaner'
     $ask = "Install DRDirect Internet Monitor?`n`nIt shows which programs use your internet, and you can block the ones you do not want.`n`nIt is a small download (4 MB) and opens when it is ready. You can remove it any time in Windows Settings, under Apps."
-    if ([DRDirect.MsgBox]::Show($ask, $title, 'YesNo', 'Question') -ne 'Yes') { return }
-    $ui.MonitorInstallText.Text = 'Installing...'; $ui.NavInternetText.Text = 'Installing...'
+    if (-not $Quiet) {
+        if ([DRDirect.MsgBox]::Show($ask, $title, 'YesNo', 'Question') -ne 'Yes') { return }
+        $ui.MonitorInstallText.Text = 'Installing...'; $ui.NavInternetText.Text = 'Installing...'
+    }
     # In the background, so the window keeps working. The file stays open from the check until Setup is done, so nobody can swap it.
     $script:DRMonitorPs = [PowerShell]::Create()
     [void]$script:DRMonitorPs.AddScript({
@@ -17951,6 +17966,13 @@ function Install-DRInternetMonitor {
         $script:DRMonitorPs = $null
         $ui.MonitorInstallText.Text = 'Install'; $ui.NavInternetText.Text = 'Internet Monitor'
         Update-DRMonitorButtons
+        if ($script:DRMonitorQuiet) {
+            # It runs again as before, by the clock, without its window coming up.
+            $exe = Get-DRMonitorExe
+            if ($script:DRMonitorWasOn -and $exe -and -not (Get-Process -Name 'DRDirect Internet Monitor' -ErrorAction SilentlyContinue)) { try { Start-Process -FilePath $exe -ArgumentList '--quiet' } catch { } }
+            if ($said -ne 'OK') { Write-DRGhostLog "Internet Monitor was not updated: $said" }
+            return
+        }
         if ($said -eq 'OK' -and (Get-DRMonitorExe)) { Open-DRInternetMonitor; return }
         Write-DRGhostLog "Internet Monitor was not installed: $said"
         $why = if ($said -like 'DOWNLOAD*') { 'DRDirect Internet Monitor could not be downloaded. Check your internet and try again in a few minutes.' }
@@ -17978,6 +18000,16 @@ $script:DRPlaceHeroWords = {
 $ui.HeroBottomRow.Add_SizeChanged($script:DRPlaceHeroWords)
 $ui.MonitorIconButton.Add_SizeChanged($script:DRPlaceHeroWords)
 Update-DRMonitorButtons
+if (-not $TestMode -and -not $NoShow) {
+    # A few seconds after the window opens, so the start stays quick.
+    $script:DRMonitorLook = New-Object Windows.Threading.DispatcherTimer
+    $script:DRMonitorLook.Interval = [TimeSpan]::FromSeconds(12)
+    $script:DRMonitorLook.Add_Tick({
+        $script:DRMonitorLook.Stop()
+        try { if ((Test-DRMonitorOld) -and (Test-DRAdministrator)) { Install-DRInternetMonitor -Quiet } } catch { Write-DRGhostLog "Internet Monitor update: $($_.Exception.Message)" }
+    })
+    $script:DRMonitorLook.Start()
+}
 $ui.NavDriveCopy.Add_Click({ Show-DRDriveCopy })
 # The big Clone & Backup logo on the Dashboard opens the same window.
 $heroClone = $window.FindName('HeroCloneButton')

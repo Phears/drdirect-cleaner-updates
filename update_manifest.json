@@ -1,7 +1,7 @@
 {
-  "version": "1.4.676",
-  "notes": "You can now install DRDirect Internet Monitor from the Cleaner. Press Install under its icon on the Dashboard. It shows which programs use your internet, and you can block the ones you do not want, cloud services too.",
-  "published": "2026-12-25T18:58:09.4099032-05:00",
+  "version": "1.4.677",
+  "notes": "DRDirect Internet Monitor now shows the names of the devices on your network, such as your printer, TV and smart home gadgets. It looks for them by itself, and you can give each one your own name. If you already have Internet Monitor, it is updated for you. It no longer puts an icon on your desktop.",
+  "published": "2026-12-25T19:51:28.0355059-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "9160537884FF8FF6C5856B64C6ECA9F2292DE671C6F650F20A98EE14A57DE2FE",
-      "size": 3362210
+      "sha256": "169610FB6471811FE46E8ADE2A64F5A745026A540991BA11D8A2F5ABBA3B09C9",
+      "size": 3364124
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
