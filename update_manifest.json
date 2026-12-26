@@ -1,7 +1,7 @@
 {
-  "version": "1.4.681",
-  "notes": "Advanced clean now checks drive C for damage and repairs it for you. Most damage is repaired right away. If Windows can only repair it while it starts, the repair runs by itself at the next restart, and the Cleaner checks again afterwards. If more is needed, the Cleaner shows you the steps. Your files stay where they are.",
-  "published": "2026-12-26T09:47:00.0483955-05:00",
+  "version": "1.4.682",
+  "notes": "Internet Monitor: the Speed Test now shows clear names: Ping, Ping downloading and Ping uploading. The ping while uploading is now correct; before, it could show a number that was too low. If you have the Internet Monitor, it updates by itself.",
+  "published": "2026-12-26T13:30:14.1787724-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,7 +10,7 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "BF9CD77308FE3A5659DCEA71D8C5CA8857150F648ACE99C821A28B4C39C04B02",
+      "sha256": "33AB8C52DB6371091B179B6C92AC9D0AB643D3BF619F31966D8E3BE4E9D00629",
       "size": 3376539
     },
     {
