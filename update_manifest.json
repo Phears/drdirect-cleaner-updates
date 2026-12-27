@@ -1,7 +1,7 @@
 {
-  "version": "1.4.684",
-  "notes": "The Dashboard button is bigger, with bigger words and a bigger house, so it is easier to see and click.",
-  "published": "2026-12-27T10:33:09.2671846-05:00",
+  "version": "1.4.685",
+  "notes": "New Advanced button in the menu: it opens the DRDirect drive programs File Recovery, KillerDisk and Partition Manager. You only see it if at least one of these programs is on your PC.",
+  "published": "2026-12-27T10:57:41.9141347-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "98D884EF695D212FE193C985C27BE24653DDA4FB8EA110344B10B19EC70AA86D",
-      "size": 3376562
+      "sha256": "180B706339B48FE14AFA40D911E1F10D4096FE617AD1DA7F5535CAFD1777FB35",
+      "size": 3384343
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
