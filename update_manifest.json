@@ -1,7 +1,7 @@
 {
-  "version": "1.4.693",
-  "notes": "Internet Monitor now starts with Windows, quietly by the clock, and you can turn that off any time. Its menu by the clock shows what is On or Off, and you can delete the whole history.",
-  "published": "2026-12-27T12:31:25.4718185-05:00",
+  "version": "1.4.694",
+  "notes": "Every cleaning now empties the whole Recycle Bin, with nothing left behind. And before New World Scheduler or JW Library is deleted, a small window with a ? asks if you are really, really sure.",
+  "published": "2026-12-27T14:03:59.4221339-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,13 +10,13 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "82A6DF606BFF67FBB7E42B0D8F28A96C8EF3D3D398432D230B9867DC5EA29861",
-      "size": 3417714
+      "sha256": "13775E55B99B98A0B6182637E6E76D94DD8ADDF2641E8CE2A8A3FFCA8943F48C",
+      "size": 3419298
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
-      "sha256": "A41B8CB61474DF555E0DEDBD64DFDB7F4B77D889C92824FDE8C29CC5E3CDD132",
-      "size": 648609
+      "sha256": "ABBE8CEAAB56C0786955C1C41790AF17A6FFF68593B27C0268B9B1304D499BC7",
+      "size": 650123
     },
     {
       "name": "DRDirect Updater.ps1",

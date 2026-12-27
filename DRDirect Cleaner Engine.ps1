@@ -1033,7 +1033,7 @@ function Test-DRNeverTouch {
 # Uninstall warning for programs the owner protects (New World Scheduler). Watchtower Library is not locked (Dec 2026): the lock stopped its own installer and updates.
 # Windows' Add or remove programs, Settings > Apps and the DRDirect Uninstaller all run the
 # program's UninstallString. The Cleaner points it at a small DRDirect script that first asks,
-# in French or English, "Do you really want to remove it?" with No as the default. Yes runs the
+# in English, French or Spanish, "Are you really, really sure you want to delete it?" with Keep it as the default. Delete it runs the
 # program's own uninstaller exactly as before. The program's own command is kept beside it
 # (DRDirectOriginalUninstallString) and is put back in place by the program itself on every update,
 # so this is checked again each time the Cleaner starts or runs a scan.
@@ -1043,6 +1043,98 @@ $script:DRGuardDone = $false
 $script:DRShortcutsDone = $false
 $script:DRGuardScript = @'
 param([string]$Key)
+function Show-DRReallySure([string]$Name) {
+    # A small black and gold window with a big ? mark. $true only when the person presses "Delete it"; Keep it is the default.
+    $lang = ''
+    try { $lang = [string](Get-ItemProperty -LiteralPath 'HKCU:\Software\DRDirect\PC Cleaner' -Name 'Language' -ErrorAction Stop).Language }
+    catch { try { $lang = (Get-UICulture).TwoLetterISOLanguageName } catch { } }
+    $jw = $Name -match '(?i)jw ?library|watchtower'
+    if ($lang -eq 'es') {
+        $l1 = "¿Está realmente seguro de que quiere eliminar ${Name}?"
+        $l2 = $(if ($jw) { 'También puede perder sus notas y subrayados.' } else { 'Lo necesita para ver sus reuniones, horarios y plantillas.' })
+        $l3 = 'Si no está seguro, consérvelo y pregunte a DRDirect.'; $bNo = 'Conservarlo'; $bYes = 'Eliminarlo'
+    } elseif ($lang -eq 'fr') {
+        $l1 = "Êtes-vous vraiment, vraiment sûr de vouloir supprimer $Name ?"
+        $l2 = $(if ($jw) { 'Vous pouvez aussi perdre vos notes et vos surlignages.' } else { 'Vous en avez besoin pour voir vos réunions, horaires et modèles.' })
+        $l3 = "Si vous n'êtes pas sûr, gardez-le et demandez à DRDirect."; $bNo = 'Le garder'; $bYes = 'Le supprimer'
+    } else {
+        $l1 = "Are you really, really sure you want to delete ${Name}?"
+        $l2 = $(if ($jw) { 'You can lose your notes and highlights too.' } else { 'You need it to see your meetings, schedules and templates.' })
+        $l3 = 'If you are not sure, keep it and ask DRDirect.'; $bNo = 'Keep it'; $bYes = 'Delete it'
+    }
+    $script:DRSureAnswer = 'No'
+    try {
+        Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
+        $w = [Windows.Markup.XamlReader]::Parse(@"
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="DRDirect PC Cleaner" Width="500" SizeToContent="Height" WindowStartupLocation="CenterScreen" ResizeMode="NoResize" WindowStyle="None" AllowsTransparency="True" Background="Transparent" Topmost="True" Opacity="0" FontFamily="Segoe UI">
+  <Window.Resources>
+    <Style x:Key="B" TargetType="Button">
+      <Setter Property="Foreground" Value="White"/><Setter Property="FontWeight" Value="Bold"/><Setter Property="FontSize" Value="15"/><Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Border x:Name="F" CornerRadius="10" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1,1,1,4" Padding="{TemplateBinding Padding}">
+          <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="F" Property="Opacity" Value="0.88"/></Trigger>
+          <Trigger Property="IsPressed" Value="True"><Setter TargetName="F" Property="BorderThickness" Value="1,3,1,2"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <LinearGradientBrush x:Key="Gold" StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FFF3B8" Offset="0"/><GradientStop Color="#F0B429" Offset="0.5"/><GradientStop Color="#8A5A08" Offset="1"/></LinearGradientBrush>
+  </Window.Resources>
+  <Window.Triggers>
+    <EventTrigger RoutedEvent="Window.Loaded"><BeginStoryboard><Storyboard>
+      <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.35"/>
+      <DoubleAnimation Storyboard.TargetName="Bob" Storyboard.TargetProperty="Y" From="3" To="-4" Duration="0:0:1.3" AutoReverse="True" RepeatBehavior="Forever"><DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction></DoubleAnimation>
+      <DoubleAnimation Storyboard.TargetName="Tilt" Storyboard.TargetProperty="Angle" From="-9" To="9" Duration="0:0:1.3" AutoReverse="True" RepeatBehavior="Forever"><DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction></DoubleAnimation>
+    </Storyboard></BeginStoryboard></EventTrigger>
+  </Window.Triggers>
+  <Grid Margin="16">
+    <Border CornerRadius="18" Background="#0B0C10"><Border.Effect><DropShadowEffect Color="#FFC23A" BlurRadius="16" ShadowDepth="0" Opacity="0.55"/></Border.Effect></Border>
+    <Border CornerRadius="18" BorderThickness="3" BorderBrush="{StaticResource Gold}" Padding="26,18,26,22">
+      <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#24262D" Offset="0"/><GradientStop Color="#0B0C10" Offset="1"/></LinearGradientBrush></Border.Background>
+      <StackPanel>
+        <Grid Width="92" Height="96" HorizontalAlignment="Center">
+          <Ellipse Width="60" Height="9" VerticalAlignment="Bottom" Fill="#70000000"/>
+          <Grid Width="78" Height="78" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+            <Grid.RenderTransform><TranslateTransform x:Name="Bob"/></Grid.RenderTransform>
+            <Ellipse Fill="#5E3B03" Margin="0,4,0,-4"/>
+            <Ellipse Stroke="#FFF0B0" StrokeThickness="1.5"><Ellipse.Fill><RadialGradientBrush GradientOrigin="0.34,0.24" Center="0.45,0.4" RadiusX="0.7" RadiusY="0.7"><GradientStop Color="#FFFBE0" Offset="0"/><GradientStop Color="#FFD24A" Offset="0.4"/><GradientStop Color="#B87A0C" Offset="1"/></RadialGradientBrush></Ellipse.Fill></Ellipse>
+            <Grid RenderTransformOrigin="0.5,0.5"><Grid.RenderTransform><RotateTransform x:Name="Tilt"/></Grid.RenderTransform>
+              <TextBlock Text="?" FontSize="56" FontWeight="Black" Foreground="#FFF3C0" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,2"/>
+              <TextBlock Text="?" FontSize="56" FontWeight="Black" Foreground="#1B1206" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,3,6"/>
+            </Grid>
+            <Ellipse Width="34" Height="13" Margin="13,7,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False"><Ellipse.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#C0FFFFFF" Offset="0"/><GradientStop Color="#10FFFFFF" Offset="1"/></LinearGradientBrush></Ellipse.Fill></Ellipse>
+          </Grid>
+        </Grid>
+        <TextBlock x:Name="T1" Margin="0,10,0,0" FontSize="19" FontWeight="Bold" Foreground="#FFD868" TextWrapping="Wrap" TextAlignment="Center"/>
+        <TextBlock x:Name="T2" Margin="0,10,0,0" FontSize="14.5" Foreground="#F4EFE0" TextWrapping="Wrap" TextAlignment="Center"/>
+        <TextBlock x:Name="T3" Margin="0,4,0,0" FontSize="14.5" Foreground="#F4EFE0" TextWrapping="Wrap" TextAlignment="Center"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,20,0,0">
+          <Button x:Name="No" Style="{StaticResource B}" IsDefault="True" IsCancel="True" Padding="30,9" BorderBrush="#0B5A26"><Button.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#35C065" Offset="0"/><GradientStop Color="#128A3E" Offset="1"/></LinearGradientBrush></Button.Background></Button>
+          <Button x:Name="Yes" Style="{StaticResource B}" Padding="20,9" Margin="16,0,0,0" BorderBrush="#33373E"><Button.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#8A9099" Offset="0"/><GradientStop Color="#555A63" Offset="1"/></LinearGradientBrush></Button.Background></Button>
+        </StackPanel>
+      </StackPanel>
+    </Border>
+  </Grid>
+</Window>
+"@)
+        $w.FindName('T1').Text = $l1; $w.FindName('T2').Text = $l2; $w.FindName('T3').Text = $l3
+        $w.FindName('No').Content = $bNo; $w.FindName('Yes').Content = $bYes
+        $w.FindName('Yes').Add_Click({ $script:DRSureAnswer = 'Yes'; [Windows.Window]::GetWindow($this).Close() })
+        $w.FindName('No').Add_Click({ [Windows.Window]::GetWindow($this).Close() })
+        $w.Add_ContentRendered({ [void]$this.Activate(); [void]$this.FindName('No').Focus() })
+        [void]$w.ShowDialog()
+    } catch {
+        # The window could not show: ask the plain way. No answer at all means it is kept.
+        try {
+            Add-Type -AssemblyName System.Windows.Forms
+            $nl = [Environment]::NewLine
+            $script:DRSureAnswer = [string][System.Windows.Forms.MessageBox]::Show(($l1 + $nl + $nl + $l2 + $nl + $l3), 'DRDirect PC Cleaner', 'YesNo', 'Question', 'Button2', [System.Windows.Forms.MessageBoxOptions]::DefaultDesktopOnly)
+        } catch { $script:DRSureAnswer = 'No' }
+    }
+    return ($script:DRSureAnswer -eq 'Yes')
+}
 # DRDirect PC Cleaner: asks before a protected program is uninstalled.
 $orig = $null; $name = 'this program'
 try {
@@ -1051,73 +1143,7 @@ try {
     if ($p.DisplayName) { $name = [string]$p.DisplayName }
 } catch { }
 if (-not $orig) { exit 1 }
-$fr = $false
-try { $fr = ([string](Get-ItemProperty -LiteralPath 'HKCU:\Software\DRDirect\PC Cleaner' -Name 'Language' -ErrorAction Stop).Language) -eq 'fr' }
-catch { try { $fr = (Get-UICulture).TwoLetterISOLanguageName -eq 'fr' } catch { } }
-$es = $false
-try { $es = ([string](Get-ItemProperty -LiteralPath 'HKCU:\Software\DRDirect\PC Cleaner' -Name 'Language' -ErrorAction Stop).Language) -eq 'es' } catch { }
-$nl = [Environment]::NewLine
-if ($es) {
-    $title = 'DRDirect PC Cleaner'
-    $l1 = "¿Quiere conservar ${name}?"; $l2 = 'Lo necesita para ver sus reuniones, horarios y plantillas.'
-    $l3 = 'Si no está seguro, consérvelo y pregunte a DRDirect.'; $bNo = 'Conservarlo'; $bYes = 'Quitarlo'
-} elseif ($fr) {
-    $title = 'DRDirect PC Cleaner'
-    $l1 = "Voulez-vous garder $name ?"; $l2 = "Vous en avez besoin pour voir vos réunions, horaires et modèles."
-    $l3 = "Si vous n'êtes pas sûr, gardez-le et demandez à DRDirect."; $bNo = 'Le garder'; $bYes = 'Le supprimer'
-} else {
-    $title = 'DRDirect PC Cleaner'
-    $l1 = "Do you want to keep ${name}?"; $l2 = 'You need it to see your meetings, schedules and templates.'
-    $l3 = 'If you are not sure, keep it and ask DRDirect.'; $bNo = 'Keep it'; $bYes = 'Remove it'
-}
-$answer = 'No'
-try {
-    Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
-    $w = [Windows.Markup.XamlReader]::Parse(@"
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="460" SizeToContent="Height" WindowStartupLocation="CenterScreen" ResizeMode="NoResize" WindowStyle="None" AllowsTransparency="True" Background="Transparent" Topmost="True" Opacity="0" FontFamily="Segoe UI">
-  <Window.Resources>
-    <Style x:Key="B" TargetType="Button">
-      <Setter Property="Foreground" Value="White"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="FontSize" Value="14"/><Setter Property="Cursor" Value="Hand"/>
-      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
-        <Border x:Name="F" CornerRadius="9" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1,1,1,3" Padding="{TemplateBinding Padding}">
-          <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-        </Border>
-        <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="F" Property="Opacity" Value="0.88"/></Trigger></ControlTemplate.Triggers>
-      </ControlTemplate></Setter.Value></Setter>
-    </Style>
-  </Window.Resources>
-  <Window.Triggers>
-    <EventTrigger RoutedEvent="Window.Loaded"><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.35"/></Storyboard></BeginStoryboard></EventTrigger>
-  </Window.Triggers>
-  <Border Margin="14" CornerRadius="16" Background="#FFFFFF" BorderBrush="#DDE1E6" BorderThickness="1" Padding="26,22,26,22">
-    <Border.Effect><DropShadowEffect BlurRadius="14" ShadowDepth="2" Opacity="0.28"/></Border.Effect>
-    <StackPanel>
-      <TextBlock x:Name="T1" FontSize="17" FontWeight="SemiBold" Foreground="#22262B" TextWrapping="Wrap" TextAlignment="Center"/>
-      <TextBlock x:Name="T2" Margin="0,9,0,0" FontSize="14" Foreground="#4A5058" TextWrapping="Wrap" TextAlignment="Center"/>
-      <TextBlock x:Name="T3" Margin="0,4,0,0" FontSize="14" Foreground="#4A5058" TextWrapping="Wrap" TextAlignment="Center"/>
-      <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,18,0,0">
-        <Button x:Name="No" Style="{StaticResource B}" IsDefault="True" IsCancel="True" Padding="26,8" BorderBrush="#0B5A26"><Button.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#35C065" Offset="0"/><GradientStop Color="#128A3E" Offset="1"/></LinearGradientBrush></Button.Background></Button>
-        <Button x:Name="Yes" Style="{StaticResource B}" Padding="16,8" Margin="14,0,0,0" BorderBrush="#4A4F57"><Button.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#9AA0A8" Offset="0"/><GradientStop Color="#6B7079" Offset="1"/></LinearGradientBrush></Button.Background></Button>
-      </StackPanel>
-    </StackPanel>
-  </Border>
-</Window>
-"@)
-    $w.Title = $title
-    $w.FindName('T1').Text = $l1; $w.FindName('T2').Text = $l2; $w.FindName('T3').Text = $l3
-    $w.FindName('No').Content = $bNo; $w.FindName('Yes').Content = $bYes
-    $w.FindName('Yes').Add_Click({ $script:answer = 'Yes'; $w.Close() })
-    $w.FindName('No').Add_Click({ $w.Close() })
-    $w.Add_ContentRendered({ [void]$w.Activate(); [void]$w.FindName('No').Focus() })
-    [void]$w.ShowDialog()
-} catch {
-    # The window could not show: ask the plain way. No answer at all means it is kept.
-    try {
-        Add-Type -AssemblyName System.Windows.Forms
-        $answer = [string][System.Windows.Forms.MessageBox]::Show(($name + $nl + $nl + $l2 + $nl + $l3 + $nl + $nl + $bYes + ' ?'), $title, 'YesNo', 'Question', 'Button2', [System.Windows.Forms.MessageBoxOptions]::DefaultDesktopOnly)
-    } catch { $answer = 'No' }
-}
-if ($answer -ne 'Yes') { exit 1602 }
+if (-not (Show-DRReallySure $name)) { exit 1602 }
 # The folder lock comes off so the uninstaller can take the folder away (needs administrator; otherwise only an empty folder stays).
 if ([string]$p.InstallLocation -match '(?i)\\(New World Scheduler|NW Scheduler|NWS Desktop)\\?$') { try { $null = & (Join-Path $env:SystemRoot 'System32\icacls.exe') ([string]$p.InstallLocation).TrimEnd('\') /remove:d '*S-1-1-0' /C /Q 2>&1 } catch { } }
 # Some programs write their uninstaller's path without quotes; cmd would stop at the first space.
@@ -1200,52 +1226,15 @@ function Restore-DRProtectedShortcuts {
     } catch { Write-DRGuardLog ('ERROR (icons): ' + $_.Exception.Message) }
 }
 
-# Recycle Bin: things the owner protects (New World Scheduler, JW Library, their desktop icons)
-# that someone deleted are kept for 7 days, so they can still be put back with Restore.
-function Test-DRKeepRecycleEntry {
-    param([string]$InfoPath)
-    try {
-        $b = [IO.File]::ReadAllBytes($InfoPath)
-        if ($b.Length -lt 32) { return $false }
-        $version = [BitConverter]::ToInt64($b, 0)
-        $deleted = [DateTime]::FromFileTimeUtc([BitConverter]::ToInt64($b, 16))
-        if ($version -ge 2) {
-            $chars = [BitConverter]::ToInt32($b, 24)
-            $path = [Text.Encoding]::Unicode.GetString($b, 28, [Math]::Max(0, [Math]::Min(($chars * 2), $b.Length - 28)))
-        } else {
-            $path = [Text.Encoding]::Unicode.GetString($b, 24, [Math]::Min(520, $b.Length - 24))
-        }
-        $path = $path.TrimEnd([char]0)
-        if ([IO.Path]::GetFileName($path) -notmatch $script:DRNeverTouchPattern) { return $false }
-        return (((Get-Date).ToUniversalTime() - $deleted).TotalDays -lt 7)
-    } catch { return $false }
-}
-
-function Clear-DRRecycleFolderKeeping {
-    # Empties one user's Recycle Bin folder, except protected items deleted less than 7 days ago.
+# Recycle Bin: everything in it goes, always. Nothing is held back by its name (Dec 2026, the owner's choice).
+function Clear-DRRecycleFolder {
+    # Empties one user's Recycle Bin folder and says how many items Windows would not let go of.
     param([string]$Folder, [string]$AllowedRoot)
-    $keep = @{}
-    foreach ($info in @(Get-ChildItem -LiteralPath $Folder -Force -Filter '$I*' -ErrorAction SilentlyContinue)) {
-        if (Test-DRKeepRecycleEntry -InfoPath $info.FullName) {
-            $keep[$info.Name.ToUpperInvariant()] = $true
-            $keep[('$R' + $info.Name.Substring(2)).ToUpperInvariant()] = $true
-        }
-    }
-    $removed = 0
     foreach ($item in @(Get-ChildItem -LiteralPath $Folder -Force -ErrorAction SilentlyContinue)) {
-        if ($keep.ContainsKey($item.Name.ToUpperInvariant())) { continue }
         if ($item.Name -ieq 'desktop.ini') { continue }
-        try { if (Remove-DRSafeItem -LiteralPath $item.FullName -AllowedRoot $AllowedRoot) { $removed++ } } catch { }
+        try { $null = Remove-DRSafeItem -LiteralPath $item.FullName -AllowedRoot $AllowedRoot } catch { }
     }
-    return [pscustomobject]@{ Removed = $removed; Kept = [int]($keep.Count / 2) }
-}
-
-function Test-DRRecycleFolderHasKept {
-    param([string]$Folder)
-    foreach ($info in @(Get-ChildItem -LiteralPath $Folder -Force -Filter '$I*' -ErrorAction SilentlyContinue)) {
-        if (Test-DRKeepRecycleEntry -InfoPath $info.FullName) { return $true }
-    }
-    return $false
+    return @(Get-ChildItem -LiteralPath $Folder -Force -ErrorAction SilentlyContinue | Where-Object { $_.Name -ne 'desktop.ini' -and $_.Name -notlike '$I*' }).Count
 }
 
 # Windows' own "Are you sure you want to move this to the Recycle Bin?" question, switched on
@@ -8664,16 +8653,15 @@ function Invoke-DRTask {
             'cleanup.recycle-bin' {
                 if ($TestRoot) { Clear-DRFolderContents -FolderPath $TestRoot -TaskId $TaskId -TestRoot $TestRoot | Out-Null }
                 else {
-                    # Same as before (this user's Recycle Bin on every drive), but protected items
-                    # deleted less than 7 days ago are kept so they can still be restored.
+                    # This user's Recycle Bin on every drive.
                     $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
-                    $kept = 0
+                    $left = 0
                     foreach ($drive in @(Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3' -ErrorAction SilentlyContinue)) {
                         $bin = Join-Path ($drive.DeviceID + '\') '$Recycle.Bin'
                         $mine = Join-Path $bin $sid
-                        if (Test-Path -LiteralPath $mine) { $r = Clear-DRRecycleFolderKeeping -Folder $mine -AllowedRoot $bin; $kept += $r.Kept }
+                        if (Test-Path -LiteralPath $mine) { $left += [int](Clear-DRRecycleFolder -Folder $mine -AllowedRoot $bin) }
                     }
-                    if ($kept) { New-DREvent -TaskId $TaskId -State Information -Message ('{0} protected item(s) (New World Scheduler / JW Library) kept in the Recycle Bin for 7 days so they can be restored.' -f $kept) }
+                    if ($left) { New-DREvent -TaskId $TaskId -State Information -Message ('{0} item(s) in the Recycle Bin were in use and could not be removed. Close your programs and run it again.' -f $left) }
                 }
             }
             'cleanup.ssd-shred' {
@@ -8694,7 +8682,6 @@ function Invoke-DRTask {
                         $items = @(Get-ChildItem -LiteralPath $recyclePath -Force -ErrorAction SilentlyContinue)
                         $failed = 0
                         foreach ($item in $items) {
-                            if ($item.PSIsContainer -and (Test-DRRecycleFolderHasKept -Folder $item.FullName)) { [void](Clear-DRRecycleFolderKeeping -Folder $item.FullName -AllowedRoot $recyclePath); continue }
                             try { Remove-DRSafeItem -LiteralPath $item.FullName -AllowedRoot $recyclePath | Out-Null }
                             catch {
                                 $firstError = $_.Exception.Message
