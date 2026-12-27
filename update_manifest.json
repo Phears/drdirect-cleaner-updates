@@ -1,7 +1,7 @@
 {
-  "version": "1.4.683",
-  "notes": "The house on the Dashboard button is bigger and easier to see.",
-  "published": "2026-12-27T10:30:15.6948386-05:00",
+  "version": "1.4.684",
+  "notes": "The Dashboard button is bigger, with bigger words and a bigger house, so it is easier to see and click.",
+  "published": "2026-12-27T10:33:09.2671846-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "8A2F8E33C4EBE885E795AD3720A1831F4E3FD930BF31DCABCAF3EA09477B0A98",
-      "size": 3376540
+      "sha256": "98D884EF695D212FE193C985C27BE24653DDA4FB8EA110344B10B19EC70AA86D",
+      "size": 3376562
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
