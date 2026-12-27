@@ -1,7 +1,7 @@
 {
-  "version": "1.4.690",
-  "notes": "Partition Manager is safer: before it erases a drive, you type YES ERASE and the letter of that drive, so you cannot erase the wrong one by a quick click.",
-  "published": "2026-12-27T12:01:05.4198026-05:00",
+  "version": "1.4.691",
+  "notes": "KillerDisk and Partition Manager now light up the drive you are about to erase, also a USB stick or memory card, so you can see that it is the right one.",
+  "published": "2026-12-27T12:04:08.3969936-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,7 +10,7 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "20E992C94625A9D0EE57D3F49B3AAAC32708A0AE501B9AE8D00CA74FD0B5531A",
+      "sha256": "16194BCAF72C35A473A51F8AB96D23D5DFBA4D9EA9E84EE4AF231CA52F7B0E2D",
       "size": 3417714
     },
     {
