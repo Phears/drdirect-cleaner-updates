@@ -1,7 +1,7 @@
 {
-  "version": "1.4.699",
-  "notes": "KillerDisk is better: when you erase a newer SSD inside your PC, it now clears the hidden spots too, and it chooses that by itself. It is also much faster on those drives. A timer shows how long it has been working, and the total time at the end.",
-  "published": "2026-12-27T18:42:11.6154948-05:00",
+  "version": "1.4.700",
+  "notes": "KillerDisk tells you clearly when it is done: a new window says the drive is completely erased, and that you can keep it, sell it or give it away. On newer SSDs you can now also choose to erase 1, 2 or 3 times. Once is enough.",
+  "published": "2026-12-27T18:54:31.3709332-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,7 +10,7 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "9F35043D6B5907E66633FC8F93FE98E5E3A5F03C90DB2F59296A320DDD981D8C",
+      "sha256": "F2932D915E1AFC968F99F1D84420B536DFD55579266B81C3F6985C97877FD074",
       "size": 3457678
     },
     {
