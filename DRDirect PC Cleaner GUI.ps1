@@ -18029,8 +18029,8 @@ function Update-DRMonitorButtons {
     $ui.MonitorIconButton.ToolTip = $tip
 }
 # The one Setup file this Cleaner accepts. publish_update.ps1 puts exactly this file online, and stops when it does not match.
-$script:DRMonitorSetupUrl = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/monitor/DRDirect-Internet-Monitor-Setup-1.6.5.exe'
-$script:DRMonitorSetupSha = '769F5634DA77488905A2890B2E17ABAAF04C58BFEF81BED77F6E19B6156C3FAC'
+$script:DRMonitorSetupUrl = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/monitor/DRDirect-Internet-Monitor-Setup-1.6.6.exe'
+$script:DRMonitorSetupSha = 'BBEA0317FE68B2A4346F9CED1C22ABA605D5FE17E3DE02F0157A7C757BF80717'
 $script:DRMonitorPs = $null
 function Test-DRMonitorOld {
     # True when Internet Monitor is on this PC, but older than the one this Cleaner brings.
@@ -18140,7 +18140,7 @@ $script:DRAdvancedList = [ordered]@{ NavFileRecovery = 'DRDirect File Recovery';
 # The Setup files this Cleaner accepts. publish_update.ps1 puts exactly these online, and stops when one does not match.
 $script:DRAdvancedSetup = @{
     'DRDirect File Recovery' = @{ Url = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/tools/DRDirect-File-Recovery-Setup-1.0.0.exe'; Sha = 'A3F473DF11B0BFD76684A44761CDE2309EF7F83D1B3EFBA81181E37402E077B6' }
-    'DRDirect KillerDisk' = @{ Url = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/tools/DRDirect-KillerDisk-Setup-1.0.3.exe'; Sha = '7C7848200C8E6D692BEB3DCFF4BF90193803CF9E9B0B08DF6EE94E789F2A35FA' }
+    'DRDirect KillerDisk' = @{ Url = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/tools/DRDirect-KillerDisk-Setup-1.0.4.exe'; Sha = 'CC47D55BEAF17ECBF6BFCBE302B7A1524E12A01E3A9D6564338DD5792AEC4E8D' }
     'DRDirect Partition Manager' = @{ Url = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/tools/DRDirect-Partition-Manager-Setup-1.0.2.exe'; Sha = '77AE2DD5EF6963B1324B7F9C7608D31490360736EE4C663EBC5BE08009351237' }
 }
 $script:DRAdvancedPs = $null

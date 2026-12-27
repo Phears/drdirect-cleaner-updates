@@ -1,7 +1,7 @@
 {
-  "version": "1.4.696",
-  "notes": "The KillerDisk button, under Advanced, now has real lightning.",
-  "published": "2026-12-27T14:14:53.6641484-05:00",
+  "version": "1.4.697",
+  "notes": "KillerDisk now has moving 3D lightning in its windows. In Internet Monitor, a program that is still waiting for your answer now stays at the top of the Protect page, so you can press Let it in or Block whenever you are ready.",
+  "published": "2026-12-27T14:32:56.1787872-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,7 +10,7 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "F5DF87FBEB19A54E0A762748E2E8C5D0188681F3F5FA55C96B52CBEC1E293993",
+      "sha256": "536C2EDE841BB86A2605F1C4019F7F105D5E2C225B930B52B0EE54643CE2E695",
       "size": 3448146
     },
     {
