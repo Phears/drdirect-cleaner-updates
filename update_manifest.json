@@ -1,7 +1,7 @@
 {
-  "version": "1.4.685",
-  "notes": "New Advanced button in the menu: it opens the DRDirect drive programs File Recovery, KillerDisk and Partition Manager. You only see it if at least one of these programs is on your PC.",
-  "published": "2026-12-27T10:57:41.9141347-05:00",
+  "version": "1.4.686",
+  "notes": "A green NEW badge in the menu shows you what was added, such as Internet Monitor. It goes away after 7 days, or once you click the button. The Advanced button also has a new gold look. You only see Advanced if you have one of the DRDirect drive programs.",
+  "published": "2026-12-27T11:15:40.1489175-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,13 +10,13 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "180B706339B48FE14AFA40D911E1F10D4096FE617AD1DA7F5535CAFD1777FB35",
-      "size": 3384343
+      "sha256": "755F27667F2C30022D05E848BD77D4C9AB526B0B69D940CDF28CFB25E5BD0162",
+      "size": 3409460
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
-      "sha256": "092592CB6B172A3B7143295C42C14651CE2095AE09F0204EDD9EF7D2F67FEBB7",
-      "size": 648519
+      "sha256": "0FBD47E1D8885C0D313C0A8332CB2C0D88C2A2A1C96FF0FF1EF6A583EC1C7311",
+      "size": 648509
     },
     {
       "name": "DRDirect Updater.ps1",
@@ -45,8 +45,8 @@
     },
     {
       "name": "DRDirect Rescue.ps1",
-      "sha256": "D82531B07A74141910BC252570BB2E111E4F68944E13C54B4A40C7AEA56259E9",
-      "size": 74498
+      "sha256": "8618B1F64C56FDE736C7FD332382B1B51E29F8801C2FCEBA5AD13808A80E7CFF",
+      "size": 75578
     },
     {
       "name": "DRDirect Logo.png",
@@ -70,8 +70,8 @@
     },
     {
       "name": "DRDirect Uninstaller.zip",
-      "sha256": "B01A9674BF83E1CFFEC27DC17D945E3263D0D044610AC9D1B9A1FE5CE9F29639",
-      "size": 10543876
+      "sha256": "F56EA62EA509B1B1DDA4AE8DAD9DABAC58498448F867688FB5A999F916534981",
+      "size": 10543716
     }
   ],
   "blocked": [],

@@ -6236,7 +6236,7 @@ function Get-DRSweepJunkNames {
 # Unwanted browsers (19 Dec 2026). Only names that security sites list as unwanted programs; checked before adding.
 # Remove = the person is asked, with DRDirect's advice to remove it. Warn = only mentioned, because the name is too
 # common (MyBrowser) or some people chose it themselves (Torch).
-# Never add a normal browser here (Chrome, Edge, Firefox, Brave, Opera, Vivaldi, DuckDuckGo, Avast, AVG, CCleaner...).
+# Never add a normal browser here (Chrome, Edge, Firefox, Brave, Opera, Vivaldi, DuckDuckGo, Avast, AVG...).
 $script:DRBadBrowserList = @(
     @{ Name='Wave Browser';    Match='Wave ?Browser';           Action='Remove' }
     @{ Name='OneLaunch';       Match='OneLaunch';               Action='Remove' }
