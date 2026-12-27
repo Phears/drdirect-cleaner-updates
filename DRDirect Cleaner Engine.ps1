@@ -1237,6 +1237,15 @@ function Clear-DRRecycleFolder {
     return @(Get-ChildItem -LiteralPath $Folder -Force -ErrorAction SilentlyContinue | Where-Object { $_.Name -ne 'desktop.ini' -and $_.Name -notlike '$I*' }).Count
 }
 
+function Update-DRRecycleBinIcon {
+    # The files are gone, but the desktop keeps showing a full bin until Windows is asked to look again.
+    try {
+        if (-not ('DRDirect.BinIcon' -as [type])) { Add-Type -Namespace DRDirect -Name BinIcon -MemberDefinition '[System.Runtime.InteropServices.DllImport("shell32.dll")] public static extern int SHUpdateRecycleBinIcon();' }
+        $null = [DRDirect.BinIcon]::SHUpdateRecycleBinIcon()
+        Start-Sleep -Milliseconds 800   # Windows needs a moment; if this program closes at once the picture stays wrong
+    } catch { }
+}
+
 # Windows' own "Are you sure you want to move this to the Recycle Bin?" question, switched on
 # so a desktop icon (or anything else) is never deleted with one slip of the Delete key.
 function Enable-DRDeleteConfirm {
@@ -8661,6 +8670,7 @@ function Invoke-DRTask {
                         $mine = Join-Path $bin $sid
                         if (Test-Path -LiteralPath $mine) { $left += [int](Clear-DRRecycleFolder -Folder $mine -AllowedRoot $bin) }
                     }
+                    Update-DRRecycleBinIcon
                     if ($left) { New-DREvent -TaskId $TaskId -State Information -Message ('{0} item(s) in the Recycle Bin were in use and could not be removed. Close your programs and run it again.' -f $left) }
                 }
             }
@@ -8715,6 +8725,7 @@ function Invoke-DRTask {
                             throw "Windows would not let go of $recyclePath. Close File Explorer windows and run it again."
                         }
                     }
+                    Update-DRRecycleBinIcon
                 }
             }
             'cleanup.disk-cleanup' {

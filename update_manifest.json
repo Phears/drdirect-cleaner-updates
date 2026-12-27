@@ -1,7 +1,7 @@
 {
-  "version": "1.4.694",
-  "notes": "Every cleaning now empties the whole Recycle Bin, with nothing left behind. And before New World Scheduler or JW Library is deleted, a small window with a ? asks if you are really, really sure.",
-  "published": "2026-12-27T14:03:59.4221339-05:00",
+  "version": "1.4.695",
+  "notes": "After a cleaning, the Recycle Bin on your desktop now shows empty right away. And PRO at the top has a little sparkle.",
+  "published": "2026-12-27T14:10:39.4055600-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,13 +10,13 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "13775E55B99B98A0B6182637E6E76D94DD8ADDF2641E8CE2A8A3FFCA8943F48C",
-      "size": 3419298
+      "sha256": "0034AB98BD46F82C6360C443B0AFFD63D5691F075C689226966C4A890FF38305",
+      "size": 3429228
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
-      "sha256": "ABBE8CEAAB56C0786955C1C41790AF17A6FFF68593B27C0268B9B1304D499BC7",
-      "size": 650123
+      "sha256": "CC7E273614470DA5558A4B6E00B520CF3FC792B7C4BFA62B8B0E1CE41B76D8D7",
+      "size": 650799
     },
     {
       "name": "DRDirect Updater.ps1",
