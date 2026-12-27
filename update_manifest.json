@@ -1,7 +1,7 @@
 {
-  "version": "1.4.688",
-  "notes": "The new Advanced button in the menu has three more DRDirect programs. File Recovery brings back files you deleted by mistake. KillerDisk empties a whole drive for good. Partition Manager changes the parts of a drive. Nothing is installed unless you click one and say yes.",
-  "published": "2026-12-27T11:52:20.1081165-05:00",
+  "version": "1.4.689",
+  "notes": "KillerDisk now shows a short warning to read before you erase a drive. If you are not sure which button to click, ask DRDirect first.",
+  "published": "2026-12-27T11:58:17.7152231-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,7 +10,7 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "FB1A17D4A1EAF209BEBDA21B9DE3F838EC1A06CCA850810E9314CCCE5F71E2E0",
+      "sha256": "ECFEB67487B39FE643B92FB3B2F569BA97823F73C24CDF0082DA959154E91930",
       "size": 3417584
     },
     {
