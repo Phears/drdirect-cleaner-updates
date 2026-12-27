@@ -1,7 +1,7 @@
 {
-  "version": "1.4.695",
-  "notes": "After a cleaning, the Recycle Bin on your desktop now shows empty right away. And PRO at the top has a little sparkle.",
-  "published": "2026-12-27T14:10:39.4055600-05:00",
+  "version": "1.4.696",
+  "notes": "The KillerDisk button, under Advanced, now has real lightning.",
+  "published": "2026-12-27T14:14:53.6641484-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "0034AB98BD46F82C6360C443B0AFFD63D5691F075C689226966C4A890FF38305",
-      "size": 3429228
+      "sha256": "F5DF87FBEB19A54E0A762748E2E8C5D0188681F3F5FA55C96B52CBEC1E293993",
+      "size": 3448146
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
