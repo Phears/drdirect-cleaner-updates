@@ -1,7 +1,7 @@
 {
-  "version": "1.4.698",
-  "notes": "New Animations switch on the Dashboard, next to Max 3D: turn all the moving pictures off or on whenever you like. KillerDisk now asks you to type ERASE and the drive letter before it erases a drive, so the wrong drive is not erased by accident.",
-  "published": "2026-12-27T14:47:40.7294425-05:00",
+  "version": "1.4.699",
+  "notes": "KillerDisk is better: when you erase a newer SSD inside your PC, it now clears the hidden spots too, and it chooses that by itself. It is also much faster on those drives. A timer shows how long it has been working, and the total time at the end.",
+  "published": "2026-12-27T18:42:11.6154948-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,7 +10,7 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "786BF511F4B95F9901977872455285AF86F079650D4FB1655E81CAC1D4E4B434",
+      "sha256": "9F35043D6B5907E66633FC8F93FE98E5E3A5F03C90DB2F59296A320DDD981D8C",
       "size": 3457678
     },
     {

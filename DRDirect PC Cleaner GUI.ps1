@@ -18301,7 +18301,7 @@ $script:DRAdvancedList = [ordered]@{ NavFileRecovery = 'DRDirect File Recovery';
 # The Setup files this Cleaner accepts. publish_update.ps1 puts exactly these online, and stops when one does not match.
 $script:DRAdvancedSetup = @{
     'DRDirect File Recovery' = @{ Url = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/tools/DRDirect-File-Recovery-Setup-1.0.0.exe'; Sha = 'A3F473DF11B0BFD76684A44761CDE2309EF7F83D1B3EFBA81181E37402E077B6' }
-    'DRDirect KillerDisk' = @{ Url = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/tools/DRDirect-KillerDisk-Setup-1.0.5.exe'; Sha = '9D496ECAB99B081977775B05AEB9626CCCF210D73816256ED1676F72CC1D3A36' }
+    'DRDirect KillerDisk' = @{ Url = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/tools/DRDirect-KillerDisk-Setup-1.0.6.exe'; Sha = '9B55C2C442E53B9BF68526FB282C1AA64BDC137130A132B75C3F34A8C5F87B2E' }
     'DRDirect Partition Manager' = @{ Url = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/tools/DRDirect-Partition-Manager-Setup-1.0.2.exe'; Sha = '77AE2DD5EF6963B1324B7F9C7608D31490360736EE4C663EBC5BE08009351237' }
 }
 $script:DRAdvancedPs = $null
