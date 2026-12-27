@@ -1,7 +1,7 @@
 {
-  "version": "1.4.689",
-  "notes": "KillerDisk now shows a short warning to read before you erase a drive. If you are not sure which button to click, ask DRDirect first.",
-  "published": "2026-12-27T11:58:17.7152231-05:00",
+  "version": "1.4.690",
+  "notes": "Partition Manager is safer: before it erases a drive, you type YES ERASE and the letter of that drive, so you cannot erase the wrong one by a quick click.",
+  "published": "2026-12-27T12:01:05.4198026-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "ECFEB67487B39FE643B92FB3B2F569BA97823F73C24CDF0082DA959154E91930",
-      "size": 3417584
+      "sha256": "20E992C94625A9D0EE57D3F49B3AAAC32708A0AE501B9AE8D00CA74FD0B5531A",
+      "size": 3417714
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",

@@ -1402,7 +1402,7 @@ Install DRDirect KillerDisk?	Installer DRDirect KillerDisk ?
 Install DRDirect Partition Manager?	Installer DRDirect Partition Manager ?
 It looks for files you deleted by mistake and brings them back. It can also help you find a deleted email.	Il cherche les fichiers supprimés par erreur et les ramène. Il peut aussi vous aider à retrouver un courriel supprimé.
 Careful: it erases a whole drive for good. Install it only if you want to empty a drive, for example before you give a PC away. You must type ERASE before it starts.	Attention : il efface un disque entier pour toujours. Installez-le seulement si vous voulez vider un disque, par exemple avant de donner un PC. Vous devez taper ERASE avant qu’il commence.
-Careful: it changes the parts of a drive. Make a backup of your files first. You must type ERASE before it erases anything.	Attention : il modifie les parties d’un disque. Faites d’abord une copie de vos fichiers. Vous devez taper ERASE avant qu’il efface quoi que ce soit.
+Careful: it changes the parts of a drive. Make a backup of your files first. You must type YES ERASE and the drive letter before it erases anything.	Attention : il modifie les parties d’un disque. Faites d’abord une copie de vos fichiers. Vous devez taper YES ERASE et la lettre du disque avant qu’il efface quoi que ce soit.
 It is a small download (2 MB) and opens when it is ready. You can remove it any time in Windows Settings, under Apps.	C’est un petit téléchargement (2 Mo) et il s’ouvre quand il est prêt. Vous pouvez le retirer à tout moment dans les Paramètres Windows, sous Applications.
 It could not be downloaded. Check your internet and try again in a few minutes.	Il n’a pas pu être téléchargé. Vérifiez votre Internet et réessayez dans quelques minutes.
 It could not be installed. Restart your PC and try again.	Il n’a pas pu être installé. Redémarrez votre PC et réessayez.
@@ -4396,7 +4396,7 @@ Install DRDirect KillerDisk?	¿Instalar DRDirect KillerDisk?
 Install DRDirect Partition Manager?	¿Instalar DRDirect Partition Manager?
 It looks for files you deleted by mistake and brings them back. It can also help you find a deleted email.	Busca los archivos que borró por error y los recupera. También puede ayudarle a encontrar un correo eliminado.
 Careful: it erases a whole drive for good. Install it only if you want to empty a drive, for example before you give a PC away. You must type ERASE before it starts.	Cuidado: borra una unidad entera para siempre. Instálelo solo si quiere vaciar una unidad, por ejemplo antes de regalar un PC. Debe escribir ERASE antes de que empiece.
-Careful: it changes the parts of a drive. Make a backup of your files first. You must type ERASE before it erases anything.	Cuidado: cambia las partes de una unidad. Haga primero una copia de sus archivos. Debe escribir ERASE antes de que borre algo.
+Careful: it changes the parts of a drive. Make a backup of your files first. You must type YES ERASE and the drive letter before it erases anything.	Cuidado: cambia las partes de una unidad. Haga primero una copia de sus archivos. Debe escribir YES ERASE y la letra de la unidad antes de que borre algo.
 It is a small download (2 MB) and opens when it is ready. You can remove it any time in Windows Settings, under Apps.	Es una descarga pequeña (2 MB) y se abre cuando está lista. Puede quitarlo cuando quiera en la Configuración de Windows, en Aplicaciones.
 It could not be downloaded. Check your internet and try again in a few minutes.	No se pudo descargar. Compruebe su Internet e inténtelo de nuevo en unos minutos.
 It could not be installed. Restart your PC and try again.	No se pudo instalar. Reinicie su PC e inténtelo de nuevo.
@@ -18141,7 +18141,7 @@ $script:DRAdvancedList = [ordered]@{ NavFileRecovery = 'DRDirect File Recovery';
 $script:DRAdvancedSetup = @{
     'DRDirect File Recovery' = @{ Url = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/tools/DRDirect-File-Recovery-Setup-1.0.0.exe'; Sha = 'A3F473DF11B0BFD76684A44761CDE2309EF7F83D1B3EFBA81181E37402E077B6' }
     'DRDirect KillerDisk' = @{ Url = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/tools/DRDirect-KillerDisk-Setup-1.0.1.exe'; Sha = '3559E42ABE9069C1D6E329D0978D397B30AFE0903655768C72534C41217055BF' }
-    'DRDirect Partition Manager' = @{ Url = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/tools/DRDirect-Partition-Manager-Setup-1.0.0.exe'; Sha = '8309594A9C77E9DFEAC4268B6D2359DAB440F57C67C443F8D98FCC6FFA4C63A5' }
+    'DRDirect Partition Manager' = @{ Url = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/tools/DRDirect-Partition-Manager-Setup-1.0.1.exe'; Sha = 'EA0DABF3C2C4D8D2B8CE2E35E3D3A5FE5CE4B3DAD57CF82084845592E3580BB0' }
 }
 $script:DRAdvancedPs = $null
 function Get-DRAdvancedInstalled([string]$Name) {
@@ -18178,7 +18178,7 @@ function Install-DRAdvancedTool([string]$Name, [switch]$Quiet) {
     $about = switch ($Name) {
         'DRDirect File Recovery' { 'It looks for files you deleted by mistake and brings them back. It can also help you find a deleted email.' }
         'DRDirect KillerDisk' { 'Careful: it erases a whole drive for good. Install it only if you want to empty a drive, for example before you give a PC away. You must type ERASE before it starts.' }
-        default { 'Careful: it changes the parts of a drive. Make a backup of your files first. You must type ERASE before it erases anything.' }
+        default { 'Careful: it changes the parts of a drive. Make a backup of your files first. You must type YES ERASE and the drive letter before it erases anything.' }
     }
     if (-not $Quiet) {
         $ask = "Install ${Name}?`n`n$about`n`nIt is a small download (2 MB) and opens when it is ready. You can remove it any time in Windows Settings, under Apps."
