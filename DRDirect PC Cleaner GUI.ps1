@@ -17972,15 +17972,15 @@ function Test-DRStillNew([string]$Since, [datetime]$Now) {
     $days = ($Now - $from).TotalDays
     return ($days -gt -1 -and $days -lt 7)
 }
-function Update-DRMenuNewBadge([string]$Badge, [bool]$Shown, [switch]$Seen) {
-    # The NEW badge on a menu button: 7 days from the first time the button shows, or until it is clicked.
-    $new = $Shown -and -not $Seen
+function Update-DRMenuNewBadge([string]$Badge, [bool]$Shown) {
+    # The NEW badge on a menu button: the full 7 days from the first time the button shows, also after a click.
+    $new = $Shown
     if (-not $TestMode -and -not $NoShow -and $Shown) {
         try {
             $key = 'HKCU:\Software\DRDirect\PC Cleaner'
             if (-not (Test-Path -LiteralPath $key)) { New-Item -Path $key -Force | Out-Null }
             $since = [string][Microsoft.Win32.Registry]::GetValue($key.Replace('HKCU:', 'HKEY_CURRENT_USER'), ($Badge + 'Since'), '')
-            if ($Seen) { $since = 'seen' } elseif (-not $since) { $since = (Get-Date).ToString('o') }
+            if (-not $since -or $since -eq 'seen') { $since = (Get-Date).ToString('o') }
             Set-ItemProperty -LiteralPath $key -Name ($Badge + 'Since') -Value $since -Type String
             $new = Test-DRStillNew $since (Get-Date)
         } catch { $new = $false }
@@ -18092,7 +18092,7 @@ function Open-DRInternetMonitor {
     try { if ($exe) { Start-Process -FilePath $exe } else { Update-DRMonitorButtons; Install-DRInternetMonitor } }
     catch { [void][DRDirect.MsgBox]::Show('DRDirect Internet Monitor did not open. Try again.', 'DRDirect PC Cleaner', 'OK', 'Information') }
 }
-$ui.NavInternet.Add_Click({ Update-DRMenuNewBadge 'NavInternetNew' $true -Seen; Open-DRInternetMonitor })
+$ui.NavInternet.Add_Click({ Open-DRInternetMonitor })
 $ui.MonitorIconButton.Add_Click({ Open-DRInternetMonitor })
 # The icon sits on the right, level with Clone & Backup. The words between them keep clear of it, and in a small window its name takes two lines.
 $script:DRPlaceHeroWords = {
@@ -18144,7 +18144,6 @@ function Open-DRAdvancedTool([string]$Name) {
 }
 $window.FindName('NavAdvanced').Add_Click({
     Update-DRAdvancedButtons
-    Update-DRMenuNewBadge 'NavAdvancedNew' $true -Seen
     $list = $window.FindName('NavAdvancedTools'); $open = $list.Visibility -ne 'Visible'
     $list.Visibility = if ($open) { 'Visible' } else { 'Collapsed' }
     $window.FindName('NavAdvancedArrow').Text = if ($open) { [string][char]0x25B2 } else { [string][char]0x25BC }

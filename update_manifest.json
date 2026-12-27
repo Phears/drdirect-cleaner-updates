@@ -1,7 +1,7 @@
 {
-  "version": "1.4.686",
-  "notes": "A green NEW badge in the menu shows you what was added, such as Internet Monitor. It goes away after 7 days, or once you click the button. The Advanced button also has a new gold look. You only see Advanced if you have one of the DRDirect drive programs.",
-  "published": "2026-12-27T11:15:40.1489175-05:00",
+  "version": "1.4.687",
+  "notes": "The green NEW badge in the menu now stays for a full 7 days, so you have time to notice what was added.",
+  "published": "2026-12-27T11:42:32.5252818-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "755F27667F2C30022D05E848BD77D4C9AB526B0B69D940CDF28CFB25E5BD0162",
-      "size": 3409460
+      "sha256": "B6C503E40AACF4459B7240F675AE0094A98750E54934281CD0928FE58E3908C7",
+      "size": 3409313
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
