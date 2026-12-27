@@ -1,7 +1,7 @@
 {
-  "version": "1.4.692",
-  "notes": "KillerDisk now starts on the stronger 3-times erase. You can still pick another one from the list.",
-  "published": "2026-12-27T12:07:37.2672214-05:00",
+  "version": "1.4.693",
+  "notes": "Internet Monitor now starts with Windows, quietly by the clock, and you can turn that off any time. Its menu by the clock shows what is On or Off, and you can delete the whole history.",
+  "published": "2026-12-27T12:31:25.4718185-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,7 +10,7 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "68CFD44F508EF4304393C230B06E5608CCDB25E0D2B11BA55B112279625BFEEC",
+      "sha256": "82A6DF606BFF67FBB7E42B0D8F28A96C8EF3D3D398432D230B9867DC5EA29861",
       "size": 3417714
     },
     {
