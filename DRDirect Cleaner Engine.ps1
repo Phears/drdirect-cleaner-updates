@@ -943,8 +943,8 @@ $script:DRNeverTouchPattern = '(?i)((^|[^a-z0-9])nws|new world scheduler|(^|[^a-
 $script:DRKeepSiteHosts = @('jw.org', 'jw-cdn.org')
 
 # The Claude app's and Claude Code's own folders hold the Claude sign-in, chats and settings. No cleaning ever deletes
-# anything in them. (Temporary files in Temp are not part of this.)
-$script:DRClaudeDataPattern = '(?i)(\\AppData\\(Local|Roaming)\\(Packages\\)?(Anthropic)?Claude[^\\]*(\\|$)|\\Users\\[^\\]+\\\.claude[^\\]*(\\|$))'
+# anything in them. (Temporary files in Temp are not part of this.) The Email Saver's saved emails are kept the same way.
+$script:DRClaudeDataPattern = '(?i)(\\AppData\\(Local|Roaming)\\(Packages\\)?(Anthropic)?Claude[^\\]*(\\|$)|\\AppData\\Local\\DRDirect\\Email Saver(\\|$)|\\Users\\[^\\]+\\\.claude[^\\]*(\\|$))'
 
 # Flight Simulator (2020 and 2024) and its add-ons: the game, planes, scenery and their settings. Never cleaned.
 $script:DRFlightSimPattern = '(?i)(Microsoft\.(Limitless|FlightSimulator|FlightDashboard)|Flight ?Simulator|(^|[^a-z0-9])MSFS|FSUIPC|SimConnect|FenixSim|FenixApp|\\Fenix(\\|$)|Navigraph|(^|[^a-z0-9])Virtuali([^a-z0-9]|$)|FSDreamTeam|\\Addon Manager(\\|$)|(^|[^a-z0-9])GSX([^a-z0-9]|$)|couatl|FSFO|Parallel 42|ChasePlane|(^|[^a-z0-9])PMDG|(^|[^a-z0-9])Orbx|Aerosoft|iniBuilds|FlyByWire|FSLTL|FS2Crew|(^|[^a-z0-9])vPilot|SimBrief|ActiveSky|BeyondATC)'

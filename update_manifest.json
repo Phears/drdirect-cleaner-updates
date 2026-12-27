@@ -1,7 +1,7 @@
 {
-  "version": "1.4.687",
-  "notes": "The green NEW badge in the menu now stays for a full 7 days, so you have time to notice what was added.",
-  "published": "2026-12-27T11:42:32.5252818-05:00",
+  "version": "1.4.688",
+  "notes": "The new Advanced button in the menu has three more DRDirect programs. File Recovery brings back files you deleted by mistake. KillerDisk empties a whole drive for good. Partition Manager changes the parts of a drive. Nothing is installed unless you click one and say yes.",
+  "published": "2026-12-27T11:52:20.1081165-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,13 +10,13 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "B6C503E40AACF4459B7240F675AE0094A98750E54934281CD0928FE58E3908C7",
-      "size": 3409313
+      "sha256": "FB1A17D4A1EAF209BEBDA21B9DE3F838EC1A06CCA850810E9314CCCE5F71E2E0",
+      "size": 3417584
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
-      "sha256": "0FBD47E1D8885C0D313C0A8332CB2C0D88C2A2A1C96FF0FF1EF6A583EC1C7311",
-      "size": 648509
+      "sha256": "A41B8CB61474DF555E0DEDBD64DFDB7F4B77D889C92824FDE8C29CC5E3CDD132",
+      "size": 648609
     },
     {
       "name": "DRDirect Updater.ps1",
