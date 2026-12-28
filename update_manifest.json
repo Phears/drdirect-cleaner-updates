@@ -1,7 +1,7 @@
 {
-  "version": "1.4.722",
-  "notes": "DRDirect Capture has a new small window that is easier to use: pick what you want on the left, set it in the middle, and press the big red button.",
-  "published": "2026-12-28T16:11:19.4743456-05:00",
+  "version": "1.4.723",
+  "notes": "In DRDirect Capture you can now drag a capture straight out to your desktop, a folder or another program. Each capture also has an X to remove it, and \"Bring it back\" if you change your mind.",
+  "published": "2026-12-28T16:58:13.4420151-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,7 +10,7 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "1DB4FD61047194C5DDE93188CAF49614E35E3545F09D0D65B346757130AE9C09",
+      "sha256": "D8FC4FC941A08DFA61833DF31CF1F2AE5C63C75D4BB641E011314B2B2B229FFE",
       "size": 3685865
     },
     {
