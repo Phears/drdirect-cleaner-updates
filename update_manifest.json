@@ -1,7 +1,7 @@
 {
-  "version": "1.4.717",
-  "notes": "Internet Monitor: click a country on the World Map to see which programs on your PC connected there. It remembers them from the day you get this update.",
-  "published": "2026-12-28T10:54:55.4233275-05:00",
+  "version": "1.4.718",
+  "notes": "KillerDisk is simpler: only three ways to erase a drive, numbered 1, 2 and 3. It still picks the right one for you when you click a drive.",
+  "published": "2026-12-28T10:57:42.7790358-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "29C047D57E6229E3392DE7AF0D9BE88651885B2A185751FCC0AFEDF8393BF845",
-      "size": 3651653
+      "sha256": "C930F033B142C4276C1616F99FB3607920D4BFB9CD80EFEDAF02689A3AE2E3DF",
+      "size": 3651654
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
