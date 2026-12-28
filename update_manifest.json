@@ -1,7 +1,7 @@
 {
-  "version": "1.4.702",
-  "notes": "One button now updates your apps and then Windows, all by itself. Putting a backup back should be much faster on fast drives. DRDirect Internet Monitor now stands in the Windows Startup list, with a big ON/OFF box to choose. In Advanced: File Recovery has new pages for RAID drives and SD cards, and every KillerDisk USB you make now shows its own icon.",
-  "published": "2026-12-27T20:07:49.9079733-05:00",
+  "version": "1.4.703",
+  "notes": "A small fix: if putting a backup back does not work, the Cleaner now tells you the real reason, so it is easier to help you.",
+  "published": "2026-12-27T20:21:17.0522968-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -35,8 +35,8 @@
     },
     {
       "name": "DRDirect Imager Engine.ps1",
-      "sha256": "68866AE828AF11F743EADADAB09BF664FEA7620A348769417C45986D595E1B32",
-      "size": 151304
+      "sha256": "181A403F8561C1924028809468578DAA83CA58C8DA842921F16E4721B16A7BB3",
+      "size": 151458
     },
     {
       "name": "DRDirect Imager.ps1",

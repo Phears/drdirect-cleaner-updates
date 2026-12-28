@@ -1931,6 +1931,7 @@ public class DRImgJob
                 }
                 if (fail[0] == null && !Cancel) stored = br.ReadBytes(32);
             }
+            catch (OperationCanceledException) { if (fail[0] == null) throw; }   // stopped because another thread failed: its reason is the one to show
             finally
             {
                 todo.CompleteAdding();
