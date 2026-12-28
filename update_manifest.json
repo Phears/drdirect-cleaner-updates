@@ -1,7 +1,7 @@
 {
-  "version": "1.4.720",
-  "notes": "Internet Monitor: calmer questions. If you do not answer \"Let this program use the internet?\", it now asks again the next day instead of every few minutes. Until you answer, that program stays without internet, and you can answer any time under Protect.",
-  "published": "2026-12-28T12:07:36.7637939-05:00",
+  "version": "1.4.721",
+  "notes": "Every window now fits on a laptop screen, and you can scroll when something does not fit. Back and Forward buttons are on the pages of the Cleaner and the other DRDirect programs. You can make the windows the size you like and they open that way again. New in the Advanced list: DRDirect Capture, for pictures and videos of your screen. The internet speed test now takes only 35 seconds.",
+  "published": "2026-12-28T15:41:45.0402261-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "10B1DAE28A50E39437BF16F604487AA6EE6B86E4ABBFF3E2EB0432D141C7ED24",
-      "size": 3651655
+      "sha256": "51BBA2352F15EEC9F75B3DE0835BA3EF1879DFE2BD2BBBA68C8D3ACD246B5EC5",
+      "size": 3708525
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
