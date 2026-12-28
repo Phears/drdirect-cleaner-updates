@@ -8940,22 +8940,23 @@ function Get-CleanupPresetDescription {
     return 'Custom selection. Security and drive-health operations remain manual.'
 }
 
+$script:DRRecentFullMemo = $null
 function Get-DRRecentFullScan {
-    # When the last Defender full scan the Cleaner ran to the end was in the last 7 days: that date. Otherwise $null.
-    # Same record as the Last clean card. A missing, unreadable or future date never counts, so the scan stays ticked.
-    $when = [datetime]::MinValue
+    # When the last full scan was finished, if another one is not needed yet: that date. Otherwise $null.
+    # Needed again after 3 months, or as soon as Defender found a threat since then. A missing, unreadable or future
+    # date never counts, so the scan stays ticked. Kept for 5 seconds, because every item on the list asks.
+    if ($script:DRRecentFullMemo -and ((Get-Date) - $script:DRRecentFullMemo.At).TotalSeconds -lt 5) { return $script:DRRecentFullMemo.When }
+    $when = $null
     try {
         if ($env:DR_SCAN_PREVIEW -match '^\s*([\d.]+)\s*,\s*([\d.]+)\s*$') { $when = (Get-Date).AddDays(-[double]$Matches[2]) }
-        else {
-            $path = Join-Path (Join-Path $env:ProgramData 'DRDirect') 'last-full-scan.txt'
-            if (-not (Test-Path -LiteralPath $path)) { return $null }
-            if (-not [datetime]::TryParse(([IO.File]::ReadAllText($path)).Trim(), [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::RoundtripKind, [ref]$when)) { return $null }
-            $when = $when.ToLocalTime()
+        else { $when = Get-DRFullScanDate }
+        if ($when) {
+            $age = ((Get-Date) - $when).TotalDays
+            if ($age -lt 0 -or $age -ge $script:DRFullScanDays -or (Test-DRThreatSince -Since $when)) { $when = $null }
         }
-    } catch { return $null }
-    $age = ((Get-Date) - $when).TotalDays
-    if ($age -ge 0 -and $age -lt 7) { return $when }
-    return $null
+    } catch { $when = $null }
+    $script:DRRecentFullMemo = @{ At = (Get-Date); When = $when }
+    return $when
 }
 
 function Test-TaskInOrderedPreset {
@@ -9076,7 +9077,7 @@ function Test-TaskInOrderedPreset {
     }
 
     if ($Preset -eq 'Advanced') {
-        # The full scan is left unticked when one was finished in the last 7 days. The person can still tick it.
+        # The full scan is left unticked when one was finished in the last 3 months and nothing was found since. The person can still tick it.
         if ([string]$Task.Id -eq 'security.full-scan' -and (Get-DRRecentFullScan)) { return $false }
         # A quick Defender scan rides along with the full sweep. It stays on the
         # Security page too, so it can still be run on its own in a few minutes.
@@ -9108,7 +9109,7 @@ function Test-CleanupPresetMatch {
         # On Advanced the cookie item (6) may be ticked or not: either way it is still an Advanced scan, and it is
         # named "Advanced scan" in the history in red, not "Custom".
         if ($Preset -eq 'Advanced' -and [string]$task.Risk -eq 'SignOut') { continue }
-        # The same for the full scan when one was done in the last 7 days: ticked by hand or not, it is Advanced.
+        # The same for the full scan when one is not needed yet: ticked by hand or not, it is Advanced.
         if ($Preset -eq 'Advanced' -and [string]$task.Id -eq 'security.full-scan' -and (Get-DRRecentFullScan)) { continue }
         $expected = Test-TaskInOrderedPreset -Task $task -Preset $Preset
 
@@ -12726,7 +12727,7 @@ function Request-DRScanNow {
         Invoke-DRAIRunNow -TaskIds @('security.defender-update', $(if ($Which -eq 'Quick') { 'security.quick-scan' } else { 'security.full-scan' }))
     } else {
         # How long the scan has been overdue, in whole days, so the note can say how long it was ignored.
-        $dueDays = if ($Which -eq 'Quick') { 7 } else { 30 }
+        $dueDays = if ($Which -eq 'Quick') { 7 } else { $script:DRFullScanDays }
         $ignored = if (-not $Since) { 'never scanned' } else {
             $over = [int][Math]::Floor(((Get-Date) - $Since).TotalDays - $dueDays)
             if ($over -lt 1) { 'less than a day' } else { '{0} day{1}' -f $over, $(if ($over -eq 1) { '' } else { 's' }) }
@@ -12755,6 +12756,8 @@ function Set-DRScanLines {
     # so a green light always means the end user really did the scan. No date means never: red and blue.
     if (-not $ui.LastCleanQuickScan -or -not $ui.LastCleanFullScan) { return }
     if ($script:DRScanLinesAsync -and -not $script:DRScanLinesAsync.IsCompleted) { return }
+    # First, a scan that finished after the Cleaner was closed gets its date written down.
+    try { [void](Get-DRFullScanDate) } catch { }
     $script:DRScanLinesPS = [powershell]::Create()
     [void]$script:DRScanLinesPS.AddScript({
         $read = {
@@ -12783,9 +12786,9 @@ function Set-DRScanLines {
                     $result.Quick = (Get-Date).AddDays(-[double]$Matches[1])
                     $result.Full = (Get-Date).AddDays(-[double]$Matches[2])
                 }
-                # Quick scan is due every 7 days (yellow the last day); full scan every 30 days (yellow the last 3).
+                # Quick scan is due every 7 days (yellow the last day); full scan every 3 months (yellow the last week).
                 $quick = Set-DRScanStatus -Which 'Quick' -Label 'Quick scan:' -When $result.Quick -DueDays 7 -WarnDays 1 -Text $ui.LastCleanQuickScan -LightA $ui.QuickLightA -LightB $ui.QuickLightB -CalmBrush $window.FindResource('OnBlack') -AlarmBrush $window.FindResource('OnBlackBad')
-                $full = Set-DRScanStatus -Which 'Full' -Label 'Full scan:' -When $result.Full -DueDays 30 -WarnDays 3 -Text $ui.LastCleanFullScan -LightA $ui.FullLightA -LightB $ui.FullLightB -CalmBrush $window.FindResource('OnBlack') -AlarmBrush $window.FindResource('OnBlackBad')
+                $full = Set-DRScanStatus -Which 'Full' -Label 'Full scan:' -When $result.Full -DueDays $script:DRFullScanDays -WarnDays 7 -Text $ui.LastCleanFullScan -LightA $ui.FullLightA -LightB $ui.FullLightB -CalmBrush $window.FindResource('OnBlack') -AlarmBrush $window.FindResource('OnBlackBad')
                 Start-DRScanLightTimer
                 try { Update-DRScanBanner -Items @($quick, $full) } catch { }
                 # Overdue: ask once each time the Cleaner opens. No leaves the red and blue lights on and is written down.

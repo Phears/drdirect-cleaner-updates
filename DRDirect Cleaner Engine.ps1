@@ -1829,6 +1829,63 @@ function Save-DRScanDone {
     } catch { }
 }
 
+# How often a full scan is needed (the owner's choice, 28 Dec 2026): every 3 months, or sooner when Defender found a threat.
+$script:DRFullScanDays = 90
+
+function Read-DRDateFile {
+    param([string]$Path)
+    try {
+        $when = [datetime]::MinValue
+        if ([IO.File]::Exists($Path) -and [datetime]::TryParse(([IO.File]::ReadAllText($Path)).Trim(), [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::RoundtripKind, [ref]$when)) { return $when.ToLocalTime() }
+    } catch { }
+    return $null
+}
+
+function Get-DRDefenderRecord {
+    # Defender's own log. The values are read by their place, because their names follow the Windows language.
+    param([int[]]$Id, [datetime]$Since)
+    try {
+        foreach ($e in @(Get-WinEvent -FilterHashtable @{ LogName = 'Microsoft-Windows-Windows Defender/Operational'; Id = $Id; StartTime = $Since } -ErrorAction Stop)) {
+            [pscustomobject]@{ Id = [int]$e.Id; Time = $e.TimeCreated; Values = @($e.Properties | ForEach-Object { [string]$_.Value }) }
+        }
+    } catch { }
+}
+
+function Get-DRFullScanDate {
+    # When the last full scan the Cleaner started was finished, or $null.
+    # If the Cleaner is closed while the scan runs, Defender still finishes it, but nobody wrote the date down and the
+    # next clean did the whole scan again. The start is written down now, and Defender's log tells if that scan finished.
+    param([string]$Folder = (Join-Path $env:ProgramData 'DRDirect'), $Records = $null)
+    $file = Join-Path $Folder 'last-full-scan.txt'
+    $last = Read-DRDateFile $file
+    $begun = Read-DRDateFile (Join-Path $Folder 'full-scan-started.txt')
+    if (-not $begun -or $begun -gt (Get-Date) -or ($last -and $last -ge $begun)) { return $last }
+    if ($null -eq $Records) { $Records = @(Get-DRDefenderRecord -Id 1000, 1001 -Since $begun.AddSeconds(-5)) }
+    # 1000 = started, 1001 = finished. Place 2 is the scan's own id; place 5 is 2 for a full scan.
+    $start = $Records | Where-Object { $_.Id -eq 1000 -and $_.Values.Count -gt 5 -and $_.Values[5] -eq '2' -and $_.Time -ge $begun.AddSeconds(-5) -and $_.Time -le $begun.AddMinutes(5) } | Sort-Object Time | Select-Object -First 1
+    if (-not $start) { return $last }
+    $end = $Records | Where-Object { $_.Id -eq 1001 -and $_.Values.Count -gt 5 -and $_.Values[2] -eq $start.Values[2] } | Select-Object -First 1
+    if (-not $end) { return $last }
+    try { [IO.File]::WriteAllText($file, $end.Time.ToString('o'), (New-Object Text.UTF8Encoding($false))) } catch { }
+    return $end.Time
+}
+
+function Test-DRThreatSince {
+    # $true when Defender found a threat after that time. Its known false alarm on the Cleaner's own script, which is
+    # only ever seen in memory, does not count.
+    param([datetime]$Since, $Records = $null)
+    if ($null -eq $Records) { $Records = @(Get-DRDefenderRecord -Id 1116 -Since $Since) }
+    foreach ($r in $Records) {
+        if ($r.Id -ne 1116 -or $r.Time -le $Since) { continue }
+        $name = if ($r.Values.Count -gt 7) { $r.Values[7] } else { '' }
+        $where = if ($r.Values.Count -gt 21) { $r.Values[21] } else { '' }
+        $onlyMemory = $where -and -not @($where -split ';' | Where-Object { $_.Trim() -and $_.Trim() -notlike 'amsi:*' }).Count
+        if ($name -eq 'Trojan:PowerShell/PsExec.DC!MTB' -and $onlyMemory) { continue }
+        return $true
+    }
+    return $false
+}
+
 function Invoke-DRExternalCommand {
     param([string]$TaskId, [string]$FilePath, [string[]]$Arguments, [string]$TestRoot)
     if ($TestRoot) {
@@ -1996,6 +2053,8 @@ function Invoke-DRDefenderScan {
     $stoppedTooLong = $false
     $started = Get-Date
     try {
+        # Written down first, so a scan that finishes after the Cleaner was closed still counts (Get-DRFullScanDate).
+        if ($Which -eq 'Full') { try { $dir = Join-Path $env:ProgramData 'DRDirect'; [void][IO.Directory]::CreateDirectory($dir); [IO.File]::WriteAllText((Join-Path $dir 'full-scan-started.txt'), $started.ToString('o'), (New-Object Text.UTF8Encoding($false))) } catch { } }
         [void]$process.Start()
         Set-DRActiveChildProcess -ProcessId $process.Id
         try { $process.StandardInput.Close() } catch { }
