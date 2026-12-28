@@ -1,7 +1,7 @@
 {
-  "version": "1.4.707",
-  "notes": "Three of the Advanced tools - File Recovery, KillerDisk and Partition Manager - now have a 'Back to Dashboard' button at the top left, so you can jump straight back to the Cleaner. The side menu is brighter too: the Update, Internet, Maintenance and About buttons now have colour, the menu text is a little bigger, and '(3 choices)' stands out.",
-  "published": "2026-12-27T23:53:02.7421085-05:00",
+  "version": "1.4.708",
+  "notes": "Partition Manager's USB Format now lets you pick several USB sticks at once - one, a few, or all of them - and formats them one after another, asking once more before each. Before, you could only format one at a time.",
+  "published": "2026-12-28T00:05:31.0391776-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,7 +10,7 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "6866AD96059851F1EBAA40864ED76EBDBAF8834226F327D13AE264AD490D8777",
+      "sha256": "10E542479E61468BF8B1A0750707A62D92BD6DCC70171C74E48E6E431FEAAB54",
       "size": 3436271
     },
     {
