@@ -1,7 +1,7 @@
 {
-  "version": "1.4.725",
-  "notes": "New: DRDirect Studio, in the Advanced list. Record your screen and make your own videos, with text, arrows, effects and captions. DRDirect Capture now has a Library with all your captures, and a new Editor with ready-made arrows, boxes and text styles.",
-  "published": "2026-12-28T18:13:18.4279646-05:00",
+  "version": "1.4.726",
+  "notes": "DRDirect Capture and DRDirect Studio now work together. Press Edit in Studio in Capture, and your picture or video opens in Studio, ready for your film. In Studio, Your captures shows everything you captured: one click puts it in your video. To get this, open Advanced and press Capture and Studio once each.",
+  "published": "2026-12-28T18:24:33.3049164-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,7 +10,7 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "B64A4F540093DBA51B97B0C832E5AD8AC664B72EC3C8873954CC6976088B3E54",
+      "sha256": "1A491AD360576575DFE30E66DB7B3601CC12DB777B1610CF6BDDED5BFF249629",
       "size": 3713528
     },
     {
