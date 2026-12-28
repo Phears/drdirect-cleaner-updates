@@ -1,7 +1,7 @@
 {
-  "version": "1.4.721",
-  "notes": "Every window now fits on a laptop screen, and you can scroll when something does not fit. Back and Forward buttons are on the pages of the Cleaner and the other DRDirect programs. You can make the windows the size you like and they open that way again. New in the Advanced list: DRDirect Capture, for pictures and videos of your screen. The internet speed test now takes only 35 seconds.",
-  "published": "2026-12-28T15:41:45.0402261-05:00",
+  "version": "1.4.722",
+  "notes": "DRDirect Capture has a new small window that is easier to use: pick what you want on the left, set it in the middle, and press the big red button.",
+  "published": "2026-12-28T16:11:19.4743456-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "51BBA2352F15EEC9F75B3DE0835BA3EF1879DFE2BD2BBBA68C8D3ACD246B5EC5",
-      "size": 3708525
+      "sha256": "1DB4FD61047194C5DDE93188CAF49614E35E3545F09D0D65B346757130AE9C09",
+      "size": 3685865
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",

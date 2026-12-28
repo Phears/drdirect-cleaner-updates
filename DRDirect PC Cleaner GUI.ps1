@@ -18817,7 +18817,7 @@ $script:DRAdvancedSetup = @{
     'DRDirect File Recovery' = @{ Url = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/tools/DRDirect-File-Recovery-Setup-1.0.4.exe'; Sha = 'D6AD786D99EB0E6AF8A2121D811852BEFDBFE53CA311279C643A3F13277A193A' }
     'DRDirect KillerDisk' = @{ Url = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/tools/DRDirect-KillerDisk-Setup-1.0.11.exe'; Sha = '6D2C64B79CB4C890F3B7E21E94F513933E4484A5A984E64330217294E2414C1D' }
     'DRDirect Partition Manager' = @{ Url = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/tools/DRDirect-Partition-Manager-Setup-1.0.8.exe'; Sha = 'B0A9E631CA7C89932168385F5A47D72D4F25D9CB6BDE86F3B8B1E8AE556E1C57' }
-    'DRDirect Capture' = @{ Url = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/tools/DRDirect-Capture-Setup-1.0.1.exe'; Sha = '159E22292BD20A0825259D0A1B65AA5560649A445050EF5BFAA222D0F0E294EF' }
+    'DRDirect Capture' = @{ Url = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/tools/DRDirect-Capture-Setup-1.0.2.exe'; Sha = '2F6BBB320A1025092F428E61F82761C0547DBEBD83027169446757A18A7554A8' }
 }
 $script:DRAdvancedPs = $null
 function Get-DRAdvancedInstalled([string]$Name) {
