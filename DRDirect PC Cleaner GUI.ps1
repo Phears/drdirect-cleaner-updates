@@ -18344,7 +18344,11 @@ function Set-DRArtMoving([string]$Art, [string]$Run, [bool]$On) {
     $script:DRArtMoving[$Art] = $On
     try {
         $story = $ui[$Art].Resources[$Run]
-        if ($On) { [DRDirect.Motion]::Play($story, $window) } else { [DRDirect.Motion]::Halt($story, $window) }
+        if (-not $On) { [DRDirect.Motion]::Halt($story, $window); return }
+        [DRDirect.Motion]::Play($story, $window)
+        # The sound of a card starts with the mouse: the picture skips the quiet moment before it.
+        foreach ($room in $script:DRRooms) { if ([object]::ReferenceEquals($room.Art, $ui[$Art])) { $room.Again(); $story.Seek($window, [timespan]::FromSeconds($room.Head), 'BeginTime') } }
+        foreach ($film in $script:DRFilms) { if ([object]::ReferenceEquals($film.Art, $ui[$Art])) { $film.Again() } }
     } catch { }
 }
 # Windows plays one sound at a time, and the tick of a button would cut off the sound of a card. So the tick waits.
@@ -18396,7 +18400,10 @@ public class Film {
 
     const int Still = 80;
     readonly FrameworkElement art; readonly ImageBrush paint = new ImageBrush();
-    readonly DispatcherTimer rest; DateTime began, last; int now = -1, round; bool on, burped, loud;
+    readonly DispatcherTimer rest; DateTime began, last; double skip; int now = -1, round; bool on, burped, loud;
+    public FrameworkElement Art { get { return art; } }
+    // The mouse came to the card: from the first round again, right where the sound begins.
+    public void Again() { on = false; skip = (double)burpAt / fps; }
     public int Now { get { return now; } }
     void Show(int i) { if (i == now) return; now = i; paint.ImageSource = Shot(i); }
 
@@ -18413,7 +18420,7 @@ public class Film {
     }
     void Turn() {
         DateTime t = DateTime.UtcNow; last = t;
-        if (!on) { on = true; began = t; round = 0; burped = false; rest.Start(); }
+        if (!on) { on = true; began = t.AddSeconds(-skip); skip = 0; round = 0; burped = false; rest.Start(); }
         double s = (t - began).TotalSeconds, whole = (double)Count / fps;
         if (s >= whole) { int more = (int)(s / whole); began = began.AddSeconds(more * whole); s -= more * whole; round += more; burped = false; }
         if (!art.IsVisible) return;
@@ -18443,12 +18450,12 @@ function Open-DRFilm {
             if (([BitConverter]::ToString($hash.ComputeHash($bytes)) -replace '-') -ne $script:DRBlastSha) { continue }
             if (-not ('DRDirect.Film' -as [type])) { Add-DRFastType -References 'PresentationFramework', 'PresentationCore', 'WindowsBase', 'System.Xaml', 'System' -Code $script:DRFilmCode }
             if (-not [DRDirect.Film]::Load($bytes)) { continue }
-            # On the card it burps each time round while the mouse is there. During a cleaning, which can take hours, it burps once.
+            # On the card it is heard three times round while the mouse is there. During a cleaning, which can take hours, it burps once.
             [DRDirect.Film]::MayBurp = [Func[Windows.FrameworkElement, int, bool]]{
                 param($art, $round)
                 if (-not $script:DRBurpOn -or -not $script:DRSoundOn -or $NoShow) { return $false }
                 $onCard = [object]::ReferenceEquals($art, $ui.TurboArt)
-                $yes = if ($onCard) { [bool]$ui.CardAdvanced.IsMouseOver } else { $round -eq 0 }
+                $yes = if ($onCard) { [bool]$ui.CardAdvanced.IsMouseOver -and $round -lt 3 } else { $round -eq 0 }
                 if ($yes) { Set-DRCardSound 7 $onCard }
                 return $yes
             }
@@ -18501,10 +18508,10 @@ using System.Windows.Threading;
 namespace DRDirect {
 public class Room {
     const int Rate = 22050; const double Lap = 3.6;
-    static SoundPlayer broom, water;
+    static SoundPlayer broom, water; static readonly object gate = new object();
     public static Func<string, FrameworkElement, int, bool> MayPlay;
 
-    // Both sounds are made here from soft noise: four strokes of a broom and the bin, or a jet of water and a few drops.
+    // Both sounds are made here from soft noise: five strokes of a broom and the bin, each where the picture has it, or a jet of water and a few drops.
     static double[] Hiss(int n, int seed, double low, double high) {
         Random r = new Random(seed); double[] o = new double[n]; double a = 0, b = 0;
         double ka = 1 - Math.Exp(-2 * Math.PI * high / Rate), kb = 1 - Math.Exp(-2 * Math.PI * low / Rate);
@@ -18512,7 +18519,7 @@ public class Room {
         return o;
     }
     public static byte[] Make(bool wet) {
-        int n = (int)(Rate * (wet ? 2.7 : 2.3)); double[] s = new double[n];
+        int n = (int)(Rate * (wet ? 2.7 : 2.75)); double[] s = new double[n];
         if (wet) {
             double[] spray = Hiss(n, 7, 900, 7000), body = Hiss(n, 9, 120, 900);
             for (int i = 0; i < n; i++) { double t = i / (double)Rate, e = Math.Min(1, t / 0.06) * Math.Max(0, Math.Min(1, (2.08 - t) / 0.12)); s[i] = e * (spray[i] * (0.85 + 0.15 * Math.Sin(t * 6.3)) + body[i] * 0.9); }
@@ -18520,10 +18527,10 @@ public class Room {
             for (int d = 0; d < 4; d++) for (int i = 0; i < Rate / 9; i++) { int k = (int)(at[d] * Rate) + i; double t = i / (double)Rate; if (k < n) s[k] += 0.22 * Math.Exp(-t * 45) * Math.Sin(2 * Math.PI * (hz[d] * t + 2600 * t * t)); }
         } else {
             double[] sweep = Hiss(n, 5, 1400, 5200), soft = Hiss(n, 6, 300, 1400), grain = Hiss(n, 8, 15, 70);
-            double[] from = { 0, 0.40, 0.85, 1.35 }, len = { 0.27, 0.32, 0.36, 0.27 };
-            for (int d = 0; d < 4; d++) for (int i = 0; i < len[d] * Rate; i++) { int k = (int)(from[d] * Rate) + i; double u = i / (len[d] * Rate), e = Math.Pow(Math.Sin(Math.PI * Math.Pow(u, 0.7)), 1.4); s[k] += e * (sweep[k] + soft[k] * 0.6 * (1 - u)) * Math.Max(0.3, 1 + grain[k] * 6); }
+            double[] from = { 0, 0.45, 0.85, 1.30, 1.80 }, len = { 0.27, 0.27, 0.32, 0.36, 0.27 };
+            for (int d = 0; d < 5; d++) for (int i = 0; i < len[d] * Rate; i++) { int k = (int)(from[d] * Rate) + i; double u = i / (len[d] * Rate), e = Math.Pow(Math.Sin(Math.PI * Math.Pow(u, 0.7)), 1.4); s[k] += e * (sweep[k] + soft[k] * 0.6 * (1 - u)) * Math.Max(0.3, 1 + grain[k] * 6); }
             double[] ring = { 410, 690, 1130 };
-            for (int i = 0; i < Rate * 0.3; i++) { int k = (int)(1.86 * Rate) + i; double t = i / (double)Rate; if (k < n) for (int h = 0; h < 3; h++) s[k] += 0.12 / (h + 1) * Math.Exp(-t * (18 + h * 9)) * Math.Sin(2 * Math.PI * ring[h] * t); }
+            for (int i = 0; i < Rate * 0.3; i++) { int k = (int)(2.31 * Rate) + i; double t = i / (double)Rate; if (k < n) for (int h = 0; h < 3; h++) s[k] += 0.12 / (h + 1) * Math.Exp(-t * (18 + h * 9)) * Math.Sin(2 * Math.PI * ring[h] * t); }
         }
         double top = 0.0001; for (int i = 0; i < n; i++) top = Math.Max(top, Math.Abs(s[i]));
         MemoryStream m = new MemoryStream(); BinaryWriter w = new BinaryWriter(m);
@@ -18533,14 +18540,24 @@ public class Room {
     }
     static SoundPlayer Sound(string kind) {
         bool wet = kind == "Medium"; SoundPlayer p = wet ? water : broom;
-        if (p == null) { p = new SoundPlayer(new MemoryStream(Make(wet))); p.Load(); if (wet) water = p; else broom = p; }
+        if (p != null) return p;
+        lock (gate) {
+            p = wet ? water : broom;
+            if (p == null) { p = new SoundPlayer(new MemoryStream(Make(wet))); p.Load(); if (wet) water = p; else broom = p; }
+        }
         return p;
     }
 
-    readonly string kind; readonly FrameworkElement art; readonly DispatcherTimer rest; DateTime began, last; int played = -1; bool on, loud;
+    readonly string kind; readonly FrameworkElement art; readonly DispatcherTimer rest; DateTime began, last; double skip; int played = -1; bool on, loud;
+    public FrameworkElement Art { get { return art; } }
+    double From { get { return kind == "Medium" ? 0.40 : 0.30; } }   // where in a round the jet comes out, or the broom makes its first stroke
+    public double Head { get { return From - 0.03; } }
+    // The mouse came to the card: from the first round again, with the picture set to Head, so the sound is there at once.
+    public void Again() { on = false; skip = Head; }
     // The room listens to its own animal, which never stands still while the picture plays.
     public Room(string kind, FrameworkElement art, TranslateTransform beat) {
         this.kind = kind; this.art = art;
+        System.Threading.ThreadPool.QueueUserWorkItem(delegate { try { Sound(kind); } catch { } });   // ready before the first time
         rest = new DispatcherTimer(); rest.Interval = TimeSpan.FromMilliseconds(300);
         rest.Tick += delegate { if ((DateTime.UtcNow - last).TotalMilliseconds > 500) { rest.Stop(); on = false; Hush(); } };
         DependencyPropertyDescriptor.FromProperty(TranslateTransform.YProperty, typeof(TranslateTransform)).AddValueChanged(beat, delegate { try { Turn(); } catch { } });
@@ -18549,8 +18566,8 @@ public class Room {
     public void Hush() { if (loud) { loud = false; try { Sound(kind).Stop(); } catch { } } }
     void Turn() {
         DateTime t = DateTime.UtcNow; last = t;
-        if (!on) { on = true; began = t; played = -1; rest.Start(); }
-        double s = (t - began).TotalSeconds; int round = (int)(s / Lap); double at = s - round * Lap, start = kind == "Medium" ? 0.42 : 0.75;
+        if (!on) { on = true; began = t.AddSeconds(-skip); skip = 0; played = -1; rest.Start(); }
+        double s = (t - began).TotalSeconds; int round = (int)(s / Lap); double at = s - round * Lap, start = From;
         if (round == played || at < start || at > start + 0.4) return;
         played = round;
         if (art.IsVisible && MayPlay != null && MayPlay(kind, art, round)) { loud = true; Sound(kind).Play(); }
@@ -18585,15 +18602,15 @@ function Add-DRRoom([string]$Level, $Card) {
 Add-DRRoom 'Safe' $ui.SweepArt
 Add-DRRoom 'Medium' $ui.WashArt
 if ($script:DRRooms.Count) {
-    # On the card the sound comes back every third time round while the mouse is there; during a cleaning it is heard once.
+    # On the card it is heard three times: three sweeps or three sprays (asked for Dec 2026), then it is quiet until the mouse comes back. During a cleaning it is heard once.
     [DRDirect.Room]::MayPlay = [Func[string, Windows.FrameworkElement, int, bool]]{
         param($level, $art, $round)
         if (-not $script:DRRoomSound[$level] -or -not $script:DRSoundOn -or $NoShow) { return $false }
         $onCard = $true
-        $yes = if ([object]::ReferenceEquals($art, $ui.SweepArt)) { [bool]$ui.CardSafe.IsMouseOver -and $round % 3 -eq 0 }
-               elseif ([object]::ReferenceEquals($art, $ui.WashArt)) { [bool]$ui.CardMedium.IsMouseOver -and $round % 3 -eq 0 }
+        $yes = if ([object]::ReferenceEquals($art, $ui.SweepArt)) { [bool]$ui.CardSafe.IsMouseOver -and $round -lt 3 }
+               elseif ([object]::ReferenceEquals($art, $ui.WashArt)) { [bool]$ui.CardMedium.IsMouseOver -and $round -lt 3 }
                else { $onCard = $false; $round -eq 0 }
-        if ($yes) { Set-DRCardSound 2.8 $onCard }
+        if ($yes) { Set-DRCardSound 3 $onCard }
         return $yes
     }
 }

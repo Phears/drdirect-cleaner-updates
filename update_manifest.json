@@ -1,7 +1,7 @@
 {
-  "version": "1.4.727",
-  "notes": "In DRDirect Capture and DRDirect Studio, Back to Dashboard now brings you to the Cleaner and puts the other window away. When you rename or change a capture, your video in Studio follows by itself. The Start menu entry that removes the Cleaner now has the gold icon too.",
-  "published": "2026-12-28T18:37:55.1451809-05:00",
+  "version": "1.4.728",
+  "notes": "Put your cursor on Safe, Medium or Advanced, and the sound now starts right away, together with the picture. The broom sweeps three times, the washer sprays three times, and the vacuum plays three times. Then it is quiet until you come back. The switch on each card still turns its sound off.",
+  "published": "2026-12-28T18:43:48.9785512-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "A68D84B47C7780C0200645F7D38359AE947428020F0BE8B44EEF04024A3EC535",
-      "size": 3713834
+      "sha256": "C32F53B0CF97A621A97B2593C1FED928A0A6F8D33616D210A3C77F8CA341A9D2",
+      "size": 3715350
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
