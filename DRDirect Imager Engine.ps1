@@ -1040,8 +1040,8 @@ public class DRImgJob
         bool ok = !t1.IsInvalid && !t2.IsInvalid;
         t1.Dispose(); t2.Dispose();
         if (!ok) return false;
-        const long PIECE = 8L * 1024 * 1024;
-        RunPhase(src, dst, data, PIECE, Math.Max(2, Math.Min(6, Environment.ProcessorCount)));
+        const long PIECE = 16L * 1024 * 1024;
+        RunPhase(src, dst, data, PIECE, Math.Max(4, Math.Min(12, Environment.ProcessorCount)));
         RunPhase(src, dst, tail, PIECE, 1);
         UsedDirectIO = true;
         return true;
@@ -1156,7 +1156,7 @@ public class DRImgJob
             if (m.Count > 0 && m[m.Count - 1][2] == e[2] && e[0] <= m[m.Count - 1][1] + (1 << 20)) { if (e[1] > m[m.Count - 1][1]) m[m.Count - 1][1] = e[1]; }
             else m.Add(new long[] { e[0], e[1], e[2] });
         }
-        const long PIECE = 8L * 1024 * 1024;
+        const long PIECE = 16L * 1024 * 1024;
         List<long[]> tasks = new List<long[]>();
         long total = 0;
         foreach (long[] e in m)
@@ -1166,7 +1166,7 @@ public class DRImgJob
         }
         Total = total + gptHead.Length + gptTail.Length; Status = "Copying";
         Go(delegate() {
-            RunTasks(srcDisk, dstDisk, tasks, PIECE, Math.Max(2, Math.Min(6, Environment.ProcessorCount)));
+            RunTasks(srcDisk, dstDisk, tasks, PIECE, Math.Max(4, Math.Min(12, Environment.ProcessorCount)));
             UsedDirectIO = true;
             using (FileStream dst = new FileStream(dstDisk, FileMode.Open, FileAccess.Write, FileShare.ReadWrite, 4096))
             {

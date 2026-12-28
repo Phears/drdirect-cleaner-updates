@@ -1,7 +1,7 @@
 {
-  "version": "1.4.708",
-  "notes": "Partition Manager's USB Format now lets you pick several USB sticks at once - one, a few, or all of them - and formats them one after another, asking once more before each. Before, you could only format one at a time.",
-  "published": "2026-12-28T00:05:31.0391776-05:00",
+  "version": "1.4.709",
+  "notes": "Cloning between your internal drives is now faster - it copies in bigger pieces and keeps more of your PC working at once. Copying to or from a USB dock is still as fast as the USB connection allows.",
+  "published": "2026-12-28T00:15:22.6562467-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -35,8 +35,8 @@
     },
     {
       "name": "DRDirect Imager Engine.ps1",
-      "sha256": "181A403F8561C1924028809468578DAA83CA58C8DA842921F16E4721B16A7BB3",
-      "size": 151458
+      "sha256": "0B4C46873724995B69E8724D690B32357E349AFCB315EECC6F88A23CF240B4DA",
+      "size": 151462
     },
     {
       "name": "DRDirect Imager.ps1",
