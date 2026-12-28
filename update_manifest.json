@@ -1,7 +1,7 @@
 {
-  "version": "1.4.712",
-  "notes": "The Advanced card has a new funny 3D animation: a hungry vacuum sucks the junk out of a laptop, then burps. A small switch on the card turns it on or off.",
-  "published": "2026-12-28T10:00:50.2336997-05:00",
+  "version": "1.4.713",
+  "notes": "The small switch on the Advanced card now turns off only the burp. The funny animation keeps playing.",
+  "published": "2026-12-28T10:04:49.3825914-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "F529F51F7F04A05335F2C01EAD90228C5435C91A38CE3801547CEBEE08D83417",
-      "size": 3450460
+      "sha256": "C92740E6A7BFF500646E51501058ABCDA84CE25045EDDFD00A7DB7CAD812EF80",
+      "size": 3450175
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
