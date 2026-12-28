@@ -1,7 +1,7 @@
 {
-  "version": "1.4.723",
-  "notes": "In DRDirect Capture you can now drag a capture straight out to your desktop, a folder or another program. Each capture also has an X to remove it, and \"Bring it back\" if you change your mind.",
-  "published": "2026-12-28T16:58:13.4420151-05:00",
+  "version": "1.4.724",
+  "notes": "In DRDirect Capture you can now right-click an arrow, a text or anything else you drew, and choose Remove.",
+  "published": "2026-12-28T17:15:13.4894526-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,7 +10,7 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "D8FC4FC941A08DFA61833DF31CF1F2AE5C63C75D4BB641E011314B2B2B229FFE",
+      "sha256": "03C65D2FFB99E2B377A92BDDFC25FEF836FF2B4DD53AF198A6A9684AF0F008AC",
       "size": 3685865
     },
     {
