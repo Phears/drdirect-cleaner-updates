@@ -1,7 +1,7 @@
 {
-  "version": "1.4.713",
-  "notes": "The small switch on the Advanced card now turns off only the burp. The funny animation keeps playing.",
-  "published": "2026-12-28T10:04:49.3825914-05:00",
+  "version": "1.4.714",
+  "notes": "Safe and Medium have new funny 3D pictures: a living room with a shy mouse and a dust bunny, and a wash bay with a duck under its umbrella. Each has its own sound, and a small switch on the card turns that sound on or off.",
+  "published": "2026-12-28T10:17:14.9376446-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "C92740E6A7BFF500646E51501058ABCDA84CE25045EDDFD00A7DB7CAD812EF80",
-      "size": 3450175
+      "sha256": "D439AB87985FF4C6B042162500DDD89D4F62B8F27876375505A384C4C9E560E1",
+      "size": 3650489
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
