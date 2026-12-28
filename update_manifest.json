@@ -1,7 +1,7 @@
 {
-  "version": "1.4.711",
-  "notes": "Advanced cleans can finish sooner: when your Windows files were all fine in the last 2 weeks, the System File Checker only does a fast check. If that check finds a problem, the full check runs right away.",
-  "published": "2026-12-28T00:53:52.3424362-05:00",
+  "version": "1.4.712",
+  "notes": "The Advanced card has a new funny 3D animation: a hungry vacuum sucks the junk out of a laptop, then burps. A small switch on the card turns it on or off.",
+  "published": "2026-12-28T10:00:50.2336997-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "165A29D6F758059E2DCDC4C43E7F9A2B2A322915729EC27D7C1743A72775222B",
-      "size": 3438288
+      "sha256": "F529F51F7F04A05335F2C01EAD90228C5435C91A38CE3801547CEBEE08D83417",
+      "size": 3450460
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
@@ -20,8 +20,8 @@
     },
     {
       "name": "DRDirect Updater.ps1",
-      "sha256": "DE0AAD4B34D82D88E5682AAC9C59FF4DF5F881BDFABA2CBCE2E1A0A088C028C3",
-      "size": 64682
+      "sha256": "3213D9CDA5E2CA82935EAE3F51AF6B3818CE040DC81C2C978F048D8560A7BC7F",
+      "size": 64796
     },
     {
       "name": "DRDirect Activation.ps1",
@@ -52,6 +52,11 @@
       "name": "DRDirect Logo.png",
       "sha256": "33F56F67BE948ED1D2996D9C1F81BC9B576E1F4180089202194DEDE81459CA63",
       "size": 37612
+    },
+    {
+      "name": "DRDirect Blast.bin",
+      "sha256": "89C3E8124F0FD95B5AA457612FEA4B201312184770C59367E40B1EA34F1C79CF",
+      "size": 3000077
     },
     {
       "name": "DRDirect Image.ico",
