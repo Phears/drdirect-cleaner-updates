@@ -1,7 +1,7 @@
 {
-  "version": "1.4.728",
-  "notes": "Put your cursor on Safe, Medium or Advanced, and the sound now starts right away, together with the picture. The broom sweeps three times, the washer sprays three times, and the vacuum plays three times. Then it is quiet until you come back. The switch on each card still turns its sound off.",
-  "published": "2026-12-28T18:43:48.9785512-05:00",
+  "version": "1.4.729",
+  "notes": "The little animals on the Safe and Medium cards are happy now. Put your cursor on a card: the mouse waves a flag with a heart, the bunny jumps and its long ears flop, and the duck jumps around and says quack quack. The switch on each card still turns its sound off.",
+  "published": "2026-12-28T18:59:44.0702581-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "C32F53B0CF97A621A97B2593C1FED928A0A6F8D33616D210A3C77F8CA341A9D2",
-      "size": 3715350
+      "sha256": "93CDB9C811AA8BF2FCAD28BEA32C191930AEAED9DB662DEA34D2B27C45F49915",
+      "size": 3792140
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
