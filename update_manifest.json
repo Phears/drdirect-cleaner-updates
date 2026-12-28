@@ -1,7 +1,7 @@
 {
-  "version": "1.4.726",
-  "notes": "DRDirect Capture and DRDirect Studio now work together. Press Edit in Studio in Capture, and your picture or video opens in Studio, ready for your film. In Studio, Your captures shows everything you captured: one click puts it in your video. To get this, open Advanced and press Capture and Studio once each.",
-  "published": "2026-12-28T18:24:33.3049164-05:00",
+  "version": "1.4.727",
+  "notes": "In DRDirect Capture and DRDirect Studio, Back to Dashboard now brings you to the Cleaner and puts the other window away. When you rename or change a capture, your video in Studio follows by itself. The Start menu entry that removes the Cleaner now has the gold icon too.",
+  "published": "2026-12-28T18:37:55.1451809-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "1A491AD360576575DFE30E66DB7B3601CC12DB777B1610CF6BDDED5BFF249629",
-      "size": 3713528
+      "sha256": "A68D84B47C7780C0200645F7D38359AE947428020F0BE8B44EEF04024A3EC535",
+      "size": 3713834
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
