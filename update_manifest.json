@@ -1,7 +1,7 @@
 {
-  "version": "1.4.704",
-  "notes": "Formatting a USB is now easy. Open DRDirect Partition Manager (under Advanced), plug in your USB, and pick how you want it: for any computer, for the car, TV or camera, or for Windows only. It tells you when it is all done and OK to take out.",
-  "published": "2026-12-27T20:43:53.6457682-05:00",
+  "version": "1.4.705",
+  "notes": "The main screen is simpler. The side menu is shorter: the extra tools (Switch AI, Cleaning history, Fun Extras and Advanced) are now tucked inside one \"More tools & settings\" button, one click away. The Sound, 3D and Animations switches sit behind a small gear, and a long note is shorter. Nothing was removed and all the animations are the same.",
+  "published": "2026-12-27T22:42:58.0592677-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "23BEF2EDC6657D449B397C2EDC35EBA9687762F50F34F2CD5A16E3CDE58AC01F",
-      "size": 3457459
+      "sha256": "3C2B37E1D098F95D15A69058E02F3F489985FF587ED42C9ADBC10A05AB46EFD0",
+      "size": 3436294
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
@@ -45,8 +45,8 @@
     },
     {
       "name": "DRDirect Rescue.ps1",
-      "sha256": "8618B1F64C56FDE736C7FD332382B1B51E29F8801C2FCEBA5AD13808A80E7CFF",
-      "size": 75578
+      "sha256": "D82531B07A74141910BC252570BB2E111E4F68944E13C54B4A40C7AEA56259E9",
+      "size": 74498
     },
     {
       "name": "DRDirect Logo.png",
