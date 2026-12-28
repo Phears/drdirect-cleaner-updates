@@ -1,7 +1,7 @@
 {
-  "version": "1.4.705",
-  "notes": "The main screen is simpler. The side menu is shorter: the extra tools (Switch AI, Cleaning history, Fun Extras and Advanced) are now tucked inside one \"More tools & settings\" button, one click away. The Sound, 3D and Animations switches sit behind a small gear, and a long note is shorter. Nothing was removed and all the animations are the same.",
-  "published": "2026-12-27T22:42:58.0592677-05:00",
+  "version": "1.4.706",
+  "notes": "The side menu and the Dashboard are back the way you are used to: the Sound, 3D and Animations switches, the full menu and the numbers are all in the open again.",
+  "published": "2026-12-27T22:56:22.4185597-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "3C2B37E1D098F95D15A69058E02F3F489985FF587ED42C9ADBC10A05AB46EFD0",
-      "size": 3436294
+      "sha256": "23BEF2EDC6657D449B397C2EDC35EBA9687762F50F34F2CD5A16E3CDE58AC01F",
+      "size": 3457459
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
