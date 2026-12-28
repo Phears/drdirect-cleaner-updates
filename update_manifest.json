@@ -1,7 +1,7 @@
 {
-  "version": "1.4.714",
-  "notes": "Safe and Medium have new funny 3D pictures: a living room with a shy mouse and a dust bunny, and a wash bay with a duck under its umbrella. Each has its own sound, and a small switch on the card turns that sound on or off.",
-  "published": "2026-12-28T10:17:14.9376446-05:00",
+  "version": "1.4.715",
+  "notes": "The funny vacuum on the Advanced card now has its own sound: a howling wind and a turbine while it sucks up the junk, then the burp. The small switch on the card turns the sound on or off.",
+  "published": "2026-12-28T10:45:49.6676063-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "D439AB87985FF4C6B042162500DDD89D4F62B8F27876375505A384C4C9E560E1",
-      "size": 3650489
+      "sha256": "349C81B347C41CD33E5CA762542A2648FED663A872A53F12C7A5D1A6739C3CBF",
+      "size": 3651653
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
@@ -55,8 +55,8 @@
     },
     {
       "name": "DRDirect Blast.bin",
-      "sha256": "89C3E8124F0FD95B5AA457612FEA4B201312184770C59367E40B1EA34F1C79CF",
-      "size": 3000077
+      "sha256": "0230B28DCFE408AC138EE46A3AAFE8D4860E944D5986EB0EEAB7199B816B05CE",
+      "size": 3280511
     },
     {
       "name": "DRDirect Image.ico",
