@@ -1,7 +1,7 @@
 {
-  "version": "1.4.716",
-  "notes": "The Partition Manager has a simpler tools menu: Windows To Go creator, which nobody needed, is gone. Changing a FAT32 drive to NTFS now tries again when another program is using the drive, instead of stopping right away.",
-  "published": "2026-12-28T10:49:06.7001784-05:00",
+  "version": "1.4.717",
+  "notes": "Internet Monitor: click a country on the World Map to see which programs on your PC connected there. It remembers them from the day you get this update.",
+  "published": "2026-12-28T10:54:55.4233275-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,7 +10,7 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "C8B4857835BBC1D9B8DD3964F0A584D487F8683443FE98D24E923D5FCA5A6F32",
+      "sha256": "29C047D57E6229E3392DE7AF0D9BE88651885B2A185751FCC0AFEDF8393BF845",
       "size": 3651653
     },
     {

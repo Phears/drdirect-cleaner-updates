@@ -18579,8 +18579,8 @@ function Update-DRMonitorButtons {
     $ui.MonitorIconButton.ToolTip = $tip
 }
 # The one Setup file this Cleaner accepts. publish_update.ps1 puts exactly this file online, and stops when it does not match.
-$script:DRMonitorSetupUrl = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/monitor/DRDirect-Internet-Monitor-Setup-1.6.7.exe'
-$script:DRMonitorSetupSha = '54560CFFBFF2BEFA67023884FCC26DEC99045ED17AA30451604E2759A60936E9'
+$script:DRMonitorSetupUrl = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/monitor/DRDirect-Internet-Monitor-Setup-1.6.8.exe'
+$script:DRMonitorSetupSha = '9CD5C30CB478CA704896FD4EC3A3C2FB77D8F802A0A9F6D6DB4338FDE485904B'
 $script:DRMonitorPs = $null
 function Test-DRMonitorOld {
     # True when Internet Monitor is on this PC, but older than the one this Cleaner brings.
