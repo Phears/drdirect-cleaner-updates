@@ -1,7 +1,7 @@
 {
-  "version": "1.4.719",
-  "notes": "Internet Monitor: the Small graph now also shows your ping and how hard your graphics card works, with the name of the program or game that uses it most. Drag a corner to make it the size you like.",
-  "published": "2026-12-28T11:47:24.1522991-05:00",
+  "version": "1.4.720",
+  "notes": "Internet Monitor: calmer questions. If you do not answer \"Let this program use the internet?\", it now asks again the next day instead of every few minutes. Until you answer, that program stays without internet, and you can answer any time under Protect.",
+  "published": "2026-12-28T12:07:36.7637939-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "96A1D9D1A9E7AAF3C7216812CDE873B8FE24AED09A4E3DF9441CD0808155D5FE",
-      "size": 3651654
+      "sha256": "10B1DAE28A50E39437BF16F604487AA6EE6B86E4ABBFF3E2EB0432D141C7ED24",
+      "size": 3651655
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
