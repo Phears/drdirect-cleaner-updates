@@ -1,7 +1,7 @@
 {
-  "version": "1.4.710",
-  "notes": "The long Windows Defender full scan is now needed only every 3 months, or sooner if Defender finds a threat. If you close the Cleaner while a full scan is running, the finished scan now counts, so it is not done all over again.",
-  "published": "2026-12-28T00:43:19.7482819-05:00",
+  "version": "1.4.711",
+  "notes": "Advanced cleans can finish sooner: when your Windows files were all fine in the last 2 weeks, the System File Checker only does a fast check. If that check finds a problem, the full check runs right away.",
+  "published": "2026-12-28T00:53:52.3424362-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,13 +10,13 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "037431EAD2712A7BC253D2991217F9E228CE455DBDF8C6086653A27F3C8D55F7",
-      "size": 3436514
+      "sha256": "165A29D6F758059E2DCDC4C43E7F9A2B2A322915729EC27D7C1743A72775222B",
+      "size": 3438288
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
-      "sha256": "BCE23583D3B1E0EBD59A8F8673D87B8181C1A073C44329466362D6765691A632",
-      "size": 654636
+      "sha256": "75991D4E765BD4CDA91E7FB6CFD7238F3545D2368655C583FE8208F8986ED49C",
+      "size": 656431
     },
     {
       "name": "DRDirect Updater.ps1",

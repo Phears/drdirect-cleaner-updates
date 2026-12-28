@@ -2476,7 +2476,7 @@ Scan:      Windows Defender {0} scan	Analyse :  analyse {0} de Windows Defender
 Scanning	Analyse en cours
 Scans all accessible files. This may take several hours.	Analyse tous les fichiers accessibles. Cela peut prendre plusieurs heures.
 Scans common threat locations without changing exclusions.	Analyse les endroits habituels des menaces sans changer les exclusions.
-Scans protected Windows files and repairs damaged copies.	Analyse les fichiers protégés de Windows et répare les copies endommagées.
+Scans protected Windows files and repairs damaged copies. If it already found everything fine in the last 2 weeks, only a fast check is done, and the full check runs if that finds damage.	Analyse les fichiers protégés de Windows et répare les copies endommagées. Si tout a déjà été trouvé en bon état dans les 2 dernières semaines, seule une vérification rapide est faite, et la vérification complète se lance si celle-ci trouve des dommages.
 Scans refused in the last 30 days: {0} (quick {1}, full {2}). Last:	Analyses refusées dans les 30 derniers jours : {0} (rapides {1}, complètes {2}). Dernière :
 Scheduled task "{0}" runs from an unusual place: {1}	La tâche planifiée « {0} » se lance d’un endroit inhabituel : {1}
 Scheduled tasks (not Microsoft): none run from unusual places.	Tâches planifiées (hors Microsoft) : aucune ne se lance d’un endroit inhabituel.
@@ -3749,6 +3749,9 @@ Windows would not let the programs of bad browsers be blocked. Nothing else was 
 DISM was done in the last 2 weeks. Doing a fast check…	DISM a été fait dans les 2 dernières semaines. Vérification rapide…
 Already done in the last 2 weeks. The fast check found no damage, so the long repair was not needed.	Déjà fait dans les 2 dernières semaines. La vérification rapide n’a trouvé aucun dommage, donc la longue réparation n’était pas nécessaire.
 The fast check was not clean, so the full repair runs now.	La vérification rapide n’a pas confirmé que tout est bon, donc la réparation complète se lance maintenant.
+System File Checker was done in the last 2 weeks. Doing a fast check…	Le vérificateur de fichiers système a été fait dans les 2 dernières semaines. Vérification rapide…
+Already done in the last 2 weeks. The fast check found no damage, so the long check was not needed.	Déjà fait dans les 2 dernières semaines. La vérification rapide n’a trouvé aucun dommage, donc la longue vérification n’était pas nécessaire.
+The fast check was not clean, so the full check runs now.	La vérification rapide n’a pas confirmé que tout est bon, donc la vérification complète se lance maintenant.
 Opera: turn off Opera AI	Opera : désactiver Opera AI
 Opens Opera so you can switch its AI off: press Alt+P, search for "Opera AI" and switch it off. It is the same in Opera GX and Opera Air. Opera keeps this switch inside the browser, so the last click is yours.	Ouvre Opera pour que vous désactiviez son IA : appuyez sur Alt+P, cherchez « Opera AI » et désactivez-le. C’est pareil dans Opera GX et Opera Air. Opera garde ce réglage dans le navigateur : le dernier clic est donc à vous.
 DuckDuckGo: turn off Duck.ai	DuckDuckGo : désactiver Duck.ai
@@ -5474,7 +5477,7 @@ Scan:      Windows Defender {0} scan	Análisis:      análisis {0} de Windows De
 Scanning	Analizando
 Scans all accessible files. This may take several hours.	Analiza todos los archivos accesibles. Puede tardar varias horas.
 Scans common threat locations without changing exclusions.	Analiza los lugares comunes de amenazas sin cambiar las exclusiones.
-Scans protected Windows files and repairs damaged copies.	Analiza los archivos protegidos de Windows y repara las copias dañadas.
+Scans protected Windows files and repairs damaged copies. If it already found everything fine in the last 2 weeks, only a fast check is done, and the full check runs if that finds damage.	Analiza los archivos protegidos de Windows y repara las copias dañadas. Si ya encontró todo bien en las últimas 2 semanas, solo se hace una revisión rápida, y la revisión completa se ejecuta si esta encuentra daños.
 Scans refused in the last 30 days: {0} (quick {1}, full {2}). Last:	Análisis rechazados en los últimos 30 días: {0} (rápido {1}, completo {2}). Último:
 Scheduled task "{0}" runs from an unusual place: {1}	La tarea programada "{0}" se ejecuta desde un lugar raro: {1}
 Scheduled tasks (not Microsoft): none run from unusual places.	Tareas programadas (que no son de Microsoft): ninguna se ejecuta desde lugares raros.
@@ -6742,6 +6745,9 @@ Windows would not let the programs of bad browsers be blocked. Nothing else was 
 DISM was done in the last 2 weeks. Doing a fast check…	DISM se hizo en las últimas 2 semanas. Haciendo una revisión rápida…
 Already done in the last 2 weeks. The fast check found no damage, so the long repair was not needed.	Ya se hizo en las últimas 2 semanas. La revisión rápida no encontró daños, así que la reparación larga no fue necesaria.
 The fast check was not clean, so the full repair runs now.	La revisión rápida no confirmó que todo está bien, así que la reparación completa se ejecuta ahora.
+System File Checker was done in the last 2 weeks. Doing a fast check…	El comprobador de archivos del sistema se hizo en las últimas 2 semanas. Haciendo una revisión rápida…
+Already done in the last 2 weeks. The fast check found no damage, so the long check was not needed.	Ya se hizo en las últimas 2 semanas. La revisión rápida no encontró daños, así que la revisión larga no fue necesaria.
+The fast check was not clean, so the full check runs now.	La revisión rápida no confirmó que todo está bien, así que la revisión completa se ejecuta ahora.
 Opera: turn off Opera AI	Opera: desactivar Opera AI
 Opens Opera so you can switch its AI off: press Alt+P, search for "Opera AI" and switch it off. It is the same in Opera GX and Opera Air. Opera keeps this switch inside the browser, so the last click is yours.	Abre Opera para que desactive su IA: presione Alt+P, busque "Opera AI" y desactívelo. Es igual en Opera GX y Opera Air. Opera guarda este interruptor dentro del navegador, así que el último clic es suyo.
 DuckDuckGo: turn off Duck.ai	DuckDuckGo: desactivar Duck.ai

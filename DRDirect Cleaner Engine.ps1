@@ -184,7 +184,7 @@ function Get-DRTaskCatalog {
         [pscustomobject]@{ Id='repair.restore-point'; Category='Repair'; Name='Create restore point'; Description='Creates a Windows restore point before repair operations when System Protection is available.'; Risk='Safe'; Duration='< 2 min'; RequiresAdmin=$true; DefaultSelected=$true; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='health.chkdsk'; Category='Repair'; Name='CHKDSK disk check (deep drive test)'; Description='Looks for damage on drive C and repairs it. Most damage is repaired right away. The rest is repaired by Windows at the next restart. Your files stay where they are.'; Risk='Safe'; Duration='5-30 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$true ; CloudService=$null }
         [pscustomobject]@{ Id='repair.dism-health'; Category='Repair'; Name='DISM RestoreHealth'; Description='Repairs the Windows component store using DISM RestoreHealth. If it already finished well in the last 2 weeks, only a fast check is done, and the full repair runs if that check finds damage.'; Risk='Repair'; Duration='20-60 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
-        [pscustomobject]@{ Id='repair.sfc'; Category='Repair'; Name='System File Checker'; Description='Scans protected Windows files and repairs damaged copies.'; Risk='Repair'; Duration='10-30 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
+        [pscustomobject]@{ Id='repair.sfc'; Category='Repair'; Name='System File Checker'; Description='Scans protected Windows files and repairs damaged copies. If it already found everything fine in the last 2 weeks, only a fast check is done, and the full check runs if that finds damage.'; Risk='Repair'; Duration='10-30 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$false ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='repair.component-cleanup'; Category='Repair'; Name='DISM component cleanup'; Description='Removes superseded Windows component versions.'; Risk='Repair'; Duration='10-30 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$true ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='repair.windows-update'; Category='Repair'; Name='Windows Update repair'; Description='Repairs Windows Update only when it needs it (no update for over 30 days, or switched off): resets its services, caches, Winsock and the WinHTTP proxy. When Windows Update is working, nothing is changed.'; Risk='Advanced'; Duration='5-15 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$true ; Interruptible=$false ; CloudService=$null }
         [pscustomobject]@{ Id='repair.font-cache'; Category='Repair'; Name='Font cache reset'; Description='Rebuilds the Windows font cache. It fixes missing, blank or wrong-looking fonts. Fonts themselves are not touched. A restart is recommended afterwards.'; Risk='Advanced'; Duration='< 1 min'; RequiresAdmin=$true; DefaultSelected=$false; SupportsAnalysis=$false; Destructive=$true ; Interruptible=$false ; CloudService=$null }
@@ -2280,6 +2280,8 @@ function Invoke-DRDiskCleanup {
 # When the full DISM repair last finished well. For 2 weeks after that a fast check is enough (the owner's choice, 19 Dec 2026).
 $script:DRDismGoodFile = Join-Path $env:ProgramData 'DRDirect\dism-last-good.txt'
 $script:DRDismGoodDays = 14
+# The same 2 weeks for System File Checker, counted from the last time it found every file fine (the owner's choice, 28 Dec 2026).
+$script:DRSfcGoodFile = Join-Path $env:ProgramData 'DRDirect\sfc-last-good.txt'
 
 function Test-DRDismDoneLately {
     param([string]$File = $script:DRDismGoodFile, [datetime]$Now = (Get-Date))
@@ -2347,6 +2349,7 @@ function Invoke-DRDism {
             New-DREvent -TaskId $TaskId -State Information -Message 'Already done in the last 2 weeks. The fast check found no damage, so the long repair was not needed.'
             return
         }
+        Set-DRDismGood $false -File $script:DRSfcGoodFile   # Windows is damaged, so its files get the full check too
         New-DREvent -TaskId $TaskId -State Information -Message 'The fast check was not clean, so the full repair runs now.'
     }
 
@@ -2536,6 +2539,20 @@ function Invoke-DRSfc {
         if ($ti.Status -ne 'Running' -and $ti.StartType -ne 'Disabled') { Start-Service -Name 'TrustedInstaller' -ErrorAction Stop }
     } catch { }
 
+    # Every file was fine in the last 2 weeks: ask Windows if it knows of any damage (a few seconds). Only a clear
+    # "Healthy" skips the full check; damage, an error or any other answer goes on to the full check below.
+    if (Test-DRDismDoneLately -File $script:DRSfcGoodFile) {
+        Set-DRSfcLiveText 'System File Checker was done in the last 2 weeks. Doing a fast check…'
+        $health = ''
+        try { $health = [string](Repair-WindowsImage -Online -CheckHealth -ErrorAction Stop).ImageHealthState } catch { }
+        Set-DRSfcLiveText $null
+        if ($health -eq 'Healthy') {
+            New-DREvent -TaskId $TaskId -State Information -Message 'Already done in the last 2 weeks. The fast check found no damage, so the long check was not needed.'
+            return
+        }
+        New-DREvent -TaskId $TaskId -State Information -Message 'The fast check was not clean, so the full check runs now.'
+    }
+
     # 3) Run sfc and read what it prints as it prints it.
     Set-DRSfcLiveText 'Starting the system file check…'
     $psi = New-Object System.Diagnostics.ProcessStartInfo
@@ -2644,7 +2661,11 @@ function Invoke-DRSfc {
     }
 
     $flat = ($text -replace '\s+', ' ')
-    if ($flat -match 'did not find any integrity violations') {
+    # Only a clear "nothing wrong" counts for the 2 weeks. Damage, even repaired, means the next run is the full check again.
+    # sfc answers in the language of Windows; an answer not known here only means the full check runs every time.
+    $allFine = $flat -match "did not find any integrity violations|aucune violation d.int.grit|ninguna infracci.n de integridad"
+    Set-DRDismGood ([bool]$allFine) -File $script:DRSfcGoodFile
+    if ($allFine) {
         New-DREvent -TaskId $TaskId -State Information -Message 'All Windows system files are fine. Nothing needed repairing.'
     } elseif ($flat -match 'found corrupt files and successfully repaired') {
         New-DREvent -TaskId $TaskId -State Information -Message 'Some damaged Windows system files were found and repaired. Restart the PC to finish.'
