@@ -1885,6 +1885,7 @@ Left unticked on purpose. Before you tick it yourself on the Cleanup page, make 
 Leftover removal	Retrait des restes
 Legend	Légende
 Leo AI is now off in Brave. Close Brave completely and open it again.	Leo AI est maintenant désactivé dans Brave. Fermez Brave complètement et rouvrez-le.
+Life left	Vie restante
 Life left: about {0}%	Vie restante : environ {0} %
 Life left: not measured for spinning hard drives. Health status and error counts below are what matter.	Vie restante : non mesurée pour les disques durs à plateaux. L’état de santé et le nombre d’erreurs ci-dessous sont ce qui compte.
 Life left: this drive does not report it.	Vie restante : ce disque ne l’indique pas.
@@ -4881,6 +4882,7 @@ Left unticked on purpose. Before you tick it yourself on the Cleanup page, make 
 Leftover removal	Eliminación de restos
 Legend	Leyenda
 Leo AI is now off in Brave. Close Brave completely and open it again.	Leo AI ya está desactivado en Brave. Cierre Brave por completo y vuelva a abrirlo.
+Life left	Vida restante
 Life left: about {0}%	Vida restante: aproximadamente {0} %
 Life left: not measured for spinning hard drives. Health status and error counts below are what matter.	Vida restante: no se mide en los discos duros giratorios. Lo que importa es el estado de salud y los conteos de errores de abajo.
 Life left: this drive does not report it.	Vida restante: este disco no la informa.
@@ -11186,6 +11188,39 @@ function New-DRResultCard {
         [void]$stack.Children.Add((New-Object Windows.Controls.TextBlock -Property @{ Text=$body; Foreground='#0B1730'; FontSize=14; FontWeight='SemiBold'; TextWrapping='Wrap'; Margin='0,6,0,0'; LineHeight=21 }))
     }
     $box.Child = $stack
+    # The two numbers people look for, the temperature and how much life an SSD has left, are big, each on a 3D gold and black plate.
+    $facts = @()
+    $heat = [regex]::Match($body, '(?m)^Temp[eé]ratur[ea]\s*:\s*(\d{1,3})\s*C')
+    if ($heat.Success) { $facts += ,@('Temperature', ($heat.Groups[1].Value + ' ' + [char]0x00B0 + 'C')) }
+    $life = [regex]::Match($body, '(?m)^(?:Life left|Vie restante|Vida restante)\D*(\d{1,3})\s*%')
+    if ($life.Success) { $facts += ,@('Life left', ($life.Groups[1].Value + '%')) }
+    if ($facts.Count -gt 0) {
+        $grid = New-Object Windows.Controls.Grid
+        [void]$grid.ColumnDefinitions.Add((New-Object Windows.Controls.ColumnDefinition -Property @{ Width = [Windows.GridLength]::new(1, 'Star') }))
+        [void]$grid.ColumnDefinitions.Add((New-Object Windows.Controls.ColumnDefinition -Property @{ Width = [Windows.GridLength]::Auto }))
+        $plates = New-Object Windows.Controls.StackPanel -Property @{ VerticalAlignment='Center'; Margin='18,0,4,0' }
+        foreach ($fact in $facts) {
+            $plate = New-Object Windows.Controls.Grid -Property @{ Margin='0,6,0,14' }
+            $slab = New-Object Windows.Controls.Border -Property @{ CornerRadius='16'; Margin='0,7,0,-7' }
+            $slab.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'GoldSlab')
+            $face = New-Object Windows.Controls.Border -Property @{ CornerRadius='16'; BorderThickness='3'; Padding='20,6,20,10'; Width=220 }
+            $face.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'BlackCard')
+            $face.SetResourceReference([Windows.Controls.Border]::BorderBrushProperty, 'GoldMetal')
+            $words = New-Object Windows.Controls.StackPanel
+            $label = New-Object Windows.Controls.TextBlock -Property @{ Text=$fact[0]; FontSize=18; FontWeight='SemiBold'; HorizontalAlignment='Center' }
+            $label.SetResourceReference([Windows.Controls.TextBlock]::ForegroundProperty, 'OnBlack')
+            $number = New-Object Windows.Controls.TextBlock -Property @{ Text=$fact[1]; FontSize=54; FontWeight='Bold'; HorizontalAlignment='Center'; Margin='0,-6,0,0' }
+            $number.SetResourceReference([Windows.Controls.TextBlock]::ForegroundProperty, 'GoldWords')
+            [void]$words.Children.Add($label); [void]$words.Children.Add($number)
+            $face.Child = $words
+            [void]$plate.Children.Add($slab); [void]$plate.Children.Add($face)
+            [void]$plates.Children.Add($plate)
+        }
+        [Windows.Controls.Grid]::SetColumn($plates, 1)
+        $box.Child = $null
+        [void]$grid.Children.Add($stack); [void]$grid.Children.Add($plates)
+        $box.Child = $grid
+    }
     return $box
 }
 
