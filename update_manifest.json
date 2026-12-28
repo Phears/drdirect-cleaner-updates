@@ -1,7 +1,7 @@
 {
-  "version": "1.4.724",
-  "notes": "In DRDirect Capture you can now right-click an arrow, a text or anything else you drew, and choose Remove.",
-  "published": "2026-12-28T17:15:13.4894526-05:00",
+  "version": "1.4.725",
+  "notes": "New: DRDirect Studio, in the Advanced list. Record your screen and make your own videos, with text, arrows, effects and captions. DRDirect Capture now has a Library with all your captures, and a new Editor with ready-made arrows, boxes and text styles.",
+  "published": "2026-12-28T18:13:18.4279646-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "03C65D2FFB99E2B377A92BDDFC25FEF836FF2B4DD53AF198A6A9684AF0F008AC",
-      "size": 3685865
+      "sha256": "B64A4F540093DBA51B97B0C832E5AD8AC664B72EC3C8873954CC6976088B3E54",
+      "size": 3713528
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
