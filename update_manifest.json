@@ -1,7 +1,7 @@
 {
-  "version": "1.4.703",
-  "notes": "A small fix: if putting a backup back does not work, the Cleaner now tells you the real reason, so it is easier to help you.",
-  "published": "2026-12-27T20:21:17.0522968-05:00",
+  "version": "1.4.704",
+  "notes": "Formatting a USB is now easy. Open DRDirect Partition Manager (under Advanced), plug in your USB, and pick how you want it: for any computer, for the car, TV or camera, or for Windows only. It tells you when it is all done and OK to take out.",
+  "published": "2026-12-27T20:43:53.6457682-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,7 +10,7 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "A68F2B8623076F5FA9850C77A74A3AA92257B895E77FBADA8AA8D8A53C1E0FDE",
+      "sha256": "23BEF2EDC6657D449B397C2EDC35EBA9687762F50F34F2CD5A16E3CDE58AC01F",
       "size": 3457459
     },
     {

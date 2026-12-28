@@ -18394,7 +18394,7 @@ $script:DRAdvancedList = [ordered]@{ NavFileRecovery = 'DRDirect File Recovery';
 $script:DRAdvancedSetup = @{
     'DRDirect File Recovery' = @{ Url = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/tools/DRDirect-File-Recovery-Setup-1.0.2.exe'; Sha = 'E9286C9D3D9F363F3EEAEBE541DC5A1EBAC2E595D77D00321C33B3D390030ADF' }
     'DRDirect KillerDisk' = @{ Url = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/tools/DRDirect-KillerDisk-Setup-1.0.8.exe'; Sha = 'D9A54446CF97A723385C7075CE80D09D73B4B8BDA89DE8450B00C6FF3541ABD6' }
-    'DRDirect Partition Manager' = @{ Url = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/tools/DRDirect-Partition-Manager-Setup-1.0.2.exe'; Sha = '77AE2DD5EF6963B1324B7F9C7608D31490360736EE4C663EBC5BE08009351237' }
+    'DRDirect Partition Manager' = @{ Url = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/tools/DRDirect-Partition-Manager-Setup-1.0.4.exe'; Sha = 'F2D280528ADE11E6B50931433037A006A0F32D723B0CE02A199FC489C5BA36D5' }
 }
 $script:DRAdvancedPs = $null
 function Get-DRAdvancedInstalled([string]$Name) {
