@@ -459,6 +459,95 @@ public class DRImgJob
         public override long Seek(long o, SeekOrigin r) { throw new NotSupportedException(); }
         public override void SetLength(long v) { throw new NotSupportedException(); }
     }
+    // Reads the image file straight from the drive with several reads at once, and hands the bytes out in order.
+    // One read at a time leaves a fast SSD mostly waiting. Null when the drive will not open that way (then it is read the normal way).
+    class DirectIn : Stream
+    {
+        const int Piece = 8 << 20, Slots = 20, Readers = 6;
+        readonly object gate = new object();
+        readonly long[] have = new long[Slots]; readonly int[] size = new int[Slots], used = new int[Slots]; readonly bool[] busy = new bool[Slots];
+        public Func<bool> Quit = delegate() { return false; };   // true: nobody will take the rest, so stop waiting
+        IntPtr buf; long len, next, pos; bool stop; Exception err; long errAt = long.MaxValue;
+        Thread[] ts; Microsoft.Win32.SafeHandles.SafeFileHandle[] hs;
+        public static DirectIn Open(string path)
+        {
+            DirectIn d = new DirectIn(); d.hs = new Microsoft.Win32.SafeHandles.SafeFileHandle[Readers];
+            try
+            {
+                d.len = new FileInfo(path).Length; if (d.len < (long)Piece * 4) return null;   // too small to matter
+                for (int i = 0; i < Readers; i++) { d.hs[i] = CreateFileW(path, GENERIC_READ, 1, IntPtr.Zero, 3, NO_BUF, IntPtr.Zero); if (d.hs[i].IsInvalid) { d.Dispose(); return null; } }
+                d.buf = VirtualAlloc(IntPtr.Zero, (UIntPtr)((ulong)Piece * Slots), 0x3000, 4); if (d.buf == IntPtr.Zero) { d.Dispose(); return null; }
+            }
+            catch (IOException) { d.Dispose(); return null; }
+            for (int i = 0; i < Slots; i++) d.have[i] = -1;
+            d.ts = new Thread[Readers];
+            for (int i = 0; i < Readers; i++) { Microsoft.Win32.SafeHandles.SafeFileHandle h = d.hs[i]; d.ts[i] = new Thread(delegate() { d.Run(h); }); d.ts[i].IsBackground = true; d.ts[i].Start(); }
+            return d;
+        }
+        IntPtr At(int slot) { return new IntPtr(buf.ToInt64() + (long)slot * Piece); }
+        void Run(Microsoft.Win32.SafeHandles.SafeFileHandle h)
+        {
+            while (true)
+            {
+                long c;
+                lock (gate)
+                {
+                    // A slot is free again when every byte of the piece before it in the ring has been taken.
+                    while (!stop && err == null && next * Piece < len && busy[next % Slots]) Monitor.Wait(gate);
+                    if (stop || err != null || next * Piece >= len) return;
+                    c = next++; busy[c % Slots] = true;
+                }
+                int slot = (int)(c % Slots), want = (int)Math.Min(Piece, len - c * Piece); Exception bad = null;
+                for (int again = 0; again < 2; again++)
+                {
+                    uint got = 0; long np; bad = null;
+                    if (!SetFilePointerEx(h, c * Piece, out np, 0) || !ReadFile(h, At(slot), (uint)Piece, out got, IntPtr.Zero)) bad = new IOException("Cannot read the image file (error " + System.Runtime.InteropServices.Marshal.GetLastWin32Error() + ").");
+                    else if (got < (uint)want) bad = new EndOfStreamException("The image file is cut short.");
+                    if (bad == null) break;
+                }
+                lock (gate) { if (bad != null) { if (c < errAt) { err = bad; errAt = c; } } else { have[slot] = c; size[slot] = want; } Monitor.PulseAll(gate); }
+            }
+        }
+        // Copies bytes out of one place in the file. Many threads may do this at once; every byte is taken exactly once.
+        int Part(long from, byte[] a, int off, int n)
+        {
+            long c = from / Piece; int slot = (int)(c % Slots), at = (int)(from % Piece);
+            lock (gate)
+            {
+                while (have[slot] != c)
+                {
+                    if (err != null && !(c < errAt && c < next)) throw new IOException(err.Message, err);
+                    if (stop || Quit()) throw new OperationCanceledException();
+                    Monitor.Wait(gate, 200);
+                }
+            }
+            int k = Math.Min(n, size[slot] - at);
+            System.Runtime.InteropServices.Marshal.Copy(new IntPtr(At(slot).ToInt64() + at), a, off, k);
+            lock (gate) { used[slot] += k; if (used[slot] == size[slot]) { used[slot] = 0; have[slot] = -1; busy[slot] = false; Monitor.PulseAll(gate); } }
+            return k;
+        }
+        public override int Read(byte[] a, int off, int n) { if (n <= 0 || pos >= len) return 0; int k = Part(pos, a, off, (int)Math.Min(n, len - pos)); pos += k; return k; }
+        // The reader steps over a block, and the thread that unpacks it takes the bytes itself.
+        public long Leave(int n) { if (pos + n > len) throw new InvalidDataException("The image file is cut short."); long at = pos; pos += n; return at; }
+        public void Take(long from, byte[] a, int n) { int got = 0; while (got < n) got += Part(from + got, a, got, n - got); }
+        protected override void Dispose(bool disposing)
+        {
+            lock (gate) { stop = true; Monitor.PulseAll(gate); }
+            if (ts != null) foreach (Thread t in ts) if (t != null) t.Join();   // never free the memory while the drive may still fill it
+            if (hs != null) foreach (Microsoft.Win32.SafeHandles.SafeFileHandle h in hs) if (h != null) h.Dispose();
+            if (buf != IntPtr.Zero) { VirtualFree(buf, UIntPtr.Zero, 0x8000); buf = IntPtr.Zero; }
+            base.Dispose(disposing);
+        }
+        public override void Flush() { }
+        public override bool CanRead { get { return true; } }
+        public override bool CanSeek { get { return false; } }
+        public override bool CanWrite { get { return false; } }
+        public override long Length { get { return len; } }
+        public override long Position { get { return pos; } set { throw new NotSupportedException(); } }
+        public override void Write(byte[] b, int o, int c) { throw new NotSupportedException(); }
+        public override long Seek(long o, SeekOrigin r) { throw new NotSupportedException(); }
+        public override void SetLength(long v) { throw new NotSupportedException(); }
+    }
     public double SecWait, SecComp, SecRead, SecBlocked, SecWrite;
     // Processor time split up (added over all threads, so bigger than the clock time): compress, lock, checksum.
     long tkPack, tkLock, tkSum;
@@ -1447,6 +1536,87 @@ public class DRImgJob
         return n - pad;
     }
 
+    // The same unlocking as DecryptInto, asked straight from Windows (CNG). The .NET way makes copies, and those hold back a fast SSD.
+    [System.Runtime.InteropServices.DllImport("bcrypt.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    static extern int BCryptOpenAlgorithmProvider(out IntPtr h, string name, string provider, uint flags);
+    [System.Runtime.InteropServices.DllImport("bcrypt.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    static extern int BCryptSetProperty(IntPtr h, string name, byte[] value, int size, uint flags);
+    [System.Runtime.InteropServices.DllImport("bcrypt.dll")]
+    static extern int BCryptGenerateSymmetricKey(IntPtr alg, out IntPtr key, IntPtr obj, int objSize, byte[] secret, int secretSize, uint flags);
+    [System.Runtime.InteropServices.DllImport("bcrypt.dll")]
+    static extern int BCryptDecrypt(IntPtr key, IntPtr src, int n, IntPtr info, byte[] iv, int ivSize, IntPtr dst, int dstSize, out int done, uint flags);
+    [System.Runtime.InteropServices.DllImport("bcrypt.dll")]
+    static extern int BCryptDestroyKey(IntPtr key);
+    [System.Runtime.InteropServices.DllImport("bcrypt.dll")]
+    static extern int BCryptCloseAlgorithmProvider(IntPtr h, uint flags);
+    [System.Runtime.InteropServices.DllImport("bcrypt.dll")]
+    static extern int BCryptCreateHash(IntPtr alg, out IntPtr hash, IntPtr obj, int objSize, IntPtr secret, int secretSize, uint flags);
+    [System.Runtime.InteropServices.DllImport("bcrypt.dll")]
+    static extern int BCryptHashData(IntPtr hash, byte[] data, int n, uint flags);
+    [System.Runtime.InteropServices.DllImport("bcrypt.dll")]
+    static extern int BCryptFinishHash(IntPtr hash, byte[] answer, int n, uint flags);
+    [System.Runtime.InteropServices.DllImport("bcrypt.dll")]
+    static extern int BCryptDestroyHash(IntPtr hash);
+    class Unlocker : IDisposable
+    {
+        const int Bite = 128 * 1024; IntPtr sum; byte[] bite; System.Runtime.InteropServices.GCHandle held;
+        // Takes a block from the file, adds up its checksum and unlocks it, all in small bites. A bite stays in the
+        // processor's own fast memory; whole blocks went through the slower main memory several times.
+        public int Bites(DirectIn from, long place, int len, IntPtr dst, int room, byte[] answer)
+        {
+            if (len < 32 || (len % 16) != 0 || len - 16 > room) throw new InvalidDataException("The image file is damaged.");
+            if (bite == null) { bite = new byte[Bite]; held = System.Runtime.InteropServices.GCHandle.Alloc(bite, System.Runtime.InteropServices.GCHandleType.Pinned); }
+            IntPtr h; if (BCryptCreateHash(sum, out h, IntPtr.Zero, 0, IntPtr.Zero, 0, 0) != 0) throw new CryptographicException("The checksum could not be started.");
+            int got = 0, made = 0;
+            try
+            {
+                while (got < len)
+                {
+                    int k = Math.Min(Bite, len - got), skip = got == 0 ? 16 : 0, n;
+                    from.Take(place + got, bite, k);
+                    if (BCryptHashData(h, bite, k, 0) != 0) throw new CryptographicException("The checksum could not be made.");
+                    if (skip > 0) Buffer.BlockCopy(bite, 0, iv, 0, 16);
+                    // Windows keeps the chain between two bites in iv.
+                    if (BCryptDecrypt(key, new IntPtr(held.AddrOfPinnedObject().ToInt64() + skip), k - skip, IntPtr.Zero, iv, 16, new IntPtr(dst.ToInt64() + made), room - made, out n, 0) != 0 || n != k - skip) throw new CryptographicException("Unlocking failed.");
+                    got += k; made += n;
+                }
+                if (BCryptFinishHash(h, answer, 32, 0) != 0) throw new CryptographicException("The checksum could not be made.");
+            }
+            finally { BCryptDestroyHash(h); }
+            return Filling(dst, made);
+        }
+        int Filling(IntPtr dst, int n)
+        {
+            System.Runtime.InteropServices.Marshal.Copy(new IntPtr(dst.ToInt64() + n - 16), end, 0, 16);
+            int pad = end[15]; if (pad < 1 || pad > 16) throw new InvalidDataException("The image file is damaged.");
+            for (int i = 16 - pad; i < 16; i++) if (end[i] != pad) throw new InvalidDataException("The image file is damaged.");
+            return n - pad;
+        }
+        IntPtr alg, key; readonly byte[] iv = new byte[16], end = new byte[16];
+        public static Unlocker Make(byte[] secret)   // null when this Windows cannot do it: then the .NET way is used
+        {
+            Unlocker u = new Unlocker();
+            try
+            {
+                byte[] cbc = Encoding.Unicode.GetBytes("ChainingModeCBC\0");
+                if (BCryptOpenAlgorithmProvider(out u.alg, "AES", null, 0) == 0 && BCryptSetProperty(u.alg, "ChainingMode", cbc, cbc.Length, 0) == 0 && BCryptGenerateSymmetricKey(u.alg, out u.key, IntPtr.Zero, 0, secret, secret.Length, 0) == 0 && BCryptOpenAlgorithmProvider(out u.sum, "SHA256", null, 0) == 0) return u;
+            }
+            catch (EntryPointNotFoundException) { } catch (DllNotFoundException) { }
+            u.Dispose(); return null;
+        }
+        // dst needs room for the filling at the end too (up to 16 bytes more than the answer).
+        public int Into(byte[] data, int len, IntPtr dst, int room)
+        {
+            if (len < 32 || (len % 16) != 0 || len - 16 > room) throw new InvalidDataException("The image file is damaged.");
+            Buffer.BlockCopy(data, 0, iv, 0, 16); int n, code;
+            System.Runtime.InteropServices.GCHandle g = System.Runtime.InteropServices.GCHandle.Alloc(data, System.Runtime.InteropServices.GCHandleType.Pinned);
+            try { code = BCryptDecrypt(key, new IntPtr(g.AddrOfPinnedObject().ToInt64() + 16), len - 16, IntPtr.Zero, iv, 16, dst, room, out n, 0); } finally { g.Free(); }
+            if (code != 0 || n != len - 16) throw new CryptographicException("Unlocking failed.");
+            return Filling(dst, n);
+        }
+        public void Dispose() { if (bite != null) { held.Free(); bite = null; } if (sum != IntPtr.Zero) BCryptCloseAlgorithmProvider(sum, 0); sum = IntPtr.Zero; if (key != IntPtr.Zero) BCryptDestroyKey(key); if (alg != IntPtr.Zero) BCryptCloseAlgorithmProvider(alg, 0); key = alg = IntPtr.Zero; }
+    }
+
     static byte[] KeyCheck(byte[] key)
     {
         byte[] tag = Encoding.ASCII.GetBytes("DRDirect Imager key check");
@@ -1558,7 +1728,7 @@ public class DRImgJob
     public long FileDone;
     public long FileTotal;
 
-    class RBlock { public long Seq; public long Off; public int Raw; public int Comp; public byte[] Enc; public int EncLen; public byte[] Hash; }
+    class RBlock { public long Place = -1; public long Seq; public long Off; public int Raw; public int Comp; public byte[] Enc; public int EncLen; public byte[] Hash; }
 
     // Restore and check using every processor thread: one thread reads the image in order, all the others
     // decrypt, unpack and write their blocks at the same time, each on its own handle to the drive, and the
@@ -1566,7 +1736,7 @@ public class DRImgJob
     void ReplayParallel(string file, string disk)
     {
         FileTotal = new FileInfo(file).Length; FileDone = 0;
-        using (FileStream f = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 20, FileOptions.SequentialScan))
+        using (Stream f = (Stream)DirectIn.Open(file) ?? new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 20, FileOptions.SequentialScan))
         using (BinaryReader br = new BinaryReader(f))
         {
             string m = Encoding.ASCII.GetString(br.ReadBytes(8));
@@ -1588,25 +1758,29 @@ public class DRImgJob
             BlockingCollection<RBlock> finished = new BlockingCollection<RBlock>();
             // Reused buffers for the locked blocks read from the image file.
             BlockingCollection<byte[]> pool = new BlockingCollection<byte[]>();
-            for (int q = 0; q < workers * 4 + 4; q++) pool.Add(new byte[chunk + 64]);
+            if (!(f is DirectIn)) for (int q = 0; q < workers * 4 + 4; q++) pool.Add(new byte[chunk + 64]);
             Exception[] fail = new Exception[1];
+            DirectIn many = f as DirectIn; if (many != null) many.Quit = delegate() { return Cancel || fail[0] != null; };
             Thread[] ts = new Thread[workers];
             for (int w = 0; w < workers; w++)
             {
                 ts[w] = new Thread(delegate() {
+                    byte[] mine = many == null ? null : new byte[chunk + 64];
                     FileStream d = null;
                     Microsoft.Win32.SafeHandles.SafeFileHandle hd = null;
                     IntPtr nbuf = IntPtr.Zero;
                     byte[] raw = new byte[chunk];
                     byte[] plain = new byte[chunk + 64];
                     Aes aes = Aes.Create(); aes.KeySize = 256; aes.Mode = CipherMode.CBC; aes.Padding = PaddingMode.None; aes.Key = Key;
+                    Unlocker fast = Unlocker.Make(Key);
+                    System.Runtime.InteropServices.GCHandle gp = System.Runtime.InteropServices.GCHandle.Alloc(plain, System.Runtime.InteropServices.GCHandleType.Pinned);
                     try
                     {
                         // Direct (unbuffered) writes straight to the drive, like the copy engine; falls back to a normal stream if the drive will not open that way.
                         if (disk != null)
                         {
                             hd = CreateFileW(disk, GENERIC_WRITE, 3, IntPtr.Zero, 3, NO_BUF, IntPtr.Zero);
-                            if (!hd.IsInvalid) nbuf = VirtualAlloc(IntPtr.Zero, (UIntPtr)(ulong)chunk, 0x3000, 4);
+                            if (!hd.IsInvalid) nbuf = VirtualAlloc(IntPtr.Zero, (UIntPtr)(ulong)(chunk + 4096), 0x3000, 4);
                             if (hd.IsInvalid || nbuf == IntPtr.Zero) { hd.Dispose(); hd = null; nbuf = IntPtr.Zero; d = new FileStream(disk, FileMode.Open, FileAccess.Write, FileShare.ReadWrite, 1); }
                         }
                         using (SHA256CryptoServiceProvider hc = new SHA256CryptoServiceProvider())
@@ -1616,14 +1790,16 @@ public class DRImgJob
                             b.Hash = new byte[32];
                             if (b.Comp != 0)
                             {
-                                int cl;
-                                try { cl = DecryptInto(aes, b.Enc, b.EncLen, plain); }
+                                int cl; bool bites = b.Place >= 0 && fast != null && lz; if (b.Place >= 0 && !bites) { many.Take(b.Place, mine, b.EncLen); b.Enc = mine; }
+                                // A block that was not packed is unlocked straight into the memory it is written from.
+                                bool there = fast != null && hd != null && lz && b.Comp == b.Raw;
+                                try { cl = bites ? fast.Bites(many, b.Place, b.EncLen, there ? nbuf : gp.AddrOfPinnedObject(), there ? chunk + 4096 : plain.Length, b.Hash) : there ? fast.Into(b.Enc, b.EncLen, nbuf, chunk + 4096) : fast != null ? fast.Into(b.Enc, b.EncLen, gp.AddrOfPinnedObject(), plain.Length) : DecryptInto(aes, b.Enc, b.EncLen, plain); }
                                 catch (CryptographicException) { throw new InvalidDataException("The image file is damaged (bad block at " + b.Off + ")."); }
                                 if (cl != b.Comp) throw new InvalidDataException("The image file is damaged (bad block at " + b.Off + ").");
                                 byte[] src = raw;
-                                if (b.Comp == b.Raw) src = plain; else if (lz) Lz4Decode(plain, b.Comp, raw, b.Raw); else Inflate(plain, b.Comp, raw, b.Raw);
-                                b.Hash = lz ? hc.ComputeHash(b.Enc, 0, b.EncLen) : hc.ComputeHash(src, 0, b.Raw);
-                                pool.Add(b.Enc); b.Enc = null;
+                                if (there) src = null; else if (b.Comp == b.Raw) src = plain; else if (lz) Lz4Decode(plain, b.Comp, raw, b.Raw); else Inflate(plain, b.Comp, raw, b.Raw);
+                                if (!bites) b.Hash = lz ? hc.ComputeHash(b.Enc, 0, b.EncLen) : hc.ComputeHash(src, 0, b.Raw);
+                                if (b.Place < 0) pool.Add(b.Enc); b.Enc = null;
                                 long wt0 = System.Diagnostics.Stopwatch.GetTimestamp();
                                 // pieces to write: [offset in this block, length, place on the target]
                                 List<long[]> pieces = new List<long[]>();
@@ -1641,16 +1817,18 @@ public class DRImgJob
                                 {
                                 int pOff = (int)pc[0], pLen = (int)pc[1]; long pAt = pc[2];
                                 if (disk == null) continue;
+                                if (there && ((pLen % 4096) != 0 || (pAt % 4096) != 0 || (pOff % 4096) != 0) && src == null) { System.Runtime.InteropServices.Marshal.Copy(nbuf, raw, 0, b.Raw); src = raw; }
                                 if (hd != null && (pLen % 4096) == 0 && (pAt % 4096) == 0)
                                 {
-                                    System.Runtime.InteropServices.Marshal.Copy(src, pOff, nbuf, pLen);
+                                    long from = nbuf.ToInt64();
+                                    if (src == null) from += pOff; else System.Runtime.InteropServices.Marshal.Copy(src, pOff, nbuf, pLen);
                                     long np;
                                     if (!SetFilePointerEx(hd, pAt, out np, 0)) throw new IOException("Cannot move on the target drive (error " + System.Runtime.InteropServices.Marshal.GetLastWin32Error() + ").");
                                     int put = 0;
                                     while (put < pLen)
                                     {
                                         uint wr;
-                                        if (!WriteFile(hd, (IntPtr)(nbuf.ToInt64() + put), (uint)(pLen - put), out wr, IntPtr.Zero))
+                                        if (!WriteFile(hd, (IntPtr)(from + put), (uint)(pLen - put), out wr, IntPtr.Zero))
                                             throw new IOException("Cannot write the target drive at " + (pAt + put) + " (error " + System.Runtime.InteropServices.Marshal.GetLastWin32Error() + ").");
                                         if (wr == 0) throw new IOException("The target drive stopped accepting data.");
                                         put += (int)wr;
@@ -1674,7 +1852,7 @@ public class DRImgJob
                     catch (Exception ex) { if (fail[0] == null) fail[0] = ex; }
                     finally
                     {
-                        aes.Dispose();
+                        aes.Dispose(); gp.Free(); if (fast != null) fast.Dispose();
                         if (d != null) d.Dispose();
                         if (nbuf != IntPtr.Zero) VirtualFree(nbuf, UIntPtr.Zero, 0x8000);
                         if (hd != null) hd.Dispose();
@@ -1731,6 +1909,9 @@ public class DRImgJob
                     {
                         int encLen = br.ReadInt32();
                         if (encLen <= 0 || encLen > rawLen + 64) throw new InvalidDataException("The image file is damaged (bad block at " + pos + ").");
+                        if (many != null) { b.EncLen = encLen; b.Place = many.Leave(encLen); }
+                        else
+                        {
                         byte[] eb = null;
                         while (eb == null) { if (fail[0] != null || Cancel) break; pool.TryTake(out eb, 200); }
                         if (eb == null) break;
@@ -1738,6 +1919,7 @@ public class DRImgJob
                         while (got < encLen) { int r = f.Read(eb, got, encLen - got); if (r <= 0) break; got += r; }
                         if (got != encLen) { pool.Add(eb); throw new InvalidDataException("The image file is cut short."); }
                         b.Enc = eb; b.EncLen = encLen;
+                        }
                     }
                     long rt1 = System.Diagnostics.Stopwatch.GetTimestamp();
                     while (!todo.TryAdd(b, 200)) { if (fail[0] != null || Cancel) break; }

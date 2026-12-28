@@ -1,7 +1,7 @@
 {
-  "version": "1.4.701",
-  "notes": "Check my drives now shows the temperature of each drive, and how much life your SSD has left, in big numbers that are easy to see.",
-  "published": "2026-12-27T19:23:14.0350807-05:00",
+  "version": "1.4.702",
+  "notes": "One button now updates your apps and then Windows, all by itself. Putting a backup back should be much faster on fast drives. DRDirect Internet Monitor now stands in the Windows Startup list, with a big ON/OFF box to choose. In Advanced: File Recovery has new pages for RAID drives and SD cards, and every KillerDisk USB you make now shows its own icon.",
+  "published": "2026-12-27T20:07:49.9079733-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "CE34F54A9B72706C8C42D0D22B2439BDAD15B5E8C02BD36AD777CDF79C67F82E",
-      "size": 3460469
+      "sha256": "A68F2B8623076F5FA9850C77A74A3AA92257B895E77FBADA8AA8D8A53C1E0FDE",
+      "size": 3457459
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
@@ -35,8 +35,8 @@
     },
     {
       "name": "DRDirect Imager Engine.ps1",
-      "sha256": "4BE56C4DD927E7BC2CACE26264ED6F0B9AE477D8D38E3D9127691E0704DEA539",
-      "size": 136992
+      "sha256": "68866AE828AF11F743EADADAB09BF664FEA7620A348769417C45986D595E1B32",
+      "size": 151304
     },
     {
       "name": "DRDirect Imager.ps1",
