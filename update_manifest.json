@@ -1,7 +1,7 @@
 {
-  "version": "1.4.715",
-  "notes": "The funny vacuum on the Advanced card now has its own sound: a howling wind and a turbine while it sucks up the junk, then the burp. The small switch on the card turns the sound on or off.",
-  "published": "2026-12-28T10:45:49.6676063-05:00",
+  "version": "1.4.716",
+  "notes": "The Partition Manager has a simpler tools menu: Windows To Go creator, which nobody needed, is gone. Changing a FAT32 drive to NTFS now tries again when another program is using the drive, instead of stopping right away.",
+  "published": "2026-12-28T10:49:06.7001784-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,7 +10,7 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "349C81B347C41CD33E5CA762542A2648FED663A872A53F12C7A5D1A6739C3CBF",
+      "sha256": "C8B4857835BBC1D9B8DD3964F0A584D487F8683443FE98D24E923D5FCA5A6F32",
       "size": 3651653
     },
     {
