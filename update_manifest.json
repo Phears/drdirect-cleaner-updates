@@ -1,7 +1,7 @@
 {
-  "version": "1.4.740",
-  "notes": "A small update: two license text files are put in their place. Nothing changes in how you use the Cleaner.",
-  "published": "2026-12-28T23:20:00.9380789-05:00",
+  "version": "1.4.741",
+  "notes": "We keep working to make the Cleaner better for you. In this update:\n- The \"Advanced\" menu is now called \"Extra Programs\". The programs in it are the same. They are extras, not part of the cleaning.\n- Internet Monitor: the speed test now finds the servers closest to you, also when a VPN is on.\n- Internet Monitor: the speed test shows your city. With a VPN on, it shows the city of the VPN.\n- Internet Monitor: when a program asks to use the internet, it can tell you more often who made it.",
+  "published": "2026-12-29T13:53:13.6959344-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "131022F2D2C9BD0C76E2EB39CF3C28BF166E858D8DE88A6236A6AE1B68BB17DF",
-      "size": 3813623
+      "sha256": "8736EEEA1763F881C531D70ED896B5E34549766A8952B584F7DB96E817823B8D",
+      "size": 3814025
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
