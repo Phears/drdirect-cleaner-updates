@@ -8500,7 +8500,7 @@ function Get-DROpenTools {
     # The DRDirect windows that must be closed before the Cleaner closes.
     if (Get-Process -Name 'powershell', 'DRDirect*' -ErrorAction SilentlyContinue |
         Where-Object { $_.Id -ne $PID -and $_.MainWindowTitle -eq 'DRDirect Duplicate Finder' } | Select-Object -First 1) { 'the Duplicate Finder' }
-    if (Get-Process -Name 'BCUninstaller', 'DRDirect Uninstaller' -ErrorAction SilentlyContinue |
+    if (Get-Process -Name 'DRDirect Uninstaller' -ErrorAction SilentlyContinue |
         Where-Object { $_.MainWindowHandle -ne [IntPtr]::Zero } | Select-Object -First 1) { 'the Uninstaller' }
 }
 $window.Add_Closing({
@@ -11733,7 +11733,7 @@ function Test-DROtherToolBusy {
         if ($finder) { [void]$busy.Add('the Duplicate Finder'); $window = $finder }
     }
     if ($Opening -ne 'Uninstaller') {
-        $uninstaller = Get-Process -Name 'BCUninstaller', 'DRDirect Uninstaller' -ErrorAction SilentlyContinue |
+        $uninstaller = Get-Process -Name 'DRDirect Uninstaller' -ErrorAction SilentlyContinue |
             Where-Object { $_.MainWindowHandle -ne [IntPtr]::Zero } | Select-Object -First 1
         if ($uninstaller) { [void]$busy.Add('the Uninstaller'); if (-not $window) { $window = $uninstaller } }
     }
@@ -15636,85 +15636,6 @@ function Invoke-DRUpdateAllApps {
     Start-DRWingetWindow 'upgrade --all --silent --accept-source-agreements --accept-package-agreements' 'Updating apps in a console window. Close it when it says it has finished.' -Updating
     Start-DRWindowsUpdate -Asked
 }
-function Resolve-DRUninstallerExe {
-    # The DRDirect Uninstaller ships in its own folder beside the Cleaner. It is a
-    # separate program (based on Bulk Crap Uninstaller, Apache 2.0) that asks before
-    # it removes anything, and it never touches the internet.
-    $roots = New-Object System.Collections.Generic.List[string]
-    try {
-        $exe = [Diagnostics.Process]::GetCurrentProcess().MainModule.FileName
-        if (-not [string]::IsNullOrWhiteSpace($exe)) { $roots.Add((Split-Path -Parent $exe)) }
-    } catch { }
-    if (-not [string]::IsNullOrWhiteSpace($PSScriptRoot)) { $roots.Add($PSScriptRoot) }
-    try {
-        if (-not [string]::IsNullOrWhiteSpace([AppDomain]::CurrentDomain.BaseDirectory)) {
-            $roots.Add([AppDomain]::CurrentDomain.BaseDirectory)
-        }
-    } catch { }
-    # An updated interface runs as a script from the Scripts folder under AppData, so
-    # "beside this script" is not where the user keeps the Cleaner. The program that
-    # started it is, so walk up through the programs that launched this one.
-    try {
-        $walkId = $PID
-        for ($level = 0; $level -lt 6 -and $walkId; $level++) {
-            $info = Get-CimInstance -ClassName Win32_Process -Filter "ProcessId=$walkId" -ErrorAction Stop
-            if (-not $info) { break }
-            if ($level -gt 0 -and -not [string]::IsNullOrWhiteSpace($info.ExecutablePath)) {
-                $roots.Add((Split-Path -Parent $info.ExecutablePath))
-            }
-            $walkId = [int]$info.ParentProcessId
-            if ($walkId -le 4) { break }
-        }
-    } catch { }
-    # The Cleaner unpacks its own copy here the first time it starts, so this is the usual place.
-    if (-not [string]::IsNullOrWhiteSpace($env:LOCALAPPDATA)) {
-        # Its proper name first; older packages only have BCUninstaller.exe.
-        foreach ($exeName in 'DRDirect Uninstaller.exe', 'BCUninstaller.exe') {
-            $unpacked = Join-Path $env:LOCALAPPDATA ('DRDirect PC Cleaner\Uninstaller\' + $exeName)
-            if (Test-Path -LiteralPath $unpacked -PathType Leaf) { return $unpacked }
-        }
-    }
-    foreach ($root in @($roots | Select-Object -Unique)) {
-        if ([string]::IsNullOrWhiteSpace($root)) { continue }
-        foreach ($exeName in 'DRDirect Uninstaller.exe', 'BCUninstaller.exe') {
-            $candidate = Join-Path -Path $root -ChildPath ('DRDirect Uninstaller\' + $exeName)
-            if (Test-Path -LiteralPath $candidate -PathType Leaf) { return $candidate }
-        }
-    }
-    return $null
-}
-
-function Show-DRRunningUninstaller {
-    # Going back and forth must never start over. If this uninstaller is already open
-    # (even minimised), bring that same window forward instead of opening a second one
-    # that would have to scan every program again.
-    param([string]$UninstallerPath)
-    try {
-        $ours = @(Get-CimInstance -ClassName Win32_Process -Filter "Name='BCUninstaller.exe' OR Name='DRDirect Uninstaller.exe'" -ErrorAction Stop |
-            Where-Object { $_.ExecutablePath -and ($_.ExecutablePath -ieq $UninstallerPath) })
-    } catch { return $false }
-    foreach ($candidate in $ours) {
-        $process = Get-Process -Id $candidate.ProcessId -ErrorAction SilentlyContinue
-        if (-not $process -or $process.MainWindowHandle -eq 0) { continue }
-        if (-not ('DRFrontWindow' -as [type])) {
-            Add-Type -TypeDefinition @'
-using System;
-using System.Runtime.InteropServices;
-public static class DRFrontWindow {
-    [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr window, int command);
-    [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr window);
-    [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr window);
-}
-'@
-        }
-        $handle = $process.MainWindowHandle
-        if ([DRFrontWindow]::IsIconic($handle)) { [void][DRFrontWindow]::ShowWindow($handle, 9) }
-        [void][DRFrontWindow]::SetForegroundWindow($handle)
-        return $true
-    }
-    return $false
-}
-
 function Get-DRCleanerLauncherPath {
     # The program file that started this Cleaner, so the uninstaller's "Back to the
     # Cleaner" button can start it again if it was closed in the meantime.
@@ -15729,84 +15650,6 @@ function Get-DRCleanerLauncherPath {
         }
     } catch { }
     return $null
-}
-
-$script:DRUninstallerUpdateTried = $false
-
-function Start-DRUninstallerUpdate {
-    # Returns $true when the update was started; Open-DRUninstaller is called again when it ends.
-    try {
-        # The updater is built into the exe, not a file a new runspace could load,
-        # so hand over its functions and settings as they are.
-        $names = 'ConvertFrom-DRPkcs1PublicKey', 'Test-DRManifestSignature', 'Get-DRUpdateRoot', 'Get-DRInstalledVersion',
-            'Clear-DRStaleTemp', 'Get-DRFileHashWithRetry', 'Invoke-DRFeedWeb', 'Update-DRUninstallerFromFeed'
-        $code = ($names | ForEach-Object { "function $_ {`r`n$((Get-Command $_ -CommandType Function).Definition)`r`n}" }) -join "`r`n"
-
-        $script:DRUnUpdateRunspace = [RunspaceFactory]::CreateRunspace()
-        $script:DRUnUpdateRunspace.Open()
-        foreach ($name in 'DRUpdateFeed', 'DRUpdateRef', 'DRUpdateHeaders', 'DRUpdateMirror', 'DRUpdatePublicKey') {
-            $script:DRUnUpdateRunspace.SessionStateProxy.SetVariable($name, (Get-Variable -Name $name -Scope Script -ValueOnly))
-        }
-        $script:DRUnUpdatePs = [PowerShell]::Create()
-        $script:DRUnUpdatePs.Runspace = $script:DRUnUpdateRunspace
-        $null = $script:DRUnUpdatePs.AddScript("Set-StrictMode -Version 2.0`r`n$code`r`nUpdate-DRUninstallerFromFeed")
-        $script:DRUnUpdateAsync = $script:DRUnUpdatePs.BeginInvoke()
-    } catch {
-        return $false
-    }
-
-    $ui.OverlayContinueButton.Visibility = 'Collapsed'
-    $ui.OverlayPercent.Visibility = 'Collapsed'
-    $ui.OverlayProgress.IsIndeterminate = $true
-    $ui.OverlayTitle.Text = 'Updating the Uninstaller'
-    $ui.OverlayMessage.Text = 'Getting the new version of the DRDirect Uninstaller Program. ' +
-        'This only happens once after an update and can take up to a minute. Please wait...'
-    $ui.BusyOverlay.Visibility = 'Visible'
-
-    # Script scope: the timer's handler runs in its own scope, and StrictMode stops on anything it cannot see.
-    $script:DRUnUpdateTimer = New-Object Windows.Threading.DispatcherTimer
-    $script:DRUnUpdateTimer.Interval = [TimeSpan]::FromMilliseconds(300)
-    $script:DRUnUpdateTimer.Add_Tick({
-        if (-not $script:DRUnUpdateAsync.IsCompleted) { return }
-        $script:DRUnUpdateTimer.Stop()
-        try {
-            $null = $script:DRUnUpdatePs.EndInvoke($script:DRUnUpdateAsync)
-        } catch { }
-        try {
-            $script:DRUnUpdatePs.Dispose()
-            $script:DRUnUpdateRunspace.Close()
-            $script:DRUnUpdateRunspace.Dispose()
-        } catch { }
-        $ui.BusyOverlay.Visibility = 'Collapsed'
-        $ui.OverlayProgress.IsIndeterminate = $false
-        $ui.OverlayPercent.Visibility = 'Visible'
-        # Whether it worked or not, open the Uninstaller that is now there.
-        $script:DRUninstallerUpdateTried = $true
-        Open-DRUninstaller
-    })
-    $script:DRUnUpdateTimer.Start()
-    return $true
-}
-
-function Grant-DRUninstallerFolderAccess {
-    # Windows "Controlled folder access" (ransomware protection) blocks programs it does not
-    # know from changing files in Documents, Desktop and so on, so the Uninstaller could not
-    # remove leftovers there. When it is on and the Uninstaller is not allowed yet, ask once.
-    param([string]$UninstallerPath)
-    try {
-        if ($script:DRCfaAsked) { return }
-        $pref = Get-MpPreference -ErrorAction Stop
-        if ([int]$pref.EnableControlledFolderAccess -ne 1) { return }
-        $allowed = @($pref.ControlledFolderAccessAllowedApplications) | Where-Object { $_ }
-        if ($allowed | Where-Object { $_ -ieq $UninstallerPath }) { return }
-        $script:DRCfaAsked = $true
-        $answer = [DRDirect.MsgBox]::Show(
-            "Windows ransomware protection (Controlled folder access) is on, so it will stop the DRDirect Uninstaller from removing leftovers in folders like Documents and Desktop." +
-            [Environment]::NewLine + [Environment]::NewLine + "Allow the DRDirect Uninstaller through Controlled folder access?",
-            'DRDirect PC Cleaner', [Windows.MessageBoxButton]::YesNo, [Windows.MessageBoxImage]::Question)
-        if ($answer -ne [Windows.MessageBoxResult]::Yes) { return }
-        Add-MpPreference -ControlledFolderAccessAllowedApplications $UninstallerPath -ErrorAction Stop
-    } catch { }
 }
 
 $script:DRNewUninstallerSha = '8E007AD5D683B1FF1DD6922CF4547618B4B4D74B37F56FCDB9C8187427D82C36'
@@ -15842,8 +15685,7 @@ function Open-DRUninstaller {
     if (Test-DROtherToolBusy -Opening 'Uninstaller') { return }
     if ($TestMode) {
         # Test mode unpacks the copy this Cleaner carries into the build folder and opens it in its own test mode.
-        $drTestScript = Join-Path $PSScriptRoot 'build
-ew-uninstaller\DRDirect Uninstaller.ps1'
+        $drTestScript = Join-Path $PSScriptRoot 'build\new-uninstaller\DRDirect Uninstaller.ps1'
         $drOk = $false
         try { $drOk = Install-DRNewUninstaller -Path $drTestScript } catch { $drOk = $false; $drErr = $_.Exception.Message }
         if (-not $drOk) {
@@ -15866,22 +15708,12 @@ ew-uninstaller\DRDirect Uninstaller.ps1'
         if ((Show-DRActivation 'locked' 'DRDirect Uninstaller') -ne 'activated') { return }
         $env:DRDIRECT_UNINSTALLER_OK = '1'
     }
-    # An accepted update may carry a newer Uninstaller. Put it in place before it opens.
-    # It can take a minute, so it runs in the background behind a "please wait" overlay,
-    # and opening carries on once it is done. It is tried once per click.
-    if (-not $script:DRUninstallerUpdateTried -and
-        (Get-Command Update-DRUninstallerFromFeed -ErrorAction SilentlyContinue) -and
-        (Update-DRUninstallerFromFeed -CheckOnly)) {
-        if (Start-DRUninstallerUpdate) { return }
-    }
-    # DRDirect's own new uninstaller. It is used only on a PC that has been switched over to it
-    # (the marker file beside it); every other PC keeps opening the uninstaller below.
+    # DRDirect's own uninstaller. The Cleaner carries it inside and writes it out here when it is missing or older.
     $newDir = Join-Path $env:LOCALAPPDATA 'DRDirect PC Cleaner\DRDirect Uninstaller'
     $newScript = Join-Path $newDir 'DRDirect Uninstaller.ps1'
-    # It is carried inside the Cleaner, so every PC has it: written out here when missing or older.
-    # If that cannot be done, the old uninstaller below still opens.
     $drNewReady = $false
-    try { $drNewReady = Install-DRNewUninstaller -Path $newScript } catch { }
+    $drNewWhy = ''
+    try { $drNewReady = Install-DRNewUninstaller -Path $newScript } catch { $drNewWhy = $_.Exception.Message }
     if ($drNewReady) {
         try {
             $launcher = Get-DRCleanerLauncherPath
@@ -15895,35 +15727,8 @@ ew-uninstaller\DRDirect Uninstaller.ps1'
         }
         return
     }
-    $script:DRUninstallerUpdateTried = $false
-    $uninstaller = Resolve-DRUninstallerExe
-    if (-not $uninstaller) {
-        [DRDirect.MsgBox]::Show(
-            "The DRDirect Uninstaller Program was not found beside the Cleaner." + [Environment]::NewLine + [Environment]::NewLine +
-            "Keep the 'DRDirect Uninstaller' folder in the same folder as the Cleaner, then try again.",
-            'DRDirect PC Cleaner', [Windows.MessageBoxButton]::OK, [Windows.MessageBoxImage]::Information) | Out-Null
-        return
-    }
-    if (Show-DRRunningUninstaller -UninstallerPath $uninstaller) { return }
-    Grant-DRUninstallerFolderAccess -UninstallerPath $uninstaller
-    try {
-        # Its own setting (beside it) says which language it shows: the one chosen in the Cleaner.
-        try {
-            $drSet = Join-Path (Split-Path -Parent $uninstaller) 'BCUninstaller.settings'
-            if (Test-Path -LiteralPath $drSet) {
-                $drWant = if (('DRDirect.Lang' -as [type]) -and [DRDirect.Lang]::French) { 'fr-CA' } else { 'en-US' }   # it only accepts a full name from its own list (fr-CA, en-US...)
-                $drTxt = [IO.File]::ReadAllText($drSet)
-                $drNew = [regex]::Replace($drTxt, '<Language>[\s\S]*?</Language>|<Language\s*/>', '<Language>' + $drWant + '</Language>')
-                if ($drNew -ne $drTxt) { [IO.File]::WriteAllText($drSet, $drNew, (New-Object Text.UTF8Encoding $true)) }
-            }
-        } catch { }
-        $launcher = Get-DRCleanerLauncherPath
-        if ($launcher) { $env:DRDIRECT_CLEANER_EXE = $launcher }
-        Start-Process -FilePath $uninstaller -WorkingDirectory (Split-Path -Parent $uninstaller)
-    } catch {
-        [DRDirect.MsgBox]::Show("Could not open the DRDirect Uninstaller Program: $($_.Exception.Message)", 'DRDirect PC Cleaner',
-            [Windows.MessageBoxButton]::OK, [Windows.MessageBoxImage]::Error) | Out-Null
-    }
+    [DRDirect.MsgBox]::Show("Could not open the DRDirect Uninstaller Program: $drNewWhy", 'DRDirect PC Cleaner',
+        [Windows.MessageBoxButton]::OK, [Windows.MessageBoxImage]::Error) | Out-Null
 }
 # ---------- DRDirect Clone & Backup inside the Cleaner: SmartCopy, Secure, Check, Restore, Rescue USB ----------
 # Clone & Backup keeps the PC awake and at full speed while it works. Without this, an end user's PC went to
@@ -21325,7 +21130,7 @@ function Test-DRAutoUpdateSafe {
         }
         if (Get-Process -Name 'powershell', 'DRDirect*' -ErrorAction SilentlyContinue |
                 Where-Object { $_.Id -ne $PID -and $_.MainWindowTitle -eq 'DRDirect Duplicate Finder' }) { return $false }
-        if (Get-Process -Name 'BCUninstaller', 'DRDirect Uninstaller' -ErrorAction SilentlyContinue |
+        if (Get-Process -Name 'DRDirect Uninstaller' -ErrorAction SilentlyContinue |
                 Where-Object { $_.MainWindowHandle -ne [IntPtr]::Zero }) { return $false }
         return $true
     } catch { return $false }

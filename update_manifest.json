@@ -1,7 +1,7 @@
 {
-  "version": "1.4.737",
-  "notes": "The DRDirect Uninstaller now says who made each of its parts, in its folder. It works the same as before.",
-  "published": "2026-12-28T22:45:56.9319752-05:00",
+  "version": "1.4.738",
+  "notes": "The Uninstaller in your Cleaner is now only the DRDirect one. An old spare that was never needed is gone, so updates are smaller. Nothing changes in how you use it.",
+  "published": "2026-12-28T22:56:32.1571859-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "F69D2F39DE7CA8E94438E53D2FBDEB0CE73553B152C18F87BC097BC89F91A18F",
-      "size": 3803840
+      "sha256": "BC31393BF443C04A5738C814BB2DFB892E85734F13E71F590D518684673E1B28",
+      "size": 3793057
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
@@ -20,8 +20,8 @@
     },
     {
       "name": "DRDirect Updater.ps1",
-      "sha256": "3213D9CDA5E2CA82935EAE3F51AF6B3818CE040DC81C2C978F048D8560A7BC7F",
-      "size": 64796
+      "sha256": "FEB9C71AF6CCE6FCDAC8F1AD56E15EB4A36549F7FCB5E0BD52F686359B4FA8CA",
+      "size": 58493
     },
     {
       "name": "DRDirect Activation.ps1",
@@ -72,11 +72,6 @@
       "name": "DRDirectDuplicate.ico",
       "sha256": "520894686EA26945051DDE7CFD7C2E6E67912120AD0B464247CF4A5FA8D23599",
       "size": 48362
-    },
-    {
-      "name": "DRDirect Uninstaller.zip",
-      "sha256": "5EC46B18D8D9DA72015E3BC3E35E091F57899C3934AA24C3D423147A1F7C0E32",
-      "size": 10557766
     }
   ],
   "blocked": [],
