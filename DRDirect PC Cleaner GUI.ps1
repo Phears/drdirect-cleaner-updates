@@ -14754,6 +14754,12 @@ function Test-GfxLaptop {
     foreach ($box in @(Get-CimInstance Win32_SystemEnclosure -ErrorAction SilentlyContinue)) { foreach ($t in @($box.ChassisTypes)) { if ($t -in 8, 9, 10, 11, 14, 30, 31, 32) { return $true } } }
     return $false
 }
+function Test-GfxOldRadeon($Card) {
+    # AMD makes new drivers only for Radeon RX 400 and newer, Vega and the chips in Ryzen processors. Every other Radeon (R5, R7, R9, HD, 500 without RX) has had its last one.
+    # A card that Windows does not know yet has no Radeon name: that one is not called old.
+    $name = $Card.Name -replace '\((TM|R)\)', '' -replace '\s+', ' '
+    return ($Card.Maker -eq 'AMD' -and $name -match '\b(Radeon|FirePro)\b' -and $name -notmatch '\bRadeon (RX \d{3,4}|RX Vega|Vega|VII\b|AI PRO|PRO (V|W|WX|VII|Duo)|\d{3}M\b|8\d{3}S\b|Graphics$)')
+}
 function Read-GfxPage([string]$Url) { [string](Invoke-WebRequest -Uri $Url -UseBasicParsing -UserAgent $gfxAgent -TimeoutSec 30).Content }
 function Find-GfxAmd($Card) {
     # Returns nothing when the driver is current. Known tells that a driver of the same family is really newer.
@@ -14896,10 +14902,11 @@ function Update-DRGraphics {
     foreach ($card in $idle) { Write-Host (RGB 150 150 255 "   ✅ $($card.Name): not in use, another card does the work. It needs nothing") }
     foreach ($card in @($all | Where-Object { $idle -notcontains $_ } | Sort-Object Maker, @{ Expression = 'Screen'; Descending = $true } | Group-Object Maker | ForEach-Object { $_.Group[0] })) {
         try {
+            if (Test-GfxOldRadeon $card) { Write-Host (RGB 80 255 120 "   ✅ $($card.Name): keeps its driver. AMD makes no new ones for this older chip"); continue }
             $offer = if ($card.Maker -eq 'AMD') { Find-GfxAmd $card } else { Find-GfxNvidia $card $laptop }
             if (-not $offer) { Write-Host (RGB 80 255 120 "   ✅ $($card.Name): the driver is up to date. It needs nothing"); continue }
             if ($card.Maker -eq 'AMD') {
-                if ($laptop) { Write-Host (RGB 255 230 0 "   💡 AMD has a newer driver ($($offer.Version)). On a laptop, get it from the laptop's own maker"); $found++; continue }
+                if ($laptop) { Write-Host (RGB 255 230 0 "   💡 $($card.Name): there is a newer driver ($($offer.Version)). On a laptop, get it from the laptop's own maker"); $found++; continue }
                 # AMD's installer decides what fits. When it had its turn for this version, it is not offered over and over.
                 $had = ''; try { $had = [string](Get-ItemProperty -LiteralPath $memory -Name 'RadeonOffered' -ErrorAction Stop).RadeonOffered } catch { }
                 if ($had -eq $offer.Version -and -not $lookOnly) { Write-Host (RGB 150 150 255 "   ⏭️  AMD's installer already looked at this PC for version $($offer.Version)"); continue }
@@ -15475,7 +15482,8 @@ Read-Host 'Press Enter to close' | Out-Null
         @(': not installed, the old driver stays', ' : pas installé, l’’ancien pilote reste'),
         @('Looking at the graphics cards in this PC first...', 'D’’abord un regard sur les cartes graphiques de ce PC...'),
         @(': the driver is up to date. It needs nothing', ' : le pilote est à jour. Rien à faire'),
-        @('AMD has a newer driver (', 'AMD a un pilote plus récent ('),
+        @(': there is a newer driver (', ' : il existe un pilote plus récent ('),
+        @(': keeps its driver. AMD makes no new ones for this older chip', ' : garde son pilote. AMD n’’en fait plus de nouveaux pour cette puce plus ancienne'),
         @('On a laptop, get it from the laptop''s own maker', 'Pour un portable, prenez-le chez le fabricant du portable'),
         @('AMD''s installer already looked at this PC for version ', 'L’’installateur d’’AMD a déjà examiné ce PC pour la version '),
         @(': needs a newer driver, ', ' : a besoin d’’un pilote plus récent, '),
@@ -15572,7 +15580,8 @@ Read-Host 'Press Enter to close' | Out-Null
         @(': not installed, the old driver stays', ': no se instaló, se queda el controlador anterior'),
         @('Looking at the graphics cards in this PC first...', 'Primero se miran las tarjetas gráficas de esta PC...'),
         @(': the driver is up to date. It needs nothing', ': el controlador está al día. No necesita nada'),
-        @('AMD has a newer driver (', 'AMD tiene un controlador más nuevo ('),
+        @(': there is a newer driver (', ': hay un controlador más nuevo ('),
+        @(': keeps its driver. AMD makes no new ones for this older chip', ': conserva su controlador. AMD ya no hace nuevos para este chip más antiguo'),
         @('On a laptop, get it from the laptop''s own maker', 'En una portátil, obténgalo del fabricante de la portátil'),
         @('AMD''s installer already looked at this PC for version ', 'El instalador de AMD ya revisó esta PC para la versión '),
         @(': needs a newer driver, ', ': necesita un controlador más nuevo, '),
