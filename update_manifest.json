@@ -1,7 +1,7 @@
 {
-  "version": "1.4.732",
-  "notes": "The App Updater no longer says there is a newer driver for an older AMD Radeon chip when AMD does not make new drivers for it anymore. If your PC works fine, it now simply says so.",
-  "published": "2026-12-28T20:12:57.5097851-05:00",
+  "version": "1.4.733",
+  "notes": "DRDirect Capture is better: take a photo or a video with your camera, and see yourself while you record. The Editor and the Library stay open while you capture. In the Library you can click pictures to choose them, press Ctrl + A for all, and delete them with the Delete key or a right-click. A new button deletes them for good. Your saved presets now have an X to remove them.",
+  "published": "2026-12-28T20:39:42.7100553-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,7 +10,7 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "8C9A8590CD6D2F10C8014C892C421C7B27452B525D3BD0F2C8471E9F251AC545",
+      "sha256": "E2E4CF8F9CE3C8A2592099DA4B8044E33E42768D2E965F79C2B562A34386CB75",
       "size": 3802549
     },
     {
