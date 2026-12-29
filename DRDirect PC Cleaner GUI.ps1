@@ -2911,6 +2911,7 @@ This removes:	Ceci retire :
 Windows' own updates follow by themselves, and Microsoft's licence terms for them are accepted. Nothing restarts by itself.	Les mises à jour de Windows suivent toutes seules, et les conditions de licence de Microsoft sont acceptées. Rien ne redémarre tout seul.
 This runs 'winget upgrade --all' and updates every app winget can update on this PC.	Ceci lance « winget upgrade --all » et met à jour chaque appli que winget peut mettre à jour sur ce PC.
 Graphics drivers are checked at the end: Intel drivers come from Windows, and a newer Radeon or GeForce driver asks you first.	Les pilotes graphiques sont vérifiés à la fin : les pilotes Intel viennent de Windows, et un pilote Radeon ou GeForce plus récent vous demande d’abord.
+At the end it looks if this PC needs any drivers. It only looks and changes no driver.	À la fin, il regarde si ce PC a besoin de pilotes. Il regarde seulement et ne change aucun pilote.
 This task is not on this PC, so there is nothing to change.	Cette tâche n’est pas sur ce PC, donc il n’y a rien à changer.
 This user	Cet utilisateur
 This version of Windows does not offer the previous-installation cleanup, so Windows.old was left alone.	Cette version de Windows n’offre pas le nettoyage de l’ancienne installation, donc Windows.old n’a pas été touché.
@@ -5929,6 +5930,7 @@ This removes:	Esto quita:
 Windows' own updates follow by themselves, and Microsoft's licence terms for them are accepted. Nothing restarts by itself.	Las actualizaciones de Windows siguen solas, y se aceptan los términos de licencia de Microsoft. Nada se reinicia solo.
 This runs 'winget upgrade --all' and updates every app winget can update on this PC.	Esto ejecuta 'winget upgrade --all' y actualiza todas las aplicaciones que winget puede actualizar en esta PC.
 Graphics drivers are checked at the end: Intel drivers come from Windows, and a newer Radeon or GeForce driver asks you first.	Los controladores gráficos se revisan al final: los de Intel vienen de Windows, y uno más nuevo de Radeon o GeForce le pregunta primero.
+At the end it looks if this PC needs any drivers. It only looks and changes no driver.	Al final mira si esta PC necesita controladores. Solo mira y no cambia ningún controlador.
 This task is not on this PC, so there is nothing to change.	Esta tarea no está en esta PC, así que no hay nada que cambiar.
 This user	Este usuario
 This version of Windows does not offer the previous-installation cleanup, so Windows.old was left alone.	Esta versión de Windows no ofrece la limpieza de la instalación anterior, así que Windows.old se dejó como está.
@@ -14682,7 +14684,7 @@ $ui.ListAppUpdatesButton.Add_Click({
     # Proton Mail is left out of the list; Proton VPN stays.
     Start-DRWingetWindow 'upgrade --source winget | findstr /v /i /c:"Proton Mail" /c:"ProtonMail"' 'Listing available updates in a console window. Nothing is installed.'
 })
-# The graphics driver step (Radeon, GeForce, Intel) stays off until a real driver was downloaded and checked with it. $true switches it on.
+# $false: the driver step only looks which drivers this PC needs, and tells. $true: it also installs them (Radeon and GeForce after a question). Not before a real install was tried.
 $script:DRGraphicsUpdates = $false
 function Start-DRFlashyUpgrade {
     # Colourful winget upgrade in its own PowerShell window (live progress, per-app timeout).
@@ -14741,8 +14743,12 @@ $gfxAgent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'
 function Get-GfxCards {
     foreach ($c in @(Get-CimInstance Win32_VideoController -ErrorAction SilentlyContinue)) {
         $maker = if ($c.PNPDeviceID -match '^PCI\\VEN_1002') { 'AMD' } elseif ($c.PNPDeviceID -match '^PCI\\VEN_10DE') { 'NVIDIA' } else { continue }
-        [pscustomobject]@{ Maker = $maker; Name = ([string]$c.Name).Trim(); Driver = [string]$c.DriverVersion }
+        [pscustomobject]@{ Maker = $maker; Name = ([string]$c.Name).Trim(); Driver = [string]$c.DriverVersion; Screen = [bool]$c.CurrentHorizontalResolution }
     }
+}
+function Test-GfxIdle($Card, $All) {
+    # The small Radeon chip inside many processors, while another graphics card does all the work: nothing is connected to it, so it needs nothing.
+    return ($Card.Maker -eq 'AMD' -and -not $Card.Screen -and $Card.Name -match '^(AMD )?Radeon(\(TM\))?( Vega)?( \d+M?)? Graphics$' -and @($All | Where-Object { $_.Screen -and $_.Name -ne $Card.Name }).Count -gt 0)
 }
 function Test-GfxLaptop {
     foreach ($box in @(Get-CimInstance Win32_SystemEnclosure -ErrorAction SilentlyContinue)) { foreach ($t in @($box.ChassisTypes)) { if ($t -in 8, 9, 10, 11, 14, 30, 31, 32) { return $true } } }
@@ -14817,20 +14823,51 @@ function Install-Gfx($Offer, [string]$WorkRoot) {
         }
     }
 }
-function Update-IntelParts {
-    $mine = @(Get-DRIntelDevices)
-    if (-not $mine.Count) { return }
-    Write-Host (RGB 0 255 200 "🖥️  Checking the Intel drivers...")
-    if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { Write-Host (RGB 150 150 255 "⏭️  Windows updates the Intel drivers by itself"); return }
+function Test-GfxNoInternet([datetime]$Since, [string]$Log = "$env:ProgramFiles\AMD\CIM\Log\Install.log") {
+    # AMD's installer writes error 195 in its own log when it could not reach the internet, for example because a firewall held it back.
+    try { $l = Get-Item -LiteralPath $Log -ErrorAction Stop; return ($l.LastWriteTime -ge $Since -and [bool](Select-String -LiteralPath $Log -Pattern 'Error code to display to user: 195\b' -Quiet)) } catch { return $false }
+}
+function Get-PartList {
+    # Every part Windows sees in this PC now, and whether its driver works. Only reads. The codes are Windows' own; 22 (switched off by the person) is not one.
+    $dates = @{}
+    foreach ($d in @(Get-CimInstance Win32_PnPSignedDriver -ErrorAction SilentlyContinue)) { if ($d.DeviceID -and $d.DriverDate) { $dates[[string]$d.DeviceID] = [datetime]$d.DriverDate } }
+    foreach ($p in @(Get-CimInstance Win32_PnPEntity -ErrorAction Stop)) {
+        $id = [string]$p.DeviceID
+        [pscustomobject]@{ Name = $(if ($p.Name) { [string]$p.Name } else { $id }); Ids = @(@($id) + @($p.HardwareID | Where-Object { $_ })); NoDriver = ([int]$p.ConfigManagerErrorCode -in 1, 18, 28, 31, 37, 39, 52); DriverDate = $(if ($dates.ContainsKey($id)) { $dates[$id] } else { $null }) }
+    }
+}
+function Select-PartDrivers([object[]]$Offered, [object[]]$Parts) {
+    # From what Windows Update offers, only what a part in this PC needs: its driver is missing, does not work, or is older. Never BIOS or firmware.
+    foreach ($row in @($Offered | Where-Object { $_ -and $_.HardwareId })) {
+        if ($row.Class -match 'firmware' -or $row.Title -match '\b(firmware|bios)\b') { continue }
+        $mine = @($Parts | Where-Object { @($_.Ids | Where-Object { ([string]$_).StartsWith($row.HardwareId, [StringComparison]::OrdinalIgnoreCase) }).Count })
+        $need = @($mine | Where-Object { $_.NoDriver -or ($_.DriverDate -and $row.Date -and ([datetime]$row.Date).Date -gt ([datetime]$_.DriverDate).Date) })
+        if ($need.Count) { Add-Member -InputObject $row -NotePropertyName Missing -NotePropertyValue ([bool]@($need | Where-Object { $_.NoDriver }).Count) -Force; $row }
+    }
+}
+function Find-PartDrivers($Session) {
+    $search = $Session.CreateUpdateSearcher(); $what = "IsInstalled=0 and IsHidden=0 and Type='Driver'"
+    try { $search.ServerSelection = 3; $search.ServiceID = '7971f918-a847-4430-9279-4a52d1efe18d'; $found = $search.Search($what) } catch { $found = $Session.CreateUpdateSearcher().Search($what) }
+    foreach ($u in $found.Updates) { [pscustomobject]@{ Update = $u; Title = [string]$u.Title; HardwareId = [string]$u.DriverHardwareID; Class = [string]$u.DriverClass; Date = $u.DriverVerDate } }
+}
+function Update-PartDrivers([bool]$LookOnly) {
+    # First only look: which parts are here, does each one have a working driver, and does Windows Update have one that is needed? Returns how many need something.
+    Write-Host (RGB 0 255 200 "🔎 Looking at all the parts in this PC first...")
+    $parts = @(Get-PartList)
+    $broken = @($parts | Where-Object { $_.NoDriver })
+    foreach ($b in $broken) { Write-Host (RGB 255 160 0 "   ⚠️  No working driver: $($b.Name)") }
+    if (-not $broken.Count) { Write-Host (RGB 80 255 120 "   ✅ $($parts.Count) parts found, and every one has a working driver") }
     $session = New-Object -ComObject Microsoft.Update.Session
     $session.ClientApplicationID = 'DRDirect PC Cleaner'
-    $search = $session.CreateUpdateSearcher(); $what = "IsInstalled=0 and IsHidden=0 and Type='Driver'"
-    try { $search.ServerSelection = 3; $search.ServiceID = '7971f918-a847-4430-9279-4a52d1efe18d'; $found = $search.Search($what) } catch { $found = $session.CreateUpdateSearcher().Search($what) }
-    $rows = @(foreach ($u in $found.Updates) { [pscustomobject]@{ Update = $u; Title = [string]$u.Title; HardwareId = [string]$u.DriverHardwareID; Class = [string]$u.DriverClass; Date = $u.DriverVerDate } })
-    $wanted = @(Select-DRIntelDriverUpdates -Offered $rows -Devices $mine)
-    if (-not $wanted.Count) { Write-Host (RGB 80 255 120 "✅ The Intel drivers are up to date"); return }
-    Write-Host (RGB 255 230 0 "⬇️  Installing the Intel drivers. The screen can go black for a moment...")
-    foreach ($row in $wanted) {
+    $wanted = @(Select-PartDrivers @(Find-PartDrivers $session) $parts)
+    if (-not $wanted.Count) { Write-Host (RGB 80 255 120 "   ✅ Windows Update has no driver that this PC needs") }
+    foreach ($row in $wanted) { Write-Host (RGB 255 230 0 "   ✨ Needed, from Windows Update: $($row.Title)") }
+    if ($LookOnly) { return ($broken.Count + $wanted.Count) }
+    # Installed by itself: a part without a working driver, and Intel parts. Windows Update looks after the others.
+    $install = @($wanted | Where-Object { $_.Missing -or (Test-DRIntelHardwareId $_.HardwareId) })
+    if (-not $install.Count -or -not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { return 0 }
+    Write-Host (RGB 255 230 0 "⬇️  Installing the drivers this PC needs. The screen can go black for a moment...")
+    foreach ($row in $install) {
         $good = $false
         try {
             if (-not $row.Update.EulaAccepted) { $row.Update.AcceptEula() }
@@ -14842,27 +14879,60 @@ function Update-IntelParts {
         } catch { }
         if ($good) { Write-Host (RGB 80 255 120 "✅ $($row.Title)") } else { Write-Host (RGB 255 160 0 "⏭️  $($row.Title): not installed, the old driver stays") }
     }
+    return 0
 }
 function Update-DRGraphics {
     Write-Host ''
-    try { Update-IntelParts } catch { Write-Host (RGB 255 160 0 "⏭️  The Intel drivers could not be checked now. Nothing was changed") }
+    $lookOnly = $true #DR-LOOK-ONLY#
+    $found = 0; $unsure = $false
+    try { $found = [int](Update-PartDrivers $lookOnly) } catch { Write-Host (RGB 255 160 0 "   ⏭️  The drivers could not be checked now. Nothing was changed"); $unsure = $true }
     $laptop = Test-GfxLaptop
     $memory = 'HKCU:\Software\DRDirect\PC Cleaner'
-    foreach ($card in @(Get-GfxCards | Sort-Object Maker -Unique)) {
-        Write-Host (RGB 0 255 200 "🎮 Checking the driver of $($card.Name)...")
+    $all = @(Get-GfxCards)
+    # First only look: which cards are here, and does one of them need anything? Nothing is asked, downloaded or changed in this part.
+    if ($all.Count) { Write-Host (RGB 0 255 200 "🔎 Looking at the graphics cards in this PC first...") }
+    $needs = @()
+    $idle = @($all | Where-Object { Test-GfxIdle $_ $all })
+    foreach ($card in $idle) { Write-Host (RGB 150 150 255 "   ✅ $($card.Name): not in use, another card does the work. It needs nothing") }
+    foreach ($card in @($all | Where-Object { $idle -notcontains $_ } | Sort-Object Maker, @{ Expression = 'Screen'; Descending = $true } | Group-Object Maker | ForEach-Object { $_.Group[0] })) {
         try {
             $offer = if ($card.Maker -eq 'AMD') { Find-GfxAmd $card } else { Find-GfxNvidia $card $laptop }
-            if (-not $offer) { Write-Host (RGB 80 255 120 "✅ $($card.Name): the driver is up to date"); continue }
+            if (-not $offer) { Write-Host (RGB 80 255 120 "   ✅ $($card.Name): the driver is up to date. It needs nothing"); continue }
             if ($card.Maker -eq 'AMD') {
-                if ($laptop) { Write-Host (RGB 255 230 0 "💡 AMD has a newer driver ($($offer.Version)). On a laptop, get it from the laptop's own maker"); continue }
+                if ($laptop) { Write-Host (RGB 255 230 0 "   💡 AMD has a newer driver ($($offer.Version)). On a laptop, get it from the laptop's own maker"); $found++; continue }
                 # AMD's installer decides what fits. When it had its turn for this version, it is not offered over and over.
                 $had = ''; try { $had = [string](Get-ItemProperty -LiteralPath $memory -Name 'RadeonOffered' -ErrorAction Stop).RadeonOffered } catch { }
-                if ($had -eq $offer.Version) { Write-Host (RGB 150 150 255 "⏭️  AMD's installer already looked at this PC for version $($offer.Version)"); continue }
+                if ($had -eq $offer.Version -and -not $lookOnly) { Write-Host (RGB 150 150 255 "   ⏭️  AMD's installer already looked at this PC for version $($offer.Version)"); continue }
             }
-            Write-Host (RGB 255 230 0 "✨ A newer driver is ready: $($offer.Version) ($($offer.Size))")
+            Write-Host (RGB 255 230 0 "   ✨ $($card.Name): needs a newer driver, $($offer.Version) ($($offer.Size))")
+            $needs += [pscustomobject]@{ Card = $card; Offer = $offer }
+        } catch { Write-Host (RGB 255 160 0 "   ⏭️  $($card.Name) was left alone: $($_.Exception.Message)"); $unsure = $true }
+    }
+    if ($lookOnly) {
+        Write-Host ''
+        if ($found + $needs.Count) { Write-Host (RGB 255 230 0 "👀 This was only a look, no driver was changed. Show this window to DRDirect to get help") }
+        elseif ($unsure) { Write-Host (RGB 255 160 0 "👀 Not everything could be checked. No driver was changed") }
+        else { Write-Host (RGB 80 255 120 "😎 This PC needs no drivers") }
+        Write-Host ''
+        return
+    }
+    # Only a card that needs it gets the question.
+    foreach ($need in $needs) {
+        $card = $need.Card; $offer = $need.Offer
+        try {
+            Write-Host ''
+            Write-Host (RGB 255 230 0 "🎮 $($card.Name)")
             Write-Host (RGB 255 230 0 "   Save your work and close your games first. The screen can go black for a moment.")
             if ((Read-Host "   Update it now? Type Y and press Enter. Only Enter = not now") -notmatch '^\s*[yos]') { Write-Host (RGB 150 150 255 "⏭️  Left as it is"); continue }
+            $monitor = [bool]@(Get-Process -Name 'DRDirect Internet Monitor' -ErrorAction SilentlyContinue).Count
+            if ($monitor) { Write-Host (RGB 0 200 255 "🛡️  DRDirect Internet Monitor may ask about the installer. Let it in, or it cannot download the driver") }
+            $began = Get-Date
             Install-Gfx $offer $env:TEMP
+            if ($card.Maker -eq 'AMD' -and (Test-GfxNoInternet $began)) {
+                Write-Host (RGB 255 160 0 "⏭️  AMD's installer could not reach the internet. The driver was not changed")
+                if ($monitor) { Write-Host (RGB 255 230 0 "   Open DRDirect Internet Monitor, go to Protect, and let AMD's installer in. Then run this again") }
+                continue
+            }
             if ($card.Maker -eq 'AMD') { try { if (-not (Test-Path -LiteralPath $memory)) { [void](New-Item -Path $memory -Force) }; Set-ItemProperty -LiteralPath $memory -Name 'RadeonOffered' -Value $offer.Version } catch { } }
             $now = @(Get-GfxCards | Where-Object { $_.Maker -eq $card.Maker -and $_.Name -eq $card.Name })
             if ($now.Count -and $now[0].Driver -ne $card.Driver) { Write-Host (RGB 80 255 120 "✅ $($card.Name): the new driver is installed") }
@@ -15338,9 +15408,9 @@ Stop-DRSign
 Read-Host 'Press Enter to close' | Out-Null
 
 '@
-    if (-not $script:DRGraphicsUpdates) { $flashy = [regex]::Replace($flashy, '(?m)^\s*Update-DRGraphics\r?\n', '') }
-    # The Intel part uses the same careful rules as the Cleaner's own Intel driver repair.
-    $drIntelParts = (@('Test-DRIntelHardwareId', 'Get-DRIntelDevices', 'Select-DRIntelDriverUpdates') | ForEach-Object { 'function ' + $_ + ' {' + (Get-Command $_ -CommandType Function).Definition + '}' }) -join "`r`n"
+    if ($script:DRGraphicsUpdates) { $flashy = $flashy.Replace('$lookOnly = $true #DR-LOOK-ONLY#', '$lookOnly = $false') }
+    # What an Intel part is, is decided in the Cleaner's engine.
+    $drIntelParts = 'function Test-DRIntelHardwareId {' + (Get-Command Test-DRIntelHardwareId -CommandType Function).Definition + '}'
     $flashy = $flashy.Replace('#DR-INTEL-PARTS#', $drIntelParts)
     # French: the update window's own lines in French too (winget's lines follow the Windows language).
     $drFlashyTitle = 'DRDirect App Updater'
@@ -15401,19 +15471,15 @@ Read-Host 'Press Enter to close' | Out-Null
         @(' app(s) installed for your Windows user only are being updated in a second window."', ' application(s) installée(s) pour votre utilisateur Windows seulement sont mises à jour dans une deuxième fenêtre."'),
         @('💥 The second window could not be started: ', '💥 La deuxième fenêtre ne peut pas être ouverte : '),
         @('''🔎 Updating the apps installed for your Windows user only...''', '''🔎 Mise à jour des applications installées pour votre utilisateur Windows seulement...'''),
-        @('Checking the Intel drivers...', 'Vérification des pilotes Intel...'),
-        @('Windows updates the Intel drivers by itself', 'Windows met à jour les pilotes Intel lui-même'),
-        @('The Intel drivers are up to date', 'Les pilotes Intel sont à jour'),
-        @('Installing the Intel drivers. The screen can go black for a moment...', 'Installation des pilotes Intel. L’’écran peut devenir noir un instant...'),
         @('Restart the PC when it suits you, to finish the driver.', 'Redémarrez le PC quand cela vous convient, pour terminer le pilote.'),
         @(': not installed, the old driver stays', ' : pas installé, l’’ancien pilote reste'),
-        @('The Intel drivers could not be checked now. Nothing was changed', 'Les pilotes Intel n’’ont pas pu être vérifiés. Rien n’’a été changé'),
-        @('Checking the driver of ', 'Vérification du pilote de '),
-        @(': the driver is up to date', ' : le pilote est à jour'),
+        @('Looking at the graphics cards in this PC first...', 'D’’abord un regard sur les cartes graphiques de ce PC...'),
+        @(': the driver is up to date. It needs nothing', ' : le pilote est à jour. Rien à faire'),
         @('AMD has a newer driver (', 'AMD a un pilote plus récent ('),
         @('On a laptop, get it from the laptop''s own maker', 'Pour un portable, prenez-le chez le fabricant du portable'),
         @('AMD''s installer already looked at this PC for version ', 'L’’installateur d’’AMD a déjà examiné ce PC pour la version '),
-        @('A newer driver is ready: ', 'Un pilote plus récent est prêt : '),
+        @(': needs a newer driver, ', ' : a besoin d’’un pilote plus récent, '),
+        @(': not in use, another card does the work. It needs nothing', ' : pas utilisée, une autre carte fait le travail. Rien à faire'),
         @('about 1.8 GB', 'environ 1,8 Go'),
         @('Save your work and close your games first. The screen can go black for a moment.', 'Enregistrez votre travail et fermez vos jeux d’’abord. L’’écran peut devenir noir un instant.'),
         @('Update it now? Type Y and press Enter. Only Enter = not now', 'Le mettre à jour maintenant ? Tapez O puis Entrée. Entrée seule = pas maintenant'),
@@ -15429,6 +15495,19 @@ Read-Host 'Press Enter to close' | Out-Null
         @('NVIDIA does not list this card', 'NVIDIA ne connaît pas cette carte'),
         @('NVIDIA has no driver for this card', 'NVIDIA n’’’’a pas de pilote pour cette carte'),
         @('the file is not signed by the maker, so it was not used', 'le fichier n’’’’est pas signé par le fabricant, il n’’’’a donc pas été utilisé'),
+        @('DRDirect Internet Monitor may ask about the installer. Let it in, or it cannot download the driver', 'DRDirect Internet Monitor peut poser une question sur l’’installateur. Laissez-le entrer, sinon il ne peut pas télécharger le pilote'),
+        @('AMD''s installer could not reach the internet. The driver was not changed', 'L’’installateur d’’AMD n’’a pas pu accéder à Internet. Le pilote n’’a pas été changé'),
+        @('Open DRDirect Internet Monitor, go to Protect, and let AMD''s installer in. Then run this again', 'Ouvrez DRDirect Internet Monitor, allez à Protect et laissez entrer l’’installateur d’’AMD. Puis relancez cette fenêtre'),
+        @('Looking at all the parts in this PC first...', 'D’’abord un regard sur toutes les pièces de ce PC...'),
+        @('No working driver: ', 'Pas de pilote qui fonctionne : '),
+        @(' parts found, and every one has a working driver', ' pièces trouvées, et chacune a un pilote qui fonctionne'),
+        @('Windows Update has no driver that this PC needs', 'Windows Update n’’a aucun pilote dont ce PC a besoin'),
+        @('Needed, from Windows Update: ', 'Nécessaire, de Windows Update : '),
+        @('Installing the drivers this PC needs. The screen can go black for a moment...', 'Installation des pilotes dont ce PC a besoin. L’’écran peut devenir noir un instant...'),
+        @('The drivers could not be checked now. Nothing was changed', 'Les pilotes n’’ont pas pu être vérifiés. Rien n’’a été changé'),
+        @('This was only a look, no driver was changed. Show this window to DRDirect to get help', 'Ce n’’était qu’’un regard, aucun pilote n’’a été changé. Montrez cette fenêtre à DRDirect pour avoir de l’’aide'),
+        @('This PC needs no drivers', 'Ce PC n’’a besoin d’’aucun pilote'),
+        @('Not everything could be checked. No driver was changed', 'Tout n’’a pas pu être vérifié. Aucun pilote n’’a été changé'),
         @(' problems")', ' problèmes")')
         )) { $flashy = $flashy.Replace($kv[0], $kv[1]) }
     } elseif (('DRDirect.Lang' -as [type]) -and [DRDirect.Lang]::Spanish) {
@@ -15489,19 +15568,15 @@ Read-Host 'Press Enter to close' | Out-Null
         @(' app(s) installed for your Windows user only are being updated in a second window."', ' aplicación(es) instalada(s) solo para su usuario de Windows se están actualizando en una segunda ventana."'),
         @('💥 The second window could not be started: ', '💥 No se pudo abrir la segunda ventana: '),
         @('''🔎 Updating the apps installed for your Windows user only...''', '''🔎 Actualizando las aplicaciones instaladas solo para su usuario de Windows...'''),
-        @('Checking the Intel drivers...', 'Revisando los controladores Intel...'),
-        @('Windows updates the Intel drivers by itself', 'Windows actualiza los controladores Intel por sí solo'),
-        @('The Intel drivers are up to date', 'Los controladores Intel están al día'),
-        @('Installing the Intel drivers. The screen can go black for a moment...', 'Instalando los controladores Intel. La pantalla puede ponerse negra un momento...'),
         @('Restart the PC when it suits you, to finish the driver.', 'Reinicie la PC cuando le convenga, para terminar el controlador.'),
         @(': not installed, the old driver stays', ': no se instaló, se queda el controlador anterior'),
-        @('The Intel drivers could not be checked now. Nothing was changed', 'No se pudieron revisar los controladores Intel. No se cambió nada'),
-        @('Checking the driver of ', 'Revisando el controlador de '),
-        @(': the driver is up to date', ': el controlador está al día'),
+        @('Looking at the graphics cards in this PC first...', 'Primero se miran las tarjetas gráficas de esta PC...'),
+        @(': the driver is up to date. It needs nothing', ': el controlador está al día. No necesita nada'),
         @('AMD has a newer driver (', 'AMD tiene un controlador más nuevo ('),
         @('On a laptop, get it from the laptop''s own maker', 'En una portátil, obténgalo del fabricante de la portátil'),
         @('AMD''s installer already looked at this PC for version ', 'El instalador de AMD ya revisó esta PC para la versión '),
-        @('A newer driver is ready: ', 'Hay un controlador más nuevo: '),
+        @(': needs a newer driver, ', ': necesita un controlador más nuevo, '),
+        @(': not in use, another card does the work. It needs nothing', ': no se usa, otra tarjeta hace el trabajo. No necesita nada'),
         @('about 1.8 GB', 'unos 1,8 GB'),
         @('Save your work and close your games first. The screen can go black for a moment.', 'Guarde su trabajo y cierre sus juegos primero. La pantalla puede ponerse negra un momento.'),
         @('Update it now? Type Y and press Enter. Only Enter = not now', '¿Actualizarlo ahora? Escriba S y presione Enter. Solo Enter = ahora no'),
@@ -15517,6 +15592,19 @@ Read-Host 'Press Enter to close' | Out-Null
         @('NVIDIA does not list this card', 'NVIDIA no conoce esta tarjeta'),
         @('NVIDIA has no driver for this card', 'NVIDIA no tiene un controlador para esta tarjeta'),
         @('the file is not signed by the maker, so it was not used', 'el archivo no está firmado por el fabricante, así que no se usó'),
+        @('DRDirect Internet Monitor may ask about the installer. Let it in, or it cannot download the driver', 'DRDirect Internet Monitor puede preguntar por el instalador. Déjelo entrar, o no podrá descargar el controlador'),
+        @('AMD''s installer could not reach the internet. The driver was not changed', 'El instalador de AMD no pudo conectarse a Internet. El controlador no se cambió'),
+        @('Open DRDirect Internet Monitor, go to Protect, and let AMD''s installer in. Then run this again', 'Abra DRDirect Internet Monitor, vaya a Protect y deje entrar el instalador de AMD. Luego vuelva a abrir esta ventana'),
+        @('Looking at all the parts in this PC first...', 'Primero se miran todas las piezas de esta PC...'),
+        @('No working driver: ', 'Sin controlador que funcione: '),
+        @(' parts found, and every one has a working driver', ' piezas encontradas, y todas tienen un controlador que funciona'),
+        @('Windows Update has no driver that this PC needs', 'Windows Update no tiene ningún controlador que esta PC necesite'),
+        @('Needed, from Windows Update: ', 'Necesario, de Windows Update: '),
+        @('Installing the drivers this PC needs. The screen can go black for a moment...', 'Instalando los controladores que esta PC necesita. La pantalla puede ponerse negra un momento...'),
+        @('The drivers could not be checked now. Nothing was changed', 'No se pudieron revisar los controladores. No se cambió nada'),
+        @('This was only a look, no driver was changed. Show this window to DRDirect to get help', 'Esto fue solo una mirada, no se cambió ningún controlador. Muestre esta ventana a DRDirect para recibir ayuda'),
+        @('This PC needs no drivers', 'Esta PC no necesita controladores'),
+        @('Not everything could be checked. No driver was changed', 'No se pudo revisar todo. No se cambió ningún controlador'),
         @(' problems")', ' problemas")')
         )) { $flashy = $flashy.Replace($kv[0], $kv[1]) }
     }
@@ -15531,7 +15619,7 @@ Read-Host 'Press Enter to close' | Out-Null
     }
 }
 function Invoke-DRUpdateAllApps {
-    $drGraphicsLine = if ($script:DRGraphicsUpdates) { "Graphics drivers are checked at the end: Intel drivers come from Windows, and a newer Radeon or GeForce driver asks you first.`n`n" } else { '' }
+    $drGraphicsLine = if ($script:DRGraphicsUpdates) { "Graphics drivers are checked at the end: Intel drivers come from Windows, and a newer Radeon or GeForce driver asks you first.`n`n" } else { "At the end it looks if this PC needs any drivers. It only looks and changes no driver.`n`n" }
     $answer = [DRDirect.MsgBox]::Show("This runs 'winget upgrade --all' and updates every app winget can update on this PC.`n`nIt also installs PowerShell 7 and Windows Terminal if this PC does not have them.`n`nWindows' own updates follow by themselves, and Microsoft's licence terms for them are accepted. Nothing restarts by itself.`n`n$($drGraphicsLine)Some apps may close or restart during their update. Save your work first.`n`nContinue?", 'DRDirect PC Cleaner',
         [Windows.MessageBoxButton]::YesNo, [Windows.MessageBoxImage]::Question)
     if ($answer -ne [Windows.MessageBoxResult]::Yes) { return }

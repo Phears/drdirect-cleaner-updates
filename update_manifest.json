@@ -1,7 +1,7 @@
 {
-  "version": "1.4.729",
-  "notes": "The little animals on the Safe and Medium cards are happy now. Put your cursor on a card: the mouse waves a flag with a heart, the bunny jumps and its long ears flop, and the duck jumps around and says quack quack. The switch on each card still turns its sound off.",
-  "published": "2026-12-28T18:59:44.0702581-05:00",
+  "version": "1.4.730",
+  "notes": "The App Updater now also checks if your PC needs any drivers. After your apps and Windows, it looks at every part in your PC and tells you if one has no working driver or needs a newer one. It only looks and does not change any driver. If something is needed, show the window to DRDirect to get help.",
+  "published": "2026-12-28T19:08:50.8207092-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "93CDB9C811AA8BF2FCAD28BEA32C191930AEAED9DB662DEA34D2B27C45F49915",
-      "size": 3792140
+      "sha256": "12C1E0241AA5F6CEF0DAEB0B798836B271C821CD7EE5B0A88E9E08FBE3CC2E6A",
+      "size": 3801462
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
