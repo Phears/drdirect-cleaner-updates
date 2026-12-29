@@ -1,7 +1,7 @@
 {
-  "version": "1.4.730",
-  "notes": "The App Updater now also checks if your PC needs any drivers. After your apps and Windows, it looks at every part in your PC and tells you if one has no working driver or needs a newer one. It only looks and does not change any driver. If something is needed, show the window to DRDirect to get help.",
-  "published": "2026-12-28T19:08:50.8207092-05:00",
+  "version": "1.4.731",
+  "notes": "If you use DRDirect Capture or DRDirect Studio, they are brought up to date by themselves. You can now choose if they start together with Windows: in Capture, right-click its icon by the clock; in Studio, click the gear at the top. Capture then waits quietly by the clock and no window pops up. The small Capture window now always opens completely, so no buttons are cut off at the bottom.",
+  "published": "2026-12-28T19:34:13.2570657-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "12C1E0241AA5F6CEF0DAEB0B798836B271C821CD7EE5B0A88E9E08FBE3CC2E6A",
-      "size": 3801462
+      "sha256": "4F09DF692EEB617DA8074B6D22E6103B1610AD923EB55AA46020323B03100977",
+      "size": 3801463
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
