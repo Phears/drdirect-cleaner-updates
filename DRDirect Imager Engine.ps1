@@ -1031,7 +1031,7 @@ public class DRImgJob
 
     const uint GENERIC_READ = 0x80000000, GENERIC_WRITE = 0x40000000, NO_BUF = 0x20000000, SEQ = 0x08000000;
 
-    // Direct, unbuffered copy with several workers at once, each on its own handles (like Miray-style tools).
+    // Direct, unbuffered copy with several workers at once, each on its own handles.
     // Returns false if the fast path cannot be used (nothing was written); throws if it fails part way.
     bool FastCopy(string src, string dst, List<long[]> data, List<long[]> tail)
     {

@@ -1,7 +1,7 @@
 {
-  "version": "1.4.735",
-  "notes": "The buttons of the Advanced programs now show the DRDirect name: File Recovery, Destroyer, Partition Manager, Capture and Studio.",
-  "published": "2026-12-28T22:27:59.5800212-05:00",
+  "version": "1.4.736",
+  "notes": "A small tidy-up inside Clone and Backup. Everything works the same as before.",
+  "published": "2026-12-28T22:40:21.4549817-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -35,8 +35,8 @@
     },
     {
       "name": "DRDirect Imager Engine.ps1",
-      "sha256": "0B4C46873724995B69E8724D690B32357E349AFCB315EECC6F88A23CF240B4DA",
-      "size": 151462
+      "sha256": "952F714DFE19F0642AD177D643554AEDD6CB563EF6AC4EE975367AADDA9E815F",
+      "size": 151437
     },
     {
       "name": "DRDirect Imager.ps1",
@@ -45,8 +45,8 @@
     },
     {
       "name": "DRDirect Rescue.ps1",
-      "sha256": "D82531B07A74141910BC252570BB2E111E4F68944E13C54B4A40C7AEA56259E9",
-      "size": 74498
+      "sha256": "95DFE272806148D38BD5A025BE553A45B9A97DF9D0E6C33BA210072D2EB9C757",
+      "size": 74484
     },
     {
       "name": "DRDirect Logo.png",

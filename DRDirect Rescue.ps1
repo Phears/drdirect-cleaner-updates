@@ -248,7 +248,7 @@ function Place($label, $ctrl, [int]$y, [bool]$withBrowse) {
     else { $ctrl.Width = 780 }
 }
 
-# ---------- Chooser windows for the rescue screen: pick the Image like in Miray (disks on the left, folders and files on the right), and pick the Target drive from a list ----------
+# ---------- Chooser windows for the rescue screen: pick the Image (disks on the left, folders and files on the right), and pick the Target drive from a list ----------
 # The standard Windows file dialog does not work inside the rescue, so these are drawn by the program itself.
 
 function Set-WindowsDriveLetters {
