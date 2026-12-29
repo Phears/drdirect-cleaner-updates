@@ -1437,6 +1437,7 @@ It looks for files you deleted by mistake and brings them back. It can also help
 Careful: it erases a whole drive for good. Install it only if you want to empty a drive, for example before you give a PC away. You must type ERASE before it starts.	Attention : il efface un disque entier pour toujours. Installez-le seulement si vous voulez vider un disque, par exemple avant de donner un PC. Vous devez taper ERASE avant qu’il commence.
 Careful: it changes the parts of a drive. Make a backup of your files first. You must type YES ERASE and the drive letter before it erases anything.	Attention : il modifie les parties d’un disque. Faites d’abord une copie de vos fichiers. Vous devez taper YES ERASE et la lettre du disque avant qu’il efface quoi que ce soit.
 It is a small download (2 MB) and opens when it is ready. You can remove it any time in Windows Settings, under Apps.	C’est un petit téléchargement (2 Mo) et il s’ouvre quand il est prêt. Vous pouvez le retirer à tout moment dans les Paramètres Windows, sous Applications.
+It is a small download (13 MB) and opens when it is ready. You can remove it any time in Windows Settings, under Apps.	C’est un petit téléchargement (13 Mo) et il s’ouvre quand il est prêt. Vous pouvez le retirer à tout moment dans les Paramètres Windows, sous Applications.
 It could not be downloaded. Check your internet and try again in a few minutes.	Il n’a pas pu être téléchargé. Vérifiez votre Internet et réessayez dans quelques minutes.
 It could not be installed. Restart your PC and try again.	Il n’a pas pu être installé. Redémarrez votre PC et réessayez.
 See which programs use your internet, and block the ones you do not want	Voyez quels programmes utilisent votre Internet, et bloquez ceux que vous ne voulez pas
@@ -4463,6 +4464,7 @@ It looks for files you deleted by mistake and brings them back. It can also help
 Careful: it erases a whole drive for good. Install it only if you want to empty a drive, for example before you give a PC away. You must type ERASE before it starts.	Cuidado: borra una unidad entera para siempre. Instálelo solo si quiere vaciar una unidad, por ejemplo antes de regalar un PC. Debe escribir ERASE antes de que empiece.
 Careful: it changes the parts of a drive. Make a backup of your files first. You must type YES ERASE and the drive letter before it erases anything.	Cuidado: cambia las partes de una unidad. Haga primero una copia de sus archivos. Debe escribir YES ERASE y la letra de la unidad antes de que borre algo.
 It is a small download (2 MB) and opens when it is ready. You can remove it any time in Windows Settings, under Apps.	Es una descarga pequeña (2 MB) y se abre cuando está lista. Puede quitarlo cuando quiera en la Configuración de Windows, en Aplicaciones.
+It is a small download (13 MB) and opens when it is ready. You can remove it any time in Windows Settings, under Apps.	Es una descarga pequeña (13 MB) y se abre cuando está lista. Puede quitarlo cuando quiera en la Configuración de Windows, en Aplicaciones.
 It could not be downloaded. Check your internet and try again in a few minutes.	No se pudo descargar. Compruebe su Internet e inténtelo de nuevo en unos minutos.
 It could not be installed. Restart your PC and try again.	No se pudo instalar. Reinicie su PC e inténtelo de nuevo.
 See which programs use your internet, and block the ones you do not want	Vea qué programas usan su Internet y bloquee los que no quiera
@@ -18999,7 +19001,7 @@ $script:DRAdvancedSetup = @{
     'DRDirect Destroyer' = @{ Url = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/tools/DRDirect-Destroyer-Setup-1.0.12.exe'; Sha = '0AC585B55995B998CF0D16EA4649E0AB327EA9C00E2CE1FDFC3149E990C9EA60' }
     'DRDirect Partition Manager' = @{ Url = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/tools/DRDirect-Partition-Manager-Setup-1.0.9.exe'; Sha = 'BFA5966BD105014A945CB0E41D8901E9BE62006279D239567025E5C8A8C7B3CE' }
     'DRDirect Capture' = @{ Url = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/tools/DRDirect-Capture-Setup-1.0.22.exe'; Sha = 'B365DFBB628CA1CA9C6394D477428DE9F2D3FA4E538E683F32F7B3E7DFF688E8' }
-    'DRDirect Studio' = @{ Url = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/tools/DRDirect-Studio-Setup-1.0.3.exe'; Sha = 'EEEEADB5AE213700940F37948CC1B542254B5FD8ECA433EA5DB3BCA470086EB6' }
+    'DRDirect Studio' = @{ Url = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/tools/DRDirect-Studio-Setup-1.0.5.exe'; Sha = 'F385607196CBC64F26BD569F1B9C06A3C1F52F98F6F0AA638D66A811BCF1E649' }
 }
 $script:DRAdvancedPs = $null
 # DRDirect Destroyer had another name until 1.0.11. A PC that still has that one gets the new one in its place.
@@ -19054,7 +19056,8 @@ function Install-DRAdvancedTool([string]$Name, [switch]$Quiet) {
         default { 'Careful: it changes the parts of a drive. Make a backup of your files first. You must type YES ERASE and the drive letter before it erases anything.' }
     }
     if (-not $Quiet) {
-        $ask = "Install ${Name}?`n`n$about`n`nIt is a small download (2 MB) and opens when it is ready. You can remove it any time in Windows Settings, under Apps."
+        $size = if ($Name -eq 'DRDirect Studio') { 13 } else { 2 }
+        $ask = "Install ${Name}?`n`n$about`n`nIt is a small download ($size MB) and opens when it is ready. You can remove it any time in Windows Settings, under Apps."
         if ([DRDirect.MsgBox]::Show($ask, 'DRDirect PC Cleaner', 'YesNo', 'Question') -ne 'Yes') { return }
         $window.FindName('NavAdvancedText').Text = 'Installing...'; $window.FindName('NavAdvancedShade').Text = 'Installing...'
     }

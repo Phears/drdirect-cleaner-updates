@@ -1,7 +1,7 @@
 {
-  "version": "1.4.745",
-  "notes": "We keep working to make things better for you. In this update, DRDirect Capture (under Extra Programs) gets better:\n- Capture a long web page with Auto Scrolling and save it as a page that scrolls, with links that still work. Just drag it to your desktop, or use Save as. Search boxes, videos and other buttons stay a picture.\n- Auto Scrolling works on more PCs and stops less often halfway.\n- The mouse wheel now moves long pictures up and down in the Editor.\n- New window to see and try your cameras and microphones.\n- New switch in Settings: your capture key can always take a normal screenshot, whatever you used last.",
-  "published": "2026-12-29T16:03:43.7322133-05:00",
+  "version": "1.4.746",
+  "notes": "We keep working to make things better for you. In this update, DRDirect Studio (under Extra Programs) gets much better:\n- 13 new transitions between your videos: a turning cube, a page that turns, doors, a red curtain, broken glass and more. Put the mouse on one to see it move.\n- New Pictures page: real photos, stickers, frames, moving backgrounds, and a start and an end for your video.\n- Many new effects: film looks, a laptop, phone or old TV around your video, heart and star shapes, glow, and faster or slower.\n- You can record two cameras or two microphones together.",
+  "published": "2026-12-29T17:31:29.3289673-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "47DE42D9B5C670871227BBD82113B94C34A2A038B4D0D7B9EFF841E6757C4EB3",
-      "size": 3799842
+      "sha256": "0EC8EC51E43FB798BDD748F497D9FFCF7583DCAEAB185133A9259AABA7BABE2A",
+      "size": 3823329
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
