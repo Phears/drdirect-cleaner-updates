@@ -1,7 +1,7 @@
 {
-  "version": "1.4.744",
-  "notes": "We keep working to make the Cleaner better for you. In this update:\n- \"Update Now !!\" is now near the top of the left menu, right under \"Clean my PC\", so you find it right away. It is number 2 now.\n- The numbers in the menu are shiny round coins that are easier to read. Some tools have a new number: Clone & Backup, for example, is now number 6.\n- Just for fun: on the Safe card, the little mouse and the bunny giggle and cheer while the room is swept. The switch on the card turns the sound on or off.",
-  "published": "2026-12-29T14:18:21.1931838-05:00",
+  "version": "1.4.745",
+  "notes": "We keep working to make things better for you. In this update, DRDirect Capture (under Extra Programs) gets better:\n- Capture a long web page with Auto Scrolling and save it as a page that scrolls, with links that still work. Just drag it to your desktop, or use Save as. Search boxes, videos and other buttons stay a picture.\n- Auto Scrolling works on more PCs and stops less often halfway.\n- The mouse wheel now moves long pictures up and down in the Editor.\n- New window to see and try your cameras and microphones.\n- New switch in Settings: your capture key can always take a normal screenshot, whatever you used last.",
+  "published": "2026-12-29T16:03:43.7322133-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,7 +10,7 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "C85A827450B0B417F94841C610EFD3E6A220CEDA91D8C8E69067C72922BC8542",
+      "sha256": "47DE42D9B5C670871227BBD82113B94C34A2A038B4D0D7B9EFF841E6757C4EB3",
       "size": 3799842
     },
     {
