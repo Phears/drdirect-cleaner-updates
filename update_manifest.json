@@ -1,7 +1,7 @@
 {
-  "version": "1.4.743",
-  "notes": "We keep working to make the Cleaner better for you. In this update:\n- The Update button in the left menu is now big and orange, and says \"Update Now !!\", so it is easy to find.\n- It does the same as before: it updates your apps first, then Windows. Up-to-date programs are safer, so use it regularly.",
-  "published": "2026-12-29T14:05:48.9454170-05:00",
+  "version": "1.4.744",
+  "notes": "We keep working to make the Cleaner better for you. In this update:\n- \"Update Now !!\" is now near the top of the left menu, right under \"Clean my PC\", so you find it right away. It is number 2 now.\n- The numbers in the menu are shiny round coins that are easier to read. Some tools have a new number: Clone & Backup, for example, is now number 6.\n- Just for fun: on the Safe card, the little mouse and the bunny giggle and cheer while the room is swept. The switch on the card turns the sound on or off.",
+  "published": "2026-12-29T14:18:21.1931838-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "41F4794B56049C202783D27C164B0FB27D555D46D9474F23A9886EA2B1245303",
-      "size": 3798324
+      "sha256": "C85A827450B0B417F94841C610EFD3E6A220CEDA91D8C8E69067C72922BC8542",
+      "size": 3799842
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
