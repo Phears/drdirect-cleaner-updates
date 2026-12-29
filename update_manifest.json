@@ -1,7 +1,7 @@
 {
-  "version": "1.4.734",
-  "notes": "The program that erases a drive for good has a new name: DRDirect Destroyer. It works the same as before. If you had the old one, the new one takes its place by itself.",
-  "published": "2026-12-28T22:10:15.3711407-05:00",
+  "version": "1.4.735",
+  "notes": "The buttons of the Advanced programs now show the DRDirect name: File Recovery, Destroyer, Partition Manager, Capture and Studio.",
+  "published": "2026-12-28T22:27:59.5800212-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "0A64D479945C93907992E3EE6A4FB9538C776C29B3CF959D79BF495B869DBA8B",
-      "size": 3803225
+      "sha256": "F69D2F39DE7CA8E94438E53D2FBDEB0CE73553B152C18F87BC097BC89F91A18F",
+      "size": 3803840
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
