@@ -1,7 +1,7 @@
 {
-  "version": "1.4.742",
-  "notes": "We keep working to make the Cleaner better for you. In this update:\n- The Dashboard is calmer and has more room: the Clone & Backup and Internet Monitor pictures are gone from it.\n- Internet Monitor is now in the left menu, under \"Extra Programs\".\n- Clone & Backup is still in the left menu, where it always was.",
-  "published": "2026-12-29T13:59:17.5019639-05:00",
+  "version": "1.4.743",
+  "notes": "We keep working to make the Cleaner better for you. In this update:\n- The Update button in the left menu is now big and orange, and says \"Update Now !!\", so it is easy to find.\n- It does the same as before: it updates your apps first, then Windows. Up-to-date programs are safer, so use it regularly.",
+  "published": "2026-12-29T14:05:48.9454170-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "F16B445C1310B409ACE3D65D7673DBA4E14C8536D421FF7AB1D920A6BA95FD94",
-      "size": 3795295
+      "sha256": "41F4794B56049C202783D27C164B0FB27D555D46D9474F23A9886EA2B1245303",
+      "size": 3798324
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
