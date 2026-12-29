@@ -1,7 +1,7 @@
 {
-  "version": "1.4.738",
-  "notes": "The Uninstaller in your Cleaner is now only the DRDirect one. An old spare that was never needed is gone, so updates are smaller. Nothing changes in how you use it.",
-  "published": "2026-12-28T22:56:32.1571859-05:00",
+  "version": "1.4.739",
+  "notes": "The Cleaner now waits while the Uninstaller is open. It will not close or update itself while you are removing a program, and pressing the Uninstaller button again brings back the same window.",
+  "published": "2026-12-28T22:59:22.6206758-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "BC31393BF443C04A5738C814BB2DFB892E85734F13E71F590D518684673E1B28",
-      "size": 3793057
+      "sha256": "4130B0F0C6D65C5183C41EEB2BFD57C7F42B5C80EF78D25CB6D5CFBFCF7DFD6D",
+      "size": 3794110
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",

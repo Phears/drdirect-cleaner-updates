@@ -8496,12 +8496,17 @@ function Save-DRWindowPlace {
         Set-ItemProperty -LiteralPath $drWinKey -Name 'WinMax'    -Value ([int]($window.WindowState -eq [Windows.WindowState]::Maximized)) -Type DWord
     } catch { }
 }
+function Get-DRUninstallerWindow {
+    # The DRDirect Uninstaller when it is open. It runs inside powershell.exe, so it is known by its title (English and Spanish, French).
+    $titles = 'DRDirect Pro Tech Uninstaller', ('D' + [char]0xE9 + 'sinstalleur DRDirect Pro Tech')
+    Get-Process -Name 'powershell', 'DRDirect*' -ErrorAction SilentlyContinue |
+        Where-Object { $_.Id -ne $PID -and $titles -contains $_.MainWindowTitle } | Select-Object -First 1
+}
 function Get-DROpenTools {
     # The DRDirect windows that must be closed before the Cleaner closes.
     if (Get-Process -Name 'powershell', 'DRDirect*' -ErrorAction SilentlyContinue |
         Where-Object { $_.Id -ne $PID -and $_.MainWindowTitle -eq 'DRDirect Duplicate Finder' } | Select-Object -First 1) { 'the Duplicate Finder' }
-    if (Get-Process -Name 'DRDirect Uninstaller' -ErrorAction SilentlyContinue |
-        Where-Object { $_.MainWindowHandle -ne [IntPtr]::Zero } | Select-Object -First 1) { 'the Uninstaller' }
+    if ((Get-DRUninstallerWindow) -or (Test-DRSignOn 'Local\DRDirectUninstallingNow')) { 'the Uninstaller' }
 }
 $window.Add_Closing({
     param($closingSender, $closingArgs)
@@ -11733,8 +11738,7 @@ function Test-DROtherToolBusy {
         if ($finder) { [void]$busy.Add('the Duplicate Finder'); $window = $finder }
     }
     if ($Opening -ne 'Uninstaller') {
-        $uninstaller = Get-Process -Name 'DRDirect Uninstaller' -ErrorAction SilentlyContinue |
-            Where-Object { $_.MainWindowHandle -ne [IntPtr]::Zero } | Select-Object -First 1
+        $uninstaller = Get-DRUninstallerWindow
         if ($uninstaller) { [void]$busy.Add('the Uninstaller'); if (-not $window) { $window = $uninstaller } }
     }
     if ($busy.Count -eq 0) { return $false }
@@ -15701,6 +15705,26 @@ function Open-DRUninstaller {
         }
         [DRDirect.MsgBox]::Show('Test mode: the DRDirect Uninstaller Program would open here.', 'DRDirect PC Cleaner',
             [Windows.MessageBoxButton]::OK, [Windows.MessageBoxImage]::Information) | Out-Null
+        return
+    }
+    # Already open: that same window comes forward, never a second one beside it.
+    $drOpen = Get-DRUninstallerWindow
+    if ($drOpen) {
+        try {
+            if (-not ('DRFrontWindow' -as [type])) {
+                Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class DRFrontWindow {
+    [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr window, int command);
+    [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr window);
+    [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr window);
+}
+'@
+            }
+            if ([DRFrontWindow]::IsIconic($drOpen.MainWindowHandle)) { [void][DRFrontWindow]::ShowWindow($drOpen.MainWindowHandle, 9) }
+            [void][DRFrontWindow]::SetForegroundWindow($drOpen.MainWindowHandle)
+        } catch { }
         return
     }
     # The Uninstaller has its own key. The launcher says whether this PC already has one.
@@ -21130,8 +21154,7 @@ function Test-DRAutoUpdateSafe {
         }
         if (Get-Process -Name 'powershell', 'DRDirect*' -ErrorAction SilentlyContinue |
                 Where-Object { $_.Id -ne $PID -and $_.MainWindowTitle -eq 'DRDirect Duplicate Finder' }) { return $false }
-        if (Get-Process -Name 'DRDirect Uninstaller' -ErrorAction SilentlyContinue |
-                Where-Object { $_.MainWindowHandle -ne [IntPtr]::Zero }) { return $false }
+        if ((Get-DRUninstallerWindow) -or (Test-DRSignOn 'Local\DRDirectUninstallingNow')) { return $false }
         return $true
     } catch { return $false }
 }
