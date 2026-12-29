@@ -1,7 +1,7 @@
 {
-  "version": "1.4.736",
-  "notes": "A small tidy-up inside Clone and Backup. Everything works the same as before.",
-  "published": "2026-12-28T22:40:21.4549817-05:00",
+  "version": "1.4.737",
+  "notes": "The DRDirect Uninstaller now says who made each of its parts, in its folder. It works the same as before.",
+  "published": "2026-12-28T22:45:56.9319752-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -75,8 +75,8 @@
     },
     {
       "name": "DRDirect Uninstaller.zip",
-      "sha256": "F56EA62EA509B1B1DDA4AE8DAD9DABAC58498448F867688FB5A999F916534981",
-      "size": 10543716
+      "sha256": "5EC46B18D8D9DA72015E3BC3E35E091F57899C3934AA24C3D423147A1F7C0E32",
+      "size": 10557766
     }
   ],
   "blocked": [],
