@@ -19000,7 +19000,7 @@ $script:DRAdvancedSetup = @{
     'DRDirect File Recovery' = @{ Url = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/tools/DRDirect-File-Recovery-Setup-1.0.4.exe'; Sha = 'D6AD786D99EB0E6AF8A2121D811852BEFDBFE53CA311279C643A3F13277A193A' }
     'DRDirect Destroyer' = @{ Url = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/tools/DRDirect-Destroyer-Setup-1.0.12.exe'; Sha = '0AC585B55995B998CF0D16EA4649E0AB327EA9C00E2CE1FDFC3149E990C9EA60' }
     'DRDirect Partition Manager' = @{ Url = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/tools/DRDirect-Partition-Manager-Setup-1.0.9.exe'; Sha = 'BFA5966BD105014A945CB0E41D8901E9BE62006279D239567025E5C8A8C7B3CE' }
-    'DRDirect Capture' = @{ Url = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/tools/DRDirect-Capture-Setup-1.0.22.exe'; Sha = 'B365DFBB628CA1CA9C6394D477428DE9F2D3FA4E538E683F32F7B3E7DFF688E8' }
+    'DRDirect Capture' = @{ Url = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/tools/DRDirect-Capture-Setup-1.0.26.exe'; Sha = 'F4EEF33672C5340C33A1589EFC73F3C99E58CCFDB0BADDCD4595E481AFFB59DE' }
     'DRDirect Studio' = @{ Url = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/tools/DRDirect-Studio-Setup-1.0.5.exe'; Sha = 'F385607196CBC64F26BD569F1B9C06A3C1F52F98F6F0AA638D66A811BCF1E649' }
 }
 $script:DRAdvancedPs = $null
@@ -19056,7 +19056,7 @@ function Install-DRAdvancedTool([string]$Name, [switch]$Quiet) {
         default { 'Careful: it changes the parts of a drive. Make a backup of your files first. You must type YES ERASE and the drive letter before it erases anything.' }
     }
     if (-not $Quiet) {
-        $size = if ($Name -eq 'DRDirect Studio') { 13 } else { 2 }
+        $size = if ($Name -in 'DRDirect Studio', 'DRDirect Capture') { 13 } else { 2 }
         $ask = "Install ${Name}?`n`n$about`n`nIt is a small download ($size MB) and opens when it is ready. You can remove it any time in Windows Settings, under Apps."
         if ([DRDirect.MsgBox]::Show($ask, 'DRDirect PC Cleaner', 'YesNo', 'Question') -ne 'Yes') { return }
         $window.FindName('NavAdvancedText').Text = 'Installing...'; $window.FindName('NavAdvancedShade').Text = 'Installing...'
