@@ -1,7 +1,7 @@
 {
-  "version": "1.4.757",
-  "notes": "DRDirect Capture (under Extra Programs) is now version 1.0.30:\n- Point at things while you record your screen: switch Screen Draw on, press the arrow button and choose one of 18 arrows.\n- Drawing no longer blocks your mouse. Press Esc, the right mouse button or \"Stop drawing\" and you can use your programs again. What you drew stays until you wipe it.\n- Touch-ups for your camera: fewer wrinkles, less gray hair and nicer looks, before and while you record.\nIt is a 32 MB download. Your captures and settings stay as they are.",
-  "published": "2027-01-01T11:15:39.8099212-05:00",
+  "version": "1.4.758",
+  "notes": "DRDirect Studio is now version 1.1.12 and DRDirect Capture is 1.0.31 (both under Extra Programs):\n- Less gray hair looks more natural: a gray mustache, beard and eyebrows now match your hair, and the color follows you when you move.\n- Too dark or too bright? New bars for light, dark parts, contrast, color and warmth. Every look also has its own bars.\n- Choose the size of your recording: as sharp as your screen, 1080p or 720p for a smaller file.\nStudio that you already have only needs a small download. Capture is a 34 MB download.",
+  "published": "2027-01-01T12:20:46.6982020-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,7 +10,7 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "9D098B2CEA2FC294ED00527F20193599C24CCAE91A7BF7177DD5FC807EA68DC5",
+      "sha256": "37A684187FA95DF3751468C7745076EC46CF15740BF95A248E6AD93BE8961282",
       "size": 3835916
     },
     {
