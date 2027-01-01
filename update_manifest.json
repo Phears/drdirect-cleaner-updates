@@ -1,7 +1,7 @@
 {
-  "version": "1.4.752",
-  "notes": "DRDirect Studio and DRDirect Capture (under Extra Programs) have something new:\n- Touch-ups in Studio: softer skin, better light, fewer wrinkles and less gray hair. You choose how much. It works on photos, on your camera and on videos, and your own picture is never changed.\n- Print your pictures from Studio and Capture, in color or in black and white. No printer yet? The window helps you add one.\n- When your Studio is an older one, the newer one now comes first when you open it, so you always see the new buttons, like \"Take a photo\".",
-  "published": "2027-01-01T00:29:31.8866365-05:00",
+  "version": "1.4.753",
+  "notes": "DRDirect Studio (under Extra Programs) is better at touch-ups:\n- \"Less gray hair\" now finds your real hair, makes it properly darker, and no longer flickers on live video. Walls, caps and clothes keep their own color.\n- \"Fewer wrinkles\" and \"Natural\" are stronger, and work close up on your face.\nYour Studio gets this by itself when you open it from the Cleaner.",
+  "published": "2027-01-01T00:56:51.0188274-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,7 +10,7 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "A272369CB21E1FEFBDC72754A69CBEDE73ACF93D561D83931996226C5DE263AC",
+      "sha256": "9624BCAFB6BB1A643F3A7C6C5B3721221FBC1342B371CC05620ECDA6ABABBD5F",
       "size": 3834627
     },
     {
