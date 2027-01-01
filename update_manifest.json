@@ -1,7 +1,7 @@
 {
-  "version": "1.4.758",
-  "notes": "DRDirect Studio is now version 1.1.12 and DRDirect Capture is 1.0.31 (both under Extra Programs):\n- Less gray hair looks more natural: a gray mustache, beard and eyebrows now match your hair, and the color follows you when you move.\n- Too dark or too bright? New bars for light, dark parts, contrast, color and warmth. Every look also has its own bars.\n- Choose the size of your recording: as sharp as your screen, 1080p or 720p for a smaller file.\nStudio that you already have only needs a small download. Capture is a 34 MB download.",
-  "published": "2027-01-01T12:20:46.6982020-05:00",
+  "version": "1.4.759",
+  "notes": "New: \"Take Ownership\" when you right-click a file or folder.\n- Does Windows say that you have no permission for a file or folder of your own, for example from an old PC? Now you can make it yours.\n- Switch it on in the Cleaner: Extra Programs, the last button. Click again to switch it off.\n- It always asks first. Windows itself, your programs and whole drives stay protected.",
+  "published": "2027-01-01T13:13:46.6078247-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "37A684187FA95DF3751468C7745076EC46CF15740BF95A248E6AD93BE8961282",
-      "size": 3835916
+      "sha256": "0CA4CBC360644636B76138C22C83E9C76FB6AA46E4323EB2005F6BC6400825D5",
+      "size": 3868850
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
