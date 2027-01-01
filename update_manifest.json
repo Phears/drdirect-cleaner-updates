@@ -1,7 +1,7 @@
 {
-  "version": "1.4.748",
-  "notes": "In this update:\n- Switch off AI: one big red button turns everything off. Then you click only the ones you want on. Claude stays on.\n- Safer: the Cleaner can now check that your PC is on the DRDirect list. Nothing is sent from your PC. If your PC is not on the list yet, it shows your PC ID, so you can send it to DRDirect.",
-  "published": "2026-12-31T20:42:57.8685057-05:00",
+  "version": "1.4.749",
+  "notes": "In this update, DRDirect Studio (under Extra Programs) gets much better:\n- 29 talking figures that move their mouth with your voice: an alien, a banana, a burger, a snowman and more.\n- Remove background: keep only yourself and put any picture behind you. It gets one extra part the first time.\n- 75 real photos, cartoons for children, storms, and drawn computer shops.\n- Many more effects, arrows, texts and transitions. Zoom in and out by itself.\n- A big camera button, and you see yourself before you record.\n- It is a big download (147 MB), so it can take a few minutes.",
+  "published": "2026-12-31T21:05:21.3828338-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "67CCB93AA10964C6396393BFA96B5CD3C1A85755F65083BBBB5E467B37C9EFF6",
-      "size": 3828949
+      "sha256": "9081E0F3B1CDF348513556B611205C2FC45EDFDA468D7F18F925BC8102EDF45E",
+      "size": 3829790
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
