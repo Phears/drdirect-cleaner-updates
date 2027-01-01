@@ -1,7 +1,7 @@
 {
-  "version": "1.4.765",
-  "notes": "16 colors to choose from, each with its own little 3D jewel: pink, lavender, unicorn, mermaid, sunset and more. They are in the Cleaner and in the other DRDirect programs. Click one at the top right.",
-  "published": "2027-01-01T16:18:42.7359801-05:00",
+  "version": "1.4.766",
+  "notes": "The red and blue flashing lights that tell you it is time to clean are bigger and easier to see.",
+  "published": "2027-01-01T16:23:19.1225186-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "8D89BADC03E073244EE250847DDBE430E98DED520261B1BB027F54864C31456F",
-      "size": 3998853
+      "sha256": "B1FE5E61E1605A209E56DD01C2B4A58BE7CFFFF1FFA2FC0FFBCAE6A3C9F04F99",
+      "size": 3999726
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
