@@ -1,7 +1,7 @@
 {
-  "version": "1.4.755",
-  "notes": "DRDirect Studio (under Extra Programs) is now version 1.1.10. All the touch-ups for your face are stronger:\n- \"Fewer wrinkles\" and \"Less gray hair\" do much more. Slide them to the right until you like it.\n- Natural, Soft skin, Studio light, Golden hour and Classic show better too.\n- If you have Studio 1.1.9 already, this is a small update of about 3 MB.",
-  "published": "2027-01-01T10:07:14.6047149-05:00",
+  "version": "1.4.756",
+  "notes": "DRDirect Studio (under Extra Programs) is now version 1.1.11. You can point at things with arrows:\n- While you record your screen, the small bar has Draw, Arrow and 5 colors. Choose one of 13 arrows and drag it to what you want to show.\n- Press Esc or the right mouse button to use your mouse in your programs again. What you drew stays until you wipe it.\n- You can save a picture together with its arrows and words: right-click it on the timeline and choose \"Save as a picture\". Your own photo stays as it is.\n- \"Fewer wrinkles\" takes away more of the thin lines.\nIt is a small update. Your videos and settings stay as they are.",
+  "published": "2027-01-01T11:02:43.2330554-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,7 +10,7 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "D95A6D1B90AF803941A3E2DBE51AB4AD4F79B5E0EB6B61C9A70D81C1BA9A4959",
+      "sha256": "97EA99C4B1116FF4AC4FBDFDCE8C926A6698C3BB0A4FE192BA9FD84FC70033D7",
       "size": 3835953
     },
     {
