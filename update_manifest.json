@@ -1,7 +1,7 @@
 {
-  "version": "1.4.749",
-  "notes": "In this update, DRDirect Studio (under Extra Programs) gets much better:\n- 29 talking figures that move their mouth with your voice: an alien, a banana, a burger, a snowman and more.\n- Remove background: keep only yourself and put any picture behind you. It gets one extra part the first time.\n- 75 real photos, cartoons for children, storms, and drawn computer shops.\n- Many more effects, arrows, texts and transitions. Zoom in and out by itself.\n- A big camera button, and you see yourself before you record.\n- It is a big download (147 MB), so it can take a few minutes.",
-  "published": "2026-12-31T21:05:21.3828338-05:00",
+  "version": "1.4.750",
+  "notes": "DRDirect Studio (under Extra Programs) can now speak with voices that sound like real people:\n- 22 natural voices in English, French and Spanish, women and men. One of them cannot stop laughing.\n- Open Studio, go to Voices and press \"Get the natural voices\". You do this only once.\n- It is a big download (3.1 GB). If you stop or your internet drops, it goes on where it was.\n- After that the voices work without internet, and your words stay on your PC.\n- New background: a real computer shop.",
+  "published": "2026-12-31T21:47:09.7932176-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,7 +10,7 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "9081E0F3B1CDF348513556B611205C2FC45EDFDA468D7F18F925BC8102EDF45E",
+      "sha256": "FBB9E963BD868F314F8E79CDDD367B7EF5180C1A1063ABF3685E8E1F6E7DE976",
       "size": 3829790
     },
     {
@@ -45,8 +45,8 @@
     },
     {
       "name": "DRDirect Rescue.ps1",
-      "sha256": "95DFE272806148D38BD5A025BE553A45B9A97DF9D0E6C33BA210072D2EB9C757",
-      "size": 74484
+      "sha256": "B42153E6CE5292A47FD3AE99C5A5D0A09C099027F08D47F9442671A2D03A532D",
+      "size": 75564
     },
     {
       "name": "DRDirect Logo.png",
