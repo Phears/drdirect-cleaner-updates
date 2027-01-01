@@ -1,7 +1,7 @@
 {
-  "version": "1.4.766",
-  "notes": "The red and blue flashing lights that tell you it is time to clean are bigger and easier to see.",
-  "published": "2027-01-01T16:23:19.1225186-05:00",
+  "version": "1.4.767",
+  "notes": "Clone & Backup now has the 16 colors too, each with its own little 3D jewel. Pick one at the top. It also fits small laptop screens, with nothing cut off.",
+  "published": "2027-01-01T16:29:47.9510559-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -40,8 +40,8 @@
     },
     {
       "name": "DRDirect Imager.ps1",
-      "sha256": "143DEFC8B72E65B3EF435BB5C541EF8E74A46841D2D2D085C32B12224FB66570",
-      "size": 98067
+      "sha256": "E2BE8FFA5724281FB594B9C58FE1EB5C56CC7BE681344426C4F6DC68E0A2301C",
+      "size": 245624
     },
     {
       "name": "DRDirect Rescue.ps1",
