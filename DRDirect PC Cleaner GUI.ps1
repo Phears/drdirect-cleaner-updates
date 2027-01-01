@@ -11911,7 +11911,7 @@ function Set-DRScanBroomsAlive {
 # DISM and the Quick and Full virus scans get the PC to themselves, and every one of them is started again
 # the moment the run ends, however it ends. Nothing is closed and no work is lost: a paused program simply
 # waits, then carries on exactly where it was. Never paused: Windows itself, antivirus and security
-# programs, remote-help programs (AnyDesk, TeamViewer...) so a technician is never cut off, Snagit, Claude,
+# programs, remote-help programs (AnyDesk, TeamViewer...) so a technician is never cut off, Claude,
 # and DRDirect's own programs. What was paused is written down, so if the Cleaner is closed or crashes mid-run
 # they are started again the next time it opens.
 $script:DRPausedStartupKey = 'HKCU:\Software\DRDirect\PC Cleaner\PausedStartup'
@@ -11964,7 +11964,7 @@ function Suspend-DRStartupApps {
     $neverPause = '(?i)^(explorer|dwm|csrss|winlogon|sihost|ctfmon|svchost|MsMpEng|NisSrv|SecurityHealth.*|MpDefenderCoreService|' +
         'AnyDesk|TeamViewer.*|tv_.*|RustDesk|ScreenConnect.*|Splashtop.*|SRService|remoting_host|LogMeIn.*|Claude.*|DRDirect.*|' +
         'avp|avgui|AvastUI|AvastSvc|avgsvc|ekrn|egui|bdagent|vsserv|mbam.*|MBAMService|Norton.*|ns|mcshield|mfemms|McUICnt|SophosUI|' +
-        'WRSA|uiWinMgr|Avira.*|1Password-BrowserSupport|audiodg|Snagit.*|TscHelp)$'
+        'WRSA|uiWinMgr|Avira.*|1Password-BrowserSupport|audiodg)$'
     $mySession = (Get-Process -Id $PID).SessionId
     # The Cleaner and whatever started it (its launcher) are never paused.
     $protect = @($PID)
@@ -11989,7 +11989,7 @@ function Suspend-DRStartupApps {
             # remote-help or security program) is still never paused.
             $neverPauseText = '(?i)anydesk|teamviewer|rustdesk|splashtop|screenconnect|connectwise|logmein|remote ?desktop|remote ?support|' +
                 'quick ?assist|parsec|chrome remote|defender|antivirus|anti-virus|security|malwarebytes|norton|mcafee|kaspersky|eset|bitdefender|' +
-                'avast|avg|sophos|webroot|avira|trend ?micro|drdirect|claude|anthropic|snagit|techsmith'
+                'avast|avg|sophos|webroot|avira|trend ?micro|drdirect|claude|anthropic'
             if ($path -match $neverPauseText) { continue }
             if ($path -match $script:DRFlightSimPattern) { continue }
             try {
@@ -19106,8 +19106,8 @@ $script:DRAdvancedSetup = @{
     'DRDirect Partition Manager' = @{ Url = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/tools/DRDirect-Partition-Manager-Setup-1.0.9.exe'; Sha = 'BFA5966BD105014A945CB0E41D8901E9BE62006279D239567025E5C8A8C7B3CE' }
     'DRDirect Capture' = @{ Url = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/tools/DRDirect-Capture-Setup-1.0.31.exe'; Sha = '34698D83E5F41979B3B4B202742F076B09090ACB13B4C298F2EF42EF4686E3E8' }
     # Studio: the whole Setup, and the small update for a PC that has the pictures already. Raise both at the same time.
-    'DRDirect Studio' = @{ Url = 'https://github.com/Phears/drdirect-cleaner-updates/releases/download/studio-1.1.13/DRDirect-Studio-Setup-1.1.13.exe'; Sha = '438419B3D97E4321BA42736904690B214B2BC44004BFA010F6EF0E25340DE7F3'
-        Small = @{ Url = 'https://github.com/Phears/drdirect-cleaner-updates/releases/download/studio-1.1.13/DRDirect-Studio-Update-1.1.13.exe'; Sha = '526789A6C9F04B5F4DC07EDBA282155E2B76E6FE1DED1971269DA9E0F1EF907F' } }
+    'DRDirect Studio' = @{ Url = 'https://github.com/Phears/drdirect-cleaner-updates/releases/download/studio-1.1.15/DRDirect-Studio-Setup-1.1.15.exe'; Sha = '84E3186810A6B1241A4AA5ED2E23E366CE95C41C86CC084236694E4EC6E83171'
+        Small = @{ Url = 'https://github.com/Phears/drdirect-cleaner-updates/releases/download/studio-1.1.15/DRDirect-Studio-Update-1.1.15.exe'; Sha = 'E8D5019480BDEC56CB0AEEFAF76B269AD5B7BDA1C55F08D18D760F7667782CEF' } }
 }
 $script:DRAdvancedPs = $null
 # DRDirect Destroyer had another name until 1.0.11. A PC that still has that one gets the new one in its place.

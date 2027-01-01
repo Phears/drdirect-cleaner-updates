@@ -1,7 +1,7 @@
 {
-  "version": "1.4.761",
-  "notes": "DRDirect Studio can now blur. Hide a password, a face or a name in your videos and pictures: soft, strong, blocks, frosted glass, stripes or a black bar. For passwords, use the black bar.",
-  "published": "2027-01-01T14:47:19.5332789-05:00",
+  "version": "1.4.762",
+  "notes": "DRDirect Studio has many more kinds of blur: speed, swirl, water, honeycomb, fog, toy bricks, hearts, stars and more, and a heavy blur that hides a whole person. Press Follow the person and the blur goes along when somebody moves. You can also put a funny face over a face. And a new Share button sends your video or picture to email, a folder and more.",
+  "published": "2027-01-01T15:11:54.5182783-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "A7F38D196F785AFC5A1A538F8A6C0FE5ED8D185DFA976EAA8FD84DA4DE31BA6C",
-      "size": 3855064
+      "sha256": "EAEA91312A1549B8A19D755CAC686D0627D0543B5BD89F20EA2AD3CE280AFDC3",
+      "size": 3855022
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
