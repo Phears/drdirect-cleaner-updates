@@ -1426,6 +1426,14 @@ Install DRDirect Capture?	Installer DRDirect Capture ?
 Record and edit your videos	Enregistrez et montez vos vidéos
 Records your screen and lets you edit your videos	Enregistre votre écran et vous permet de monter vos vidéos
 Install DRDirect Studio?	Installer DRDirect Studio ?
+Updating...	Mise à jour...
+A newer DRDirect Studio is ready.	Un DRDirect Studio plus récent est prêt.
+It is put in now and opens by itself. That can take a few minutes. Please keep the Cleaner open.	Il s’installe maintenant et s’ouvre tout seul. Cela peut prendre quelques minutes. Laissez le Cleaner ouvert.
+DRDirect Studio is being installed. It opens by itself when it is ready.	DRDirect Studio s’installe. Il s’ouvre tout seul quand il est prêt.
+Save your work and close Studio. Then open it here again, and you get the newer one.	Enregistrez votre travail et fermez Studio. Puis ouvrez-le de nouveau ici, et vous aurez le plus récent.
+Another DRDirect program is being installed. Try again in a minute.	Un autre programme DRDirect s’installe. Réessayez dans une minute.
+The update did not work this time.	La mise à jour n’a pas fonctionné cette fois.
+The Studio you have opens now. Check your internet and try again later.	Le Studio que vous avez s’ouvre maintenant. Vérifiez votre Internet et réessayez plus tard.
 It records your screen, your voice and your camera, and you can cut and edit your videos: add text, music and captions.	Il enregistre votre écran, votre voix et votre caméra, et vous pouvez couper et monter vos vidéos : ajoutez du texte, de la musique et des sous-titres.
 It takes pictures and videos of your screen. You can draw on them, save them and copy them into your other programs.	Il prend des photos et des vidéos de votre écran. Vous pouvez dessiner dessus, les enregistrer et les copier dans vos autres programmes.
 Resize and split drives	Redimensionne et divise les disques
@@ -4460,6 +4468,14 @@ Install DRDirect Capture?	¿Instalar DRDirect Capture?
 Record and edit your videos	Grabe y edite sus vídeos
 Records your screen and lets you edit your videos	Graba su pantalla y le permite editar sus vídeos
 Install DRDirect Studio?	¿Instalar DRDirect Studio?
+Updating...	Actualizando...
+A newer DRDirect Studio is ready.	Hay un DRDirect Studio más nuevo.
+It is put in now and opens by itself. That can take a few minutes. Please keep the Cleaner open.	Se instala ahora y se abre solo. Puede tardar unos minutos. Deje el Cleaner abierto.
+DRDirect Studio is being installed. It opens by itself when it is ready.	DRDirect Studio se está instalando. Se abre solo cuando está listo.
+Save your work and close Studio. Then open it here again, and you get the newer one.	Guarde su trabajo y cierre Studio. Luego ábralo aquí de nuevo y tendrá el más nuevo.
+Another DRDirect program is being installed. Try again in a minute.	Se está instalando otro programa de DRDirect. Inténtelo de nuevo en un minuto.
+The update did not work this time.	La actualización no funcionó esta vez.
+The Studio you have opens now. Check your internet and try again later.	Ahora se abre el Studio que tiene. Compruebe su Internet e inténtelo de nuevo más tarde.
 It records your screen, your voice and your camera, and you can cut and edit your videos: add text, music and captions.	Graba su pantalla, su voz y su cámara, y puede cortar y editar sus vídeos: añada texto, música y subtítulos.
 It takes pictures and videos of your screen. You can draw on them, save them and copy them into your other programs.	Hace fotos y vídeos de su pantalla. Puede dibujar en ellos, guardarlos y copiarlos en sus otros programas.
 Resize and split drives	Redimensiona y divide las unidades
@@ -19036,8 +19052,8 @@ $script:DRAdvancedSetup = @{
     'DRDirect File Recovery' = @{ Url = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/tools/DRDirect-File-Recovery-Setup-1.0.4.exe'; Sha = 'D6AD786D99EB0E6AF8A2121D811852BEFDBFE53CA311279C643A3F13277A193A' }
     'DRDirect Destroyer' = @{ Url = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/tools/DRDirect-Destroyer-Setup-1.0.12.exe'; Sha = '0AC585B55995B998CF0D16EA4649E0AB327EA9C00E2CE1FDFC3149E990C9EA60' }
     'DRDirect Partition Manager' = @{ Url = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/tools/DRDirect-Partition-Manager-Setup-1.0.9.exe'; Sha = 'BFA5966BD105014A945CB0E41D8901E9BE62006279D239567025E5C8A8C7B3CE' }
-    'DRDirect Capture' = @{ Url = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/tools/DRDirect-Capture-Setup-1.0.26.exe'; Sha = 'F4EEF33672C5340C33A1589EFC73F3C99E58CCFDB0BADDCD4595E481AFFB59DE' }
-    'DRDirect Studio' = @{ Url = 'https://github.com/Phears/drdirect-cleaner-updates/releases/download/studio-1.1.6/DRDirect-Studio-Setup-1.1.6.exe'; Sha = '11CD96CE5C99EEC3DB6FDD1C6F2ECC288F99D91047A560A418691D192E8296A4' }
+    'DRDirect Capture' = @{ Url = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/tools/DRDirect-Capture-Setup-1.0.27.exe'; Sha = '034953275698AE8CC6C2CA4D056316E2596EFBD6054DF96ABF984519C1ED2A06' }
+    'DRDirect Studio' = @{ Url = 'https://github.com/Phears/drdirect-cleaner-updates/releases/download/studio-1.1.7/DRDirect-Studio-Setup-1.1.7.exe'; Sha = '3843FC0DE93071A0CA6973D9C3D54C5D78E37D91663D13FA8D98503E89D3E721' }
 }
 $script:DRAdvancedPs = $null
 # DRDirect Destroyer had another name until 1.0.11. A PC that still has that one gets the new one in its place.
@@ -19071,8 +19087,9 @@ function Update-DRAdvancedButtons {
     if (-not $any) { $window.FindName('NavAdvancedTools').Visibility = 'Collapsed' }
     Update-DRMenuNewBadge 'NavAdvancedNew' $any
 }
-function Install-DRAdvancedTool([string]$Name, [switch]$Quiet) {
+function Install-DRAdvancedTool([string]$Name, [switch]$Quiet, [switch]$Update) {
     # -Quiet: brings an installed one up to date. No question, no message. An open program is never closed: it may be working on a drive.
+    # -Update: the same, because the person wants to open it now. It opens when it is ready, also when the update did not work.
     if ($script:DRAdvancedPs) { return }
     $script:DRAdvancedBack = ''
     if ($Name -eq 'DRDirect Destroyer' -and (Get-Process -Name $script:DRDestroyerBefore -ErrorAction SilentlyContinue)) { if (-not $Quiet) { [void][DRDirect.MsgBox]::Show("Please close $($script:DRDestroyerBefore) first, then try again.", 'DRDirect PC Cleaner', 'OK', 'Information') }; return }
@@ -19091,13 +19108,14 @@ function Install-DRAdvancedTool([string]$Name, [switch]$Quiet) {
         'DRDirect Studio' { 'It records your screen, your voice and your camera, and you can cut and edit your videos: add text, music and captions.' }
         default { 'Careful: it changes the parts of a drive. Make a backup of your files first. You must type YES ERASE and the drive letter before it erases anything.' }
     }
-    if (-not $Quiet) {
+    if (-not $Quiet -and -not $Update) {
         $load = if ($Name -eq 'DRDirect Studio') { 'It is a big download (147 MB) and opens when it is ready. That can take a few minutes.' } elseif ($Name -eq 'DRDirect Capture') { 'It is a small download (13 MB) and opens when it is ready.' } else { 'It is a small download (2 MB) and opens when it is ready.' }
         $ask = "Install ${Name}?`n`n$about`n`n$load You can remove it any time in Windows Settings, under Apps."
         if ([DRDirect.MsgBox]::Show($ask, 'DRDirect PC Cleaner', 'YesNo', 'Question') -ne 'Yes') { return }
         $window.FindName('NavAdvancedText').Text = 'Installing...'; $window.FindName('NavAdvancedShade').Text = 'Installing...'
     }
-    $script:DRAdvancedName = $Name; $script:DRAdvancedQuiet = [bool]$Quiet; $setup = $script:DRAdvancedSetup[$Name]
+    if ($Update) { Show-DRAdvancedUpdating }
+    $script:DRAdvancedName = $Name; $script:DRAdvancedQuiet = [bool]$Quiet; $script:DRAdvancedUpdate = [bool]$Update; $setup = $script:DRAdvancedSetup[$Name]
     $script:DRAdvancedPs = [PowerShell]::Create()
     [void]$script:DRAdvancedPs.AddScript($script:DRSetupScript).AddArgument($setup.Url).AddArgument($setup.Sha).AddArgument((Join-Path $env:LOCALAPPDATA 'DRDirect PC Cleaner\Advanced')).AddArgument("$Name Setup.exe")
     $script:DRAdvancedAsync = $script:DRAdvancedPs.BeginInvoke()
@@ -19113,15 +19131,43 @@ function Install-DRAdvancedTool([string]$Name, [switch]$Quiet) {
         if ($said -ne 'OK') { Write-DRGhostLog "$name was not installed: $said" }
         if ($script:DRAdvancedBack) { try { Start-Process -FilePath (Join-Path $env:WINDIR 'explorer.exe') -ArgumentList "`"$($script:DRAdvancedBack)`"" } catch { }; $script:DRAdvancedBack = '' }
         if ($script:DRAdvancedQuiet) { return }
-        if ($said -eq 'OK' -and (Get-DRAdvancedInstalled $name)) { Open-DRAdvancedTool $name; return }
+        if ($said -eq 'OK' -and (Get-DRAdvancedInstalled $name)) { Open-DRAdvancedTool $name -AsItIs; return }
+        if ($script:DRAdvancedUpdate) {
+            [void][DRDirect.MsgBox]::Show("The update did not work this time.`n`nThe Studio you have opens now. Check your internet and try again later.", 'DRDirect PC Cleaner', 'OK', 'Information')
+            Open-DRAdvancedTool $name -AsItIs; return
+        }
         $why = if ($said -like 'DOWNLOAD*') { 'It could not be downloaded. Check your internet and try again in a few minutes.' } else { 'It could not be installed. Restart your PC and try again.' }
         [void][DRDirect.MsgBox]::Show("$name`n`n$why", 'DRDirect PC Cleaner', 'OK', 'Information')
     })
     $script:DRAdvancedTimer.Start()
 }
-function Open-DRAdvancedTool([string]$Name) {
+function Show-DRAdvancedUpdating { foreach ($part in 'NavAdvancedText', 'NavAdvancedShade') { $window.FindName($part).Text = 'Updating...' } }
+function Test-DRStudioWaits {
+    # An old Studio gets the newer one before it opens. True: do not open it now, it opens by itself when it is ready.
+    $name = 'DRDirect Studio'; $title = 'DRDirect PC Cleaner'
+    $wait = "A newer DRDirect Studio is ready.`n`nIt is put in now and opens by itself. That can take a few minutes. Please keep the Cleaner open."
+    if ($script:DRAdvancedPs -and $script:DRAdvancedName -eq $name) {
+        # Already on its way, by itself or after an earlier click. From now on it opens when it is ready.
+        if ($script:DRAdvancedQuiet) { $script:DRAdvancedQuiet = $false; $script:DRAdvancedUpdate = $true; Show-DRAdvancedUpdating }
+        [void][DRDirect.MsgBox]::Show($(if ($script:DRAdvancedUpdate) { $wait } else { 'DRDirect Studio is being installed. It opens by itself when it is ready.' }), $title, 'OK', 'Information'); return $true
+    }
+    if (-not (Test-DRAdvancedOld $name)) { return $false }
+    if (Get-Process -Name $name -ErrorAction SilentlyContinue) {
+        # It is open and may hold work that is not saved: never closed here.
+        [void][DRDirect.MsgBox]::Show("A newer DRDirect Studio is ready.`n`nSave your work and close Studio. Then open it here again, and you get the newer one.", $title, 'OK', 'Information'); return $true
+    }
+    if ($script:DRAdvancedPs) { [void][DRDirect.MsgBox]::Show('Another DRDirect program is being installed. Try again in a minute.', $title, 'OK', 'Information'); return $true }
+    [void][DRDirect.MsgBox]::Show($wait, $title, 'OK', 'Information')
+    # The message may have stood there for a while: the update by itself can have started meanwhile.
+    if ($script:DRAdvancedPs) { if ($script:DRAdvancedName -eq $name) { $script:DRAdvancedQuiet = $false; $script:DRAdvancedUpdate = $true; Show-DRAdvancedUpdating }; return $true }
+    if (-not (Test-DRAdvancedOld $name)) { return $false }
+    Install-DRAdvancedTool $name -Update
+    return $true
+}
+function Open-DRAdvancedTool([string]$Name, [switch]$AsItIs) {
     if ($script:activePowerShell) { [void][DRDirect.MsgBox]::Show('Please wait until the cleaning is finished, then open it.', 'DRDirect PC Cleaner', 'OK', 'Information'); return }
     try {
+        if ($Name -eq 'DRDirect Studio' -and -not $AsItIs -and (Test-DRStudioWaits)) { return }
         $exe = Get-DRAdvancedExe $Name
         if (-not $exe) { Install-DRAdvancedTool $Name; return }
         # A copy outside Program Files never gets the Cleaner's administrator rights by itself: Windows asks first.

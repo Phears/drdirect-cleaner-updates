@@ -1,7 +1,7 @@
 {
-  "version": "1.4.751",
-  "notes": "DRDirect Studio (under Extra Programs) can now take a photo of you:\n- Open Studio and press \"Take a photo\", in My media or in Pictures.\n- You see yourself first. Press \"Take the photo\", it counts 3, 2, 1, and the photo is in My media.\n- Your camera is on only while that window is open.",
-  "published": "2026-12-31T22:37:16.1313947-05:00",
+  "version": "1.4.752",
+  "notes": "DRDirect Studio and DRDirect Capture (under Extra Programs) have something new:\n- Touch-ups in Studio: softer skin, better light, fewer wrinkles and less gray hair. You choose how much. It works on photos, on your camera and on videos, and your own picture is never changed.\n- Print your pictures from Studio and Capture, in color or in black and white. No printer yet? The window helps you add one.\n- When your Studio is an older one, the newer one now comes first when you open it, so you always see the new buttons, like \"Take a photo\".",
+  "published": "2027-01-01T00:29:31.8866365-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "1AB17C68CD358394980A52673B2142C968BDCC7F0CB28CE9657654F8929402E5",
-      "size": 3829790
+      "sha256": "A272369CB21E1FEFBDC72754A69CBEDE73ACF93D561D83931996226C5DE263AC",
+      "size": 3834627
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
