@@ -1,7 +1,7 @@
 {
-  "version": "1.4.753",
-  "notes": "DRDirect Studio (under Extra Programs) is better at touch-ups:\n- \"Less gray hair\" now finds your real hair, makes it properly darker, and no longer flickers on live video. Walls, caps and clothes keep their own color.\n- \"Fewer wrinkles\" and \"Natural\" are stronger, and work close up on your face.\nYour Studio gets this by itself when you open it from the Cleaner.",
-  "published": "2027-01-01T00:56:51.0188274-05:00",
+  "version": "1.4.754",
+  "notes": "DRDirect Studio (under Extra Programs) is now version 1.1.9:\n- Small updates. This time it downloads 166 MB once more. After that, a Studio update is only about 3 MB.\n- New button \"Picture Size\": click a picture in My media and make a bigger or a smaller copy. You see the size and the MB before you save. Your own picture never changes.\n- More private: programs with passwords, like 1Password, and AnyDesk are no longer in the list of windows you can record.",
+  "published": "2027-01-01T09:42:58.4579409-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "9624BCAFB6BB1A643F3A7C6C5B3721221FBC1342B371CC05620ECDA6ABABBD5F",
-      "size": 3834627
+      "sha256": "92F6B0451D3E9AD0DC37D9B4E2D9ECDB865FF003F44D805DE56EA876B9613C05",
+      "size": 3835949
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",

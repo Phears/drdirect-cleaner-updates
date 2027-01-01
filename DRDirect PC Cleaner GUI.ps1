@@ -18964,22 +18964,29 @@ function Test-DRMonitorOld {
     } catch { return $false }
 }
 # Fetches one approved Setup file, checks it and runs it. Shared by Internet Monitor and the Advanced programs.
+# $Small: a small update that brings only the program. Its Setup says no (code 7 or 8) and changes nothing when a big part is
+# missing or not the approved one; then the whole Setup comes after all.
 $script:DRSetupScript = {
-    param($Url, $Sha, $Folder, $Name)
+    param($Url, $Sha, $Folder, $Name, $Small)
     $file = Join-Path $Folder $Name
     $lock = $null
+    $tries = @(@{ Url = $Url; Sha = $Sha }); if ($Small) { $tries = @($Small) + $tries }
     try {
         [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
         $null = New-Item -ItemType Directory -Force -Path $Folder
-        $web = New-Object Net.WebClient
-        try { $web.DownloadFile($Url, $file) } catch { return 'DOWNLOAD ' + $_.Exception.Message } finally { $web.Dispose() }
-        $lock = [IO.File]::Open($file, 'Open', 'Read', 'Read')
-        $sha256 = [Security.Cryptography.SHA256]::Create()
-        try { $got = [BitConverter]::ToString($sha256.ComputeHash($lock)).Replace('-', '') } finally { $sha256.Dispose() }
-        if ($got -ne $Sha) { return 'DOWNLOAD the file is not the one DRDirect approved' }
-        $run = Start-Process -FilePath $file -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LANG=en' -PassThru -Wait
-        if ($run.ExitCode -ne 0) { return "SETUP ended with $($run.ExitCode)" }
-        'OK'
+        foreach ($one in $tries) {
+            $web = New-Object Net.WebClient
+            try { $web.DownloadFile($one.Url, $file) } catch { return 'DOWNLOAD ' + $_.Exception.Message } finally { $web.Dispose() }
+            $lock = [IO.File]::Open($file, 'Open', 'Read', 'Read')
+            $sha256 = [Security.Cryptography.SHA256]::Create()
+            try { $got = [BitConverter]::ToString($sha256.ComputeHash($lock)).Replace('-', '') } finally { $sha256.Dispose() }
+            if ($got -ne $one.Sha) { return 'DOWNLOAD the file is not the one DRDirect approved' }
+            $run = Start-Process -FilePath $file -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LANG=en' -PassThru -Wait
+            $lock.Dispose(); $lock = $null
+            if ($run.ExitCode -eq 0) { return 'OK' }
+            if ($run.ExitCode -notin 7, 8) { break }
+        }
+        "SETUP ended with $($run.ExitCode)"
     } catch { 'SETUP ' + $_.Exception.Message }
     finally {
         if ($lock) { $lock.Dispose() }
@@ -19053,7 +19060,9 @@ $script:DRAdvancedSetup = @{
     'DRDirect Destroyer' = @{ Url = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/tools/DRDirect-Destroyer-Setup-1.0.12.exe'; Sha = '0AC585B55995B998CF0D16EA4649E0AB327EA9C00E2CE1FDFC3149E990C9EA60' }
     'DRDirect Partition Manager' = @{ Url = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/tools/DRDirect-Partition-Manager-Setup-1.0.9.exe'; Sha = 'BFA5966BD105014A945CB0E41D8901E9BE62006279D239567025E5C8A8C7B3CE' }
     'DRDirect Capture' = @{ Url = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/tools/DRDirect-Capture-Setup-1.0.27.exe'; Sha = '034953275698AE8CC6C2CA4D056316E2596EFBD6054DF96ABF984519C1ED2A06' }
-    'DRDirect Studio' = @{ Url = 'https://github.com/Phears/drdirect-cleaner-updates/releases/download/studio-1.1.8/DRDirect-Studio-Setup-1.1.8.exe'; Sha = '1679CE911A481E9F04D734B7EA17D439F0275EE8A5670F1409041AD9D5AD23B7' }
+    # Studio: the whole Setup, and the small update for a PC that has the pictures already. Raise both at the same time.
+    'DRDirect Studio' = @{ Url = 'https://github.com/Phears/drdirect-cleaner-updates/releases/download/studio-1.1.9/DRDirect-Studio-Setup-1.1.9.exe'; Sha = '424928C9C51E08DB8D07FD6FD009E2E6419B0B5EB55DC9D63F1A5B66E2FE4EB4'
+        Small = @{ Url = 'https://github.com/Phears/drdirect-cleaner-updates/releases/download/studio-1.1.9/DRDirect-Studio-Update-1.1.9.exe'; Sha = 'B8A61E9F504D3A858445695FEDB536318C01ADBBB57B44969C5EC1ED8CCD7B48' } }
 }
 $script:DRAdvancedPs = $null
 # DRDirect Destroyer had another name until 1.0.11. A PC that still has that one gets the new one in its place.
@@ -19078,6 +19087,12 @@ function Test-DRAdvancedOld([string]$Name) {
         $want = [version]$Matches[1]; $i = [Diagnostics.FileVersionInfo]::GetVersionInfo($exe)
         return (New-Object Version $i.FileMajorPart, $i.FileMinorPart, $i.FileBuildPart) -lt $want
     } catch { return $false }
+}
+function Get-DRAdvancedSmall([string]$Name) {
+    # Studio keeps its pictures in a file of their own. A PC that has it gets the small update; the first time the whole Setup comes.
+    $exe = Get-DRAdvancedInstalled $Name; $setup = $script:DRAdvancedSetup[$Name]
+    if ($exe -and $setup.ContainsKey('Small') -and (Test-Path -LiteralPath (Join-Path (Split-Path -Parent $exe) 'Pictures.dat') -PathType Leaf)) { return $setup.Small }
+    return $null
 }
 function Update-DRAdvancedButtons {
     # The programs are 64-bit, so they show on every 64-bit Windows.
@@ -19117,7 +19132,7 @@ function Install-DRAdvancedTool([string]$Name, [switch]$Quiet, [switch]$Update) 
     if ($Update) { Show-DRAdvancedUpdating }
     $script:DRAdvancedName = $Name; $script:DRAdvancedQuiet = [bool]$Quiet; $script:DRAdvancedUpdate = [bool]$Update; $setup = $script:DRAdvancedSetup[$Name]
     $script:DRAdvancedPs = [PowerShell]::Create()
-    [void]$script:DRAdvancedPs.AddScript($script:DRSetupScript).AddArgument($setup.Url).AddArgument($setup.Sha).AddArgument((Join-Path $env:LOCALAPPDATA 'DRDirect PC Cleaner\Advanced')).AddArgument("$Name Setup.exe")
+    [void]$script:DRAdvancedPs.AddScript($script:DRSetupScript).AddArgument($setup.Url).AddArgument($setup.Sha).AddArgument((Join-Path $env:LOCALAPPDATA 'DRDirect PC Cleaner\Advanced')).AddArgument("$Name Setup.exe").AddArgument((Get-DRAdvancedSmall $Name))
     $script:DRAdvancedAsync = $script:DRAdvancedPs.BeginInvoke()
     $script:DRAdvancedTimer = New-Object Windows.Threading.DispatcherTimer
     $script:DRAdvancedTimer.Interval = [TimeSpan]::FromMilliseconds(400)
