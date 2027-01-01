@@ -1,7 +1,7 @@
 {
-  "version": "1.4.769",
-  "notes": "DRDirect Studio: right-click a video or a picture to remove its background.",
-  "published": "2027-01-01T17:42:01.1252706-05:00",
+  "version": "1.4.770",
+  "notes": "DRDirect Studio: File, Edit, View and Help are now at the top of the window.",
+  "published": "2027-01-01T17:53:16.3974787-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,7 +10,7 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "C8F6DA7FBD27C821DC5CBB04FE33EE8C709A6FD4914FF9F2A725FD8DDAD55FAD",
+      "sha256": "EBC04C951054F3E75F92CB03264EAEF39D85AEB3FB509B02D874B488BABB1FE8",
       "size": 3999726
     },
     {

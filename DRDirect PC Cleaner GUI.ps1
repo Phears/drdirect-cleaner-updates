@@ -19146,8 +19146,8 @@ $script:DRAdvancedSetup = @{
     'DRDirect Partition Manager' = @{ Url = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/tools/DRDirect-Partition-Manager-Setup-1.0.10.exe'; Sha = 'C66564EF7028B98282CE4A6A557272F5B52F5DB8EEC75356989AD59AC70E6993' }
     'DRDirect Capture' = @{ Url = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/tools/DRDirect-Capture-Setup-1.0.35.exe'; Sha = 'D762CECFBC9976CB811CD588211D059BCCB3DC8A264C834ACC7425F07A6E0577' }
     # Studio: the whole Setup, and the small update for a PC that has the pictures already. Raise both at the same time.
-    'DRDirect Studio' = @{ Url = 'https://github.com/Phears/drdirect-cleaner-updates/releases/download/studio-1.1.18/DRDirect-Studio-Setup-1.1.18.exe'; Sha = 'AF760E14CE11961FEBFB91999630FD966C0C03EA5FB8BA8B9D5CF901C426C6EE'
-        Small = @{ Url = 'https://github.com/Phears/drdirect-cleaner-updates/releases/download/studio-1.1.18/DRDirect-Studio-Update-1.1.18.exe'; Sha = '380E5BC3791E15F2E70004B0F63FD37624458CAD233AD6662F93B3A1DDFAA6EA' } }
+    'DRDirect Studio' = @{ Url = 'https://github.com/Phears/drdirect-cleaner-updates/releases/download/studio-1.1.19/DRDirect-Studio-Setup-1.1.19.exe'; Sha = 'AC00C6F46D6E3117B987C5023729A49FBFCBBD5D0E17A443C548EF4B87C8487E'
+        Small = @{ Url = 'https://github.com/Phears/drdirect-cleaner-updates/releases/download/studio-1.1.19/DRDirect-Studio-Update-1.1.19.exe'; Sha = '514D5572304640B8883094208E83838CD63168789E85DA525DABB57FB748485F' } }
 }
 $script:DRAdvancedPs = $null
 # DRDirect Destroyer had another name until 1.0.11. A PC that still has that one gets the new one in its place.
