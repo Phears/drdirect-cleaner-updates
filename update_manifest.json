@@ -1,7 +1,7 @@
 {
-  "version": "1.4.763",
-  "notes": "DRDirect Capture can now blur in 21 ways, on pictures and while you record: heavy blur that hides a whole person, speed, swirl, water, honeycomb, fog, toy bricks, TV snow and more, in a box, a circle, a heart or a star. The Editor has seven new tools: magic wand, fill, eraser, cut out, magnify, simplify and your favorites.",
-  "published": "2027-01-01T15:24:02.5251672-05:00",
+  "version": "1.4.764",
+  "notes": "DRDirect Capture now stays on the screen when you take a picture or a video of it. The button for more DRDirect programs is now called Extra Advanced Programs.",
+  "published": "2027-01-01T15:54:09.5655446-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "7A9892AD4B20BF227D3537902F651F8090B5B8B8DF84A02838A0F76EE1D00E3C",
-      "size": 3855022
+      "sha256": "56D01956246427600775E3742FD63BD270263B48B92D1417AB4C84D791AEC409",
+      "size": 3855333
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
@@ -76,7 +76,17 @@
   ],
   "blocked": [],
   "blockedHard": [],
-  "people": [],
+  "people": [
+    "1b0b6732f09cca8cef563485fda4ae241a224972cc1c8db165eb8742517ac09a",
+    "1b9fbbee187f6e45e73c0e2f7d561e68c5b51e89cdc1a351fb3369509d693e35",
+    "3c9b50ba4de6f487c1c0f883382b870cea4be55bce6d3c5e5156b535c58008f7",
+    "70d4e051b4bb3b07bf929ecf5a78bd95211c4b61526f0a9235e6c83982e6ce13",
+    "73d297e48bbef88dae9ed3c9dab13dd121fc5e90e62fb6df6d36594496325f33",
+    "80815989454f637b54532eec15c8e451569c0782159f08c69ea7acb664da66ce",
+    "cbe3db1f52ec312500d3942fc20aa196c37619e1061157a721080e26cbb4ed06",
+    "cbe5eff6b4e5e660f6db630537227f6d650fca94b38f37711ada5398ebd78637",
+    "ff684f9b3d49b453dc6246e3cd350dbc7fed71517ef7fbce05e8f22d321cca2f"
+  ],
   "peopleLock": true,
   "jokes": []
 }
