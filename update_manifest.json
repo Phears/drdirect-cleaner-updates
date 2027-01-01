@@ -1,7 +1,7 @@
 {
-  "version": "1.4.771",
-  "notes": "DRDirect Studio: when you remove a background, you now see how far it is, right where you pressed the button.",
-  "published": "2027-01-01T18:08:48.3886598-05:00",
+  "version": "1.4.772",
+  "notes": "DRDirect Studio: removing the background of a video is now much faster, most of all on PCs without a strong graphics card.",
+  "published": "2027-01-01T18:23:15.6118076-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,7 +10,7 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "C7EFC0B743EB370C78C42A23E771D199F08B0FEA363B64DBFE8EB6377E881ED7",
+      "sha256": "14F27EB5F1AF112001579877CCF79016BA4CE50D7DBD773C5F96C68F2C06051E",
       "size": 3999726
     },
     {
