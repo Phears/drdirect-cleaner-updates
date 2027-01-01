@@ -51,7 +51,7 @@ function Read-Users {
     $users.Clear()
     if (-not (Test-Path -LiteralPath $UsersFile -PathType Leaf)) { return }
     $past = $false
-    foreach ($line in Get-Content -LiteralPath $UsersFile) {
+    foreach ($line in Get-Content -LiteralPath $UsersFile -Encoding UTF8) {
         if ($line -match '^-{10,}') { $past = $true; continue }
         if (-not $past) { continue }
         if ($line -match '^\s*([0-9A-Za-z][0-9A-Za-z\-]{7,})\s*(#\s*(.*))?$') {
@@ -69,7 +69,7 @@ function Read-Reqs {
     $reqs.Clear()
     if (-not (Test-Path -LiteralPath $RequestsFile -PathType Leaf)) { return }
     $past = $false
-    foreach ($line in Get-Content -LiteralPath $RequestsFile) {
+    foreach ($line in Get-Content -LiteralPath $RequestsFile -Encoding UTF8) {
         if ($line -match '^-{10,}') { $past = $true; continue }
         if (-not $past) { continue }
         if ($line -match '^\s*([0-9A-Za-z\-]{8,})\s*\|\s*(PC|CLOUD)\s*\|\s*([^\|\#]*?)\s*\|\s*(\d+)\s*(#\s*(.*))?$') {

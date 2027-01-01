@@ -1,7 +1,7 @@
 {
-  "version": "1.4.767",
-  "notes": "Clone & Backup now has the 16 colors too, each with its own little 3D jewel. Pick one at the top. It also fits small laptop screens, with nothing cut off.",
-  "published": "2027-01-01T16:29:47.9510559-05:00",
+  "version": "1.4.768",
+  "notes": "DRDirect Capture and DRDirect Studio can now make your pictures 720p, 1080p or 4K. Nothing is cut off or stretched.",
+  "published": "2027-01-01T17:23:31.9731038-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,7 +10,7 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "B1FE5E61E1605A209E56DD01C2B4A58BE7CFFFF1FFA2FC0FFBCAE6A3C9F04F99",
+      "sha256": "5988B6A32BCFB7D09ABFE2A6C631E7984FF45E5C88A1D541F77E1F314F1A9FA0",
       "size": 3999726
     },
     {
@@ -30,8 +30,8 @@
     },
     {
       "name": "DRDirect End Users.ps1",
-      "sha256": "40B60FF5C797A7BA28C09453C9A2075F84821AEACED77BCB7955C7631DC0C792",
-      "size": 11779
+      "sha256": "592C5804B631FD269D6AD8EDEA69A175F00D8B6D257065AEEBEDC076B428742F",
+      "size": 11809
     },
     {
       "name": "DRDirect Imager Engine.ps1",
@@ -78,24 +78,32 @@
   "blockedHard": [],
   "people": [
     "0d98743173376316b7d2b1c7c8ca2a0fa5af2d9bbcdef075bc5e9cf07c5c506b",
+    "0dffa68e0c230cc804f9ae6036610e31c77d118f6bb2f27c7266b44da0be9d1f",
     "1b0b6732f09cca8cef563485fda4ae241a224972cc1c8db165eb8742517ac09a",
     "1b9fbbee187f6e45e73c0e2f7d561e68c5b51e89cdc1a351fb3369509d693e35",
     "2253c74c7602e2e902d48e15b83fa2da91e47aba9c1d6cabae75fa9e439f2599",
+    "24f0138f3f8ed64ded441c51314589dcbcf7a562acaeabbe8702c39ad6891913",
     "323c68fd6ec3d0d1256ff0a5d6dde23a2c93b110c8e1cf168307cd0516d71a3a",
     "3c9b50ba4de6f487c1c0f883382b870cea4be55bce6d3c5e5156b535c58008f7",
     "3f46664fe7ddaa72512f947c34d119ca3569a6c18fd62fe0286167ad91a40cb9",
     "64954c2c73343c532e64cb064463a73b8dfccb3ed4982e8217e1e84ed73245b9",
     "67c143d61fca649d0d983a4800588b88785bdc89f49ab545ef648c2701aa9cd8",
+    "682213a887fa62879fec9542dbf9db4507ecf2014942394f9301dc4096015911",
     "6a8cfb1daeb5195362efe19c9778fef5700d1d5e9903e6e91bf8984554f07c7a",
     "70d4e051b4bb3b07bf929ecf5a78bd95211c4b61526f0a9235e6c83982e6ce13",
     "71d95cf96797b90e972f3f963289b8d88da30220bfe9558d5e924a57be7b49c7",
+    "72cdc64aba63339215a45e6236b9c454de3da1eef9d6110b156e64ca47d7e91a",
     "73d297e48bbef88dae9ed3c9dab13dd121fc5e90e62fb6df6d36594496325f33",
     "80815989454f637b54532eec15c8e451569c0782159f08c69ea7acb664da66ce",
+    "851988907eeb5e2e1e5a86c5fcbbfee3e5974a655732cd9a0db186fbb1905f57",
     "8d3a07be9bbf243a601be36c42316566801bd7dd37f6cedb95d39318cfbbedfb",
+    "9d80810e67910b9210cd1c03e4667e7975433c62f94f05cd45791ce9fe12d399",
     "a055cbd53bb485b7070eb0ee1dc2ff11d5f306c81e7a0db8729797f1363ee563",
+    "a4570feecc8f67a9a947a14debca5e8cd0bcccd3c7c4a45ef1700749a5eaab9a",
     "ad3274d44a627173f43f4eb2f466e1f4afa1996ad509200221a86d0f92441bac",
     "ad5159d8619b6028d9fcb03241fa90ee9018b6996a8c4d1aeddda5c2516bae78",
     "b8bfe7ba96870b45e20fdc7c51f1534defd7569079c38cd517543abbd2719918",
+    "bdf15864ac2621ec423e62ce21bfb336673d4be301263f32dcff5e717dc6f729",
     "cbe3db1f52ec312500d3942fc20aa196c37619e1061157a721080e26cbb4ed06",
     "cbe5eff6b4e5e660f6db630537227f6d650fca94b38f37711ada5398ebd78637",
     "cc74a50bbe280245c0b9947764560ff9c567a6a631d021e72148b512b74ff7b2",
