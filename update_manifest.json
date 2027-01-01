@@ -1,7 +1,7 @@
 {
-  "version": "1.4.759",
-  "notes": "New: \"Take Ownership\" when you right-click a file or folder.\n- Does Windows say that you have no permission for a file or folder of your own, for example from an old PC? Now you can make it yours.\n- Switch it on in the Cleaner: Extra Programs, the last button. Click again to switch it off.\n- It always asks first. Windows itself, your programs and whole drives stay protected.",
-  "published": "2027-01-01T13:13:46.6078247-05:00",
+  "version": "1.4.760",
+  "notes": "New in Extra Programs: DRDirect Downloader. It downloads big files fast and goes on where it stopped. It can also find videos, music and pictures on a page, and put a download button in your browser.",
+  "published": "2027-01-01T14:14:52.4742381-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "0CA4CBC360644636B76138C22C83E9C76FB6AA46E4323EB2005F6BC6400825D5",
-      "size": 3868850
+      "sha256": "EB53C86BA01A5C34BC9B5FF1F79C77ED01A1B17E611914F9258181245371F060",
+      "size": 3878332
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
