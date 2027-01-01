@@ -1,7 +1,7 @@
 {
-  "version": "1.4.747",
-  "notes": "In this update, DRDirect Capture (under Extra Programs) gets better:\n- New stickers and icons to put on your pictures.\n- Real photos to use as a background behind your picture.\n- Delete all: one button puts all your captures in the Recycle Bin. It asks you first, and you can bring them back.\n- The version number now stands at the top, beside the name.",
-  "published": "2026-12-31T18:22:14.7894103-05:00",
+  "version": "1.4.748",
+  "notes": "In this update:\n- Switch off AI: one big red button turns everything off. Then you click only the ones you want on. Claude stays on.\n- Safer: the Cleaner can now check that your PC is on the DRDirect list. Nothing is sent from your PC. If your PC is not on the list yet, it shows your PC ID, so you can send it to DRDirect.",
+  "published": "2026-12-31T20:42:57.8685057-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "2DFB26478DA9A7F7395DEA0637C48D2E2CE6FB4C9E092A4E7E38A44609F6113C",
-      "size": 3823349
+      "sha256": "67CCB93AA10964C6396393BFA96B5CD3C1A85755F65083BBBB5E467B37C9EFF6",
+      "size": 3828949
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
@@ -20,8 +20,8 @@
     },
     {
       "name": "DRDirect Updater.ps1",
-      "sha256": "FEB9C71AF6CCE6FCDAC8F1AD56E15EB4A36549F7FCB5E0BD52F686359B4FA8CA",
-      "size": 58493
+      "sha256": "62AC633E347DCF09F383DC652A4B73FCE23C6455B9B3894276E988DF82AEEB51",
+      "size": 60858
     },
     {
       "name": "DRDirect Activation.ps1",
@@ -76,5 +76,7 @@
   ],
   "blocked": [],
   "blockedHard": [],
+  "people": [],
+  "peopleLock": true,
   "jokes": []
 }

@@ -1044,6 +1044,9 @@ TEST MODE: Hibernate was not changed.	MODE TEST : la veille prolongée n’a pas
 4.  Health report  -  60-second check, warnings at the top	4.  Rapport de santé  -  vérification de 60 secondes, avertissements en haut
 5.  Reset Reliability Monitor...	5.  Réinitialiser le Moniteur de fiabilité...
 6.  Cleaning record  -  every cleaning, even deleted ones	6.  Registre des nettoyages  -  chaque nettoyage, même ceux supprimés
+7.  PC ID watch  -  only my people use My Cleaner	7.  Surveillance des PC  -  seulement mes amis utilisent mon Cleaner
+This PC is not on the DRDirect list yet. Please send its PC ID to DRDirect, and you will be added.	Ce PC n'est pas encore sur la liste de DRDirect. Envoyez son numéro de PC à DRDirect, et vous serez ajouté.
+Copy the PC ID now?	Copier le numéro de PC maintenant ?
 Cleaning record	Registre des nettoyages
 Removed from their Cleaning history	Retiré de leur historique des nettoyages
 No cleanings recorded yet.	Aucun nettoyage enregistré pour l’instant.
@@ -3831,6 +3834,9 @@ Claude app: removed	Appli Claude : retirée
 All AI websites: blocked in every browser	Tous les sites d’IA : bloqués dans tous les navigateurs
 All AI websites: open in {0}	Tous les sites d’IA : ouverts dans {0}
 Green = on: it can be used on this PC. Grey = off.	Vert = activé : utilisable sur ce PC. Gris = désactivé.
+Turn everything OFF	Tout DÉSACTIVER
+⏻  Turn everything OFF	⏻  Tout DÉSACTIVER
+Then click the switch of each one you want ON. Only those go on. Claude stays on.	Cliquez ensuite sur l’interrupteur de chaque élément que vous voulez ACTIVER. Seuls ceux-là s’activent. Claude reste activé.
 Some AI is still on	Une partie de l’IA est encore activée
 Changing it now...	Modification en cours...
 Click this switch once to turn it all off. Claude stays on.	Cliquez une fois sur cet interrupteur pour tout désactiver. Claude reste activé.
@@ -4071,6 +4077,9 @@ TEST MODE: Hibernate was not changed.	MODO DE PRUEBA: la Hibernación no se camb
 4.  Health report  -  60-second check, warnings at the top	4.  Informe de salud  -  revisión de 60 segundos, avisos arriba
 5.  Reset Reliability Monitor...	5.  Restablecer el Monitor de confiabilidad...
 6.  Cleaning record  -  every cleaning, even deleted ones	6.  Registro de limpiezas  -  cada limpieza, incluso las borradas
+7.  PC ID watch  -  only my people use My Cleaner	7.  Control de las PC  -  solo mis amigos usan mi Cleaner
+This PC is not on the DRDirect list yet. Please send its PC ID to DRDirect, and you will be added.	Esta PC todavía no está en la lista de DRDirect. Envíe su número de PC a DRDirect y será agregada.
+Copy the PC ID now?	¿Copiar el número de PC ahora?
 Cleaning record	Registro de limpiezas
 Removed from their Cleaning history	Quitado de su Historial de limpiezas
 No cleanings recorded yet.	Todavía no hay limpiezas registradas.
@@ -6853,6 +6862,9 @@ Claude app: removed	Aplicación de Claude: quitada
 All AI websites: blocked in every browser	Todos los sitios web de IA: bloqueados en todos los navegadores
 All AI websites: open in {0}	Todos los sitios web de IA: abiertos en {0}
 Green = on: it can be used on this PC. Grey = off.	Verde = activado: se puede usar en esta PC. Gris = desactivado.
+Turn everything OFF	DESACTIVAR todo
+⏻  Turn everything OFF	⏻  DESACTIVAR todo
+Then click the switch of each one you want ON. Only those go on. Claude stays on.	Después haga clic en el interruptor de cada elemento que quiera ACTIVAR. Solo se activan esos. Claude sigue activado.
 Some AI is still on	Todavía hay IA activada
 Changing it now...	Cambiando ahora...
 Click this switch once to turn it all off. Claude stays on.	Haga clic una vez en este interruptor para desactivarla toda. Claude sigue activado.
@@ -9351,6 +9363,7 @@ $script:DRAILines = New-Object System.Collections.ArrayList
 $script:DRAIPicking = $false
 $script:DRAIPickApply = $null
 $script:DRAIAllSwitch = $null
+$script:DRAIAllOff = $null
 $script:DRAIQuickText = $null
 
 function Get-DRAIPickedNow {
@@ -9365,10 +9378,18 @@ function Set-DRAIAllWords {
     $words.Children[1].Text = if ($on) { 'Click this switch once to turn it all off. Claude stays on.' } else { 'Click this switch to turn it all back on.' }
 }
 
+function Show-DRAIAllOff {
+    # While some AI is on there is the big button that turns it all off. When all is off, the small switch turns it all back on.
+    $on = [bool]$script:DRAIAllSwitch.IsChecked
+    if ($script:DRAIAllOff) { $script:DRAIAllOff.Visibility = if ($on) { 'Visible' } else { 'Collapsed' } }
+    $script:DRAIAllSwitch.Parent.Visibility = if ($on) { 'Collapsed' } else { 'Visible' }
+}
+
 function Update-DRAIPickBar {
     # The Apply button and the "All AI" switch follow what the switches below say. Claude is never part of "all".
     $script:DRAIAllSwitch.IsChecked = [bool]@($script:DRAILines | Where-Object { $_.Id -notin @('ai.claude-block','ai.claude-app') -and $_.Switch.IsChecked }).Count
     Set-DRAIAllWords
+    Show-DRAIAllOff
     if (-not $script:DRAIPickApply) { return }
     $count = @(Get-DRAIPickedNow).Count
     $script:DRAIPickApply.Visibility = if ($script:DRAIPicking) { 'Visible' } else { 'Collapsed' }
@@ -9425,14 +9446,23 @@ function New-DRAIAllBar {
             [void][DRDirect.MsgBox]::Show('What is still on here cannot be switched off by the Cleaner itself. Use the button on its own line.', 'DRDirect PC Cleaner', [Windows.MessageBoxButton]::OK, [Windows.MessageBoxImage]::Information)
             return
         }
-        # Removing an app is asked by the run itself, with the list of names, so it is not asked twice.
-        if (-not @($catalog | Where-Object { $ids -contains $_.Id -and $_.Risk -in @('Confirm','Cleanup') }).Count) {
-            $answer = [DRDirect.MsgBox]::Show("Turn off all AI the Cleaner can switch off ($($ids.Count) items)? Claude is left alone.", 'DRDirect PC Cleaner',
-                [Windows.MessageBoxButton]::YesNo, [Windows.MessageBoxImage]::Question)
-            if ($answer -ne [Windows.MessageBoxResult]::Yes) { return }
-        }
+        # No extra question: every one of them has its own switch to come back. Removing an app is still asked by the run itself.
         Invoke-DRAIRunNow -TaskIds $ids
     })
+    # The big button: everything off with one click. After that only what the person switches on is on.
+    $script:DRAIAllOff = New-Object Windows.Controls.StackPanel -Property @{ Margin = '0,6,0,8' }
+    $off = New-Object Windows.Controls.Button -Property @{ Content = '⏻  Turn everything OFF'; FontSize = 20; FontWeight = 'Bold'; Padding = '24,14'; HorizontalAlignment = 'Stretch' }
+    $off.Style = $window.Resources['PrimaryButton']
+    $off.Background = [Windows.Media.BrushConverter]::new().ConvertFromString('#D42A2A'); $off.Foreground = 'White'
+    [Windows.Automation.AutomationProperties]::SetName($off, 'Turn everything OFF')
+    $off.Add_Click({
+        $script:DRAIAllSwitch.IsChecked = $false
+        $script:DRAIAllSwitch.RaiseEvent((New-Object Windows.RoutedEventArgs ([Windows.Controls.Primitives.ButtonBase]::ClickEvent)))
+    })
+    [void]$script:DRAIAllOff.Children.Add($off)
+    [void]$script:DRAIAllOff.Children.Add((New-Object Windows.Controls.TextBlock -Property @{ Text = 'Then click the switch of each one you want ON. Only those go on. Claude stays on.'; FontSize = 14; Foreground = '#0B1730'; TextWrapping = 'Wrap'; Margin = '2,10,0,0' }))
+    $stack.Children.Insert(1, $script:DRAIAllOff)
+    Show-DRAIAllOff
     $pick = & $make 'Change several at once' 'Click this switch first. Then move the switches below and click Apply.' $false
     $pick.Add_Click({
         $script:DRAIPicking = [bool]$this.IsChecked
@@ -14763,7 +14793,7 @@ $gfxAgent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'
 function Get-GfxCards {
     foreach ($c in @(Get-CimInstance Win32_VideoController -ErrorAction SilentlyContinue)) {
         $maker = if ($c.PNPDeviceID -match '^PCI\\VEN_1002') { 'AMD' } elseif ($c.PNPDeviceID -match '^PCI\\VEN_10DE') { 'NVIDIA' } else { continue }
-        [pscustomobject]@{ Maker = $maker; Name = ([string]$c.Name).Trim(); Driver = [string]$c.DriverVersion; Screen = [bool]$c.CurrentHorizontalResolution }
+        [pscustomobject]@{ Maker = $maker; Name = ([string]$c.Name).Trim(); Driver = [string]$c.DriverVersion; Screen = [bool]$c.CurrentHorizontalResolution; Broken = ([int]$c.ConfigManagerErrorCode -ne 0) }
     }
 }
 function Test-GfxIdle($Card, $All) {
@@ -14923,6 +14953,8 @@ function Update-DRGraphics {
     foreach ($card in @($all | Where-Object { $idle -notcontains $_ } | Sort-Object Maker, @{ Expression = 'Screen'; Descending = $true } | Group-Object Maker | ForEach-Object { $_.Group[0] })) {
         try {
             if (Test-GfxOldRadeon $card) { Write-Host (RGB 80 255 120 "   ✅ $($card.Name): keeps its driver. AMD makes no new ones for this older chip"); continue }
+            # A Radeon in a laptop with a working driver: the laptop's maker looks after it, so a newer one from AMD is not a fault and is not named.
+            if ($laptop -and $card.Maker -eq 'AMD' -and -not $card.Broken -and $card.Name -match '\b(Radeon|FirePro)\b') { Write-Host (RGB 80 255 120 "   ✅ $($card.Name), inside this laptop: its driver works. It needs nothing"); continue }
             $offer = if ($card.Maker -eq 'AMD') { Find-GfxAmd $card } else { Find-GfxNvidia $card $laptop }
             if (-not $offer) { Write-Host (RGB 80 255 120 "   ✅ $($card.Name): the driver is up to date. It needs nothing"); continue }
             if ($card.Maker -eq 'AMD') {
@@ -15502,6 +15534,7 @@ Read-Host 'Press Enter to close' | Out-Null
         @(': not installed, the old driver stays', ' : pas installé, l’’ancien pilote reste'),
         @('Looking at the graphics cards in this PC first...', 'D’’abord un regard sur les cartes graphiques de ce PC...'),
         @(': the driver is up to date. It needs nothing', ' : le pilote est à jour. Rien à faire'),
+        @(', inside this laptop: its driver works. It needs nothing', ', dans ce portable : son pilote fonctionne. Rien à faire'),
         @(': there is a newer driver (', ' : il existe un pilote plus récent ('),
         @(': keeps its driver. AMD makes no new ones for this older chip', ' : garde son pilote. AMD n’’en fait plus de nouveaux pour cette puce plus ancienne'),
         @('On a laptop, get it from the laptop''s own maker', 'Pour un portable, prenez-le chez le fabricant du portable'),
@@ -15600,6 +15633,7 @@ Read-Host 'Press Enter to close' | Out-Null
         @(': not installed, the old driver stays', ': no se instaló, se queda el controlador anterior'),
         @('Looking at the graphics cards in this PC first...', 'Primero se miran las tarjetas gráficas de esta PC...'),
         @(': the driver is up to date. It needs nothing', ': el controlador está al día. No necesita nada'),
+        @(', inside this laptop: its driver works. It needs nothing', ', dentro de esta portátil: su controlador funciona. No necesita nada'),
         @(': there is a newer driver (', ': hay un controlador más nuevo ('),
         @(': keeps its driver. AMD makes no new ones for this older chip', ': conserva su controlador. AMD ya no hace nuevos para este chip más antiguo'),
         @('On a laptop, get it from the laptop''s own maker', 'En una portátil, obténgalo del fabricante de la portátil'),
@@ -20114,6 +20148,18 @@ function Show-DROwnerMenu {
     # Closing the Cleaning record comes back to Owner tools, without the password again.
     $record.Add_Click({ $menu.Close(); Show-DRCleaningRecord; Show-DROwnerMenu })
     [void]$panel.Children.Add($record)
+    # 7 is there only on the owner's own PC: the watch stays in the project folder and is never published.
+    $watchFile = Join-Path $env:USERPROFILE 'drdirect-cleaner\DRDirect PC ID Watch.ps1'
+    if ($script:DROwnerPcHere -and (Test-Path -LiteralPath $watchFile -PathType Leaf)) {
+        $watchButton = New-Object Windows.Controls.Button
+        $watchButton.Content = '7.  PC ID watch  -  only my people use My Cleaner'
+        $watchButton.Tag = $watchFile
+        $watchButton.Padding = '14,8'
+        $watchButton.Margin = '0,8,0,0'
+        $watchButton.HorizontalContentAlignment = 'Left'
+        $watchButton.Add_Click({ param($sender, $e) Start-Process powershell.exe -WindowStyle Hidden -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-STA', '-File', ('"{0}"' -f $sender.Tag) })
+        [void]$panel.Children.Add($watchButton)
+    }
     $menu.Content = $panel
     [void]$menu.ShowDialog()
 }
@@ -21649,6 +21695,21 @@ if ($NoShow) {
         $refLine = $(if ($rc = Get-DRBlockRefCode) { [Environment]::NewLine + [Environment]::NewLine + 'Reference code: ' + $rc } else { '' })
         [DRDirect.MsgBox]::Show('This copy of DRDirect PC Cleaner needs attention. Please contact your software provider.' + $refLine,
             'DRDirect PC Cleaner', [Windows.MessageBoxButton]::OK, [Windows.MessageBoxImage]::Warning) | Out-Null
+    }
+    # Only DRDirect's own people (Dec 2026): a PC that is not on the signed list gets a calm note once a day, or stays out when strangers are locked out.
+    $stranger = ''
+    try { if (-not $script:DROwnerPcHere) { $stranger = Test-DRStranger } } catch { }
+    if ($stranger) {
+        $drPk = 'HKCU:\Software\DRDirect\PC Cleaner'; $drToday = (Get-Date).ToString('yyyy-MM-dd'); $drLast = ''
+        try { $drLast = [string](Get-ItemProperty -LiteralPath $drPk -Name 'PeopleNote' -ErrorAction Stop).PeopleNote } catch { }
+        if ($stranger -eq 'lock' -or $drLast -ne $drToday) {
+            try { if (-not (Test-Path -LiteralPath $drPk)) { New-Item -Path $drPk -Force | Out-Null }; Set-ItemProperty -LiteralPath $drPk -Name 'PeopleNote' -Value $drToday } catch { }
+            $drMyId = [string]@(Get-DRThisPcAllIds | Sort-Object Length)[-1]; $drNl = [Environment]::NewLine
+            $drCopy = [DRDirect.MsgBox]::Show('This PC is not on the DRDirect list yet. Please send its PC ID to DRDirect, and you will be added.' + $drNl + $drNl + $drMyId + $drNl + $drNl + 'Copy the PC ID now?',
+                'DRDirect PC Cleaner', [Windows.MessageBoxButton]::YesNo, [Windows.MessageBoxImage]::Information)
+            if ($drCopy -eq 'Yes') { try { [Windows.Clipboard]::SetText($drMyId) } catch { } }
+        }
+        if ($stranger -eq 'lock') { exit 0 }
     }
     try { Start-DRQuietUpdateCheck } catch { }
     # A cleaning stopped for an update (Dec 2026): ask to continue the same Safe, Medium or Advanced cleaning.

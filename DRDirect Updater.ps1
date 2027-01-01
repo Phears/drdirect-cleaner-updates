@@ -315,6 +315,39 @@ function Test-DRPcBlockedHard {
     Test-DRListHasThisPc (Get-DRBlockManifest) 'blockedHard'
 }
 
+function Get-DRThisPcAllIds {
+    <# Every spelling of this PC's ID that the launcher or Get-PCID.ps1 may have shown (same rules as current_pc_ids in the launcher). #>
+    $read = { param($v) $v = ([string]$v).Trim().ToLowerInvariant(); $c = $v -replace '[-. ]', ''; if (-not $c -or $c -match '^(f+|0+)$' -or $v -match '^(to be filled|default string|system serial|none$|not applicable|unknown|n/a)') { '' } else { $v } }
+    $ids = New-Object System.Collections.Generic.List[string]
+    try {
+        $uuid = & $read (Get-CimInstance Win32_ComputerSystemProduct).UUID; $board = & $read (Get-CimInstance Win32_BaseBoard).SerialNumber
+        foreach ($b in @($board, $board.Trim('.')) | Select-Object -Unique) { if ($b) { $ids.Add($b); if ($uuid) { $ids.Add("$uuid-$b") } } }
+        if ($uuid) { $ids.Add($uuid) }
+        if (-not $ids.Count) {
+            $bios = & $read (Get-CimInstance Win32_BIOS).SerialNumber; if ($bios) { $ids.Add("bios-$bios"); $ids.Add($bios) }
+            else { $guid = & $read ([Microsoft.Win32.RegistryKey]::OpenBaseKey('LocalMachine', 'Registry64').OpenSubKey('SOFTWARE\Microsoft\Cryptography').GetValue('MachineGuid')); if ($guid) { $ids.Add("wg-$guid"); $ids.Add($guid) } }
+        }
+    } catch { return @() }
+    return $ids
+}
+
+function Test-DRStranger($manifest = (Get-DRBlockManifest)) {
+    <#
+    .SYNOPSIS
+        '' when this PC is on DRDirect's list, 'note' when it is not, 'lock' when strangers must stay out.
+    .DESCRIPTION
+        The PC compares its own PC ID with the scrambled list in the signed manifest. Nothing is sent.
+        No list, an empty list, no network or no readable PC ID never flags anyone.
+    #>
+    if (-not $manifest -or $manifest.PSObject.Properties.Name -notcontains 'people') { return '' }
+    $people = @($manifest.people | Where-Object { $_ }); $mine = @(Get-DRThisPcAllIds)
+    if (-not $people.Count -or -not $mine.Count) { return '' }
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    try { foreach ($id in $mine) { if ($people -contains (($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes("people|$id")) | ForEach-Object { $_.ToString('x2') }) -join '')) { return '' } } } finally { $sha.Dispose() }
+    if ($manifest.PSObject.Properties.Name -contains 'peopleLock' -and $manifest.peopleLock -eq $true) { return 'lock' }
+    return 'note'
+}
+
 function Get-DRUpdateSummary {
     <#
         .SYNOPSIS
