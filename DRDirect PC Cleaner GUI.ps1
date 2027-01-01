@@ -19037,7 +19037,7 @@ $script:DRAdvancedSetup = @{
     'DRDirect Destroyer' = @{ Url = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/tools/DRDirect-Destroyer-Setup-1.0.12.exe'; Sha = '0AC585B55995B998CF0D16EA4649E0AB327EA9C00E2CE1FDFC3149E990C9EA60' }
     'DRDirect Partition Manager' = @{ Url = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/tools/DRDirect-Partition-Manager-Setup-1.0.9.exe'; Sha = 'BFA5966BD105014A945CB0E41D8901E9BE62006279D239567025E5C8A8C7B3CE' }
     'DRDirect Capture' = @{ Url = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/tools/DRDirect-Capture-Setup-1.0.26.exe'; Sha = 'F4EEF33672C5340C33A1589EFC73F3C99E58CCFDB0BADDCD4595E481AFFB59DE' }
-    'DRDirect Studio' = @{ Url = 'https://github.com/Phears/drdirect-cleaner-updates/releases/download/studio-1.1.5/DRDirect-Studio-Setup-1.1.5.exe'; Sha = '517C248945A482838B8AF064EDB5C7D2ECF19543E1AAFC8B47065C36445560DF' }
+    'DRDirect Studio' = @{ Url = 'https://github.com/Phears/drdirect-cleaner-updates/releases/download/studio-1.1.6/DRDirect-Studio-Setup-1.1.6.exe'; Sha = '11CD96CE5C99EEC3DB6FDD1C6F2ECC288F99D91047A560A418691D192E8296A4' }
 }
 $script:DRAdvancedPs = $null
 # DRDirect Destroyer had another name until 1.0.11. A PC that still has that one gets the new one in its place.

@@ -1,7 +1,7 @@
 {
-  "version": "1.4.750",
-  "notes": "DRDirect Studio (under Extra Programs) can now speak with voices that sound like real people:\n- 22 natural voices in English, French and Spanish, women and men. One of them cannot stop laughing.\n- Open Studio, go to Voices and press \"Get the natural voices\". You do this only once.\n- It is a big download (3.1 GB). If you stop or your internet drops, it goes on where it was.\n- After that the voices work without internet, and your words stay on your PC.\n- New background: a real computer shop.",
-  "published": "2026-12-31T21:47:09.7932176-05:00",
+  "version": "1.4.751",
+  "notes": "DRDirect Studio (under Extra Programs) can now take a photo of you:\n- Open Studio and press \"Take a photo\", in My media or in Pictures.\n- You see yourself first. Press \"Take the photo\", it counts 3, 2, 1, and the photo is in My media.\n- Your camera is on only while that window is open.",
+  "published": "2026-12-31T22:37:16.1313947-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,7 +10,7 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "FBB9E963BD868F314F8E79CDDD367B7EF5180C1A1063ABF3685E8E1F6E7DE976",
+      "sha256": "1AB17C68CD358394980A52673B2142C968BDCC7F0CB28CE9657654F8929402E5",
       "size": 3829790
     },
     {
@@ -45,8 +45,8 @@
     },
     {
       "name": "DRDirect Rescue.ps1",
-      "sha256": "B42153E6CE5292A47FD3AE99C5A5D0A09C099027F08D47F9442671A2D03A532D",
-      "size": 75564
+      "sha256": "95DFE272806148D38BD5A025BE553A45B9A97DF9D0E6C33BA210072D2EB9C757",
+      "size": 74484
     },
     {
       "name": "DRDirect Logo.png",
