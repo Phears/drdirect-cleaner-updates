@@ -1,7 +1,7 @@
 {
-  "version": "1.4.760",
-  "notes": "New in Extra Programs: DRDirect Downloader. It downloads big files fast and goes on where it stopped. It can also find videos, music and pictures on a page, and put a download button in your browser.",
-  "published": "2027-01-01T14:14:52.4742381-05:00",
+  "version": "1.4.761",
+  "notes": "DRDirect Studio can now blur. Hide a password, a face or a name in your videos and pictures: soft, strong, blocks, frosted glass, stripes or a black bar. For passwords, use the black bar.",
+  "published": "2027-01-01T14:47:19.5332789-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "EB53C86BA01A5C34BC9B5FF1F79C77ED01A1B17E611914F9258181245371F060",
-      "size": 3878332
+      "sha256": "A7F38D196F785AFC5A1A538F8A6C0FE5ED8D185DFA976EAA8FD84DA4DE31BA6C",
+      "size": 3855064
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
