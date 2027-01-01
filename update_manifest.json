@@ -1,7 +1,7 @@
 {
-  "version": "1.4.770",
-  "notes": "DRDirect Studio: File, Edit, View and Help are now at the top of the window.",
-  "published": "2027-01-01T17:53:16.3974787-05:00",
+  "version": "1.4.771",
+  "notes": "DRDirect Studio: when you remove a background, you now see how far it is, right where you pressed the button.",
+  "published": "2027-01-01T18:08:48.3886598-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,7 +10,7 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "EBC04C951054F3E75F92CB03264EAEF39D85AEB3FB509B02D874B488BABB1FE8",
+      "sha256": "C7EFC0B743EB370C78C42A23E771D199F08B0FEA363B64DBFE8EB6377E881ED7",
       "size": 3999726
     },
     {
