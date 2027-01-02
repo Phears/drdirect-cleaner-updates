@@ -1441,13 +1441,13 @@ Fast downloads and videos	Téléchargements rapides et vidéos
 Downloads files and videos from the internet, fast	Télécharge vite des fichiers et des vidéos d’Internet
 It downloads files fast, in many pieces at once, and goes on where it stopped. It can also find the videos, music and pictures on a page.	Il télécharge vite, en plusieurs morceaux à la fois, et reprend là où il s’est arrêté. Il peut aussi trouver les vidéos, la musique et les images d’une page.
 Updating...	Mise à jour...
-A newer DRDirect Studio is ready.	Un DRDirect Studio plus récent est prêt.
+A newer version is ready.	Une version plus récente est prête.
 It is put in now and opens by itself. That can take a few minutes. Please keep the Cleaner open.	Il s’installe maintenant et s’ouvre tout seul. Cela peut prendre quelques minutes. Laissez le Cleaner ouvert.
-DRDirect Studio is being installed. It opens by itself when it is ready.	DRDirect Studio s’installe. Il s’ouvre tout seul quand il est prêt.
-Save your work and close Studio. Then open it here again, and you get the newer one.	Enregistrez votre travail et fermez Studio. Puis ouvrez-le de nouveau ici, et vous aurez le plus récent.
+It is being installed. It opens by itself when it is ready.	Il s’installe. Il s’ouvre tout seul quand il est prêt.
+Save your work and close the program. Then open it here again, and you get the newer one.	Enregistrez votre travail et fermez le programme. Puis ouvrez-le de nouveau ici, et vous aurez le plus récent.
 Another DRDirect program is being installed. Try again in a minute.	Un autre programme DRDirect s’installe. Réessayez dans une minute.
 The update did not work this time.	La mise à jour n’a pas fonctionné cette fois.
-The Studio you have opens now. Check your internet and try again later.	Le Studio que vous avez s’ouvre maintenant. Vérifiez votre Internet et réessayez plus tard.
+The one you have opens now. Check your internet and try again later.	Celui que vous avez s’ouvre maintenant. Vérifiez votre Internet et réessayez plus tard.
 It records your screen, your voice and your camera, and you can cut and edit your videos: add text, music and captions.	Il enregistre votre écran, votre voix et votre caméra, et vous pouvez couper et monter vos vidéos : ajoutez du texte, de la musique et des sous-titres.
 It takes pictures and videos of your screen. You can draw on them, save them and copy them into your other programs.	Il prend des photos et des vidéos de votre écran. Vous pouvez dessiner dessus, les enregistrer et les copier dans vos autres programmes.
 Resize and split drives	Redimensionne et divise les disques
@@ -4513,13 +4513,13 @@ Fast downloads and videos	Descargas rápidas y vídeos
 Downloads files and videos from the internet, fast	Descarga rápido archivos y vídeos de Internet
 It downloads files fast, in many pieces at once, and goes on where it stopped. It can also find the videos, music and pictures on a page.	Descarga rápido, en muchas partes a la vez, y sigue donde se quedó. También puede encontrar los vídeos, la música y las imágenes de una página.
 Updating...	Actualizando...
-A newer DRDirect Studio is ready.	Hay un DRDirect Studio más nuevo.
+A newer version is ready.	Hay una versión más nueva.
 It is put in now and opens by itself. That can take a few minutes. Please keep the Cleaner open.	Se instala ahora y se abre solo. Puede tardar unos minutos. Deje el Cleaner abierto.
-DRDirect Studio is being installed. It opens by itself when it is ready.	DRDirect Studio se está instalando. Se abre solo cuando está listo.
-Save your work and close Studio. Then open it here again, and you get the newer one.	Guarde su trabajo y cierre Studio. Luego ábralo aquí de nuevo y tendrá el más nuevo.
+It is being installed. It opens by itself when it is ready.	Se está instalando. Se abre solo cuando está listo.
+Save your work and close the program. Then open it here again, and you get the newer one.	Guarde su trabajo y cierre el programa. Luego ábralo aquí de nuevo y tendrá el más nuevo.
 Another DRDirect program is being installed. Try again in a minute.	Se está instalando otro programa de DRDirect. Inténtelo de nuevo en un minuto.
 The update did not work this time.	La actualización no funcionó esta vez.
-The Studio you have opens now. Check your internet and try again later.	Ahora se abre el Studio que tiene. Compruebe su Internet e inténtelo de nuevo más tarde.
+The one you have opens now. Check your internet and try again later.	Ahora se abre el que tiene. Compruebe su Internet e inténtelo de nuevo más tarde.
 It records your screen, your voice and your camera, and you can cut and edit your videos: add text, music and captions.	Graba su pantalla, su voz y su cámara, y puede cortar y editar sus vídeos: añada texto, música y subtítulos.
 It takes pictures and videos of your screen. You can draw on them, save them and copy them into your other programs.	Hace fotos y vídeos de su pantalla. Puede dibujar en ellos, guardarlos y copiarlos en sus otros programas.
 Resize and split drives	Redimensiona y divide las unidades
@@ -19234,7 +19234,7 @@ function Install-DRAdvancedTool([string]$Name, [switch]$Quiet, [switch]$Update) 
         if ($script:DRAdvancedQuiet) { return }
         if ($said -eq 'OK' -and (Get-DRAdvancedInstalled $name)) { Open-DRAdvancedTool $name -AsItIs; return }
         if ($script:DRAdvancedUpdate) {
-            [void][DRDirect.MsgBox]::Show("The update did not work this time.`n`nThe Studio you have opens now. Check your internet and try again later.", 'DRDirect PC Cleaner', 'OK', 'Information')
+            [void][DRDirect.MsgBox]::Show("The update did not work this time.`n`nThe one you have opens now. Check your internet and try again later.", 'DRDirect PC Cleaner', 'OK', 'Information')
             Open-DRAdvancedTool $name -AsItIs; return
         }
         $why = if ($said -like 'DOWNLOAD*') { 'It could not be downloaded. Check your internet and try again in a few minutes.' } else { 'It could not be installed. Restart your PC and try again.' }
@@ -19243,19 +19243,25 @@ function Install-DRAdvancedTool([string]$Name, [switch]$Quiet, [switch]$Update) 
     $script:DRAdvancedTimer.Start()
 }
 function Show-DRAdvancedUpdating { foreach ($part in 'NavAdvancedText', 'NavAdvancedShade') { $window.FindName($part).Text = 'Updating...' } }
-function Test-DRStudioWaits {
-    # An old Studio gets the newer one before it opens. True: do not open it now, it opens by itself when it is ready.
-    $name = 'DRDirect Studio'; $title = 'DRDirect PC Cleaner'
-    $wait = "A newer DRDirect Studio is ready.`n`nIt is put in now and opens by itself. That can take a few minutes. Please keep the Cleaner open."
+function Test-DRAdvancedWaits([string]$name) {
+    # An old program gets the newer one before it opens. True: do not open it now, it opens by itself when it is ready.
+    $title = 'DRDirect PC Cleaner'
+    $wait = "$name`n`nA newer version is ready.`n`nIt is put in now and opens by itself. That can take a few minutes. Please keep the Cleaner open."
     if ($script:DRAdvancedPs -and $script:DRAdvancedName -eq $name) {
         # Already on its way, by itself or after an earlier click. From now on it opens when it is ready.
         if ($script:DRAdvancedQuiet) { $script:DRAdvancedQuiet = $false; $script:DRAdvancedUpdate = $true; Show-DRAdvancedUpdating }
-        [void][DRDirect.MsgBox]::Show($(if ($script:DRAdvancedUpdate) { $wait } else { 'DRDirect Studio is being installed. It opens by itself when it is ready.' }), $title, 'OK', 'Information'); return $true
+        [void][DRDirect.MsgBox]::Show($(if ($script:DRAdvancedUpdate) { $wait } else { "$name`n`nIt is being installed. It opens by itself when it is ready." }), $title, 'OK', 'Information'); return $true
     }
     if (-not (Test-DRAdvancedOld $name)) { return $false }
-    if (Get-Process -Name $name -ErrorAction SilentlyContinue) {
+    $open = [bool](Get-Process -Name $name -ErrorAction SilentlyContinue)
+    if ($open -and $name -eq 'DRDirect Capture') {
+        # Capture waits by the clock all day. It leaves by itself when no window is open and nothing is recording.
+        $leave = Start-Process -FilePath (Get-DRAdvancedInstalled $name) -ArgumentList '--exit-idle' -PassThru
+        $open = -not $leave.WaitForExit(6000) -or $leave.ExitCode -ne 0
+    }
+    if ($open) {
         # It is open and may hold work that is not saved: never closed here.
-        [void][DRDirect.MsgBox]::Show("A newer DRDirect Studio is ready.`n`nSave your work and close Studio. Then open it here again, and you get the newer one.", $title, 'OK', 'Information'); return $true
+        [void][DRDirect.MsgBox]::Show("$name`n`nA newer version is ready.`n`nSave your work and close the program. Then open it here again, and you get the newer one.", $title, 'OK', 'Information'); return $true
     }
     if ($script:DRAdvancedPs) { [void][DRDirect.MsgBox]::Show('Another DRDirect program is being installed. Try again in a minute.', $title, 'OK', 'Information'); return $true }
     [void][DRDirect.MsgBox]::Show($wait, $title, 'OK', 'Information')
@@ -19268,7 +19274,7 @@ function Test-DRStudioWaits {
 function Open-DRAdvancedTool([string]$Name, [switch]$AsItIs) {
     if ($script:activePowerShell) { [void][DRDirect.MsgBox]::Show('Please wait until the cleaning is finished, then open it.', 'DRDirect PC Cleaner', 'OK', 'Information'); return }
     try {
-        if ($Name -eq 'DRDirect Studio' -and -not $AsItIs -and (Test-DRStudioWaits)) { return }
+        if (-not $AsItIs -and ((Get-DRAdvancedInstalled $Name) -or ($script:DRAdvancedPs -and $script:DRAdvancedName -eq $Name)) -and (Test-DRAdvancedWaits $Name)) { return }
         $exe = Get-DRAdvancedExe $Name
         if (-not $exe) { Install-DRAdvancedTool $Name; return }
         # A copy outside Program Files never gets the Cleaner's administrator rights by itself: Windows asks first.
@@ -19277,12 +19283,14 @@ function Open-DRAdvancedTool([string]$Name, [switch]$AsItIs) {
     } catch { [void][DRDirect.MsgBox]::Show('It did not open. Try again.', 'DRDirect PC Cleaner', 'OK', 'Information') }
 }
 if (-not $TestMode -and -not $NoShow) {
-    # Half a minute after the window opens, installed ones that are too old are brought up to date, one at a time.
+    # A quarter of a minute after the window opens, installed ones that are too old are brought up to date, one at a time.
     $script:DRAdvancedLook = New-Object Windows.Threading.DispatcherTimer
-    $script:DRAdvancedLook.Interval = [TimeSpan]::FromSeconds(30)
+    $script:DRAdvancedLook.Interval = [TimeSpan]::FromSeconds(15)
     $script:DRAdvancedTurn = 0
     $script:DRAdvancedLook.Add_Tick({
         $names = @($script:DRAdvancedList.Values)
+        # The ones that are new enough take no turn: waiting half a minute for each of them took minutes.
+        if (-not $script:DRAdvancedPs) { while ($script:DRAdvancedTurn -lt $names.Count -and -not (Test-DRAdvancedOld $names[$script:DRAdvancedTurn])) { $script:DRAdvancedTurn++ } }
         if ($script:DRAdvancedTurn -ge $names.Count) { $script:DRAdvancedLook.Stop(); return }
         if ($script:DRAdvancedPs) { return }
         $name = $names[$script:DRAdvancedTurn]; $script:DRAdvancedTurn++

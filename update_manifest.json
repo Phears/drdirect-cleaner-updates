@@ -1,7 +1,7 @@
 {
-  "version": "1.4.775",
-  "notes": "DRDirect Capture now has its own Update button at the top. It turns gold when there is a new version.",
-  "published": "2027-01-01T19:28:02.2593645-05:00",
+  "version": "1.4.776",
+  "notes": "When you open a DRDirect program from the Cleaner, like Capture or Studio, you now always get the newest one first.",
+  "published": "2027-01-01T19:38:41.2039550-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "984E2757B3329C1947304D2C23551D7AB5E5BA43B87256FD003B51EE92CACCB7",
-      "size": 3999726
+      "sha256": "6A182769ED0BF938DAC50B4C0A13342A9A83754C27CB735D18CD0F91542908D1",
+      "size": 4000395
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
