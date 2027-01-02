@@ -1,7 +1,7 @@
 {
-  "version": "1.4.781",
-  "notes": "DRDirect Studio Easy has a new, easier look, and 15 moving offices to put behind you.",
-  "published": "2027-01-01T22:56:30.6458723-05:00",
+  "version": "1.4.782",
+  "notes": "DRDirect Studio has color wheels, makes shaky videos steady, takes noise out of a voice, and has smooth slow motion and speed that changes.",
+  "published": "2027-01-01T23:18:03.8237208-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,7 +10,7 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "11FF628B40380D0C0650D067D7CC966823CC9E24ACF799A7C7165D3F203C297A",
+      "sha256": "5664229CA1C7FE95606FABA77EABD4561B0433BBAF05033A14C592AEF8783145",
       "size": 4004172
     },
     {
