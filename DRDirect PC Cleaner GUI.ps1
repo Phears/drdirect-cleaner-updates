@@ -1465,7 +1465,7 @@ Careful: it erases a whole drive for good. Install it only if you want to empty 
 Careful: it changes the parts of a drive. Make a backup of your files first. You must type YES ERASE and the drive letter before it erases anything.	Attention : il modifie les parties d’un disque. Faites d’abord une copie de vos fichiers. Vous devez taper YES ERASE et la lettre du disque avant qu’il efface quoi que ce soit.
 It is a small download (2 MB) and opens when it is ready. You can remove it any time in Windows Settings, under Apps.	C’est un petit téléchargement (2 Mo) et il s’ouvre quand il est prêt. Vous pouvez le retirer à tout moment dans les Paramètres Windows, sous Applications.
 It is a 34 MB download and opens when it is ready. You can remove it any time in Windows Settings, under Apps.	C’est un téléchargement de 34 Mo et il s’ouvre quand il est prêt. Vous pouvez le retirer à tout moment dans les Paramètres Windows, sous Applications.
-It is a big download (191 MB) and opens when it is ready. That can take a few minutes. You can remove it any time in Windows Settings, under Apps.	C’est un gros téléchargement (191 Mo) et il s’ouvre quand il est prêt. Cela peut prendre quelques minutes. Vous pouvez le retirer à tout moment dans les Paramètres Windows, sous Applications.
+It is a big download (230 MB) and opens when it is ready. That can take a few minutes. You can remove it any time in Windows Settings, under Apps.	C’est un gros téléchargement (230 Mo) et il s’ouvre quand il est prêt. Cela peut prendre quelques minutes. Vous pouvez le retirer à tout moment dans les Paramètres Windows, sous Applications.
 It could not be downloaded. Check your internet and try again in a few minutes.	Il n’a pas pu être téléchargé. Vérifiez votre Internet et réessayez dans quelques minutes.
 It could not be installed. Restart your PC and try again.	Il n’a pas pu être installé. Redémarrez votre PC et réessayez.
 See which programs use your internet, and block the ones you do not want	Voyez quels programmes utilisent votre Internet, et bloquez ceux que vous ne voulez pas
@@ -4539,7 +4539,7 @@ Careful: it erases a whole drive for good. Install it only if you want to empty 
 Careful: it changes the parts of a drive. Make a backup of your files first. You must type YES ERASE and the drive letter before it erases anything.	Cuidado: cambia las partes de una unidad. Haga primero una copia de sus archivos. Debe escribir YES ERASE y la letra de la unidad antes de que borre algo.
 It is a small download (2 MB) and opens when it is ready. You can remove it any time in Windows Settings, under Apps.	Es una descarga pequeña (2 MB) y se abre cuando está lista. Puede quitarlo cuando quiera en la Configuración de Windows, en Aplicaciones.
 It is a 34 MB download and opens when it is ready. You can remove it any time in Windows Settings, under Apps.	Es una descarga de 34 MB y se abre cuando está lista. Puede quitarlo cuando quiera en la Configuración de Windows, en Aplicaciones.
-It is a big download (191 MB) and opens when it is ready. That can take a few minutes. You can remove it any time in Windows Settings, under Apps.	Es una descarga grande (168 MB) y se abre cuando está lista. Puede tardar unos minutos. Puede quitarlo cuando quiera en la Configuración de Windows, en Aplicaciones.
+It is a big download (230 MB) and opens when it is ready. That can take a few minutes. You can remove it any time in Windows Settings, under Apps.	Es una descarga grande (230 MB) y se abre cuando está lista. Puede tardar unos minutos. Puede quitarlo cuando quiera en la Configuración de Windows, en Aplicaciones.
 It could not be downloaded. Check your internet and try again in a few minutes.	No se pudo descargar. Compruebe su Internet e inténtelo de nuevo en unos minutos.
 It could not be installed. Restart your PC and try again.	No se pudo instalar. Reinicie su PC e inténtelo de nuevo.
 See which programs use your internet, and block the ones you do not want	Vea qué programas usan su Internet y bloquee los que no quiera
@@ -19151,8 +19151,8 @@ $script:DRAdvancedSetup = @{
     'DRDirect Partition Manager' = @{ Url = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/tools/DRDirect-Partition-Manager-Setup-1.0.10.exe'; Sha = 'C66564EF7028B98282CE4A6A557272F5B52F5DB8EEC75356989AD59AC70E6993' }
     'DRDirect Capture' = @{ Url = 'https://raw.githubusercontent.com/Phears/drdirect-cleaner-updates/main/tools/DRDirect-Capture-Setup-1.0.38.exe'; Sha = '70642DAB0425C42703E1FD1F9A0AC76B3CA73BC5F00F293F257E62226A31621D' }
     # Studio: the whole Setup, and the small update for a PC that has the pictures already. Raise both at the same time.
-    'DRDirect Studio' = @{ Url = 'https://github.com/Phears/drdirect-cleaner-updates/releases/download/studio-1.1.25/DRDirect-Studio-Setup-1.1.25.exe'; Sha = '9B400924FC4DC474CDEF1673AA70DE9AEAC98FEB67E6ADB52978D2FF4FBD7425'
-        Small = @{ Url = 'https://github.com/Phears/drdirect-cleaner-updates/releases/download/studio-1.1.25/DRDirect-Studio-Update-1.1.25.exe'; Sha = '6C2C8CFAFAB3A985AC91613D7CB07F041DF7DC68C0628311318ED558A40C3446' } }
+    'DRDirect Studio' = @{ Url = 'https://github.com/Phears/drdirect-cleaner-updates/releases/download/studio-1.1.26/DRDirect-Studio-Setup-1.1.26.exe'; Sha = '69A7D373988918ED4AC62DAE2925F12A6F41D5EB8F87F3DC8DBC23A4DE024BCC'
+        Small = @{ Url = 'https://github.com/Phears/drdirect-cleaner-updates/releases/download/studio-1.1.26/DRDirect-Studio-Update-1.1.26.exe'; Sha = '482C8151472BC691B3E6123C4C4C219EE79DFB6914884CCC5AA76D6897637742' } }
 }
 $script:DRAdvancedPs = $null
 # DRDirect Destroyer had another name until 1.0.11. A PC that still has that one gets the new one in its place.
@@ -19215,7 +19215,7 @@ function Install-DRAdvancedTool([string]$Name, [switch]$Quiet, [switch]$Update) 
         default { 'Careful: it changes the parts of a drive. Make a backup of your files first. You must type YES ERASE and the drive letter before it erases anything.' }
     }
     if (-not $Quiet -and -not $Update) {
-        $load = if ($Name -eq 'DRDirect Studio') { 'It is a big download (191 MB) and opens when it is ready. That can take a few minutes.' } elseif ($Name -eq 'DRDirect Capture') { 'It is a 34 MB download and opens when it is ready.' } else { 'It is a small download (2 MB) and opens when it is ready.' }
+        $load = if ($Name -eq 'DRDirect Studio') { 'It is a big download (230 MB) and opens when it is ready. That can take a few minutes.' } elseif ($Name -eq 'DRDirect Capture') { 'It is a 34 MB download and opens when it is ready.' } else { 'It is a small download (2 MB) and opens when it is ready.' }
         $ask = "Install ${Name}?`n`n$about`n`n$load You can remove it any time in Windows Settings, under Apps."
         if ([DRDirect.MsgBox]::Show($ask, 'DRDirect PC Cleaner', 'YesNo', 'Question') -ne 'Yes') { return }
         $window.FindName('NavAdvancedText').Text = 'Installing...'; $window.FindName('NavAdvancedShade').Text = 'Installing...'

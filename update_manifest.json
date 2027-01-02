@@ -1,7 +1,7 @@
 {
-  "version": "1.4.779",
-  "notes": "New: DRDirect Studio Easy, with big simple buttons. And removing a background on a laptop leaves cleaner edges.",
-  "published": "2027-01-01T21:23:44.4123560-05:00",
+  "version": "1.4.780",
+  "notes": "DRDirect Studio: 23 nice offices to put behind you, with their own button.",
+  "published": "2027-01-01T22:30:24.7520480-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,7 +10,7 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "95BFB351DCA617891B39F2589F77E57B10A81CD9E0F0B903A43F19D8383F9797",
+      "sha256": "26EA9014F31D7D2DE32DB9A8F4B8F7D13BB23010B8A7D7C6EFA0266FEEEE6DA0",
       "size": 4004172
     },
     {
