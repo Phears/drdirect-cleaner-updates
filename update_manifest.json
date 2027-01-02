@@ -1,7 +1,7 @@
 {
-  "version": "1.4.785",
-  "notes": "DRDirect Capture 1.0.40: no more lines in your camera picture.\n- If you see light lines or flicker on your camera, it comes from the lamps in the room. Capture now has a 60 Hz button under the camera picture that takes them away.\n- In Canada and the United States it is set to 60 Hz by itself. Elsewhere, click the button and choose 50 Hz.",
-  "published": "2027-01-02T01:49:40.8223055-05:00",
+  "version": "1.4.786",
+  "notes": "DRDirect Studio 1.1.30, with a new name for the easy one: DRDirect Easy Studio.\n- 25 new conference rooms to put behind you, for selling houses or teaching. They are under Offices.\n- Your round camera picture: put it in any corner with one click, and make it bigger or smaller.\n- Delete all: under Your captures, one button puts all your captures in the Recycle Bin. It asks you first.\n- Video: a new first button in Easy Studio. Film yourself, record your screen, or use videos you have.\n- Lines or flicker on your camera from a lamp? Choose 50 or 60 Hz.\n- The Update button flashes green when there is something new.",
+  "published": "2027-01-02T02:33:38.0812350-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "829E22795E77BD6DB242BE7DB535C86E7DC64FBB4B00F3DF58ACF7061E3A4A18",
-      "size": 4009328
+      "sha256": "D4B3866136A3F3116FBB35C9D9C27EA577453AAC0FA84BBB9580CFDA09AE345A",
+      "size": 4009397
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
