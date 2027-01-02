@@ -1445,6 +1445,12 @@ It downloads files fast, in many pieces at once, and goes on where it stopped. I
 Updating...	Mise à jour...
 A newer version is ready.	Une version plus récente est prête.
 It is put in now and opens by itself. That can take a few minutes. Please keep the Cleaner open.	Il s’installe maintenant et s’ouvre tout seul. Cela peut prendre quelques minutes. Laissez le Cleaner ouvert.
+Intel Computing Improvement Program is on this PC.	Intel Computing Improvement Program est sur ce PC.
+It sends information about your PC to Intel, and it can write a lot to your SSD for nothing. Your PC does not need it.	Il envoie des informations sur votre PC à Intel et peut beaucoup écrire sur votre SSD pour rien. Votre PC n’en a pas besoin.
+Remove it? All other Intel programs stay.	L’enlever ? Tous les autres programmes Intel restent.
+It is removed. All other Intel programs are still there.	Il est enlevé. Tous les autres programmes Intel sont toujours là.
+It could not be removed this time. Nothing else was changed.	Il n’a pas pu être enlevé cette fois. Rien d’autre n’a été changé.
+Now your Safe cleaning.	Maintenant, votre nettoyage Safe.
 It is being installed. It opens by itself when it is ready.	Il s’installe. Il s’ouvre tout seul quand il est prêt.
 Save your work and close the program. Then open it here again, and you get the newer one.	Enregistrez votre travail et fermez le programme. Puis ouvrez-le de nouveau ici, et vous aurez le plus récent.
 Another DRDirect program is being installed. Try again in a minute.	Un autre programme DRDirect s’installe. Réessayez dans une minute.
@@ -4519,6 +4525,12 @@ It downloads files fast, in many pieces at once, and goes on where it stopped. I
 Updating...	Actualizando...
 A newer version is ready.	Hay una versión más nueva.
 It is put in now and opens by itself. That can take a few minutes. Please keep the Cleaner open.	Se instala ahora y se abre solo. Puede tardar unos minutos. Deje el Cleaner abierto.
+Intel Computing Improvement Program is on this PC.	Intel Computing Improvement Program está en este PC.
+It sends information about your PC to Intel, and it can write a lot to your SSD for nothing. Your PC does not need it.	Envía información sobre su PC a Intel y puede escribir mucho en su SSD para nada. Su PC no lo necesita.
+Remove it? All other Intel programs stay.	¿Quitarlo? Todos los demás programas de Intel se quedan.
+It is removed. All other Intel programs are still there.	Ya está quitado. Todos los demás programas de Intel siguen ahí.
+It could not be removed this time. Nothing else was changed.	Esta vez no se pudo quitar. No se cambió nada más.
+Now your Safe cleaning.	Ahora, su limpieza Safe.
 It is being installed. It opens by itself when it is ready.	Se está instalando. Se abre solo cuando está listo.
 Save your work and close the program. Then open it here again, and you get the newer one.	Guarde su trabajo y cierre el programa. Luego ábralo aquí de nuevo y tendrá el más nuevo.
 Another DRDirect program is being installed. Try again in a minute.	Se está instalando otro programa de DRDirect. Inténtelo de nuevo en un minuto.
@@ -19857,7 +19869,53 @@ $ui.NavQuickScan.Add_Click({ Invoke-DRAIRunNow -TaskIds @('security.quick-scan')
 $ui.NavFullScan.Add_Click({ Invoke-DRAIRunNow -TaskIds @('security.full-scan') })
 $ui.NavHistory.Add_Click({ Set-Page 'History' })
 $script:dashLevel = 'Safe'
-function Invoke-DRSafeClean { Apply-CleanupPreset -Preset 'Safe'; Show-Confirmation }
+# Intel's Computing Improvement Program sends information about the PC to Intel and was reported to write far too much to the SSD
+# (Dec 2026). No PC needs it. Safe Clean asks first, and only Intel's own uninstaller is used. Other Intel programs are never touched.
+$script:DRIntelRoots = @('HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall')
+$script:DRIntelKept = 'HKCU:\Software\DRDirect\PC Cleaner\Kept programs'
+function Get-DRIntelExtra {
+    # Its Windows Installer code, or nothing. Only the list that needs administrator rights to change is trusted.
+    foreach ($root in $script:DRIntelRoots) {
+        foreach ($item in @(Get-ChildItem -LiteralPath $root -ErrorAction SilentlyContinue)) {
+            if ([string]$item.GetValue('DisplayName') -notmatch '^Intel(\(R\)|\u00AE)? Computing Improvement Program$' -or [string]$item.GetValue('Publisher') -notmatch '^Intel( Corporation)?$') { continue }
+            if ([string]$item.GetValue('UninstallString') -match '(?i)^"?msiexec(\.exe)?"?\s+/[IX]\s*(\{[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}\})\s*$') { return $Matches[2] }
+        }
+    }
+}
+function Show-DRIntelBox([string]$Text, [string]$Buttons) { [DRDirect.MsgBox]::Show($Text, 'DRDirect PC Cleaner', $Buttons, $(if ($Buttons -eq 'YesNo') { 'Question' } else { 'Information' })) }
+function Start-DRIntelRemoval([string]$Code) {
+    # Intel's own uninstaller, without windows. The cleaning goes on when it is finished, whatever came of it.
+    $go = @{ FilePath = (Join-Path $env:WINDIR 'System32\msiexec.exe'); ArgumentList = "/x $Code /qn /norestart"; PassThru = $true }
+    if (-not (Test-DRAdministrator)) { $go.Verb = 'RunAs' }
+    try { $script:DRIntelRun = Start-Process @go } catch { $script:DRIntelRun = $null }
+    $ui.SafeCleanButton.IsEnabled = $false
+    $script:DRIntelTimer = New-Object Windows.Threading.DispatcherTimer
+    $script:DRIntelTimer.Interval = [TimeSpan]::FromMilliseconds(400)
+    $script:DRIntelTimer.Add_Tick({
+        if ($script:DRIntelRun -and -not $script:DRIntelRun.HasExited) { return }
+        $script:DRIntelTimer.Stop(); $ui.SafeCleanButton.IsEnabled = $true
+        $gone = -not (Get-DRIntelExtra)
+        Write-DRGhostLog "Intel Computing Improvement Program: $(if ($gone) { 'removed' } else { 'not removed' })"
+        [void](Show-DRIntelBox $(if ($gone) { "It is removed. All other Intel programs are still there.`n`nNow your Safe cleaning." } else { "It could not be removed this time. Nothing else was changed.`n`nNow your Safe cleaning." }) 'OK')
+        Apply-CleanupPreset -Preset 'Safe'; Show-Confirmation
+    })
+    $script:DRIntelTimer.Start()
+}
+function Invoke-DRIntelQuestion {
+    # True: it is being removed, and the cleaning follows by itself. After a No it never asks again on this PC.
+    $name = 'Intel Computing Improvement Program'
+    try { if ((Get-ItemProperty -LiteralPath $script:DRIntelKept -Name $name -ErrorAction Stop).$name) { return $false } } catch { }
+    $code = Get-DRIntelExtra
+    if (-not $code) { return $false }
+    $ask = "$name is on this PC.`n`nIt sends information about your PC to Intel, and it can write a lot to your SSD for nothing. Your PC does not need it.`n`nRemove it? All other Intel programs stay."
+    if ((Show-DRIntelBox $ask 'YesNo') -ne 'Yes') {
+        try { if (-not (Test-Path -LiteralPath $script:DRIntelKept)) { $null = New-Item -Path $script:DRIntelKept -Force }; Set-ItemProperty -LiteralPath $script:DRIntelKept -Name $name -Value 1 } catch { }
+        return $false
+    }
+    Start-DRIntelRemoval $code
+    return $true
+}
+function Invoke-DRSafeClean { if (Invoke-DRIntelQuestion) { return }; Apply-CleanupPreset -Preset 'Safe'; Show-Confirmation }
 function Invoke-DRLevelClean { Apply-CleanupPreset -Preset $script:dashLevel; Show-Confirmation }
 function Invoke-DRUndoAll {
     $answer = [DRDirect.MsgBox]::Show("This puts back every AI and browser setting the Cleaner changed on this PC, using the backups it saved.`n`nDeleted files and cleared caches cannot be brought back.`n`nContinue?", 'DRDirect PC Cleaner',
