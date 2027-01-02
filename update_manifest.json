@@ -1,7 +1,7 @@
 {
-  "version": "1.4.776",
-  "notes": "When you open a DRDirect program from the Cleaner, like Capture or Studio, you now always get the newest one first.",
-  "published": "2027-01-01T19:38:41.2039550-05:00",
+  "version": "1.4.777",
+  "notes": "DRDirect Studio: removing a background is now much faster on laptops.",
+  "published": "2027-01-01T20:19:16.2686968-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,7 +10,7 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "6A182769ED0BF938DAC50B4C0A13342A9A83754C27CB735D18CD0F91542908D1",
+      "sha256": "C57191A938017EF838512721AFC43E3AC4B6B237DE72020095AFD7B1D3536539",
       "size": 4000395
     },
     {
