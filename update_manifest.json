@@ -1,7 +1,7 @@
 {
-  "version": "1.4.783",
-  "notes": "Safe Clean now looks for the \"Intel Computing Improvement Program\".\n- It sends information about your PC to Intel, and it was reported to write far too much to the SSD. Your PC does not need it.\n- If it is on your PC, the Cleaner asks if you want to remove it. Nothing is removed without your yes, and all other Intel programs stay.\n- If it is not on your PC, you see nothing.",
-  "published": "2027-01-01T23:26:02.1211395-05:00",
+  "version": "1.4.784",
+  "notes": "DRDirect Capture 1.0.39: you see right away when there is an update.\n- The Update button in Capture flashes green when a newer version is ready. It stops when the update is in.\n- Capture now looks for a newer version every three hours, not only when it starts.",
+  "published": "2027-01-02T01:32:54.1893826-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,7 +10,7 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "FE92847D6920690F336E3A59D715CD1DF463EC68E44DFFCA9680D0BAAE4B2572",
+      "sha256": "AE8D83C9C3F55236E39951BA1C06E6BDDA0606A8FC21D7D0DCD0196FFB64CC9E",
       "size": 4009328
     },
     {
