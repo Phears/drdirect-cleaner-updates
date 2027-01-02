@@ -1,7 +1,7 @@
 {
-  "version": "1.4.774",
-  "notes": "DRDirect Studio now has its own Update button at the top. It turns gold when there is a new version.",
-  "published": "2027-01-01T19:15:19.9916316-05:00",
+  "version": "1.4.775",
+  "notes": "DRDirect Capture now has its own Update button at the top. It turns gold when there is a new version.",
+  "published": "2027-01-01T19:28:02.2593645-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,7 +10,7 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "64675C17702D67632E8D2E032205B39C23D6D0793AEFB9358618D0AB5C88E14F",
+      "sha256": "984E2757B3329C1947304D2C23551D7AB5E5BA43B87256FD003B51EE92CACCB7",
       "size": 3999726
     },
     {
