@@ -1,7 +1,7 @@
 {
-  "version": "1.4.778",
-  "notes": "DRDirect Capture: when Show Capture too is off, Capture is never in your pictures, also with the key.",
-  "published": "2027-01-01T20:26:02.6241003-05:00",
+  "version": "1.4.779",
+  "notes": "New: DRDirect Studio Easy, with big simple buttons. And removing a background on a laptop leaves cleaner edges.",
+  "published": "2027-01-01T21:23:44.4123560-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,8 +10,8 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "64C0A56D0D0FC65E4567F415D5ECAF67682BD06CB9733A86BC917730D622CD26",
-      "size": 4000395
+      "sha256": "95BFB351DCA617891B39F2589F77E57B10A81CD9E0F0B903A43F19D8383F9797",
+      "size": 4004172
     },
     {
       "name": "DRDirect Cleaner Engine.ps1",
