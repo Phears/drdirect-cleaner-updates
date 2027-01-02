@@ -1,7 +1,7 @@
 {
-  "version": "1.4.773",
-  "notes": "DRDirect Studio: when it is busy, you now see how long it still takes and how fast it goes.",
-  "published": "2027-01-01T19:01:54.1745103-05:00",
+  "version": "1.4.774",
+  "notes": "DRDirect Studio now has its own Update button at the top. It turns gold when there is a new version.",
+  "published": "2027-01-01T19:15:19.9916316-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,7 +10,7 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "494911193C167C7B0C0BB7364A4F7B41C39D53931D6CB07EBE1E48D8E30CD91C",
+      "sha256": "64675C17702D67632E8D2E032205B39C23D6D0793AEFB9358618D0AB5C88E14F",
       "size": 3999726
     },
     {
