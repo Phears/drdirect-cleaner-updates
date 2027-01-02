@@ -1,7 +1,7 @@
 {
-  "version": "1.4.784",
-  "notes": "DRDirect Capture 1.0.39: you see right away when there is an update.\n- The Update button in Capture flashes green when a newer version is ready. It stops when the update is in.\n- Capture now looks for a newer version every three hours, not only when it starts.",
-  "published": "2027-01-02T01:32:54.1893826-05:00",
+  "version": "1.4.785",
+  "notes": "DRDirect Capture 1.0.40: no more lines in your camera picture.\n- If you see light lines or flicker on your camera, it comes from the lamps in the room. Capture now has a 60 Hz button under the camera picture that takes them away.\n- In Canada and the United States it is set to 60 Hz by itself. Elsewhere, click the button and choose 50 Hz.",
+  "published": "2027-01-02T01:49:40.8223055-05:00",
   "files": [
     {
       "name": "DRDirect Duplicate Finder.ps1",
@@ -10,7 +10,7 @@
     },
     {
       "name": "DRDirect PC Cleaner GUI.ps1",
-      "sha256": "AE8D83C9C3F55236E39951BA1C06E6BDDA0606A8FC21D7D0DCD0196FFB64CC9E",
+      "sha256": "829E22795E77BD6DB242BE7DB535C86E7DC64FBB4B00F3DF58ACF7061E3A4A18",
       "size": 4009328
     },
     {
